@@ -125,7 +125,7 @@ function opens(route: Route): boolean {
   if (route.method === "POST" && route.path === "/api/todos/checks") return true;
   // A job's questions are every login's, narrowed by their routes to the ones put to the login's own account (docs/web.md,
   // 「A question naming the account that answers it is that account's alone」).
-  if (["GET", "POST"].includes(route.method) && /^\/api\/(questions|question-pause)$/.test(route.path)) return true;
+  if (["GET", "POST"].includes(route.method) && /^\/api\/(questions(?:\/[^/]+)?|question-pause)$/.test(route.path)) return true;
 
   const opened = openedRoute(route.method, route.path);
 

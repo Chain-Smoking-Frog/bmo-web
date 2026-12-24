@@ -598,6 +598,10 @@ export interface JobQuestion {
   settledBy: QuestionSettler | null;
 }
 
+// One question read by its number: still waiting on a person, settled with what settled it, or gone. Gone is one answer
+// for a question taken back, one there is none of and one that is not the reader's, so it tells none of them apart.
+export type QuestionReading = { state: "waiting" | "settled"; question: JobQuestion } | { state: "gone"; question: null };
+
 // One lot of words added to an item that already stands, as the archive's todo_notes holds it.
 // The job screens' shapes, as bmo-job answers them (bmo-job's `docs/api.md`).
 

@@ -403,7 +403,7 @@ export const openedRoutes: readonly OpenedRoute[] = [
   section(LIVE, "POST", /^\/api\/(deploy-hold-release|queue-pause)$/),
   section(LIVE, "GET", /^\/api\/todos(?:\/.*)?$/),
   section(LIVE, "POST", /^\/api\/todos(?:\/.*)?$/),
-  section(LIVE, "GET", /^\/api\/questions$/),
+  section(LIVE, "GET", /^\/api\/questions(?:\/[^/]+)?$/),
   section(LIVE, "POST", /^\/api\/(questions|question-pause)$/),
 
   // Agent management, a permission to each of its five parts (docs/web.md, 「Access」). An agent's own page and

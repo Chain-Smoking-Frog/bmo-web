@@ -5,7 +5,7 @@ import { globalsRestoredAfter } from "../../support/globals";
 import { asked, routeOf } from "../../support/nitro";
 import { answer, standIn } from "../../support/units";
 
-import type { JobQuestion } from "../../../apps/web/shared/types";
+import type { JobQuestion, QuestionReading } from "../../../apps/web/shared/types";
 
 // A question whose time ran out is settled by bmo-job on its recommendation (bmo-job's `docs/api.md`, 「When the due
 // time passes」), and the console reads it so (docs/web.md, 「Its time running out settles it on the recommendation」):
@@ -55,6 +55,11 @@ const BY_OWNER = row(3, "answered", "the second way");
 // An answer sent while the clock was running out: bmo-job settles it on the recommendation first.
 const RAN_OUT = row(4, "open", "the first way");
 
+// Taken back by its asker, closed unsent, and answered with no reply that settled it.
+const ENDED = [row(5, "withdrawn", "the first way"), row(6, "unsent", "the first way"), row(7, "answered", "the first way")];
+const PAUSED = row(8, "paused", "the first way");
+const BY_NUMBER = [ON_CHOICE, ON_WORDS, BY_OWNER, RAN_OUT, ...ENDED, PAUSED];
+
 const REPLIES: Record<number, unknown[]> = {
   1: [settledBy(1, "the second way", "the second way", "recommendation")],
   2: [settledBy(2, null, "neither, a table by hand", "recommendation")],
@@ -64,10 +69,11 @@ const REPLIES: Record<number, unknown[]> = {
 
 const job = standIn("JOB", (one) => {
   const url = new URL(one.path, "http://job");
+  const named = BY_NUMBER.find((question) => url.pathname === `/questions/${question.id}`);
   const replies = /^\/questions\/(\d+)\/replies$/.exec(url.pathname);
 
   if (url.pathname === "/questions" && one.method === "GET") return answer({ items: [ON_CHOICE, ON_WORDS, BY_OWNER], more: false });
-  if (url.pathname === "/questions/4" && one.method === "GET") return answer(RAN_OUT);
+  if (named !== undefined && one.method === "GET") return answer(named);
   if (replies !== null && one.method === "GET") return answer({ items: REPLIES[Number(replies[1])] ?? [], more: false });
   if (url.pathname === "/questions/4/replies" && one.method === "POST") {
     return answer({ code: "conflict", error: "The question is answered and takes no answer." }, 409);
@@ -82,6 +88,7 @@ globalsRestoredAfter(["requireUserSession"]);
 globals.requireUserSession = async () => ({ user: { name: "owner", id: 1 }, sid: "bmo.sid=owner", administrator: true });
 
 const settled = await routeOf<JobQuestion[]>(import("../../../apps/web/server/api/todos/[id]/questions.get"));
+const byNumber = await routeOf<QuestionReading>(import("../../../apps/web/server/api/questions/[id].get"));
 const answering = await routeOf(import("../../../apps/web/server/api/questions.post"));
 
 describe("an item's settled questions", () => {
@@ -113,6 +120,28 @@ describe("an item's settled questions", () => {
       [null, "neither, a table by hand"],
       [1, null]
     ]);
+  });
+});
+
+describe("one question read by its number", () => {
+  const read = async (id: number) => (await asked(byNumber, { params: { id: String(id) } })).answer;
+
+  test("carries what settled it, the recommendation or the owner", async () => {
+    expect(await read(2)).toMatchObject({ state: "settled", question: { id: 2, settledBy: "recommendation", answer: "neither, a table by hand" } });
+    expect(await read(3)).toMatchObject({ state: "settled", question: { id: 3, settledBy: "owner", chosen: 0 } });
+  });
+
+  test("still waits while it is open or stopped", async () => {
+    expect(await read(4)).toMatchObject({ state: "waiting", question: { id: 4, settledAt: null } });
+    expect(await read(8)).toMatchObject({ state: "waiting", question: { id: 8, pausedLeft: 0 } });
+  });
+
+  test("is gone where it was taken back, closed unsent or holds no answer that settled it", async () => {
+    for (const { id } of ENDED) expect(await read(id)).toEqual({ state: "gone", question: null });
+  });
+
+  test("is refused a number that is none", async () => {
+    expect(await asked(byNumber, { params: { id: "one" } })).toMatchObject({ status: 400, message: wording("question.error.bad_question_id") });
   });
 });
 

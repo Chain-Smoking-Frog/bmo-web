@@ -5,7 +5,7 @@ import { asked, routeOf } from "../../support/nitro";
 import { globalsRestoredAfter } from "../../support/globals";
 import { answer, standIn } from "../../support/units";
 
-import type { JobQuestion } from "../../../apps/web/shared/types";
+import type { JobQuestion, QuestionReading } from "../../../apps/web/shared/types";
 import type { RouteEvent } from "../../support/nitro";
 
 // A job's question naming the account whose person answers it (docs/web.md, 「Access」, 「The questions window」): it is
@@ -37,6 +37,9 @@ const row = (id: number, addresseeAccount: string | null) => ({
 const UNNAMED = row(5, null);
 const MEMBERS = row(7, String(MEMBER));
 const OWNERS = row(8, String(OWNER));
+// One whose item its reader does not view, which bmo-job refuses them, and one it holds none of.
+const UNVIEWED = 98;
+const ABSENT = 99;
 const ROWS = [UNNAMED, MEMBERS, OWNERS];
 
 standIn("WEB_SERVER", (one) => {
@@ -53,6 +56,8 @@ const job = standIn("JOB", (one) => {
   if (url.pathname === "/questions" && one.method === "GET") {
     return answer({ items: ROWS.filter((held) => held.state === url.searchParams.get("state")), more: false });
   }
+  if (id === UNVIEWED) return answer({ code: "forbidden", error: "Not yours to view." }, 403);
+  if (id === ABSENT) return answer({ code: "not-found", error: "No such question." }, 404);
   if (question === undefined) return answer({ code: "failed", error: "Not served here." }, 500);
   if (url.pathname.endsWith("/replies") && one.method === "GET") return answer({ items: [], more: false });
   if (url.pathname.endsWith("/replies") && one.method === "POST") return answer({ id: 1, text: one.body?.text, settles: true, createdAt: 1 }, 201);
@@ -69,6 +74,7 @@ globalsRestoredAfter(["requireUserSession"]);
 globals.requireUserSession = async () => session;
 
 const list = await routeOf<JobQuestion[]>(import("../../../apps/web/server/api/questions.get"));
+const one = await routeOf<QuestionReading>(import("../../../apps/web/server/api/questions/[id].get"));
 const ACTS: { name: string; handler: (event: RouteEvent) => Promise<unknown>; body: (id: number) => unknown }[] = [
   { name: "answer", handler: await routeOf(import("../../../apps/web/server/api/questions.post")), body: (id) => ({ id, chosen: 0 }) },
   { name: "pause", handler: await routeOf(import("../../../apps/web/server/api/question-pause.post")), body: (id) => ({ id, paused: true }) }
@@ -99,6 +105,22 @@ describe("a question naming the account that answers it", () => {
       [UNNAMED.id, null],
       [OWNERS.id, { name: null }]
     ]);
+  });
+
+  test("is read by its number by its account's member, and any other reads as one there is none of", async () => {
+    const read = async (id: number, context: Record<string, unknown> = {}) => {
+      const { status, answer: reading } = await asked(one, { params: { id: String(id) }, context });
+
+      return { status, reading };
+    };
+    const gone: { status: number; reading: QuestionReading } = { status: 200, reading: { state: "gone", question: null } };
+
+    session = MEMBER_SESSION;
+    expect(await read(MEMBERS.id, OWN_ONLY)).toMatchObject({ status: 200, reading: { state: "waiting", question: { id: MEMBERS.id, answerer: { name: "person-b" } } } });
+    for (const id of [UNNAMED.id, OWNERS.id, UNVIEWED, ABSENT]) expect(await read(id, OWN_ONLY)).toEqual(gone);
+
+    session = OWNER_SESSION;
+    expect(await read(MEMBERS.id)).toEqual(gone);
   });
 
   for (const act of ACTS) {
