@@ -1,4 +1,4 @@
-import type { ExactMessageId, ForwardedMessage, MessageAct, PinnedMessage, RoomPins, SentMessage, StickerSet } from "#shared/types";
+import type { ExactMessageId, ForwardedMessage, MessageAct, PinnedMessage, RoomPins } from "#shared/types";
 import type { FeedItem } from "./room";
 
 // What the signed-in reader does to a message of a room's, through this app's server (the receiver's `docs/api.md`,
@@ -48,16 +48,6 @@ export async function deleteMessage(chatId: number, messageId: ExactMessageId): 
 /** The owner's copy of a message in another room, marked with where it came from. */
 export async function forwardMessage(chatId: number, messageId: ExactMessageId, to: number): Promise<ForwardedMessage> {
   return await $fetch<ForwardedMessage>(`/api/rooms/${chatId}/messages/${messageId}/forward`, { method: "POST", body: { to } });
-}
-
-/** A sticker of the record's set sent into the room as the reader's own message. */
-export async function sendSticker(chatId: number, emoji: string): Promise<SentMessage> {
-  return await $fetch<SentMessage>(`/api/rooms/${chatId}/stickers`, { method: "POST", body: { emoji } });
-}
-
-/** The stickers the record keeps, each by its emoji. */
-export async function readStickers(chatId: number): Promise<string[]> {
-  return (await $fetch<StickerSet>(`/api/rooms/${chatId}/stickers`)).items;
 }
 
 /** The room's pinned messages, newest pin first. */

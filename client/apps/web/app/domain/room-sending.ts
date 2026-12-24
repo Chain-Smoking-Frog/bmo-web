@@ -122,12 +122,6 @@ export function useRoomSending(outer: {
   async function send(message: ComposedMessage, fromBox = true, answering: Quote | null = null): Promise<void> {
     typingTeller.stopped();
 
-    if (message.files.some((file) => file.voice !== undefined) && message.files.length > 1) {
-      island.say({ title: t("room.error.voice_with_files"), tone: "warning" });
-
-      return;
-    }
-
     // Passages quoted over the box go in the same message as the words, their reply the one message they came from.
     // The names picked in the box lose their @ here, where the words are final, and each person among them is told by
     // the span their name stands at; the passages quoted after the words move none.
@@ -352,17 +346,7 @@ export function useRoomSending(outer: {
     }
 
     try {
-      const voice = first.file?.voice !== undefined;
-
-      if (voice) {
-        const body = attachmentBody(first.text, [first.file as PickedFile], first.reply?.messageId ?? null);
-
-        body.set("key", first.sendKey);
-
-        const answer = await $fetch<SentMessage>(`/api/rooms/${chatId}/voice`, { method: "POST", body });
-
-        outbox.value = withSent(outbox.value, first.key, answer.messageId);
-      } else if (files.length > 0) {
+      if (files.length > 0) {
         const body = attachmentBody(first.text, files.map((held) => held.file as PickedFile), files[0]?.reply?.messageId ?? null);
 
         body.set("key", first.sendKey);

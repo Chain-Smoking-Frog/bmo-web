@@ -26,9 +26,6 @@ interface KeptFile {
   key: string;
   pickedKey: string;
   file: File;
-  // What makes the file a recording made in the box rather than one picked: the length it runs, which is kept
-  // with it so a line restored after a reload still goes as a voice note.
-  voice?: { seconds: number };
 }
 
 export interface OutboxStore {
@@ -131,7 +128,7 @@ export function outboxStore(preview: (file: File) => string | null = defaultPrev
           file:
             file === undefined
               ? null
-              : { key: file.pickedKey, file: file.file, previewUrl: preview(file.file), ...(file.voice === undefined ? {} : { voice: file.voice }) }
+              : { key: file.pickedKey, file: file.file, previewUrl: preview(file.file) }
         });
       });
 
@@ -155,7 +152,7 @@ export function outboxStore(preview: (file: File) => string | null = defaultPrev
       if (!written.has(line.key) && held.file !== null) {
         writing
           .objectStore(FILES)
-          .put({ key: line.key, pickedKey: held.file.key, file: held.file.file, ...(held.file.voice === undefined ? {} : { voice: held.file.voice }) } satisfies KeptFile);
+          .put({ key: line.key, pickedKey: held.file.key, file: held.file.file } satisfies KeptFile);
       }
 
       writing.objectStore(LINES).put(line);

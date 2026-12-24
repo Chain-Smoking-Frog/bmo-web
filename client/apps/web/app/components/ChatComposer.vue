@@ -66,21 +66,9 @@
         />
       </template>
 
-      <template v-if="$slots.lead || recording || attached.length > 0 || handed.length > 0" #header>
+      <template v-if="$slots.lead || attached.length > 0 || handed.length > 0" #header>
         <div class="flex min-w-0 flex-col gap-2">
           <slot name="lead" />
-
-          <div v-if="recording" data-recording class="flex min-w-0 items-center gap-2 rounded-sm border border-primary px-2 py-1">
-            <span class="size-2 shrink-0 rounded-full bg-primary motion-safe:animate-pulse" aria-hidden="true" />
-            <span class="text-sm text-muted tabular-nums">{{ $t("room.label.recording", { time: playClock(recordedSeconds) }) }}</span>
-            <span class="flex-1" />
-            <UTooltip :text="$t('room.action.stop_recording')">
-              <UButton icon="i-material-symbols-stop-circle" color="primary" variant="ghost" size="xs" :aria-label="$t('room.action.stop_recording')" @click="stopRecording" />
-            </UTooltip>
-            <UTooltip :text="$t('room.action.cancel_recording')">
-              <UButton icon="i-material-symbols-close" color="neutral" variant="ghost" size="xs" :aria-label="$t('room.action.cancel_recording')" @click="cancelRecording" />
-            </UTooltip>
-          </div>
 
           <ul v-if="attached.length > 0 || handed.length > 0" class="flex flex-wrap gap-2">
             <!-- A secret saved through the clip stands as its name and kind until it is sent, holding no value
@@ -105,30 +93,7 @@
               </UTooltip>
             </li>
             <li v-for="picked in attached" :key="picked.key" data-picked class="min-w-0">
-              <div
-                v-if="picked.voice !== undefined && picked.previewUrl !== null"
-                class="flex min-w-0 items-center gap-2 rounded-sm border border-default px-2 py-1"
-              >
-                <AudioPlayer
-                  class="w-64 max-w-full shrink-0"
-                  :src="picked.previewUrl"
-                  :download="picked.previewUrl"
-                  :name="$t('room.label.voice_note')"
-                  :size="fileSizeText(picked.file.size)"
-                />
-                <UTooltip :text="$t('room.aria.remove_named', { name: picked.file.name })">
-                  <UButton
-                    icon="i-material-symbols-close"
-                    color="neutral"
-                    variant="ghost"
-                    size="xs"
-                    :aria-label="$t('room.aria.remove_named', { name: picked.file.name })"
-                    @click="remove(picked.key)"
-                  />
-                </UTooltip>
-              </div>
               <UChatAttachment
-                v-else
                 :name="picked.file.name"
                 :type="picked.file.type"
                 :url="picked.previewUrl ?? undefined"
@@ -169,8 +134,7 @@
           />
         </UTooltip>
         <!-- Beside the clip stands what a place puts there, the live talk's button in a room that has one (docs/web.md,
-             the room screen's input box). The voice note's own button and every screen's buttons are not shown, while
-             the roads that carry a voice note, a sticker and a room's own tools stay in this code and on their routes. -->
+             the room screen's input box). -->
         <slot name="tools" />
       </template>
     </ChatInput>
@@ -183,18 +147,16 @@
 </template>
 
 <script setup lang="ts">
-import { isPreviewable, pickFiles, refusalFor } from "~/domain/attachments";
+import { isPreviewable, pickFiles } from "~/domain/attachments";
 import { fileSizeText } from "#shared/file-sizes";
 import ComposerWords from "~/components/ComposerWords.vue";
 import { useDraft, useDraftPastes } from "~/domain/drafts";
 import { useMentions } from "~/domain/mentions";
 import { useIsland } from "bmo-ui/app/domain/island";
 import { composedText, isPasteEntry, pastedOf, standingPastes } from "~/domain/pasted";
-import { playClock } from "~/domain/player";
 import { TOUCH_QUERY } from "bmo-ui/app/domain/prompt";
 import { useNarrow } from "bmo-ui/app/domain/screen";
 import { askSecret, composerPlace, emptyAsk, handedLines, useSecretForm, useSecretSaved } from "~/domain/secret-form";
-import { recordingType, voiceFileName } from "~/domain/voice";
 
 import type { ComposedMessage, PickedFile } from "~/domain/attachments";
 import type { MentionBox, MentionSources } from "~/domain/mentions";
@@ -203,7 +165,6 @@ import type { AttachLimits } from "#shared/types";
 import type { PastedText } from "~/domain/pasted";
 import type { ComposerTray } from "~/domain/room-move";
 import type { HandedSecret } from "~/domain/secret-form";
-import type { RecordingType } from "~/domain/voice";
 import type { DropdownMenuItem } from "@nuxt/ui";
 
 interface Props {
@@ -343,31 +304,8 @@ function unhand(name: string): void {
 }
 const words = useTemplateRef<{ focus: () => void; element: () => HTMLElement | null; insertPaste: (key: string) => void; mentionBox: () => MentionBox | null }>("words");
 
-// Recording stands in the box the way an attachment does: one note at a time, with its own length, and a way to
-// stop it or throw it away before it goes.
-const recording = ref(false);
-const starting = ref(false);
-const recordedSeconds = ref(0);
-const recordable = ref(false);
-let stream: MediaStream | null = null;
-let recorder: MediaRecorder | null = null;
-let chunks: Blob[] = [];
-let clock: ReturnType<typeof setInterval> | null = null;
-let startedAt = 0;
-let recordedFor = 0;
-let discard = false;
-let disposed = false;
-let captured: RecordingType | null = null;
-
-onMounted(() => {
-  recordable.value =
-    typeof navigator !== "undefined" &&
-    typeof navigator.mediaDevices?.getUserMedia === "function" &&
-    typeof MediaRecorder !== "undefined";
-});
-
 function submit(): void {
-  if (props.disabled || props.busy || recording.value) {
+  if (props.disabled || props.busy) {
     return;
   }
 
@@ -387,181 +325,10 @@ function previewOf(file: File): string | null {
   return isPreviewable(file.type) ? URL.createObjectURL(file) : null;
 }
 
-function supportedRecording(type: string): boolean {
-  return typeof MediaRecorder !== "undefined" && typeof MediaRecorder.isTypeSupported === "function" && MediaRecorder.isTypeSupported(type);
-}
-
-async function startRecording(): Promise<void> {
-  if (!recordable.value || recording.value || starting.value || props.disabled || props.busy) {
-    return;
-  }
-
-  if (attached.value.length > 0) {
-    island.say({ title: t("room.error.file_with_voice"), tone: "warning" });
-
-    return;
-  }
-
-  starting.value = true;
-
-  try {
-    let media: MediaStream;
-
-    try {
-      media = await navigator.mediaDevices.getUserMedia({ audio: true });
-    } catch {
-      island.say({ title: t("room.error.voice_denied"), tone: "warning" });
-
-      return;
-    }
-
-    if (disposed) {
-      media.getTracks().forEach((track) => track.stop());
-
-      return;
-    }
-
-    const chosen = recordingType(supportedRecording);
-    let started: MediaRecorder;
-
-    try {
-      started = new MediaRecorder(media, chosen === null ? undefined : { mimeType: chosen.type });
-    } catch {
-      media.getTracks().forEach((track) => track.stop());
-      island.say({ title: t("room.error.voice_unsupported"), tone: "warning" });
-
-      return;
-    }
-
-    stream = media;
-    recorder = started;
-    captured = chosen;
-    chunks = [];
-    discard = false;
-    startedAt = Date.now();
-    recordedFor = 0;
-    recordedSeconds.value = 0;
-    started.ondataavailable = (event) => {
-      if (event.data.size > 0) {
-        chunks.push(event.data);
-      }
-    };
-    started.onstop = () => finishRecording();
-
-    try {
-      started.start(500);
-    } catch {
-      stopTracks();
-      recorder = null;
-      island.say({ title: t("room.error.voice_unsupported"), tone: "warning" });
-
-      return;
-    }
-
-    recording.value = true;
-    clock = setInterval(() => {
-      recordedSeconds.value = Math.round((Date.now() - startedAt) / 1000);
-    }, 250);
-  } finally {
-    starting.value = false;
-  }
-}
-
-function stopRecording(): void {
-  if (recorder === null || recorder.state === "inactive") {
-    return;
-  }
-
-  recordedFor = Math.round((Date.now() - startedAt) / 1000);
-  recorder.stop();
-  stopClock();
-}
-
-function cancelRecording(): void {
-  if (recorder === null || recorder.state === "inactive") {
-    stopTracks();
-    recording.value = false;
-    recordedSeconds.value = 0;
-
-    return;
-  }
-
-  discard = true;
-  stopRecording();
-}
-
-function finishRecording(): void {
-  if (recorder === null) {
-    return;
-  }
-
-  const type = recorder.mimeType || captured?.type || "";
-  const blob = new Blob(chunks, { type });
-  const seconds = Math.max(1, recordedFor || Math.round((Date.now() - startedAt) / 1000));
-  const at = Date.now();
-
-  chunks = [];
-  recorder = null;
-  stopTracks();
-  recording.value = false;
-  recordedSeconds.value = 0;
-
-  if (discard) {
-    discard = false;
-
-    return;
-  }
-
-  if (blob.size === 0) {
-    island.say({ title: t("room.error.voice_empty"), tone: "warning" });
-
-    return;
-  }
-
-  const name = voiceFileName(at, type);
-  const file = new File([blob], name, { type });
-  // A recording past the largest the place takes is turned away as a picked file is.
-  const refusal = refusalFor(t, file, props.attachLimits.largest);
-
-  if (refusal !== null) {
-    island.say({ ...refusal, tone: "warning" });
-
-    return;
-  }
-
-  const picked: PickedFile = {
-    key: `voice-${at}-${Math.random().toString(16).slice(2)}`,
-    file,
-    previewUrl: URL.createObjectURL(blob),
-    voice: { seconds }
-  };
-
-  attached.value = [picked];
-}
-
-function stopTracks(): void {
-  stream?.getTracks().forEach((track) => track.stop());
-  stream = null;
-  stopClock();
-}
-
-function stopClock(): void {
-  if (clock !== null) {
-    clearInterval(clock);
-    clock = null;
-  }
-}
-
 // Files reach here three ways — the clip button, a drop, a paste into the box — and all three end
 // in the same list, with anything refused said out loud rather than dropped.
 function attach(files: readonly File[]): void {
   if (files.length === 0 || !props.attachable) {
-    return;
-  }
-
-  if (attached.value.some((picked) => picked.voice !== undefined)) {
-    island.say({ title: t("room.error.voice_with_files"), tone: "warning" });
-
     return;
   }
 
@@ -587,10 +354,6 @@ function remove(key: string): void {
 // The box emptied after a send. A place that keeps showing the files — a room, whose feed stands
 // them as sending — takes their previews over and lets them go itself.
 function clear(options: { keepPreviews?: boolean } = {}): void {
-  if (recording.value) {
-    cancelRecording();
-  }
-
   if (options.keepPreviews !== true) {
     for (const picked of attached.value) {
       if (picked.previewUrl !== null) {
@@ -607,15 +370,6 @@ function clear(options: { keepPreviews?: boolean } = {}): void {
 
 // The previews still in the tray go back to the browser with the box; the words stay as the draft.
 onScopeDispose(() => {
-  disposed = true;
-  discard = true;
-
-  if (recorder !== null && recorder.state !== "inactive") {
-    recorder.stop();
-  }
-
-  stopTracks();
-
   for (const picked of attached.value) {
     if (picked.previewUrl !== null) {
       URL.revokeObjectURL(picked.previewUrl);
