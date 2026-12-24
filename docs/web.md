@@ -8232,13 +8232,21 @@ that arrives or changes later is followed by a screen that asks as it draws.
   neither the conversation nor the box he writes in loses height to them however many wait, and nothing in the foot scrolls. It is
   the shared layer's window beside the page (bmo-ui's `docs/components.md`, 「A window beside the page」), and it is no dialog: the
   room behind it is read, scrolled, pressed and written in while it stands, and a press outside it puts nothing away.
-  - **It exists only while a question waits,** or while an answer that came too late is still to be read, and it is nothing at all
-    otherwise. It stands unfolded when the room opens with questions waiting, and a question that was not there before unfolds it
+  - **It exists only while a question waits,** or while an answer that came too late or a word on a question that ended
+    is still to be read, and it is nothing at all otherwise. It stands unfolded when the room opens with questions waiting, and a question that was not there before unfolds it
     again where it was folded, since a job has just stopped on the other side.
   - **An address can name one question.** The room opened with `?question=` and a question's number, as a question's
-    notification opens it, unfolds the window, brings that question's card into view and gives it the focus. A question
-    the reading does not hold yet is reached as it arrives. The part leaves the address once acted on, so the same
-    notification pressed again acts again.
+    notification opens it, unfolds the window, brings that question's card into view and gives it the focus. A reader
+    whose focus is in a box they write in or choose from keeps it there, the card only coming into view. The part leaves
+    the address once acted on, so the same notification pressed again acts again.
+  - **A question with no card says how it ended.** The window reads it by its number (`GET /api/questions/{id}`) and
+    says at its head, until dismissed or another notification is pressed, one of these:
+    - settled: its item, the question and what it was settled on, by an answer or by its recommendation;
+    - gone: only that it no longer waits. One taken back, one there is none of and one that is not the reader's are
+      answered alike, so the answer tells nothing of another person's question;
+    - unread: that it could not be loaded.
+
+    One that still waits is reached as its card arrives, and forgotten after thirty seconds.
   - **An answer sent says so.** The moment the reply is taken, the question leaves the window, a re-read that has not
     caught up with it notwithstanding, and the message pill says 답을 보냈습니다 with the number it was sent with, or 이대로
     답을 보냈습니다 for written words, the question's first line under it. Only a reply that was refused stands in the
@@ -11848,12 +11856,27 @@ What a screen or a dialog that keeps settings and records is held to, after the 
   Pressing it opens that room.
 - **A question rings once, on the devices of those who may answer it.** The console's server follows bmo-job's
   `question.created` and `question.changed` and reads the questions put to a person as the stream opens and on each of
-  them; the first reading only learns what already waits. A new question rings the devices of the account it names, or
+  them. A question put to a person before this server started listening rings nothing, so one that came while the server
+  was restarting does not ring. A new question rings the devices of the account it names, or
   of whoever writes the live section where it names none, each at the room that account's questions are answered in,
   and not those of an account looking at that room. One put to a person again after leaving the reading rings again.
+- **A reading of the questions that fails is made again by itself,** after two seconds and then at longer waits up to
+  fifteen, so a question is not lost to one failure. A failure to read one login's permission or to send to it is not
+  tried again.
+- **A question its asker tells of itself rings too.** bmo-job leaves telling of a `toldByAsker` question to its asker
+  (its `docs/api.md`, 「Who tells of it」), but the asker's own words open no card, and do not reach a device that hears
+  questions alone.
 - **A question names its item by number and title together** in the notification's title, then what it asked. A
-  number alone says nothing on a lock screen to somebody who does not keep every number in mind; a question whose
-  item cannot be read names the number alone, and one asked with no item names its own number.
+  number alone says nothing on a lock screen to somebody who does not keep every number in mind. The title goes only to
+  a login the TODO routes show the item to: the administrator, a reader of the live section, or the account the item is
+  filed under. Any other login gets the number alone, as does everyone where the item cannot be read, and a question
+  asked with no item names its own number.
+- **A question's notification is held only while the question waits.** The push service keeps it for a device out of
+  reach for the time the question has left, a minute at the least, and a day where no due time runs. Every other
+  notification keeps the service's own time.
+- **A question and the agent's word about it ring once.** A login a question has rung within thirty seconds is left out
+  of the next notification of the room it answers in, once, unless the question reached none of its devices. A room's
+  notification that goes before the question's still rings.
 - **A login's end rings the platform administrators' devices.** The console is the consumer of the login ends agency
   publishes, `account.changed` from its server and `account-login-notice` from its TypeScript side, both read off its
   `GET /events` by a plugin of the built console alone, resumed after the last event read while this server runs. The
@@ -11932,19 +11955,9 @@ What a screen or a dialog that keeps settings and records is held to, after the 
   `.internal` or `.home.arpa`, and never a loopback, private, link-local, shared, multicast, reserved or
   unspecified address of either family, an IPv4 address carried in an IPv6 one among them. Any other is refused
   400 and stored nowhere. What a public name resolves to is not read.
-- **One pile of the same notice is read once.** The bot's todo event carries only the fact that the table moved, so what
-  to notify must be read from the archive each time. So the same event coming in a row repeats the same read that many
-  times and the answer is each time the same. Not a rare place — the bot hands a stream that lost its place all it has in
-  the buffer, so hundreds arrive in one breath each time it resumes. This server answers requests and does that read on
-  one thread, so reading per event leaves the console answering no request meanwhile.
-- So an event only marks the table moved, and reading is done once per brief window. What is read is not the event but the
-  state standing in the archive now, so one read replacing two hundred finds what two hundred would — with nothing to lose
-  inside an event in the first place, no notice is lost bundled. What came in during a read the following read takes, and
-  reads do not overlap. So a notification may be about a second late, and to one reading on a locked screen the question of
-  a second ago and now are the same question.
-- And that read opens only the jobs' questions. One notification says only the item number and the question, while
-  the whole board the panel stands brings lists nobody asked for and, per line, how many times that item ran and how
-  long it took — a value dug per line from the job table that says nothing about a question.
+- **The waiting questions are read one reading at a time.** An event of bmo-job's stream says only that a question
+  moved, so each reading takes every question waiting on a person as it stands then. What arrives while one reading is
+  on its way is taken by one more after it, however many events came, so readings never overlap and none is missed.
 - **Only one console rings.** What sends notifications is a Nitro plugin so one runs per console server, each reading the
   bot's same stream. So with two consoles up, one event notifies twice. Someone touching the console runs their dev server
   beside the deployed one so this is not a rare place.
