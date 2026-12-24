@@ -213,7 +213,7 @@ and no job writes the move or the logins by hand (`docs/accounts.md`, 「The dat
   accounts whoever runs a check. The move keeps its own rule over a console holding more than one account
   (`docs/accounts.md`, 「The data move」): a move the service refuses stops the script with the service's words.
 - **The declaration keeps the live console's own database out.** Standing on this machine is no warrant, since the
-  machine's own server holds the live console's database beside the scratch ones. So an address naming a database
+  services' server on this machine holds the live console's database, and a harness can be handed its address. So an address naming a database
   the deployment's own web settings name cannot be declared either, whether it names that database in its path or in
   a `dbname` parameter, which a connection reads off the address where the address carries no `host` of its own.
   Those settings are the console's environment and the server's settings, both under the data root's `env/`, and the
@@ -239,8 +239,8 @@ stands on the testbed's test server and lasts as long as that server does:
 
 - **What it is told:** `BMO_DEV_CONSOLE_DIR`, the folder holding its keys, its logs, the service's secret store and
   the console's data; `WEB_DATABASE_URL`, the scratch database of the test server it stands its console on, made where
-  it does not stand yet; `BMO_DEV_CONSOLE_PORT` and `BMO_DEV_CONSOLE_SERVER_PORT`, the loopback ports of the console and of the
-  account service; and, where wanted, `BMO_DEV_CONSOLE_LOGIN`, the first account's login, `tester` where none is
+  it does not stand yet; `BMO_DEV_CONSOLE_PORT` and `BMO_DEV_CONSOLE_SERVER_PORT`, the loopback ports of the console
+  and of the account service; and, where wanted, `BMO_DEV_CONSOLE_LOGIN`, the first account's login, `tester` where none is
   named.
   Every other variable it is started with reaches both processes as it stands: the server's settings as
   `BMO_WEB_SERVER_` variables, the chat agent's name among them, which the server does not stand without, and the

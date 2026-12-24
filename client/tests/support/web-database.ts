@@ -73,8 +73,8 @@ export class ScratchDatabase {
     if (database === "") throw new Error("a scratch database's address names no database");
     if (!standsHere(address)) throw new Error(`a scratch database stands on this machine's own server, not ${address.host}`);
 
-    // The live console's own database sits on this machine's server beside the scratch ones, so standing here is no
-    // warrant: its name, read off the deployment's settings, is refused on its own.
+    // The services' server on this machine holds the live console's database, so standing here is no warrant: its
+    // name, read off the deployment's settings, is refused on its own.
     const held = deployedConsoleDatabases();
     const live = databasesIn(address).find((name) => held.includes(name));
 
