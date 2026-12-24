@@ -47,7 +47,7 @@ test("the installed library's chart, on its optional charts peer the console doe
 });
 
 // The build tool the console's own build runs on, which the client workspace holds only under Nuxt's builder.
-async function buildTool(): Promise<typeof import("vite")> {
+async function buildTool(): Promise<{ build: (config: object) => Promise<unknown> }> {
   const nuxt = dirname(Bun.resolveSync("nuxt", APP));
 
   return import(Bun.resolveSync("vite", dirname(Bun.resolveSync("@nuxt/vite-builder", nuxt))));

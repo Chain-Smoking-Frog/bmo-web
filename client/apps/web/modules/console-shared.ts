@@ -7,8 +7,6 @@ import { init as lexerReady, parse as parseModule } from "es-module-lexer";
 import { addTemplate, addVitePlugin, defineNuxtModule, resolvePath, tryResolveModule } from "nuxt/kit";
 import { parse as parseComponent } from "vue/compiler-sfc";
 
-import type { Plugin } from "vite";
-
 // The libraries a console bundle shares with the console (docs/web.md, 「Screens a unit brings」; bmo-ui's
 // `docs/console-bundles.md`, 「What a console owes」): every path of each library bmo-ui's `CONSOLE_SHARED_LIBRARIES`
 // lists that a bundle may import, each with the loader of the console's own copy. The browser's bundle loader
@@ -84,6 +82,9 @@ export async function nuxtUiFiles(packageDir: string): Promise<[string, string][
 
   return files.filter((_, at) => loadable[at]);
 }
+
+// A build plugin, as Nuxt's kit takes one: the build tool's own types are no dependency of the console's.
+type Plugin = Extract<Parameters<typeof addVitePlugin>[0], { name: string }>;
 
 // A path a bundle imports, and the console's own copy it loads instead.
 type Shared = [path: string, copy: string];
