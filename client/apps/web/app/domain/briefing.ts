@@ -271,7 +271,13 @@ export interface HeardLog {
   add: (key: string, at: number) => void;
 }
 
-// The log as it is kept, read back with what can no longer be played dropped from it.
+// How long the log keeps a briefing: a tab frozen over a weekend or a short trip still finds what the others played.
+export const HEARD_KEPT_MS = 7 * 24 * 60 * 60_000;
+
+// How many it keeps, the newest.
+export const HEARD_KEPT = 2_000;
+
+// The log as it is kept, read back without what is too old or too many.
 export function keptHeard(raw: string | null, now: number): Record<string, number> {
   let read: unknown;
 
@@ -281,17 +287,11 @@ export function keptHeard(raw: string | null, now: number): Record<string, numbe
     read = {};
   }
 
-  const kept: Record<string, number> = {};
+  if (typeof read !== "object" || read === null) return {};
 
-  if (typeof read === "object" && read !== null) {
-    for (const [key, at] of Object.entries(read)) {
-      if (typeof at === "number" && now - at <= BRIEFING_SHOWN_MS) {
-        kept[key] = at;
-      }
-    }
-  }
+  const kept = Object.entries(read).filter((entry): entry is [string, number] => typeof entry[1] === "number" && now - entry[1] <= HEARD_KEPT_MS);
 
-  return kept;
+  return Object.fromEntries(kept.sort(([, one], [, two]) => two - one).slice(0, HEARD_KEPT));
 }
 
 export interface OtherTabs {

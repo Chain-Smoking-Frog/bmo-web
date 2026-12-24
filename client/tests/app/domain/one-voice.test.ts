@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 
-import { BRIEFING_PAUSE_MS, BRIEFING_SETTLE_MS, BRIEFING_TRIAL_KEY, BriefingDesk, CLAIM_MS, TALK_AWAY_MS, TALK_WAIT_MS } from "../../../apps/web/app/domain/briefing";
+import { BRIEFING_PAUSE_MS, BRIEFING_SETTLE_MS, BRIEFING_TRIAL_KEY, BriefingDesk, CLAIM_MS, HEARD_KEPT, HEARD_KEPT_MS, keptHeard, TALK_AWAY_MS, TALK_WAIT_MS } from "../../../apps/web/app/domain/briefing";
 import { offerOf, oneVoice, STILL_MS, UNPLAYED_MS } from "../../../apps/web/app/domain/one-voice";
 
 import { BRIEFING_SHOWN_MS } from "../../../apps/web/shared/config";
@@ -112,9 +112,10 @@ interface Tab {
   shown: () => BriefingShown | null;
   // The briefings waiting behind the one standing, as the screens are told of them.
   queued: () => string[];
-  at: { rank: number; muted: boolean; page: boolean; refuses: boolean; needsPress: boolean; pressing: boolean; talk: boolean; coming: Coming };
+  at: { rank: number; muted: boolean; page: boolean; refuses: boolean; needsPress: boolean; pressing: boolean; talk: boolean; deaf: boolean; coming: Coming };
   leave: () => void;
-  // The browser freezes the tab: its page is told, and then nothing of it runs until it thaws.
+  // The browser freezes the tab: its page is told, and then nothing of it runs until it thaws. A deaf one never hears
+  // what the others said meanwhile.
   freeze: () => void;
   thaw: () => void;
   // The reader comes to look at the tab.
@@ -122,7 +123,7 @@ interface Tab {
 }
 
 function standInBrowser(locked = true) {
-  const log = new Set<string>();
+  let log: string | null = null;
   const tabs: Tab[] = [];
   const claims = new Map<number, (word: ClaimWord) => void>();
   const relays = new Map<number, (said: unknown) => void>();
@@ -158,12 +159,14 @@ function standInBrowser(locked = true) {
   }
 
   function toOthers<Said>(all: Map<number, (said: Said) => void>, own: number, said: Said): void {
-    for (const [tab, hear] of [...all]) if (tab !== own) runIn(tab, () => hear(said));
+    for (const [tab, hear] of [...all]) {
+      if (tab !== own && !(frozen.has(tab) && tabs[tab]?.at.deaf)) runIn(tab, () => hear(said));
+    }
   }
 
   function open(): Tab {
     const index = tabs.length;
-    const at = { rank: index, muted: false, page: false, refuses: false, needsPress: false, pressing: false, talk: false, coming: { flows: true, ready: true } };
+    const at = { rank: index, muted: false, page: false, refuses: false, needsPress: false, pressing: false, talk: false, deaf: false, coming: { flows: true, ready: true } };
     const sounds: TabSound[] = [];
     let shown: BriefingShown | null = null;
     let queued: string[] = [];
@@ -192,7 +195,7 @@ function standInBrowser(locked = true) {
 
         return { post: (word) => toOthers(claims, index, word), close: () => void claims.delete(index) };
       },
-      log: { has: (key) => log.has(key), add: (key) => void log.add(key) },
+      log: { has: (key) => key in keptHeard(log, clock), add: (key, at) => (log = JSON.stringify({ ...keptHeard(log, clock), [key]: at })) },
       tab: `tab-${index}`,
       rank: () => at.rank,
       now: () => clock,
@@ -231,9 +234,9 @@ function standInBrowser(locked = true) {
 
     // Told twice, as a page kept for the back button is.
     function freeze(): void {
-      freezes();
-      freezes();
       frozen.set(index, []);
+      freezes();
+      freezes();
     }
 
     function thaw(): void {
@@ -954,6 +957,36 @@ describe("a tab that freezes", () => {
     expect(browser.aloud()).toEqual(["1"]);
   });
 
+  test.each([
+    ["offered as it froze", "2", async ({ browser, second }: Awaited<ReturnType<typeof twoTabs>>) => {
+      second.freeze();
+      await browser.pass(CLAIM_MS);
+    }],
+    ["was still claiming", "3", async ({ browser, first, second }: Awaited<ReturnType<typeof twoTabs>>) => {
+      second.shown()?.stop();
+      for (const { desk } of [first, second]) void desk.hear(heardOf(3, 3));
+      await browser.pass(100);
+      second.freeze();
+      await browser.pass(CLAIM_MS);
+    }]
+  ])("plays nothing again of what it %s and another tab played, though it thaws a day later having missed every word", async (_what, id, freezes) => {
+    const tabs = await twoTabs();
+    const { browser, second } = tabs;
+
+    second.at.deaf = true;
+    await freezes(tabs);
+    await browser.end();
+    expect(browser.aloud()).toEqual([id]);
+
+    await browser.end();
+    await browser.pass(24 * 60 * 60_000);
+    second.thaw();
+    await browser.pass(2 * CLAIM_MS + BRIEFING_PAUSE_MS);
+
+    expect(second.shown()).toBeNull();
+    expect(browser.aloud()).toEqual([]);
+  });
+
   test("leaves one the reader paused where it stands", async () => {
     const { browser, first } = await oneRoom();
 
@@ -1265,6 +1298,21 @@ describe("a tab that closes", () => {
 
     expect(offerOf({ offer: "tab-0:1", left: [heard, { ...heard, id: "1" }, null] })).toEqual({ offer: "tab-0:1", left: [heard] });
     expect(offerOf([heard])).toBeNull();
+  });
+});
+
+describe("the log of what the browser has played", () => {
+  test("keeps a briefing seven days", () => {
+    const raw = JSON.stringify({ kept: NOW - HEARD_KEPT_MS, gone: NOW - HEARD_KEPT_MS - 1 });
+
+    expect(keptHeard(raw, NOW)).toEqual({ kept: NOW - HEARD_KEPT_MS });
+  });
+
+  test("keeps the newest where there are too many", () => {
+    const all = Array.from({ length: HEARD_KEPT + 1 }, (_, age) => [`briefing:${age}`, NOW - age] as const);
+    const kept = keptHeard(JSON.stringify(Object.fromEntries(all)), NOW);
+
+    expect(kept).toEqual(Object.fromEntries(all.slice(0, HEARD_KEPT)));
   });
 });
 
