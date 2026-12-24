@@ -469,8 +469,8 @@ The contract's text is bmo-app-sdk's `docs/attach.md`; this service keeps what i
 - **A room given another number is read and changed under the number it has now,** which the console's server asks of
   the receiver, so an old number is answered and stored no more even before the rows are moved
   (`docs/boundary.md`, 「A room given another number」). Until those rows are moved, a room whose new number
-  the account does not read keeps the old one; `POST /room-moves` then puts the new number in every account's list,
-  whether or not the account reads the room, and it is answered from there on. Where the receiver cannot say which
+  the account does not read keeps the old one; `POST /room-moves` then puts the new number in every list that held the
+  old, whether or not its account reads the room, and it is answered from there on. Where the receiver cannot say which
   rooms moved, the read or the change is refused.
 
 ### Whose BMO a supervisor is
