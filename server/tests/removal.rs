@@ -12,6 +12,7 @@ use bmo_web_server::data_move::{MoveAsk, run_move};
 use bmo_web_server::one;
 use bmo_web_server::routes::in_force;
 use http_body_util::BodyExt;
+use sea_orm::{ConnectionTrait, TransactionTrait};
 use serde_json::{Value, json};
 use tower::ServiceExt;
 
@@ -450,4 +451,55 @@ async fn a_unit_an_administrator_stands_in_is_refused_whatever_else_holds() {
     (status, refused["code"].as_str()),
     (StatusCode::CONFLICT, Some("unit-holds-administrator"))
   );
+}
+
+/// The account removal and `POST /room-moves` take the console tables' locks in one order, the read marks before the
+/// pinned rooms, so neither ever waits on the other in a ring.
+#[tokio::test]
+async fn an_account_removal_waiting_on_a_room_move_holds_no_pinned_room_the_move_has_yet_to_take() {
+  let world = world().await;
+  let member = world.member;
+
+  world.rows_of(member, world.division, 9001).await;
+  let (status, _) = world.admin(Method::POST, &format!("/users/{member}/leave"), None).await;
+  assert_eq!(status, StatusCode::NO_CONTENT);
+
+  let moving = world.scratch.db().begin().await.unwrap();
+  moving
+    .execute_unprepared(r#"LOCK TABLE "web_room_reads" IN SHARE ROW EXCLUSIVE MODE"#)
+    .await
+    .unwrap();
+
+  let path = format!("/users/{member}");
+  let removal = world.admin(Method::DELETE, &path, Some(json!({})));
+  let lock = async {
+    waits_on(&world, "web_room_reads").await;
+
+    let taken = moving
+      .execute_unprepared(r#"LOCK TABLE "web_pinned_rooms" IN SHARE ROW EXCLUSIVE MODE NOWAIT"#)
+      .await;
+
+    moving.rollback().await.unwrap();
+
+    taken
+  };
+  let ((status, said), taken) = tokio::join!(removal, lock);
+
+  assert!(taken.is_ok(), "the waiting removal holds the pinned rooms: {taken:?}");
+  assert_eq!(status, StatusCode::OK, "{said}");
+}
+
+/// Until a session of this test's database waits for a lock on `table`, for a minute at most.
+async fn waits_on(world: &World, table: &str) {
+  let waiting = r#"SELECT count(*) FROM pg_locks
+    WHERE NOT "granted" AND "relation" = to_regclass($1)
+      AND "database" = (SELECT "oid" FROM pg_database WHERE "datname" = current_database())"#;
+
+  tokio::time::timeout(std::time::Duration::from_secs(60), async {
+    while world.scratch.count(waiting, vec![table.into()]).await == 0 {
+      tokio::time::sleep(std::time::Duration::from_millis(10)).await;
+    }
+  })
+  .await
+  .expect("the removal waits for the lock");
 }
