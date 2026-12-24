@@ -693,6 +693,39 @@ describe("a tab whose briefing has stopped", () => {
   });
 });
 
+describe("a briefing the engine stopped", () => {
+  test("does not play where the stop comes once its tab won it back and before all it offered is settled", async () => {
+    const { browser, first } = await oneRoom();
+
+    first.at.answersIn = 1_000;
+    void first.desk.hear({ ...heardOf(3, 2), speech: true });
+    await browser.pass(CLAIM_MS + 1_000);
+    expect(first.queued()).toEqual(["briefing:2", "briefing:3"]);
+
+    first.shown()?.pause();
+    await settled();
+    await browser.pass(CLAIM_MS + 100);
+    first.desk.silence({ chatId: 1, at: NOW });
+    await browser.pass(1_000 + BRIEFING_PAUSE_MS);
+
+    expect(browser.aloud()).toEqual(["3"]);
+    expect(first.queued()).toEqual([]);
+  });
+
+  test("does not play where its tab was frozen past the time a briefing is shown and hears of the stop as it claims it", async () => {
+    const { browser, first } = await oneRoom();
+
+    first.freeze();
+    await browser.pass(BRIEFING_SHOWN_MS + 60_000);
+    first.thaw();
+    first.desk.silence({ chatId: 1, at: NOW + 1_000 });
+    await browser.pass(2 * CLAIM_MS + BRIEFING_PAUSE_MS);
+
+    expect(browser.starts(2)).toBe(0);
+    expect(first.shown()).toBeNull();
+  });
+});
+
 describe("the turn of a briefing that is over", () => {
   test.each([
     ["ends", (tab: Tab) => tab.sounds[0]?.end()],

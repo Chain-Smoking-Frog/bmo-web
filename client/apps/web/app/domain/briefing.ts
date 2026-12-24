@@ -431,7 +431,7 @@ export class BriefingDesk {
   private readonly early = new Map<string, Claim[]>();
   private readonly channel: ClaimChannel | null;
   // The latest stop of every room's briefings, and of each room's, by the engine's moment: a briefing that ended at
-  // or before the stop covering its room never comes to the player.
+  // or before the stop covering its room never comes to the player, however old another tab offers it.
   private everyRoomStoppedAt = Number.NEGATIVE_INFINITY;
   private readonly roomStoppedAt = new Map<number, number>();
   // The latest answer of whether a talk is held, which the next one comes after.
@@ -553,8 +553,6 @@ export class BriefingDesk {
       this.roomStoppedAt.set(stop.chatId, Math.max(this.roomStoppedAt.get(stop.chatId) ?? Number.NEGATIVE_INFINITY, stop.at));
     }
 
-    this.forgetOldStops();
-
     const reaches = (playable: Playable): boolean => playable.chatId !== null && (stop.chatId === null || stop.chatId === playable.chatId);
 
     this.queue(this.waiting.filter((one) => !reaches(one.playable)));
@@ -574,16 +572,6 @@ export class BriefingDesk {
   // Whether a stop of its room or of every room came at or after it ended.
   private stopped(heard: HeardBriefing): boolean {
     return heard.at <= Math.max(this.everyRoomStoppedAt, this.roomStoppedAt.get(heard.chatId) ?? Number.NEGATIVE_INFINITY);
-  }
-
-  // A room's stop older than a briefing can be and still play reaches nothing more: one that ended before it is
-  // left to its line already.
-  private forgetOldStops(): void {
-    const now = this.deps.now();
-
-    for (const [chatId, at] of this.roomStoppedAt) {
-      if (now - at > BRIEFING_SHOWN_MS) this.roomStoppedAt.delete(chatId);
-    }
   }
 
   // Played now, or behind the one playing, those already waiting and those that may come back from an offer.
@@ -679,7 +667,10 @@ export class BriefingDesk {
     if (stays) this.leftHere = left.filter((heard) => isOld(heard, this.deps.now()));
 
     const name = others.offer(left, stays);
-    const won = await Promise.all(left.map((heard) => this.win(heard, name)));
+    const won = (await Promise.all(left.map((heard) => this.win(heard, name)))).filter(
+      // A stop may have come after it was won, while the others were not decided yet.
+      (playable) => playable !== null && playable.heard !== null && !this.stopped(playable.heard)
+    );
 
     this.offering -= 1;
 
