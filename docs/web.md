@@ -2073,7 +2073,8 @@ Four groups.
     the reader's room list no longer holds is passed over and kept. The order is read again where a room was given
     another number and where the stream comes back, and another tab's change is seen at this one's next read or change.
   - **A read of the reader's order that fails says so under 고정됨,** with a refresh beside it, or the refresh alone
-    while the sidebar is folded, and the order last read stands. Until one read has answered nothing is pinned or let go for the reader, so no order unread is written over.
+    while the sidebar is folded, and the order last read stands. Until one read has answered nothing is pinned or
+    let go for the reader, so no order unread is written over.
   - **고정됨 stands whenever the sidebar is open,** once the reader's order has answered, with 고정된 방 없음 as its
     one line where nothing is pinned, the place the first pin lands; where every room is pinned, 고정되지 않은 방 없음
     under them is the place a room is carried out onto. Folded to pictures it stands only where something is pinned.
