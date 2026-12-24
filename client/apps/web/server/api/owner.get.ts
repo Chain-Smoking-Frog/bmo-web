@@ -17,14 +17,15 @@ export default defineEventHandler(async (event): Promise<OwnerChat> => {
   const signed = await signedInUser(event);
   const account = signed.id;
   const key = account === null ? null : String(account);
-  const [chatId, senderId, user, questions, ownRooms] = await Promise.all([
-    ownRoom(account),
+  const own = ownRoom(account);
+  const [chatId, senderId, user, questions, questionRoom] = await Promise.all([
+    own,
     account === null ? Promise.resolve(null) : recordIdentity(account),
     account === null ? Promise.resolve(null) : userOf(account),
     signed.administrator || key === null ? Promise.resolve(signed.administrator) : sectionAccessOf(key, { key }).then((access) => mayWrite(access, "live"), () => false),
-    account === null ? Promise.resolve([]) : privateRoomsOf(account)
+    // The receiver's whole room list is slow, so it is read only for an account with no private room of its own.
+    own.then(async (room) => (room !== null || account === null ? room : ((await privateRoomsOf(account))[0] ?? null)))
   ]);
-  const questionRoom = chatId ?? ownRooms[0] ?? null;
   const senders = [...new Set([...(user?.senders ?? []).map(Number), ...(senderId === null ? [] : [senderId])])];
   const name = user === null || user === undefined ? null : user.fullName?.trim() || user.name;
 

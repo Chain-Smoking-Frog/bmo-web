@@ -37,6 +37,8 @@ const ROOMS_OF: Record<number, number[]> = { [BOSS]: [OWNER_CHAT, GROUP], [SECON
 
 // Whom the account service names a platform administrator: the owner and one the account command made.
 const administrators = new Set([BOSS, SECOND]);
+// The accounts whose private-room read the receiver finds nothing for, though its room list still names one.
+const unfound = new Set<number>();
 const INVITE = { token: "a-token", unit: { id: 3, name: "unit-a" }, company: { id: 1, name: "company-a" }, head: false, expiresAt: 1, createdBy: String(BOSS) };
 
 const accounts = standIn(
@@ -76,7 +78,7 @@ const receiver = standIn("RECEIVER", (one) => {
   // Each account's own private room, found as anyone's is; an account that has none is answered so.
   if (one.method === "GET" && /^\/accounts\/\d+\/private-room$/.test(path)) {
     const account = Number(path.split("/")[2]);
-    const own = Object.entries(PRIVATE_OF).find(([, of]) => of === account)?.[0];
+    const own = unfound.has(account) ? undefined : Object.entries(PRIVATE_OF).find(([, of]) => of === account)?.[0];
 
     return own === undefined ? answer({ code: "private-room-missing", error: "No private room is found." }, 404) : answer({ account, room: Number(own) });
   }
@@ -229,6 +231,17 @@ describe("the owner beside a second administrator", () => {
     expect(await ownSenders(boss)).toEqual([OWNER_SENDER]);
     expect(await chatAccountOf(boss)).toEqual({ accountId: BOSS });
     expect((await asked(await routeOf<unknown>(import("../../../apps/web/server/api/owner.get")), {})).answer).toEqual({ chatId: OWNER_CHAT, senderId: 1001, senders: [OWNER_SENDER, 1001], administrator: true, questions: true, questionRoom: OWNER_CHAT, name: "account-1" });
+  });
+
+  test("has the questions' card in the first room kept private to him while no own room is found", async () => {
+    session = AS_BOSS;
+    unfound.add(BOSS);
+
+    try {
+      expect((await asked(await routeOf<unknown>(import("../../../apps/web/server/api/owner.get")), {})).answer).toMatchObject({ chatId: null, questionRoom: OWNER_CHAT });
+    } finally {
+      unfound.delete(BOSS);
+    }
   });
 });
 

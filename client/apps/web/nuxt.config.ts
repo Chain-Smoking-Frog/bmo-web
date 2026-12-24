@@ -196,6 +196,8 @@ export default defineNuxtConfig({
     strategy: "no_prefix",
     defaultLocale: "ko",
     detectBrowserLanguage: false,
+    // A pack's address carries a hash of the packs' contents, so a browser may keep one for a year.
+    experimental: { httpCacheDuration: 60 * 60 * 24 * 365 },
     locales: [
       { code: "ko", language: "ko-KR", file: "ko.yaml" },
       { code: "en", language: "en-US", file: "en.yaml" },
