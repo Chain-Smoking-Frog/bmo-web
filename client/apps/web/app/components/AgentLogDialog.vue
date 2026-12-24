@@ -34,13 +34,6 @@
           </UTooltip>
         </div>
 
-        <!-- A watch opened from a room stands above its log: what it promised, what it waits for and
-             how the last look went. A check that wrote no log is the ordinary case, so what the
-             watch itself says has to stand whether there is a log under it or not. -->
-        <div v-if="props.watch !== null" class="border-b border-default px-4 py-3">
-          <WatchDetail :watch="props.watch" :now="now" :named="false" />
-        </div>
-
         <!-- The work view, the same one the agent's own screen stands (docs/web.md, 「The work view」); its log does its
              own scrolling inside this, which is the box it finds above itself. -->
         <div class="min-h-0 flex-1 overflow-y-auto overscroll-contain">
@@ -65,12 +58,10 @@
 import { UDrawer, UModal } from "#components";
 import { agentMetaOf, catalogueAgents, roomTitle } from "~/domain/agents";
 import { runBeside } from "#shared/run-name";
-import { usePolling } from "~/domain/polling";
 import { useNarrow } from "bmo-ui/app/domain/screen";
 import { agentLink, jobLink, momentLink, unitLink } from "~/domain/status";
-import { watchTitle } from "~/domain/watches";
 
-import type { RoomSummary, WatchView } from "#shared/types";
+import type { RoomSummary } from "#shared/types";
 import type { RunIdentity } from "#shared/run-name";
 import type { AgentMeta } from "~/domain/agents";
 import type { LogPlace } from "~/domain/log";
@@ -85,26 +76,14 @@ interface Props {
   // The run this log is of, named as every screen names it: its name stands in the head, its item and agent beside
   // it. Null where the log is of an agent rather than of one run.
   run?: RunIdentity | null;
-  // The standing watch this log belongs to, where it is one. It stands above the log.
-  watch?: WatchView | null;
   // Whether the log opens at its end, the newest lines in view: a running job's, opened to follow it.
   end?: boolean;
   // Whether the log stands the line of the job's stages: not where the screen that opened it draws the line itself.
   stageHead?: boolean;
 }
 
-const props = withDefaults(defineProps<Props>(), { rooms: () => [], place: null, run: null, watch: null, end: false, stageHead: true });
+const props = withDefaults(defineProps<Props>(), { rooms: () => [], place: null, run: null, end: false, stageHead: true });
 const { t } = useI18n();
-
-// The watch's own countdowns are read against a clock that moves, and nothing else here depends on
-// it, so the clock is only read while a watch is standing above the log.
-const now = ref(Math.floor(Date.now() / 1000));
-
-usePolling(() => {
-  if (props.watch !== null) {
-    now.value = Math.floor(Date.now() / 1000);
-  }
-}, 1000);
 
 const placeKey = computed(() => JSON.stringify(props.place));
 // The run the dialog was opened at, whose job the view speaks of.
@@ -137,8 +116,8 @@ const meta = computed<AgentMeta>(() => {
 // tall enough to read a log in. The rest — the backdrop, the escape key — both shells already do.
 const shell = computed(() => {
   const shared = {
-    title: props.watch !== null ? watchTitle(t, props.watch) : (props.run?.run ?? meta.value.label),
-    description: props.watch === null ? t("agents.message.log_of_agent") : t("agents.message.log_of_watch")
+    title: props.run?.run ?? meta.value.label,
+    description: t("agents.message.log_of_agent")
   };
 
   return narrow.value

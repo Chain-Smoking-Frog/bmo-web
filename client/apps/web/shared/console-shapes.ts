@@ -1,7 +1,7 @@
 // The shapes of the console's own screens, services and settings.
 
 import type { AgentMode } from "./agent-shapes";
-import type { ChatCompaction, GateRunRecord, LiveRun, RunnerRecord, StopTarget } from "./live-shapes";
+import type { ChatCompaction, LiveRun } from "./live-shapes";
 
 // A machine's hardware as the monitor screen reads it, stated once in the module that holds it.
 export type {
@@ -34,57 +34,13 @@ export interface JobRecord {
   checkout?: string | null;
 }
 
-// What the status route is answered with: the bot's picture of now, and the archive's
-// record of what came before. A bot that does not answer leaves the first half empty.
-export interface ExecutionHistory {
-  id: string;
-  root?: string;
-  workKey?: string;
-  model?: string | null;
-  attempt?: number;
-  nativeState?: string;
-  sharedPane?: boolean;
-  parent: string | null;
-  provider: string;
-  line: string;
-  state: string;
-  exitCode: number | null;
-}
-
-// A standing watch the chat agent set on itself: what it waits for and how its checks have gone. A check
-// watch is held by a runner whose unit the row names; a timer is held by no run.
-export interface WatchView {
-  id: number;
-  kind: "condition" | "timer";
-  chatId: number;
-  // The short name a line shows the watch by, and the note the whole of what it promised. A watch
-  // carrying no name is shown by the head of its note instead, which is what a null means.
-  name: string | null;
-  note: string;
-  condition: string | null;
-  dueAt: number | null;
-  deadlineAt: number;
-  intervalSeconds: number | null;
-  lastCheckedAt: number | null;
-  lastExit: number | null;
-  unit: string | null;
-  // The memory it serves, or null for a watch nothing closing a memory will end. An archive copied
-  // before the column reads it as null.
-  memoryId: number | null;
-  // The run holding this watch, as a stop names it. A timer and a check between two runs are held
-  // by nobody and name nothing.
-  stop?: StopTarget | null;
-}
-
+// What the status route is answered with: the bot's picture of now, and the jobs lately finished. A bot that does not
+// answer leaves the first half empty.
 export interface StatusView {
-  executions?: ExecutionHistory[];
-  watches?: WatchView[];
   reachable: boolean;
   live: LiveRun[];
   compacting: ChatCompaction[];
   liveAt: number | null;
-  gates: GateRunRecord[];
-  runners: RunnerRecord[];
   jobs: JobRecord[];
 }
 

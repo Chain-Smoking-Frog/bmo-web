@@ -485,28 +485,3 @@ export interface RunProgress {
   // whatever the phase, since the program may already be at work; null or absent where nothing holds it.
   waitingOn?: string | null;
 }
-
-// One gate run as the archive kept it: the verdict is what it ended with, and no detail is
-// read here — no screen of what runs shows anything anyone said.
-export interface GateRunRecord {
-  id: number;
-  agent: string;
-  chatId: number;
-  messageId: ExactMessageId | null;
-  verdict: string;
-  ms: number | null;
-  at: number;
-}
-
-export interface RunnerRecord {
-  id: number;
-  agent: string;
-  // The systemd unit the run ran in, which is the name its log lines are kept under.
-  unit: string;
-  chatId: number;
-  depth: string | null;
-  capSeconds: number | null;
-  startedAt: number;
-  finishedAt: number | null;
-  outcome: string | null;
-}
