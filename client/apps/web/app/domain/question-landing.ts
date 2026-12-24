@@ -67,6 +67,14 @@ export class QuestionLanding {
   }
 }
 
+/**
+ * What the folded window's pill shows for the questions waiting: their count, and the pack's key for its name. With none
+ * waiting it stands for something still to be read, and says no number.
+ */
+export function foldedPill(waiting: number): { count: number | null; name: string } {
+  return waiting > 0 ? { count: waiting, name: "question.aria.window_open" } : { count: null, name: "question.aria.window_open_none" };
+}
+
 /** Whether what holds the focus is written in or chosen from, so a card that comes into view leaves it there. */
 export function writtenIn(focused: Element | null): boolean {
   return focused?.closest("input, textarea, select, [contenteditable]:not([contenteditable='false'])") != null;

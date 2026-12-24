@@ -8,7 +8,7 @@
     v-model:open="unfolded"
     name="questions"
     :label="$t('question.title.window')"
-    :pill-label="$t('question.aria.window_open', { n: waiting })"
+    :pill-label="$t(pill.name, { n: waiting })"
     pill-color="warning"
     :area="props.area"
     :foot="props.foot"
@@ -23,7 +23,7 @@
 
     <template #pill>
       <UIcon name="i-material-symbols-contact-support-outline" class="size-5 shrink-0" />
-      <RollingNumber :value="waiting" class="tabular-nums" />
+      <RollingNumber v-if="pill.count !== null" :value="pill.count" class="tabular-nums" />
     </template>
 
     <div v-if="notice !== null" ref="said" :class="{ 'border-b border-default': waiting > 0 || held }">
@@ -35,7 +35,7 @@
 
 <script setup lang="ts">
 import { questionOfQuery } from "#shared/paths";
-import { QuestionLanding, writtenIn } from "~/domain/question-landing";
+import { foldedPill, QuestionLanding, writtenIn } from "~/domain/question-landing";
 import { useOpenQuestions, useQuestionsStayFolded, useQuestionsUnfolded } from "~/domain/questions";
 
 import type { QuestionReading } from "#shared/types";
@@ -60,6 +60,7 @@ const router = useRouter();
 const ask = useTemplateRef<{ cardOf: (id: number) => HTMLElement | null }>("ask");
 
 const waiting = computed(() => open.value.length);
+const pill = computed(() => foldedPill(waiting.value));
 // Whether an answer that came too late is still to be read, which keeps the window standing after its question went.
 const held = ref(false);
 // What is said of a question an address named that has no card to open.

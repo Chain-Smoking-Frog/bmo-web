@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 
-import { QUESTION_AWAIT_MS, QuestionLanding, writtenIn } from "../../../apps/web/app/domain/question-landing";
+import { foldedPill, QUESTION_AWAIT_MS, QuestionLanding, writtenIn } from "../../../apps/web/app/domain/question-landing";
 import { useDocument } from "../component-mount";
 
 import type { LandingNotice } from "../../../apps/web/app/domain/question-landing";
@@ -102,6 +102,11 @@ describe("an address naming a question", () => {
     await earlier;
     expect(at.notices).toEqual([{ kind: "gone" }]);
   });
+});
+
+test("the folded window counts the questions waiting, and with none names itself without a number", () => {
+  expect(foldedPill(2)).toEqual({ count: 2, name: "question.aria.window_open" });
+  expect(foldedPill(0)).toEqual({ count: null, name: "question.aria.window_open_none" });
 });
 
 describe("where the reader writes", () => {

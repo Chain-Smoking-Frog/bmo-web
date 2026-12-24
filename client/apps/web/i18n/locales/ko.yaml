@@ -462,6 +462,7 @@ question:
   aria:
     own_answer: 직접 입력한 답
     window_open: "Job의 질문 {n}건 · 열기"
+    window_open_none: "Job의 질문 · 열기"
   label:
     asked: "Job의 질문 · 항목 #{id}"
     asked_by: "{asker} · {since} 전"

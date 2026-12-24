@@ -456,6 +456,7 @@ question:
   aria:
     own_answer: Your own answer
     window_open: "{n} Job questions · open"
+    window_open_none: "Job questions · open"
   label:
     asked: "Job question · item #{id}"
     asked_by: "{asker} · {since} ago"

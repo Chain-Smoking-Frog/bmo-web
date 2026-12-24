@@ -456,6 +456,7 @@ question:
   aria:
     own_answer: 入力した回答
     window_open: "Job からの質問{n}件 · 開く"
+    window_open_none: "Job からの質問 · 開く"
   label:
     asked: "Job からの質問 · 項目 #{id}"
     asked_by: "{asker} · {since}前"
