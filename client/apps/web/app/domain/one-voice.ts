@@ -260,10 +260,11 @@ function turnOf(
   }
 
   function sound(make: (on: SoundHandlers) => BriefingSound, on: SoundHandlers): BriefingSound {
-    // `comesBack` is one the sound made by itself, with no press since.
-    let request: { abort: AbortController; overPage: boolean; comesBack: boolean } | null = null;
+    let request: { abort: AbortController; overPage: boolean } | null = null;
     let giveBack: (() => void) | null = null;
     let started = false;
+    // Whether its end has been told, after which only a press plays it, from its beginning.
+    let ended = false;
     // Why it gave its turn up to ask again by itself: it made no progress and waits for its data, or the page froze.
     let away: "still" | "frozen" | null = null;
     // When it last made progress in the turn it has, when it last played on in it or was given it, and whether it has
@@ -318,7 +319,14 @@ function turnOf(
       giveBack = null;
     }
 
+    // Whether all of it has played and its end was not told yet, as while it waited or was paused; playing it would
+    // start it over.
+    function endsNow(): boolean {
+      return inner.atEnd && !ended;
+    }
+
     function end(): void {
+      ended = true;
       away = null;
       leaveRested();
       on.ended();
@@ -333,22 +341,21 @@ function turnOf(
     }
 
     // A press asks over the page's own sound; a sound coming back by itself does not.
-    function wait(over = pagePlaying(), comesBack = false): void {
+    function wait(over = pagePlaying()): void {
       away = null;
 
       if (request === null) {
-        ask(over, comesBack);
+        ask(over);
       } else {
         request.overPage ||= over;
-        request.comesBack &&= comesBack;
       }
 
       inner.pause();
       on.waits();
     }
 
-    function ask(over: boolean, comesBack: boolean): void {
-      const mine = { abort: new AbortController(), overPage: over, comesBack };
+    function ask(over: boolean): void {
+      const mine = { abort: new AbortController(), overPage: over };
 
       request = mine;
       askedAt = now();
@@ -361,14 +368,12 @@ function turnOf(
     }
 
     function take(done: () => void): void {
-      const toEnd = request?.comesBack === true && inner.atEnd;
-
       overPage = request?.overPage ?? false;
       request = null;
       askedAt = null;
       giveBack = done;
 
-      if (toEnd) {
+      if (endsNow()) {
         end();
 
         return;
@@ -449,7 +454,7 @@ function turnOf(
         // Refused, it stays paused for a press.
         void inner.play().catch(() => undefined);
       } else {
-        wait(false, true);
+        wait(false);
       }
     }
 
@@ -473,6 +478,12 @@ function turnOf(
         return inner.atEnd;
       },
       play: async () => {
+        if (endsNow()) {
+          end();
+
+          return;
+        }
+
         if (!inner.muted && giveBack === null) {
           wait();
 

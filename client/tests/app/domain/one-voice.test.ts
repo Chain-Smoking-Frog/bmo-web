@@ -82,6 +82,7 @@ class TabSound implements BriefingSound {
   complete(told: boolean): void {
     this.atEnd = true;
     this.ready = true;
+    this.flows = true;
     if (told) this.on.ready?.();
   }
 
@@ -95,6 +96,7 @@ class TabSound implements BriefingSound {
 
   end(): void {
     this.paused = true;
+    this.atEnd = true;
     this.on.ended();
   }
 
@@ -130,6 +132,8 @@ interface Tab {
   // The reader comes to look at the tab.
   show: () => void;
 }
+
+type Browser = ReturnType<typeof standInBrowser>;
 
 function standInBrowser(locked = true) {
   let log: string | null = null;
@@ -983,6 +987,64 @@ describe("a sound that has played all its data before its response closes", () =
     expect(first.shown()).toBeNull();
     expect(browser.starts(1)).toBe(1);
   });
+
+  test.each([
+    ["the page plays a sound of its own as the turn comes", async (browser: Browser, tab: Tab, closes: () => void) => {
+      tab.at.page = true;
+      await browser.end();
+      closes();
+      tab.at.page = false;
+      tab.desk.resume();
+    }],
+    ["its reader presses play before the response closes", async (browser: Browser, tab: Tab, closes: () => void) => {
+      tab.shown()?.play();
+      await settled();
+      closes();
+      await browser.end();
+    }],
+    ["its reader presses play after the response closed", async (browser: Browser, tab: Tab, closes: () => void) => {
+      closes();
+      tab.shown()?.play();
+      await browser.end();
+    }],
+    ["the device is muted", async (_browser: Browser, tab: Tab, closes: () => void) => {
+      closes();
+      tab.at.muted = true;
+      tab.desk.followMute();
+    }],
+    ["a live talk begins in its tab", async (_browser: Browser, tab: Tab, closes: () => void) => {
+      closes();
+      tab.at.talking = true;
+      tab.desk.followMute();
+    }]
+  ])("ends without starting over where it waits behind another tab and %s", async (_what, happens) => {
+    const { browser, first } = await twoTabs();
+    const [sound] = first.sounds;
+
+    sound?.stall();
+    first.freeze();
+    first.thaw();
+    await settled();
+    expect(first.shown()?.phase).toBe("waiting");
+
+    await happens(browser, first, () => sound?.complete(false));
+    await settled();
+    await browser.pass(BRIEFING_SETTLE_MS);
+    expect(browser.starts(1)).toBe(1);
+    expect(first.shown()).toBeNull();
+  });
+
+  test("plays again where its reader presses play once it has ended", async () => {
+    const { browser, first } = await twoTabs();
+
+    first.sounds[0]?.end();
+    first.shown()?.play();
+    await browser.pass(BRIEFING_PAUSE_MS);
+    await browser.end();
+
+    expect(browser.aloud()).toEqual(["1"]);
+    expect(browser.starts(1)).toBe(2);
+  });
 });
 
 describe("a briefing with nothing before it", () => {
@@ -1223,7 +1285,7 @@ function sayLine(tab: Tab, id: number): void {
 }
 
 interface Line {
-  browser: ReturnType<typeof standInBrowser>;
+  browser: Browser;
   tab: Tab;
   sound: TabSound;
   other: Tab;
