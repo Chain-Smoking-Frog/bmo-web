@@ -18,7 +18,7 @@ const receiver = standIn("RECEIVER", (one) =>
   one.path.startsWith("/rounds/openings/5") ? answer({ id: 5, text: "the instruction whole" }) : answer({ items: [{ round: "round:-7:1:1", instructions: opening.instructions }], more: false })
 );
 
-const { readInstructionText, withOpenings } = await import("../../../apps/web/server/utils/openings");
+const { withOpenings } = await import("../../../apps/web/server/utils/openings");
 
 const judgement = (id: number, round: string | null): Judgement =>
   ({ id, chatId: -7, messageId: "3", stage: "people-search", verdict: "SKIP: no candidates", detail: null, createdAt: 1, round }) as Judgement;
@@ -57,12 +57,5 @@ describe("the openings a page's judgements wear", () => {
     } finally {
       process.env.RECEIVER_ADDRESS = standing;
     }
-  });
-
-  test("one instruction is read whole from the receiver, for the room it opened", async () => {
-    receiver.asked.length = 0;
-
-    expect(await readInstructionText(-7, 5)).toEqual({ id: 5, text: "the instruction whole" });
-    expect(receiver.asked.map((one) => one.path)).toEqual([`/rounds/openings/5?${new URLSearchParams({ room: "-7" })}`]);
   });
 });

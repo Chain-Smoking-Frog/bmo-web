@@ -316,8 +316,6 @@ export interface ArchivedMessage {
   // The album a picture went out in, named by the number of the album's first picture, on every
   // picture of a send of several; null on everything else.
   album?: ExactMessageId | null;
-  // The voice briefing that speaks this line, where one was asked for it.
-  briefing?: MessageBriefing | null;
   // On a voice briefing that speaks a line standing in the room, that line: the room stands the
   // voice on it rather than as a row of its own.
   briefs?: ExactMessageId | null;
@@ -368,18 +366,6 @@ export interface MessageReaction {
   name: string | null;
 }
 
-// A line's full reading (docs/web.md, the room screen's chips): nothing made yet, being made, there to play, failed
-// to be made, or stopped before it stood and to be asked for again. Once it is there, where its sound is served from — the voice message it went out as,
-// for a line read out before readings were kept, or the reading kept on the line — and that sound.
-export interface MessageBriefing {
-  state: "idle" | "making" | "ready" | "failed" | "stopped";
-  source: "voice" | "kept" | null;
-  voiceMessageId: ExactMessageId | null;
-  sound: MessageAttachment | null;
-  // The voice engine's briefing the line's full reading is, where one was asked for.
-  briefingId?: number | null;
-}
-
 // One briefing as the voice engine keeps it (its `docs/boundary-api.md`, 「Briefings」): the room and the line it
 // speaks — none while a summary awaits its line — whether it is a line's summary, its full reading or words an
 // agent says in its own voice, its title,
@@ -428,13 +414,6 @@ export interface HearingCorrection {
   heard: string;
   meant: string;
   hitCount: number;
-}
-
-// What asking for a line's full reading answered: being made, or there already, and the briefing it is — none yet
-// while the room's agent writes the script it is spoken from, the engine's stream then naming it as it is taken in.
-export interface BriefingReading {
-  state: "making" | "ready";
-  briefingId: number | null;
 }
 
 // What a run, or a set of runs, reported spending: each kind added over the runs that reported

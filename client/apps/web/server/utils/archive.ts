@@ -1,11 +1,9 @@
 import { PAGING, roomLabel } from "#shared/config";
 import { mediaMark, noticeWords } from "#shared/text-marks";
-import { readingStateOf } from "#shared/voice-briefings";
 import { spokenLanguage, wording } from "#shared/wording";
 
 import { renderedLine, senderLinks } from "./account-service";
 import { agentLabels } from "./agent-labels";
-import { roomBriefings } from "./voice";
 import { judgementsWithin, markOf } from "./gate";
 import { withOpenings } from "./openings";
 import { roomPrivacies } from "./room-privacy";
@@ -17,7 +15,7 @@ import { pictureShape } from "./picture-sizes";
 import { exactAnswer, exactHoldingMessages, exactMessage, exactMessages, receiver, receiverCall, receiverRooms } from "./receiver";
 import { exactIdsJson } from "./exact-json";
 
-import type { ArchivedMessage, ExactMessageId, ForwardedFrom, Judgement, JudgementMark, MessageAttachment, MessageBriefing, MessagePage, MessagePlace, MessageReaction, NotCarried, Quote, RoomHolding, RoomHoldingPage, RoomSummary, Situation, TelegramExpression, TelegramFormat, VoiceBriefing } from "#shared/types";
+import type { ArchivedMessage, ExactMessageId, ForwardedFrom, Judgement, JudgementMark, MessageAttachment, MessagePage, MessagePlace, MessageReaction, NotCarried, Quote, RoomHolding, RoomHoldingPage, RoomSummary, Situation } from "#shared/types";
 import type { Marked } from "#shared/text-marks";
 import type { KeptLine } from "./account-service";
 import type { MessageMedia } from "./message-media";
@@ -28,7 +26,7 @@ import type { JudgementSpan } from "./gate";
 // room」): the rooms, a room's name, and its line walked by a cursor the reader holds, read into the shapes the room
 // screen draws. A page holds only what a person said themselves, as the receiver hands it. What the receiver's
 // pages do not carry stands empty (docs/boundary.md, 「Gaps the console meets」): the judgements beside a page, which
-// are the gate's; what a round cost and what its round did; and a line's voice briefing. A message that carries files
+// are the gate's; and what a round cost and what its round did. A message that carries files
 // is read again for them and for the metadata it arrived with (`server/utils/message-media.ts`).
 
 // A file a message carried, as the receiver's store keeps it.
@@ -527,14 +525,6 @@ async function messagesOf(chatId: number, received: readonly ReceivedMessage[]):
     })
   );
 
-  const briefings = await roomBriefings(chatId);
-
-  // Each agent line but a thinking message carries its voice briefing chip, standing where the voice engine says the
-  // line's full reading stands (docs/web.md, the room screen's voice briefing chip).
-  for (const message of built) {
-    if (message.agent === true && message.thinking !== true) message.briefing = lineBriefing(briefings, message.messageId);
-  }
-
   return built;
 }
 
@@ -666,25 +656,4 @@ export async function readWholeJudgements(chatId: number, ids: readonly number[]
   const asked = new Set(ids);
 
   return await withOpenings(chatId, (await judgementsWithin(chatId, span)).filter((judgement) => asked.has(judgement.id)));
-}
-
-/** Where a line's full reading stands, as the voice engine's briefings of its room say: never asked for, being made,
- * there — the engine's own sound, or the voice message a reading from before it spoke readings went out as —,
- * failed, or stopped before it stood. The newest reading of the line is the one that counts. */
-export function lineBriefing(briefings: readonly VoiceBriefing[], messageId: ExactMessageId): MessageBriefing {
-  const reading = briefings.find((one) => one.kind === "full" && one.messageId === messageId);
-
-  if (reading === undefined) return { state: "idle", source: null, voiceMessageId: null, sound: null, briefingId: null };
-
-  const state = readingStateOf(reading.state);
-
-  if (state !== "ready") return { state, source: null, voiceMessageId: null, sound: null, briefingId: reading.id };
-
-  return {
-    state,
-    source: reading.spoken ? "kept" : reading.voiceMessageId === null ? null : "voice",
-    voiceMessageId: reading.voiceMessageId,
-    sound: null,
-    briefingId: reading.id
-  };
 }

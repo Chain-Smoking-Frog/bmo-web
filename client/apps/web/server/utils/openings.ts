@@ -34,10 +34,3 @@ export async function withOpenings(chatId: number, judgements: Judgement[]): Pro
     return instructions === undefined ? judgement : { ...judgement, opening: { instructions, offers: judgement.opening?.offers ?? [] } };
   });
 }
-
-// One instruction's whole text, for the room whose round it opened.
-export async function readInstructionText(chatId: number, id: number): Promise<{ id: number; text: string }> {
-  return await receiverCall(
-    receiver().GET("/rounds/openings/{instructionId}", { params: { path: { instructionId: id }, query: { room: chatId } } })
-  );
-}

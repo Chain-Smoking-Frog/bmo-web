@@ -779,14 +779,13 @@ describe("a page of a room", () => {
     expect(inline!.buttons).toBeUndefined();
   });
 
-  test("a thinking message is told by the kind the record names, and carries no voice briefing chip", async () => {
+  test("a thinking message is told by the kind the record names", async () => {
     const read = (await readMessagesAfter(-7, "4", 20)).messages;
 
     expect(read.map((one) => [one.messageId, one.agent, one.thinking === true])).toEqual([
       ["5", false, false],
       ["6", true, true]
     ]);
-    expect(read[1]!.briefing ?? null).toBeNull();
   });
 
   test("a fixed line stands as a system line by its kind, never by its words", async () => {

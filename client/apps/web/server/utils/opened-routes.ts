@@ -48,7 +48,6 @@ function section(sections: readonly string[], method: string, path: RegExp): Ope
 export const openedRoutes: readonly OpenedRoute[] = [
   // The session and the screens a unit brings, which every signed-in login reads.
   { method: "POST", path: /^\/api\/auth\/(login|logout)$/, scope: "user" },
-  { method: "GET", path: /^\/api\/auth\/me$/, scope: "user" },
   { method: "GET", path: /^\/api\/_auth\/session$/, scope: "user" },
   // What a browser tells the console's log of a screen it drew wrong or could not open.
   { method: "POST", path: /^\/api\/client-reports$/, scope: "user" },
@@ -378,7 +377,6 @@ export const openedRoutes: readonly OpenedRoute[] = [
   section(ROOM, "POST", /^\/api\/rooms\/(shared|join|direct)$/),
   { ...section(ROOM, "GET", /^\/api\/rooms\/-?\d+\/messages$/), scope: "room" },
   { ...section(ROOM, "POST", /^\/api\/rooms\/-?\d+\/read$/), scope: "room" },
-  { ...section(ROOM, "POST", /^\/api\/rooms\/-?\d+\/messages\/-?\d+\/reading$/), scope: "room" },
   // A live talk's socket says words in the room, so opening it writes; it judges the room itself as it opens.
   { ...section(ROOM, "GET", /^\/api\/rooms\/-?\d+\/live$/), access: "write" },
   { ...section(ROOM, "GET", /^\/api\/rooms\/-?\d+\/.+$/), scope: "room" },
@@ -447,7 +445,7 @@ export const openedRoutes: readonly OpenedRoute[] = [
   section(SUPERVISORS, "PATCH", /^\/api\/chat-documents(?:\/.*)?$/),
   // What every part's chooser reads. The provider switches and the fallback are the settings dialog's, which only
   // the administrator opens, so their writes stand with the routes not opened to a member.
-  section(AGENT_PARTS, "GET", /^\/api\/(fallback|tool-icons)(?:\/.*)?$/),
+  section(AGENT_PARTS, "GET", /^\/api\/fallback(?:\/.*)?$/),
   // The providers and their models every login's road chooser reads, a member's own supervisor's among them.
   { method: "GET", path: /^\/api\/(provider-models|providers)(?:\/.*)?$/, scope: "user" },
   // Each agent's face and its picture, narrowed by the route to the reader's own agents (docs/web.md, 「Profile photos」).

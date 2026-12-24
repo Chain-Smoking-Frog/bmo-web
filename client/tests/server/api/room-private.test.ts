@@ -95,7 +95,6 @@ const receiver = standIn(
     if (path.endsWith("/words")) return answer({ id: rawNumber(HIGH) }, 201);
     if (path.endsWith("/word-files")) return answer({ sent: [{ name: "note.txt", id: rawNumber(HIGH) }], checking: [], failed: [] });
     if (path.endsWith("/forwards")) return answer({ room: into, id: rawNumber(HIGH) }, 201);
-    if (path.endsWith("/reading")) return answer({ state: "making", briefingId: null }, 202);
     if (path.startsWith("/pinned-rooms")) return answer({ roomIds: [room] });
     if (path.startsWith("/avatars/")) return answer({ items: [{ kind: "room", id: room, takenAt: 1 }] });
     if (path.endsWith("/providers")) return answer({ providers: one.body?.providers, chosen: true });
@@ -159,7 +158,6 @@ const PERSON_ACTS: WriteAct[] = [
   { name: "edit", handler: await routeOf<unknown>(import("../../../apps/web/server/api/rooms/[chatId]/messages/[messageId]/edit.patch")), event: (room) => message(room, { body: { text: "changed" } }), unit: "receiver" },
   { name: "pin a message", handler: await routeOf<unknown>(import("../../../apps/web/server/api/rooms/[chatId]/messages/[messageId]/pin.put")), event: (room) => message(room, { body: { on: true } }), unit: "receiver" },
   { name: "delete", handler: await routeOf<unknown>(import("../../../apps/web/server/api/rooms/[chatId]/messages/[messageId]/remove.delete")), event: (room) => message(room), unit: "receiver" },
-  { name: "read aloud", handler: await routeOf<unknown>(import("../../../apps/web/server/api/rooms/[chatId]/messages/[messageId]/reading.post")), event: (room) => message(room), unit: "receiver" },
   { name: "let in", handler: await routeOf<unknown>(import("../../../apps/web/server/api/rooms/[chatId]/accounts/[user].put")), event: (room) => person(room), unit: "receiver" },
   { name: "take out", handler: await routeOf<unknown>(import("../../../apps/web/server/api/rooms/[chatId]/accounts/[user].delete")), event: (room) => person(room), unit: "receiver" }
 ];
@@ -295,7 +293,7 @@ describe("a group room every other member has left", () => {
 });
 
 describe("a change the receiver refuses in a room it holds as private", () => {
-  for (const one of PERSON_ACTS.filter((each) => ["say", "sticker", "react", "edit", "delete", "read aloud"].includes(each.name))) {
+  for (const one of PERSON_ACTS.filter((each) => ["say", "sticker", "react", "edit", "delete"].includes(each.name))) {
     test(`is said by the pack's sentence for it: ${one.name}`, async () => {
       expect(await act(one, REFUSED, AS_OWNER, [REFUSED])).toMatchObject({ status: 403, message: wording("room.error.private_room") });
     });
