@@ -9,27 +9,6 @@ use sea_orm_migration::sea_orm::{
 };
 
 pub mod m20261201_000001_baseline;
-pub mod m20261201_000004_user_nodes_many;
-pub mod m20261201_000005_user_nodes_co_owned;
-pub mod m20261201_000006_item_talk;
-pub mod m20261204_000007_unit_pictures;
-pub mod m20261205_000008_node_services;
-pub mod m20261205_000009_unit_tree_edits;
-pub mod m20261207_000010_user_nodes_binding;
-pub mod m20261207_000011_node_installs;
-pub mod m20261208_000012_desktop_machines;
-pub mod m20261208_000013_room_leaves;
-pub mod m20261208_000014_no_move_administrator;
-pub mod m20261208_000015_user_pictures;
-pub mod m20261209_000016_lent_pictures;
-pub mod m20261211_000017_designed_relations;
-pub mod m20261212_000018_node_install_label;
-pub mod m20261212_000019_own_photo_hidden;
-pub mod m20261218_000020_own_photo_shown;
-pub mod m20261222_000021_profile_message;
-pub mod m20261223_000022_attach;
-pub mod m20261223_000023_room_thinking_hidden;
-pub mod m20261224_000024_designed_requests;
 mod secret_kind_seeds;
 
 /// The table the migrator keeps its record in, which is no part of the service's shape.
@@ -41,29 +20,68 @@ pub const BASELINE: &str = m20261201_000001_baseline::NAME;
 /// The migrations the baseline has taken in, which a record may name beside it.
 pub const FOLDED: [&str; 2] = ["m20261201_000002_no_room_grants", "m20261201_000003_no_object_kinds"];
 
-/// The migrations after the baseline, in the order they run, each with its way up as SQL.
-pub const LATER: [(&str, &str); 21] = [
-  (m20261201_000004_user_nodes_many::NAME, m20261201_000004_user_nodes_many::UP),
-  (m20261201_000005_user_nodes_co_owned::NAME, m20261201_000005_user_nodes_co_owned::UP),
-  (m20261201_000006_item_talk::NAME, m20261201_000006_item_talk::UP),
-  (m20261204_000007_unit_pictures::NAME, m20261204_000007_unit_pictures::UP),
-  (m20261205_000008_node_services::NAME, m20261205_000008_node_services::UP),
-  (m20261205_000009_unit_tree_edits::NAME, m20261205_000009_unit_tree_edits::UP),
-  (m20261207_000010_user_nodes_binding::NAME, m20261207_000010_user_nodes_binding::UP),
-  (m20261207_000011_node_installs::NAME, m20261207_000011_node_installs::UP),
-  (m20261208_000012_desktop_machines::NAME, m20261208_000012_desktop_machines::UP),
-  (m20261208_000013_room_leaves::NAME, m20261208_000013_room_leaves::UP),
-  (m20261208_000014_no_move_administrator::NAME, m20261208_000014_no_move_administrator::UP),
-  (m20261208_000015_user_pictures::NAME, m20261208_000015_user_pictures::UP),
-  (m20261209_000016_lent_pictures::NAME, m20261209_000016_lent_pictures::UP),
-  (m20261211_000017_designed_relations::NAME, m20261211_000017_designed_relations::UP),
-  (m20261212_000018_node_install_label::NAME, m20261212_000018_node_install_label::UP),
-  (m20261212_000019_own_photo_hidden::NAME, m20261212_000019_own_photo_hidden::UP),
-  (m20261218_000020_own_photo_shown::NAME, m20261218_000020_own_photo_shown::UP),
-  (m20261222_000021_profile_message::NAME, m20261222_000021_profile_message::UP),
-  (m20261223_000022_attach::NAME, m20261223_000022_attach::UP),
-  (m20261223_000023_room_thinking_hidden::NAME, m20261223_000023_room_thinking_hidden::UP),
-  (m20261224_000024_designed_requests::NAME, m20261224_000024_designed_requests::UP),
+/// A migration after the baseline: the name a record holds it by and its two ways as SQL.
+#[derive(Clone, Copy)]
+pub struct Step {
+  pub name: &'static str,
+  pub up: &'static str,
+  down: &'static str,
+}
+
+impl MigrationName for Step {
+  fn name(&self) -> &str {
+    self.name
+  }
+}
+
+#[async_trait::async_trait]
+impl MigrationTrait for Step {
+  async fn up(&self, manager: &SchemaManager) -> Result<(), DbErr> {
+    manager.get_connection().execute_unprepared(self.up).await?;
+
+    Ok(())
+  }
+
+  async fn down(&self, manager: &SchemaManager) -> Result<(), DbErr> {
+    manager.get_connection().execute_unprepared(self.down).await?;
+
+    Ok(())
+  }
+}
+
+macro_rules! step {
+  ($name:literal, $sql:literal) => {
+    Step {
+      name: $name,
+      up: include_str!(concat!($sql, ".sql")),
+      down: include_str!(concat!($sql, ".down.sql")),
+    }
+  };
+}
+
+/// The migrations after the baseline, in the order they run.
+pub const LATER: [Step; 21] = [
+  step!("m20261201_000004_user_nodes_many", "user_nodes_many"),
+  step!("m20261201_000005_user_nodes_co_owned", "user_nodes_co_owned"),
+  step!("m20261201_000006_item_talk", "item_talk"),
+  step!("m20261204_000007_unit_pictures", "unit_pictures"),
+  step!("m20261205_000008_node_services", "node_services"),
+  step!("m20261205_000009_unit_tree_edits", "unit_tree_edits"),
+  step!("m20261207_000010_user_nodes_binding", "user_nodes_binding"),
+  step!("m20261207_000011_node_installs", "node_installs"),
+  step!("m20261208_000012_desktop_machines", "desktop_machines"),
+  step!("m20261208_000013_room_leaves", "room_leaves"),
+  step!("m20261208_000014_no_move_administrator", "no_move_administrator"),
+  step!("m20261208_000015_user_pictures", "user_pictures"),
+  step!("m20261209_000016_lent_pictures", "lent_pictures"),
+  step!("m20261211_000017_designed_relations", "designed_relations"),
+  step!("m20261212_000018_node_install_label", "node_install_label"),
+  step!("m20261212_000019_own_photo_hidden", "own_photo_hidden"),
+  step!("m20261218_000020_own_photo_shown", "own_photo_shown"),
+  step!("m20261222_000021_profile_message", "profile_message"),
+  step!("m20261223_000022_attach", "attach"),
+  step!("m20261223_000023_room_thinking_hidden", "room_thinking_hidden"),
+  step!("m20261224_000024_designed_requests", "designed_requests"),
 ];
 
 /// What the baseline no longer makes, taken from an install that still holds it.
@@ -111,30 +129,9 @@ pub struct Migrator;
 #[async_trait::async_trait]
 impl MigratorTrait for Migrator {
   fn migrations() -> Vec<Box<dyn MigrationTrait>> {
-    vec![
-      Box::new(m20261201_000001_baseline::Migration),
-      Box::new(m20261201_000004_user_nodes_many::Migration),
-      Box::new(m20261201_000005_user_nodes_co_owned::Migration),
-      Box::new(m20261201_000006_item_talk::Migration),
-      Box::new(m20261204_000007_unit_pictures::Migration),
-      Box::new(m20261205_000008_node_services::Migration),
-      Box::new(m20261205_000009_unit_tree_edits::Migration),
-      Box::new(m20261207_000010_user_nodes_binding::Migration),
-      Box::new(m20261207_000011_node_installs::Migration),
-      Box::new(m20261208_000012_desktop_machines::Migration),
-      Box::new(m20261208_000013_room_leaves::Migration),
-      Box::new(m20261208_000014_no_move_administrator::Migration),
-      Box::new(m20261208_000015_user_pictures::Migration),
-      Box::new(m20261209_000016_lent_pictures::Migration),
-      Box::new(m20261211_000017_designed_relations::Migration),
-      Box::new(m20261212_000018_node_install_label::Migration),
-      Box::new(m20261212_000019_own_photo_hidden::Migration),
-      Box::new(m20261218_000020_own_photo_shown::Migration),
-      Box::new(m20261222_000021_profile_message::Migration),
-      Box::new(m20261223_000022_attach::Migration),
-      Box::new(m20261223_000023_room_thinking_hidden::Migration),
-      Box::new(m20261224_000024_designed_requests::Migration),
-    ]
+    std::iter::once(Box::new(m20261201_000001_baseline::Migration) as Box<dyn MigrationTrait>)
+      .chain(LATER.map(|step| Box::new(step) as Box<dyn MigrationTrait>))
+      .collect()
   }
 }
 
@@ -194,7 +191,7 @@ async fn adopt(db: &DatabaseConnection) -> Result<(), DbErr> {
     .map(|row| row.try_get::<String>("", "version"))
     .collect::<Result<Vec<_>, _>>()?;
 
-  let later = |version: &str| LATER.iter().any(|(name, _)| *name == version);
+  let later = |version: &str| LATER.iter().any(|step| step.name == version);
   let folded = held.iter().any(|version| version == BASELINE)
     && held.iter().any(|version| FOLDED.contains(&version.as_str()))
     && held

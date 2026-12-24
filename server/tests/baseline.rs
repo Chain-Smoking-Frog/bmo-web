@@ -7,7 +7,7 @@ use std::sync::Arc;
 
 use crate::support::{Blank, Rooms, names, ready};
 
-use bmo_web_server::migration::{BASELINE, BEFORE, FOLDED, LATER, MIGRATIONS_TABLE, Migrator, up};
+use bmo_web_server::migration::{BASELINE, BEFORE, FOLDED, LATER, MIGRATIONS_TABLE, Migrator, Step, up};
 use bmo_web_server::routes::stand;
 use sea_orm::{ConnectionTrait, DatabaseConnection, DbBackend, Statement};
 use sea_orm_migration::MigratorTrait;
@@ -62,7 +62,7 @@ async fn laid(db: &DatabaseConnection) {
 // The baseline and every migration after it laid by hand, as a blank database migrated stands.
 async fn laid_whole(db: &DatabaseConnection) {
   laid(db).await;
-  for (_, way_up) in LATER {
+  for Step { up: way_up, .. } in LATER {
     db.execute_unprepared(way_up).await.unwrap();
   }
 }
@@ -70,7 +70,7 @@ async fn laid_whole(db: &DatabaseConnection) {
 // What a migrated database's record names: the baseline and every migration after it.
 fn whole_record() -> Vec<String> {
   std::iter::once(BASELINE)
-    .chain(LATER.iter().map(|(name, _)| *name))
+    .chain(LATER.iter().map(|step| step.name))
     .map(str::to_owned)
     .collect()
 }
@@ -306,7 +306,7 @@ async fn naming_the_co_owned_mark_keeps_every_machine_and_makes_each_binding_its
   // Every migration before the co-owned mark runs first, so the rows stand as the one before it left them.
   let before = LATER
     .iter()
-    .position(|(name, _)| *name == bmo_web_server::migration::m20261201_000005_user_nodes_co_owned::NAME)
+    .position(|step| step.name == "m20261201_000005_user_nodes_co_owned")
     .unwrap();
   Migrator::up(&blank.db, Some(before as u32)).await.unwrap();
   blank
@@ -340,7 +340,7 @@ async fn keeping_the_binding_alone_moves_every_row_into_the_kept_rows_and_back_o
   // Every migration before the binding alone runs first, so the rows stand as the one before it left them.
   let before = LATER
     .iter()
-    .position(|(name, _)| *name == bmo_web_server::migration::m20261207_000010_user_nodes_binding::NAME)
+    .position(|step| step.name == "m20261207_000010_user_nodes_binding")
     .unwrap();
   Migrator::up(&blank.db, Some(before as u32)).await.unwrap();
   blank
@@ -430,10 +430,7 @@ async fn a_company_s_kept_picture_moves_to_the_lent_pictures_and_its_chain_kind_
   let blank = Blank::new().await;
 
   installed_with(&blank, &[BASELINE]).await;
-  let before = LATER
-    .iter()
-    .position(|(name, _)| *name == bmo_web_server::migration::m20261209_000016_lent_pictures::NAME)
-    .unwrap();
+  let before = LATER.iter().position(|step| step.name == "m20261209_000016_lent_pictures").unwrap();
   Migrator::up(&blank.db, Some(before as u32)).await.unwrap();
   blank
     .db
