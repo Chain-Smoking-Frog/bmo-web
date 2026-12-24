@@ -1283,7 +1283,7 @@ for it, and no file or table of that unit is read meanwhile.
 ## Screens of units not yet split
 
 A unit that answers no console manifest has no screen in the console: no navigation entry, no route and no page.
-No file of a unit's screen is carried here. `docs/inventory.md` lists every file of the old screens.
+No file of a unit's screen is carried here.
 
 - **What the document viewer shows of the gate unit's seek gate** stands without it and makes no call: the question
   box answers from the documents' own text. The translator is reached at `GATE_ADDRESS` (「Calls the console

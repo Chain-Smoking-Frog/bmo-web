@@ -40,7 +40,6 @@ the testbed's Korean sweep holds every file to; no code file of this repository 
 | `docs/documents-viewer.md` | The document viewer: its roots, names and versions, path boundaries, fragments, the contents, and asking about a passage |
 | `docs/skeleton-loading.md` | How the console keeps the place of content it is still fetching |
 | `docs/checks.md` | How the suite runs the tests, the browser tests among them; the checks that span the repository: what its packages and code may depend on, no Korean in code or tests, its layout, the personal-data patterns no tracked file may match, and the names no tracked file may hold |
-| `docs/inventory.md` | Every member of the single repository this one was separated from: where it stands here, the task that carried it, and the unit that owns the ones that did not come |
 
 ## Version
 
