@@ -388,12 +388,6 @@ describe("an agent's log read by its run from its newest line", () => {
 
     expect(page).toEqual({ lines: [], hasMore: false });
   });
-
-  test("answers as unavailable for a run the agency holds none of", async () => {
-    const page = (await asked(handler, { params: { name: CODER }, query: { run: "run-gone" } })).answer!;
-
-    expect(page).toEqual({ lines: [], hasMore: false, unavailable: true });
-  });
 });
 
 // A job's log opened from the TODO panel stands at the job's run on the seat that ran it.

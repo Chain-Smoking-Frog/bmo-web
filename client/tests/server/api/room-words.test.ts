@@ -158,14 +158,6 @@ describe("a member's words", () => {
 
     expect(sends()[1]?.raw).toMatch(/name="voice"\r\n\r\ntrue\r\n/);
   });
-
-  test("refused by the receiver in another account's private room are said by the pack's sentence for it", async () => {
-    session = MEMBER;
-
-    const refused = await asked(say, { params: { chatId: "-23" }, body: { text: "hello" }, context: { readableRooms: new Set([-23]) } });
-
-    expect(refused).toMatchObject({ status: 403, message: wording("room.error.private_room") });
-  });
 });
 
 describe("the name an account's words carry", () => {

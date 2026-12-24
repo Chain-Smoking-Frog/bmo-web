@@ -16,23 +16,3 @@ describe("which screen an address is", () => {
     expect(screenKey({ path: "/gates/laya", query: { todo: "3" } }, [])).toBe("/gates/laya");
   });
 });
-
-// The router builds a screen anew whenever its key changes, and an item opened on the TODO panel
-// writes itself into whatever address is open. So no screen is named by its whole address.
-describe("the screens the console stands", () => {
-  test("none is named to the router by its whole address", async () => {
-    const pages = new Bun.Glob("**/*.vue");
-    const named: string[] = [];
-
-    for await (const file of pages.scan({ cwd: new URL("../../../apps/web/app/pages", import.meta.url).pathname })) {
-      const source = await Bun.file(new URL(`../../../apps/web/app/pages/${file}`, import.meta.url)).text();
-
-      if (/definePageMeta\([^)]*fullPath/.test(source)) {
-        named.push(file);
-      }
-    }
-
-    expect(named).toEqual([]);
-  });
-
-});

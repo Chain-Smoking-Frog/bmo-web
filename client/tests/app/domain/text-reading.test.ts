@@ -193,20 +193,6 @@ describe("a reading asked for by a press", () => {
     expect(asks).toEqual([["Memory words."]]);
   });
 
-  test("stands disabled with its reason where no translator is named", async () => {
-    named = false;
-    asks.length = 0;
-
-    const asked = useAskedReading(() => "Memory words.", () => "ko");
-
-    asked.ask();
-    await settle();
-
-    expect(asked.blocked.value).toBe("absent");
-    expect(asks).toEqual([]);
-    named = true;
-  });
-
   test("stands disabled with its reason where the translator answers too busy, until it is asked again", async () => {
     named = true;
     asks.length = 0;

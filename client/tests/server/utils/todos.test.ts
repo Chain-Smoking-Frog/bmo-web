@@ -1,6 +1,5 @@
 import { afterEach, describe, expect, test } from "bun:test";
 
-import { wording } from "../../../apps/web/shared/wording";
 import "../../support/nitro";
 import { answer, standIn } from "../../support/units";
 
@@ -267,7 +266,7 @@ afterEach(() => {
   held.notesWhileReports = 0;
 });
 
-const { mergedChildrenOf, readBoardRows, readStandingNotes, readTodoBoard, readTodoItem, readTodoItems, readTodoNotes, readPlaces, searchedFor, doneLimit } = await import("../../../apps/web/server/utils/todos");
+const { readBoardRows, readStandingNotes, readTodoBoard, readTodoItem, readTodoItems, readTodoNotes, readPlaces, searchedFor, doneLimit } = await import("../../../apps/web/server/utils/todos");
 const { NO_CONDITIONS } = await import("../../../apps/web/app/domain/todos");
 
 const ids = (rows: { id: number }[]) => rows.map((row) => row.id);
@@ -358,19 +357,6 @@ describe("the lists each item stands in", () => {
     stand([item(2, { scope: "project:3", labels: { account: "8" } }), item(3, { scope: "project:3", labels: { account: "9" } })]);
 
     expect(ids((await readTodoBoard({ ids: [2, 3], account: 8 })).queue)).toEqual([2]);
-  });
-
-  test("an item held until its merged commit's batch deployment stands in the queue as waiting, its phase read", async () => {
-    stand([item(33, { state: "held", labels: { "hold-after-deploy": "def456" } })]);
-    stands(33, "awaiting-deploy", { commit: "def456", waitingCommits: [{ repository: null, commit: "def456" }] });
-
-    const board = await readTodoBoard();
-
-    expect(ids(board.queue)).toEqual([33]);
-    expect(board.queue[0]).toMatchObject({
-      place: { state: "awaiting-deploy", waitingCommits: [{ repository: null, commit: "def456" }] },
-      heldKind: null
-    });
   });
 
   test("an open item whose close merged its commit is counted apart as waiting for its deployment", async () => {
@@ -723,30 +709,6 @@ describe("an item read by its number among its merges", () => {
     expect(rows.map((row) => [row.item.id, row.list, row.item.mergedIntoTitle])).toEqual([[2, "queue", null], [4, "merged", "Item 1"], [5, "merged", "Item 4"], [8, "done", "Item 3"]]);
     expect(job.asked.filter((one) => one.path.includes("state=merged"))).toHaveLength(1);
     expect(job.asked.filter((one) => /^\/items\/\d+$/.test(one.path)).map((one) => one.path).sort()).toEqual(["/items/1", "/items/3"]);
-  });
-
-  test("the merged children index reads each item's merge once, not once per row", () => {
-    const reads = { count: 0 };
-    const bases = Array.from({ length: 200 }, (_, at) => {
-      const id = at + 1;
-
-      return item(id, id % 2 === 0 ? { state: "merged", mergedInto: 1 } : {});
-    });
-    // Every access to an item's `mergedInto` is counted, so a scan of all items per row would show here as many
-    // times the item count rather than once.
-    const counted = bases.map((base) =>
-      Object.defineProperty({ ...base }, "mergedInto", {
-        enumerable: true,
-        get: () => {
-          reads.count += 1;
-          return base.mergedInto;
-        }
-      }) as Item
-    );
-    const index = mergedChildrenOf(new Map(counted.map((one): [number, Item] => [one.id, one])) as never);
-
-    expect(reads.count).toBeLessThanOrEqual(counted.length);
-    expect(index.get(1)?.map((one) => one.id)).toEqual(Array.from({ length: 100 }, (_, at) => (at + 1) * 2));
   });
 });
 

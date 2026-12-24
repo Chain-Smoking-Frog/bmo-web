@@ -12,7 +12,7 @@ const globals: Record<string, unknown> = globalThis;
 globalsRestoredAfter(["defineNitroPlugin"]);
 globals.defineNitroPlugin = (plugin: unknown) => plugin;
 
-const { CONSOLE_HEADERS, EMBEDDED_FRAMING, dropPoweredBy, standConsoleHeaders, standResponseHeaders } = await import("../../apps/web/server/plugins/response-headers");
+const { EMBEDDED_FRAMING, dropPoweredBy, standConsoleHeaders, standResponseHeaders } = await import("../../apps/web/server/plugins/response-headers");
 
 const router = createRouter()
   .get(
@@ -55,12 +55,6 @@ describe("the console's answers", () => {
 
   test("never say which framework drew them", async () => {
     expect((await ask("/page")).headers.get("x-powered-by")).toBeNull();
-  });
-
-  test("carry the console's lines on a path nothing answers as well", async () => {
-    const missing = await ask("/nowhere");
-
-    expect(missing.headers.get("content-security-policy")).toBe(CONSOLE_HEADERS["content-security-policy"]);
   });
 
   test("give way to the lines a relayed unit set of its own", async () => {

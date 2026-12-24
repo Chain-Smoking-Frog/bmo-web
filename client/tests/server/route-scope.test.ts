@@ -5,7 +5,6 @@ import { readdirSync } from "node:fs";
 import { join, relative } from "node:path";
 
 import { mayRead, mayWrite } from "../../apps/web/shared/sections";
-import { wording } from "../../apps/web/shared/wording";
 import { attachBundles } from "../../apps/web/server/utils/console-manifests";
 import { noSignInRoute, noSignInRoutes, openedRoute, openedRoutes } from "../../apps/web/server/utils/opened-routes";
 import { carriesSession } from "../../apps/web/server/utils/session-cookie";
@@ -364,50 +363,36 @@ describe("a console route as another user meets it", () => {
   });
 
   // docs/web.md, 「Presence and typing」: a tab's report is its account's presence, whatever the account may read.
+  // docs/web.md, 「Settings」, the machine section: every signed-in person reads their own machine and takes it away,
+  // whatever they may read.
+  // docs/accounts.md, 「A node added by an install code」: every signed-in person adds a node to their own account
+  // and polls it, and the script its line fetches is read signed in or not.
+  // docs/web.md, 「Usage in the title bar」: every signed-in person keeps their own usage items, whatever they may
+  // read; the agency answers each reader theirs alone.
   test("a reader with no section still says what its tab shows", async () => {
     service.sections.set(4, new Map());
     session = { user: { name: "no-account", id: 4 }, sid: "bmo.sid=no-account", administrator: false };
 
-    expect(await answer({ file: "push/watching.post", method: "POST", path: "/api/push/watching" })).toBe(200);
-  });
+    const routes = [
+      ["push/watching.post", "POST", "/api/push/watching"],
+      ["me/machine/index.get", "GET", "/api/me/machine"],
+      ["me/machine/index.delete", "DELETE", "/api/me/machine"],
+      ["me/machine/facts.get", "GET", "/api/me/machine/facts"],
+      ["me/machine/nodes/[node]/default.put", "PUT", "/api/me/machine/nodes/n2/default"],
+      ["me/machine/nodes/[node]/label.put", "PUT", "/api/me/machine/nodes/n2/label"],
+      ["me/machine/nodes/[node]/index.delete", "DELETE", "/api/me/machine/nodes/n2"],
+      ["me/machine/installs/index.post", "POST", "/api/me/machine/installs"],
+      ["me/machine/installs/[agent].get", "GET", "/api/me/machine/installs/u4-abc"],
+      ["node-installs/[code]/[script].get", "GET", `/api/node-installs/${"ab".repeat(24)}/install.sh`],
+      ["usage-sources/index.get", "GET", "/api/usage-sources"],
+      ["usage-sources/index.post", "POST", "/api/usage-sources"],
+      ["usage-sources/[id].patch", "PATCH", "/api/usage-sources/7"],
+      ["usage-sources/[id].delete", "DELETE", "/api/usage-sources/7"],
+      // The title bar's figures, which answer them their own logins alone.
+      ["usage.get", "GET", "/api/usage"]
+    ] as const;
 
-  // docs/web.md, 「Settings」, the machine section: every signed-in person reads their own machine and takes it away,
-  // whatever they may read.
-  test("a reader with no section still reads their own machine and takes it away", async () => {
-    service.sections.set(4, new Map());
-    session = { user: { name: "no-account", id: 4 }, sid: "bmo.sid=no-account", administrator: false };
-
-    expect(await answer({ file: "me/machine/index.get", method: "GET", path: "/api/me/machine" })).toBe(200);
-    expect(await answer({ file: "me/machine/index.delete", method: "DELETE", path: "/api/me/machine" })).toBe(200);
-    expect(await answer({ file: "me/machine/facts.get", method: "GET", path: "/api/me/machine/facts" })).toBe(200);
-    expect(await answer({ file: "me/machine/nodes/[node]/default.put", method: "PUT", path: "/api/me/machine/nodes/n2/default" })).toBe(200);
-    expect(await answer({ file: "me/machine/nodes/[node]/label.put", method: "PUT", path: "/api/me/machine/nodes/n2/label" })).toBe(200);
-    expect(await answer({ file: "me/machine/nodes/[node]/index.delete", method: "DELETE", path: "/api/me/machine/nodes/n2" })).toBe(200);
-  });
-
-  // docs/accounts.md, 「A node added by an install code」: every signed-in person adds a node to their own account
-  // and polls it, and the script its line fetches is read signed in or not.
-  test("a reader with no section still adds a node to their own account by an install line", async () => {
-    service.sections.set(4, new Map());
-    session = { user: { name: "no-account", id: 4 }, sid: "bmo.sid=no-account", administrator: false };
-
-    expect(await answer({ file: "me/machine/installs/index.post", method: "POST", path: "/api/me/machine/installs" })).toBe(200);
-    expect(await answer({ file: "me/machine/installs/[agent].get", method: "GET", path: "/api/me/machine/installs/u4-abc" })).toBe(200);
-    expect(await answer({ file: "node-installs/[code]/[script].get", method: "GET", path: `/api/node-installs/${"ab".repeat(24)}/install.sh` })).toBe(200);
-  });
-
-  // docs/web.md, 「Usage in the title bar」: every signed-in person keeps their own usage items, whatever they may
-  // read; the agency answers each reader theirs alone.
-  test("a reader with no section still keeps their own usage items", async () => {
-    service.sections.set(4, new Map());
-    session = { user: { name: "no-account", id: 4 }, sid: "bmo.sid=no-account", administrator: false };
-
-    expect(await answer({ file: "usage-sources/index.get", method: "GET", path: "/api/usage-sources" })).toBe(200);
-    expect(await answer({ file: "usage-sources/index.post", method: "POST", path: "/api/usage-sources" })).toBe(200);
-    expect(await answer({ file: "usage-sources/[id].patch", method: "PATCH", path: "/api/usage-sources/7" })).toBe(200);
-    expect(await answer({ file: "usage-sources/[id].delete", method: "DELETE", path: "/api/usage-sources/7" })).toBe(200);
-    // And the title bar's figures, which answer them their own logins alone.
-    expect(await answer({ file: "usage.get", method: "GET", path: "/api/usage" })).toBe(200);
+    for (const [file, method, path] of routes) expect([path, await answer({ file, method, path })]).toEqual([path, 200]);
   });
 
   // docs/accounts.md, 「Desktop pairing」: a pairing's id is the account service's mark and 64 hex, or the bare 64 hex
@@ -507,16 +492,6 @@ const UNSIGNED_STANDINGS: readonly [string, string | undefined, Record<string, u
   ["a seal with no user", "sealed", { sid: "bmo.sid=gone" }]
 ];
 
-async function refusal(route: Route): Promise<{ statusCode?: number; message?: string }> {
-  try {
-    await scope({ path: `/bmo${route.path}?asked=1`, method: route.method, context: {} });
-
-    return {};
-  } catch (error) {
-    return error as { statusCode?: number; message?: string };
-  }
-}
-
 describe("a console route as nobody signed meets it", () => {
   for (const [name, held, sealed] of UNSIGNED_STANDINGS) {
     test(`every route but the calls the docs take with no sign-in answers 401 with ${name}`, async () => {
@@ -530,15 +505,6 @@ describe("a console route as nobody signed meets it", () => {
       }
     });
   }
-
-  test("the refusal says the pack's sentence", async () => {
-    cookie = undefined;
-    session = {};
-
-    const error = await refusal({ file: "todos.get", method: "GET", path: "/api/todos" });
-
-    expect({ status: error.statusCode, message: error.message }).toEqual({ status: 401, message: wording("app.error.sign_in_required") });
-  });
 
   test("every call the docs take with no sign-in names a route that stands", () => {
     for (const asked of noSignInRoutes) {

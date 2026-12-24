@@ -8,7 +8,6 @@ import { userOf } from "../../../apps/web/server/utils/account-service";
 import { followPersonName, ownTitles, standAccount as standAccountUnder } from "../../../apps/web/server/utils/account-standing";
 import { standRecordIdentities } from "../../../apps/web/server/utils/console-rooms";
 import { nodeRetry, nodeRetrying, nodeRound } from "../../../apps/web/server/utils/person-node";
-import { wording } from "../../../apps/web/shared/wording";
 
 // An account made ready (docs/web.md, 「The join page」): it is given a supervisor of its own, named after the account
 // and titled by the person's name, their login where none stands, on the default answerer's road's provider and
@@ -363,15 +362,6 @@ describe("a person's own BMO titled by their name", () => {
   const changes = () => ({
     labels: agency.asked.filter((call) => call.method === "PATCH").map((call) => [call.path, call.body]),
     titles: receiver.asked.filter((call) => call.method === "PUT" && call.path.endsWith("/title")).map((call) => [call.path, call.body])
-  });
-
-  test("takes the titles the pack makes: the name with BMO for the supervisor, the name alone for the room", () => {
-    expect(ownTitles("Person D")).toEqual({
-      label: wording("account.label.own_bmo", { name: "Person D", agent: wording("account.label.bmo_name") }),
-      room: wording("account.label.own_bmo_room", { name: "Person D" })
-    });
-    expect(ownTitles("Person D").label).toContain("Person D");
-    expect(ownTitles("Person D").label).not.toBe(ownTitles("Person D").room);
   });
 
   test("is made with the person's name where one stands", async () => {

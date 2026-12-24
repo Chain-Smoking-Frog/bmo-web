@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 
-import { bandPath, chartExtent, chartPlace, chartRuns, chartTop, chartY, linePath, livePoints, nearestPoint, pointerInstant, rangePoints } from "../../../apps/web/app/domain/hardware-chart";
+import { chartExtent, chartPlace, chartRuns, chartTop, chartY, livePoints, nearestPoint, pointerInstant, rangePoints } from "../../../apps/web/app/domain/hardware-chart";
 
 import type { ChartFrame, ChartPoint } from "../../../apps/web/app/domain/hardware-chart";
 
@@ -66,16 +66,5 @@ describe("axis", () => {
   test("the nearest point to an instant answers a hover", () => {
     expect(nearestPoint([at(0, 1), null, at(10, 2)], 6)).toEqual(at(10, 2));
     expect(nearestPoint([null], 6)).toBeNull();
-  });
-});
-
-describe("paths", () => {
-  test("a line runs through the values and a band out along the highest and back along the lowest", () => {
-    expect(linePath(FRAME, [at(0, 25), at(100, 50)])).toBe("M0.0,50.0 L1000.0,0.0");
-    expect(bandPath(FRAME, [at(0, 25, 0, 50), at(100, 25, 10, 40)])).toBe("M0.0,0.0 L1000.0,20.0 L1000.0,80.0 L0.0,100.0 Z");
-  });
-
-  test("a lone point is drawn a few units wide", () => {
-    expect(linePath(FRAME, [at(50, 25)])).toBe("M498.0,50.0 L502.0,50.0");
   });
 });

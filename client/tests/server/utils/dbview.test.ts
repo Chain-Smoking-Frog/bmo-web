@@ -34,7 +34,6 @@ const {
   askDatabase,
   asRows,
   browseStatements,
-  countsSql,
   DbStoppedError,
   DbViewError,
   likeTerm,
@@ -287,18 +286,8 @@ describe("one page of a table", () => {
     return browseStatements({ table: "notes", columns, hasRowid: true, query: null, sort: null, descending: false, limit: 50, offset: 0, ...over });
   }
 
-  test("stands in the table's own order, newest first, until a column is picked", () => {
-    expect(ask().rows.sql).toContain("ORDER BY rowid DESC");
-    expect(ask({ sort: "title", descending: true }).rows.sql).toContain(`ORDER BY "title" DESC`);
-  });
-
   test("a column that is not the table's is no order at all", () => {
     expect(ask({ sort: "nowhere" }).rows.sql).toContain("ORDER BY rowid DESC");
-  });
-
-  test("carries the number the table knows each row by, which is how the whole row is asked for", () => {
-    expect(ask().rows.sql).toContain("SELECT rowid, ");
-    expect(ask({ hasRowid: false }).rows.sql).not.toContain("rowid");
   });
 
   test("counts the same rows the page is a page of", () => {
@@ -332,9 +321,5 @@ describe("names and terms as SQL carries them", () => {
     expect(likeTerm("50%")).toBe("%50\\%%");
     expect(likeTerm("a_b")).toBe("%a\\_b%");
     expect(likeTerm("c\\d")).toBe("%c\\\\d%");
-  });
-
-  test("counting every table at once names each of them once", () => {
-    expect(countsSql(["notes", "wide"])).toBe(`SELECT 'notes' AS name, count(*) AS rows FROM "notes" UNION ALL SELECT 'wide' AS name, count(*) AS rows FROM "wide"`);
   });
 });

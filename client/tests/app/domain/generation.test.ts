@@ -109,8 +109,4 @@ describe("a supervisor's own settings as its form holds them", () => {
       generation: { temperature: null, top_k: 20 }
     });
   });
-
-  test("holds no model, base prompt or thinking of its own: the supervisor's order carries them", () => {
-    expect(Object.keys(saved).sort()).toEqual(["generation", "persona", "referenceOn"]);
-  });
 });

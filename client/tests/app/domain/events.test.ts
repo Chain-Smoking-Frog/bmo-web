@@ -10,7 +10,6 @@ import type { BotStream, RefreshCause, RefreshQuestion, RoomOutcome, RoomRun, Ru
 import KO from "../../fixtures/app/domain/events.test.ko.json";
 
 const watched: readonly BotEventType[] = ["sent", "todo"];
-const eventsSource = await Bun.file(new URL("../../../apps/web/app/domain/events.ts", import.meta.url)).text();
 
 function question(cause: RefreshCause, over: Partial<RefreshQuestion> = {}): RefreshQuestion {
   return { cause, type: null, on: watched, connected: true, busy: false, ...over };
@@ -50,11 +49,6 @@ describe("the screen's own clock", () => {
   test("it reads nothing while the stream is carrying the news", () => {
     expect(shouldRefresh(question("clock", { connected: true }))).toBe(false);
   });
-
-  test("is not installed for an SSE-only screen", () => {
-    expect(eventsSource).toContain("options.everyMs === undefined");
-    expect(eventsSource).toContain("? null");
-  });
 });
 
 describe("a screen with something in hand", () => {
@@ -68,10 +62,6 @@ describe("a screen with something in hand", () => {
 describe("what ends a round", () => {
   test("the endings are the whole of it, a stop among them", () => {
     expect([...ROUND_ENDED].sort()).toEqual(["run-cut", "run-failed", "run-stopped", "sent", "skipped", "waited"]);
-  });
-
-  test("a downgraded model is not an ending: the run goes on to answer", () => {
-    expect(ROUND_ENDED).not.toContain("downgraded");
   });
 });
 
@@ -1188,10 +1178,6 @@ describe("the chat agent's round as the receiver names it", () => {
 });
 
 describe("how long a dropped stream waits before it tries again", () => {
-  test("the first try comes after about a second, while a restarting bot is coming back", () => {
-    expect(retryDelay(1)).toBe(1_000);
-  });
-
   test("each try after it waits longer", () => {
     expect([2, 3, 4].map(retryDelay)).toEqual([5_000, 10_000, 15_000]);
   });

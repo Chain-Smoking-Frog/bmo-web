@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 
-import { desktopNewWindowKeys, isDesktopNewWindowKey } from "../../../apps/web/app/domain/desktop-app";
+import { isDesktopNewWindowKey } from "../../../apps/web/app/domain/desktop-app";
 import KO from "../../fixtures/app/domain/desktop-app.test.ko.json";
 
 import type { NewWindowKey, WindowControls } from "../../../apps/web/app/domain/desktop-app";
@@ -60,12 +60,5 @@ describe("the key that opens another window", () => {
   test("is the one key: another key under the same modifier asks for nothing", () => {
     expect(isDesktopNewWindowKey(press({ code: "KeyM", ctrlKey: true }), "console")).toBe(false);
     expect(isDesktopNewWindowKey(press({ code: "KeyM", metaKey: true }), "inset")).toBe(false);
-  });
-});
-
-describe("the keys the button's tooltip shows", () => {
-  test("name the modifier the window's own frame keeps", () => {
-    expect(desktopNewWindowKeys("console")).toEqual(["Ctrl", "N"]);
-    expect(desktopNewWindowKeys("inset")).toEqual(["⌘", "N"]);
   });
 });

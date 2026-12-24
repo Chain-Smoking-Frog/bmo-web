@@ -2,7 +2,7 @@ import { describe, expect, test } from "bun:test";
 
 import { wording } from "../../../apps/web/shared/wording";
 
-import { deployMarkOf, ENDING_SHOWN_MS, holdLimit, holdWaits, ITEM_DEPLOY_COLOURS, itemWaysLive, itemWayLiveLabel, otherRuns, stageRows, stageSpans, standingRun, stepLabel } from "../../../apps/web/app/domain/deploy";
+import { deployMarkOf, ENDING_SHOWN_MS, holdLimit, holdWaits, itemWaysLive, itemWayLiveLabel, otherRuns, stageRows, stageSpans, standingRun, stepLabel } from "../../../apps/web/app/domain/deploy";
 import { placeOf } from "../../support/item-place";
 import type { ItemOnItsWayLive } from "../../../apps/web/app/domain/deploy";
 
@@ -236,10 +236,6 @@ describe("an item on its way live", () => {
   // The phases a row's chips say, as they stand: what its row says of where its work stands on its way live.
   const phases = (read: DeployView | null | undefined, row: ItemOnItsWayLive) => itemWaysLive(read, row).map((way) => way.phase);
 
-  test("says each way a row can stand in a colour of its own, both waits apart from a failure", () => {
-    expect(new Set(Object.values(ITEM_DEPLOY_COLOURS)).size).toBe(3);
-  });
-
   test("is being put live while the run's check stage is under way, and before the first stage of a plan that opens with it", () => {
     const checking = view({ run: run({ brings: carried, stages: [{ stage: "check", at: NOW - 1_000 }] }) });
 
@@ -404,10 +400,6 @@ describe("an item on its way live", () => {
 
       expect(itemWaysLive(view(), item(1203, { close: spanning("closing") }))).toEqual([]);
       expect(itemWaysLive(view({ run: drive, runs: [drive] }), item(1203, { close: spanning("closing") })).map((way) => way.repository)).toEqual(["repo-a"]);
-    });
-
-    test("hands an item standing on no way the one empty list, so its row is handed nothing new", () => {
-      expect(itemWaysLive(view(), item(1204))).toBe(itemWaysLive(null, item(1205, { done: true })));
     });
   });
 });

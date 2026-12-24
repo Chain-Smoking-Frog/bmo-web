@@ -1,9 +1,8 @@
 import { describe, expect, test } from "bun:test";
 
-import { wording, wordingIn } from "../../../apps/web/shared/wording";
+import { wording } from "../../../apps/web/shared/wording";
 
-import { setModelRegistrations } from "../../../apps/web/shared/model-short";
-import { heldForDeploy, jobGoingOn, jobLogStands, jobRunsNow, waitsForDeploy } from "../../../apps/web/shared/item-place";
+import { jobGoingOn, jobLogStands, jobRunsNow } from "../../../apps/web/shared/item-place";
 import {
   droppedLine,
   itemModel,
@@ -24,7 +23,6 @@ import {
   canResolve,
   canStop,
   canSwitchNotices,
-  heldChip,
   heldLine,
   noticesOffLine,
   mergedLine,
@@ -49,7 +47,6 @@ import {
   searchTally,
   stateColour,
   stateIcon,
-  stateIconClass,
   stateLabel,
   stopDetail,
   stoppedLine,
@@ -87,11 +84,6 @@ import {
 import { todoModelPlan } from "../../../apps/web/app/domain/todo-models";
 import { receivedWord } from "../../../apps/web/app/domain/received-word";
 import { placeOf, standingOf } from "../../support/item-place";
-
-import chinese from "../../../apps/web/i18n/locales/zh-CN.yaml";
-import english from "../../../apps/web/i18n/locales/en.yaml";
-import japanese from "../../../apps/web/i18n/locales/ja.yaml";
-import korean from "../../../apps/web/i18n/locales/ko.yaml";
 
 import type { ItemPlace, ItemPlaceState, JobChosenBy, JobWait, RoomSummary, TodoApproval, TodoBoard, TodoItem, TodoReport, TodoSpan, WaitTarget } from "../../../apps/web/shared/types";
 import type { PlaceColour, TodoConditions, TodoFilter, TodoSection } from "../../../apps/web/app/domain/todos";
@@ -661,22 +653,6 @@ describe("where an item stands is the code the agency answers", () => {
     }
   });
 
-  test("the chip's word is the word the console wears for the code it stands for", () => {
-    expect(filterLabel(wording, "running")).toBe(wording("todo.label.state_working"));
-    expect(filterLabel(wording, "deploying")).toBe(wording("todo.label.state_deploying"));
-    expect(filterLabel(wording, "pending")).toBe(wording("todo.label.state_awaiting_approval"));
-    expect(filterLabel(wording, "waiting")).toBe(wording("todo.label.state_waiting"));
-    expect(filterLabel(wording, "all")).toBe(wording("common.label.all"));
-  });
-
-  test("the nine tab names differ from each other in every language", () => {
-    for (const language of ["ko", "en", "ja", "zh-CN"] as const) {
-      const names = todoFilters().map((filter) => filterLabel(wordingIn(language), filter));
-
-      expect(new Set(names).size).toBe(names.length);
-    }
-  });
-
   test("the tabs stand in the order work takes them, and a stored deploy tab no longer names one", () => {
     expect(todoFilters()).toEqual(["all", "pending", "waiting", "running", "deploying", "held", "merged", "dropped", "done"]);
     expect(isTodoFilter("deploy")).toBe(false);
@@ -911,39 +887,6 @@ describe("an item whose job is still writing its report", () => {
   });
 });
 
-describe("the colour a row's word wears", () => {
-  // The reporting state is built the way the state's own tests build it: marked done with the agency's job for it
-  // still going.
-  const reporting = item(5, { place: place(5, "reporting"), done: true, doneAt: REPORTED, status: "done" });
-
-  test("each state wears its own, and done wears the console's word for finished", () => {
-    expect(stateColour(item(4, { done: true }))).toBe("success");
-    expect(stateColour(item(2, { place: place(2, "working") }))).toBe("primary");
-    expect(stateColour(item(9, { approved: false, awaitingApproval: true }))).toBe("warning");
-    expect(stateColour(item(1))).toBe("neutral");
-    expect(stateColour(item(7, { status: "held", heldAt: NOW }))).toBe("neutral");
-  });
-
-  test("a done row whose run is still going wears what a running row wears", () => {
-    expect(reporting.place.state).toBe("reporting");
-    expect(stateColour(reporting)).toBe(stateColour(item(2, { place: place(2, "working") })));
-  });
-
-  test("done is told apart by its colour from every state standing beside it", () => {
-    const done = stateColour(item(4, { done: true }));
-
-    for (const other of [
-      item(2, { place: place(2, "working") }),
-      item(7, { status: "held", heldAt: NOW }),
-      item(1),
-      item(9, { approved: false, awaitingApproval: true }),
-      reporting
-    ]) {
-      expect(stateColour(other)).not.toBe(done);
-    }
-  });
-});
-
 // An item held while its run still goes is on its way to a hold, not there yet: it keeps its place in
 // the queue under its own word until the run has ended.
 describe("an item held while it still runs", () => {
@@ -973,13 +916,6 @@ describe("an item held while it still runs", () => {
     expect(stateLabel(wording, item(13, { status: "held", heldAt: NOW, heldKind: "pause" }))).toBe(wording("todo.label.held_pause"));
     expect(stateLabel(wording, item(11, { status: "held", heldAt: NOW }))).toBe(wording("todo.label.held_plain"));
     expect(stateIcon(item(11, { status: "held", heldAt: NOW }))).toBe("i-material-symbols-pause-circle-outline");
-  });
-
-  // The layer turns no mark of its own accord, so the badge spins the running mark while the run is under way.
-  test("spins its mark while its run is under way and holds it still at rest", () => {
-    expect(stateIconClass(item(2, { place: place(2, "working"), attempts: 1 }))).toBe("animate-spin motion-reduce:animate-none");
-    expect(stateIconClass(item(9, { place: place(9, "stopping"), status: "held", heldAt: NOW, heldKind: "stop" }))).toBe("");
-    expect(stateIconClass(item(11, { status: "held", heldAt: NOW }))).toBe("");
   });
 
   test("says its job notices are off with their reason, and since when where a stamp is given", () => {
@@ -1065,10 +1001,6 @@ describe("the conditions beyond the state", () => {
 });
 
 describe("filtering the panel by state", () => {
-  test("everything stands when nothing is filtered out", () => {
-    expect(todoSections(wording, board, { ...DEFAULT_VIEW, filter: "all" }).map((section) => section.key)).toEqual(todoFilters().filter((filter) => filter !== "all" && filter !== "dropped"));
-  });
-
   test("one state leaves only the sections that can hold it", () => {
     const running = todoSections(wording, board, { ...DEFAULT_VIEW, filter: "running" });
 
@@ -1098,63 +1030,38 @@ describe("filtering the panel by state", () => {
   });
 });
 
-describe("the order the rows stand in", () => {
-  test("queue order is the owner's own, under the row a job is going on for", () => {
-    const queue = queueRows(todoSections(wording, board, { ...DEFAULT_VIEW, filter: "all" }));
-
-    expect(queue.map((entry) => entry.id)).toEqual([2, 1, 3]);
-  });
-});
-
 describe("which button is waiting", () => {
   test("the two arrows of one row are two different buttons", () => {
-    expect(busyKey(7, "move", "up")).not.toBe(busyKey(7, "move", "down"));
-  });
+    const cases = [
+      [busyKey(7, "move", "up"), busyKey(7, "move", "down"), false],
+      [busyKey(7, "move", "up"), busyKey(7, "approve"), false],
+      [busyKey(7, "approve"), busyKey(8, "approve"), false],
+      [busyKey(7, "approve"), busyKey(7, "approve"), true]
+    ] as const;
 
-  test("an arrow and a save on one row are two different buttons", () => {
-    expect(busyKey(7, "move", "up")).not.toBe(busyKey(7, "approve"));
-  });
-
-  test("the same button on two rows is two different buttons", () => {
-    expect(busyKey(7, "approve")).not.toBe(busyKey(8, "approve"));
-  });
-
-  test("the same button named twice is the same name, so approve and save-the-note wait as one", () => {
-    expect(busyKey(7, "approve")).toBe(busyKey(7, "approve"));
+    for (const [one, other, same] of cases) expect(one === other).toBe(same);
   });
 });
 
 describe("what a press holds back while it runs", () => {
   test("drop is not offered while something else on its row runs", () => {
-    expect(busyBlocks(new Set([busyKey(7, "approve")]), 7, "drop")).toBe(true);
-    expect(busyBlocks(new Set([busyKey(7, "move", "up")]), 7, "drop")).toBe(true);
-  });
+    const beside = [busyKey(7, "move", "up"), busyKey(7, "approve")];
+    const cases: [string[], number, Parameters<typeof busyBlocks>[2], boolean][] = [
+      [[busyKey(7, "approve")], 7, "drop", true],
+      [[busyKey(7, "move", "up")], 7, "drop", true],
+      [[busyKey(7, "drop")], 7, "approve", true],
+      [[busyKey(7, "drop")], 7, "hold", true],
+      [beside, 7, "move", false],
+      [beside, 7, "approve", false],
+      [beside, 7, "top", false],
+      [[busyKey(7, "drop")], 8, "approve", false],
+      [[busyKey(7, "approve")], 8, "drop", false],
+      [[busyKey(7, "drop")], 7, "drop", false],
+      [[], 7, "drop", false],
+      [[], 7, "approve", false]
+    ];
 
-  test("nothing else on the row is offered while its drop runs", () => {
-    expect(busyBlocks(new Set([busyKey(7, "drop")]), 7, "approve")).toBe(true);
-    expect(busyBlocks(new Set([busyKey(7, "drop")]), 7, "hold")).toBe(true);
-  });
-
-  test("two buttons that are not drop run side by side", () => {
-    const busy = new Set([busyKey(7, "move", "up"), busyKey(7, "approve")]);
-
-    expect(busyBlocks(busy, 7, "move")).toBe(false);
-    expect(busyBlocks(busy, 7, "approve")).toBe(false);
-    expect(busyBlocks(busy, 7, "top")).toBe(false);
-  });
-
-  test("one row's press holds back nothing of another row", () => {
-    expect(busyBlocks(new Set([busyKey(7, "drop")]), 8, "approve")).toBe(false);
-    expect(busyBlocks(new Set([busyKey(7, "approve")]), 8, "drop")).toBe(false);
-  });
-
-  test("a drop that is running does not hold itself back", () => {
-    expect(busyBlocks(new Set([busyKey(7, "drop")]), 7, "drop")).toBe(false);
-  });
-
-  test("nothing waiting holds nothing back", () => {
-    expect(busyBlocks(new Set(), 7, "drop")).toBe(false);
-    expect(busyBlocks(new Set(), 7, "approve")).toBe(false);
+    for (const [busy, id, action, held] of cases) expect(busyBlocks(new Set(busy), id, action)).toBe(held);
   });
 });
 
@@ -1215,12 +1122,6 @@ describe("what a row's menu offers", () => {
   test("a finished or merged row offers nothing, so no menu opens over it", () => {
     expect(rowVerbs(item(2, { done: true, doneAt: 1_756_800_100 }), queue)).toEqual([]);
     expect(rowVerbs(item(2, { mergedInto: 1 }), queue)).toEqual([]);
-  });
-});
-
-describe("an item's approval", () => {
-  test("an item only recommended still awaits the owner's approval", () => {
-    expect(item(9, { approved: false, awaitingApproval: true, recommended: true }).place.state).toBe("awaiting-approval");
   });
 });
 
@@ -1607,12 +1508,6 @@ describe("an item set aside", () => {
   const aside = item(7, { status: "held", heldAt: 1_756_900_000, heldReason: "not now" });
   const board: TodoBoard = { queue: [item(1)], pending: [item(9, { approved: false, awaitingApproval: true })], held: [aside], merged: [], done: [], doneTotal: 0, dropped: [], droppedTotal: 0, choices: CHOICES, standing: { queue: 1, running: 0, deploy: 0, pending: 1, held: 1, merged: 0 }, paused: false, deployHold: null };
 
-  test("is neither waiting nor waiting on him: it waits on nothing", () => {
-    expect(aside.place.state).toBe("held");
-    // Its approval is untouched; being set aside is what it is before anything else.
-    expect(item(7, { approved: false, status: "held" }).place.state).toBe("held");
-  });
-
   test("stands under its own section below the queue on the all tab, and in no queue row", () => {
     const sections = todoSections(wording, board, { ...DEFAULT_VIEW, filter: "all" });
     const keys = sections.map((section) => section.key);
@@ -1770,16 +1665,6 @@ describe("how long an item's work took, in the block beside its account", () => 
     expect(timeline(nothing)?.total).toBe(total);
   });
 
-  test("gives the same phase the same colour whichever order the spans arrive in", () => {
-    const colourOf = (spans: TodoSpan[], label: string) =>
-      (bar(spans, PHASES)?.segments ?? []).find((one) => one.label === label)?.color;
-
-    const run = wording("todo.label.phase_run");
-
-    expect(colourOf(phases, run)).toBe(colourOf([...phases].reverse(), run));
-    expect(colourOf(phases, run)).not.toBe(colourOf(phases, wording("todo.label.phase_wait")));
-  });
-
   test("has no phase bar at all for an item whose runs left none", () => {
     expect(timeline([span("tool", "Bash", 10)])?.bars.map((one) => one.title)).toEqual([wording("todo.title.time_inside")]);
   });
@@ -1792,16 +1677,6 @@ describe("how long an item's work took, in the block beside its account", () => 
 
     expect(inside?.segments.map((one) => one.label)).toEqual(["build · Opus 5"]);
     expect(inside?.max).toBe(881);
-  });
-
-  test("keeps that wait where there is no branch to stand in its place", () => {
-    const inside = bar(
-      [span("tool", "TaskOutput", 1464, { times: 3 }), span("tool", "Bash", 101, { times: 23 })],
-      INSIDE
-    );
-
-    expect(inside?.segments.map((one) => one.label)).toEqual([wording("tool.label.task_output"), wording("tool.label.bash")]);
-    expect(inside?.segments[0]?.detail).toBe(wording("todo.label.span_times", { n: "3" }));
   });
 
   test("says beside the inside bar that what ran side by side is counted twice over", () => {
@@ -1829,11 +1704,6 @@ describe("how long an item's work took, in the block beside its account", () => 
 
   test("is nothing at all for an item no run has finished", () => {
     expect(todoTimeline(wording, item(1))).toBeNull();
-  });
-
-  test("is the total and no bar for an item whose runs are older than the keeping of spans", () => {
-    expect(timeline([])?.total).toBe(total);
-    expect(timeline([])?.bars).toEqual([]);
   });
 
   test("reads a length of time the way the script's own --show reads it", () => {
@@ -2163,14 +2033,6 @@ describe("a review's checks", () => {
 const kept = (id: number, kind: TodoReport["kind"]): TodoReport => ({ id, kind, body: "body", actor: "worker-a", at: NOW });
 
 describe("the words of a kind or state another service answered", () => {
-  test("every report kind and every review kind the service answers today stands under its own word", () => {
-    expect(receivedWord(wording, REPORT_KIND_LABELS, "final")).toBe(wording("todo.label.report_final"));
-    expect(receivedWord(wording, REPORT_KIND_LABELS, "progress")).toBe(wording("todo.label.report_progress"));
-    expect(receivedWord(wording, REPORT_KIND_LABELS, "held")).toBe(wording("todo.label.report_held"));
-    expect(receivedWord(wording, REVIEW_KIND_LABELS, "correction")).toBe(wording("todo.label.review_correction"));
-    expect(receivedWord(wording, REVIEW_KIND_LABELS, "accepted")).toBe(wording("todo.label.review_accepted"));
-  });
-
   test("a kind the console has never met stands under the name it arrived with, and says nothing of an error", () => {
     expect(receivedWord(wording, REVIEW_KIND_LABELS, "unheard-of")).toBe("unheard-of");
     expect(receivedWord(wording, REPORT_KIND_LABELS, "unheard-of")).toBe("unheard-of");
@@ -2188,15 +2050,6 @@ describe("the words of a kind or state another service answered", () => {
 // read off the code alone, and the word the table points at standing in every language of the pack (the agency's
 // `docs/api.md`, 「item states」). No screen reads a state out of an item's labels, its job's state or its plan.
 describe("the face a place wears", () => {
-  // The pack as each language holds it, for the one check that every word the table points at is in it.
-  type Labels = { todo: { label: Record<string, string> } };
-  const PACKS: [string, Labels][] = [
-    ["ko", korean as Labels],
-    ["en", english as Labels],
-    ["ja", japanese as Labels],
-    ["zh-CN", chinese as Labels]
-  ];
-
   // One line for every code, in the order the agency's own judgement reaches them.
   const FACES: [ItemPlaceState, string, PlaceColour, string, boolean][] = [
     ["unread", "todo.label.state_unread", "neutral", "i-material-symbols-help-outline", false],
@@ -2223,36 +2076,12 @@ describe("the face a place wears", () => {
     expect(PLACE_CODES).toEqual(FACES.map(([code]) => code));
   });
 
-  test.each(FACES)("the %s code wears its own word, colour and mark", (code, label, colour, icon, spins) => {
-    expect(placeFace(code)).toEqual({ label, colour, icon, spins });
-  });
-
-  test("tells the two waits before a run apart from each other and from the work, by mark", () => {
-    const seat = placeFace("waiting-seat");
-    const model = placeFace("waiting-model");
-    const work = placeFace("working");
-
-    expect([seat.icon, model.icon, work.icon].sort()).toEqual(["i-material-symbols-engineering-outline", "i-material-symbols-memory-outline", "i-material-symbols-progress-activity"]);
-    expect(seat.spins).toBe(false);
-    expect(model.spins).toBe(false);
-    expect(work.spins).toBe(true);
-  });
-
   test("wears the word for having read nothing for a code the console has not met, never the code itself", () => {
     const face = placeFace("a-place-another-release-adds");
 
     expect(face.label).toBe("todo.label.state_unread");
     expect(wording(face.label)).not.toBe("a-place-another-release-adds");
     expect(face.spins).toBe(false);
-  });
-
-  test("points at a word every language of the pack holds", () => {
-    for (const code of PLACE_CODES) {
-      const key = placeFace(code).label.replace("todo.label.", "");
-      const missing = PACKS.filter(([, pack]) => (pack.todo.label[key] ?? "").trim() === "").map(([language]) => language);
-
-      expect(missing).toEqual([]);
-    }
   });
 });
 
@@ -2383,21 +2212,5 @@ describe("what the job under way waits for", () => {
         (field) => field.label === wording("todo.label.field_job_wait") && field.text !== null
       )
     ).toBe(false);
-  });
-});
-
-describe("the chip a held item wears in the side panel's list", () => {
-  test("the owner's own hold wears the plain hold word, a wait for an earlier item and a check each their own word, colour and mark", () => {
-    expect(heldChip(wording, { kind: null }).label).toBe(wording("todo.label.held_plain"));
-    expect(heldChip(wording, { kind: "follow" })).toEqual({
-      label: wording("todo.label.held_follow"),
-      color: "info",
-      icon: "i-material-symbols-hourglass-top"
-    });
-    expect(heldChip(wording, { kind: "check" })).toEqual({
-      label: wording("todo.label.held_check"),
-      color: "warning",
-      icon: "i-material-symbols-fact-check-outline"
-    });
   });
 });

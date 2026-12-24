@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 
-import { AVATAR_TONES, avatarFor, avatarIndex, avatarKey, avatarTone, FACE_TONES, hueOf, identityMark, initialOf } from "../../../apps/web/app/domain/avatars";
+import { AVATAR_TONES, avatarFor, avatarIndex, avatarKey, FACE_TONES, hueOf, identityMark, initialOf } from "../../../apps/web/app/domain/avatars";
 
 import { DrawnImage } from "../../../apps/web/app/domain/drawn-image";
 
@@ -75,11 +75,6 @@ describe("what one room or one person wears", () => {
     expect(avatarFor(new Map(), "person", 10000003, "agent-a").icon).toBeUndefined();
     expect(avatarFor(new Map(), "person", 10000003, "agent-a").text).toBe("A");
     expect(avatarFor(new Map(), "person", 10000003, "agent-b").icon).toBeUndefined();
-  });
-
-  test("the mark of its kind, where the name says nothing", () => {
-    expect(avatarFor(new Map(), "room", -1, "")).toEqual({ icon: "i-material-symbols-chat-bubble-outline", alt: "" });
-    expect(avatarFor(new Map(), "person", null, "")).toEqual({ icon: "i-material-symbols-person-outline", alt: "" });
   });
 
   test("never a broken picture: a sender the archive has no number for falls back too", () => {

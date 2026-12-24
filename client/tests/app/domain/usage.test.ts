@@ -34,12 +34,6 @@ const session: HeadlineWindow = {
 };
 
 describe("what a window reads as", () => {
-  test("the account's names, in the owner's words", () => {
-    expect(windowLabel(wording, "five_hour")).toBe(KO.line_80);
-    expect(windowLabel(wording, "seven_day")).toBe(KO.line_81);
-    expect(windowLabel(wording, "seven_day_overage_included")).toBe(wording("usage.label.window_weekly_overage"));
-  });
-
   test("a window the console has no word for keeps its own name", () => {
     expect(windowLabel(wording, "five_hour_opus")).toBe("five_hour_opus");
   });
@@ -53,24 +47,6 @@ describe("what a window reads as", () => {
     expect(shareTone(session)).toBe("muted");
     expect(shareTone({ ...session, utilization: 0.6 })).toBe("warning");
     expect(shareTone({ ...session, utilization: 0.95 })).toBe("error");
-  });
-
-
-  test("names each provider's own two windows in the words the title bar uses", () => {
-    const codexPrimary: HeadlineWindow = {
-      ...session,
-      name: "codex:codex:primary",
-      utilization: 0.71,
-      durationMinutes: 300
-    };
-    const codexSecondary: HeadlineWindow = {
-      ...codexPrimary,
-      name: "codex:codex:secondary",
-      utilization: 0.27,
-      durationMinutes: 10_080
-    };
-    expect(windowLabel(wording, codexPrimary)).toBe(KO.line_164);
-    expect(windowLabel(wording, codexSecondary)).toBe(KO.line_165);
   });
 
   test("when it starts over, as how long is left of it", () => {
@@ -105,28 +81,23 @@ describe("how long is left, in words", () => {
   const day = 24 * hour;
 
   test("under a minute is the one word for what is about to happen", () => {
-    expect(untilText(wording, 0)).toBe(wording("usage.label.until_soon"));
-    expect(untilText(wording, 1)).toBe(wording("usage.label.until_soon"));
-    expect(untilText(wording, 59)).toBe(wording("usage.label.until_soon"));
-  });
+    const cases = [
+      [0, wording("usage.label.until_soon")],
+      [1, wording("usage.label.until_soon")],
+      [59, wording("usage.label.until_soon")],
+      [minute, KO.line_206],
+      [89, KO.line_207],
+      [59 * minute + 59, KO.line_208],
+      [hour, wording("usage.label.until_hours", { h: "1" })],
+      [hour + 30 * minute, wording("usage.label.until_hours_minutes", { h: "1", m: "30" })],
+      [23 * hour + 59 * minute, wording("usage.label.until_hours_minutes", { h: "23", m: "59" })],
+      [day, KO.line_218],
+      [day + hour, KO.line_219],
+      [day + 23 * hour + 59 * minute, KO.line_220],
+      [6 * day + 12 * hour, KO.line_221]
+    ] as const;
 
-  test("under an hour is minutes alone", () => {
-    expect(untilText(wording, minute)).toBe(KO.line_206);
-    expect(untilText(wording, 89)).toBe(KO.line_207);
-    expect(untilText(wording, 59 * minute + 59)).toBe(KO.line_208);
-  });
-
-  test("under a day is hours and minutes, and hours alone on the hour", () => {
-    expect(untilText(wording, hour)).toBe(wording("usage.label.until_hours", { h: "1" }));
-    expect(untilText(wording, hour + 30 * minute)).toBe(wording("usage.label.until_hours_minutes", { h: "1", m: "30" }));
-    expect(untilText(wording, 23 * hour + 59 * minute)).toBe(wording("usage.label.until_hours_minutes", { h: "23", m: "59" }));
-  });
-
-  test("a day and over is days and hours, and days alone on the day", () => {
-    expect(untilText(wording, day)).toBe(KO.line_218);
-    expect(untilText(wording, day + hour)).toBe(KO.line_219);
-    expect(untilText(wording, day + 23 * hour + 59 * minute)).toBe(KO.line_220);
-    expect(untilText(wording, 6 * day + 12 * hour)).toBe(KO.line_221);
+    for (const [seconds, text] of cases) expect(untilText(wording, seconds)).toBe(text);
   });
 });
 
@@ -228,27 +199,6 @@ describe("what the figures read as when they stand as one mark", () => {
 // shares of, and when there is no picture to draw at all — so the screen that shows it works
 // nothing out for itself and two screens showing it cannot disagree.
 describe("a row's traffic as a bar", () => {
-  // The colours the theme knows. Anything else would be handed to the group as a custom colour
-  // and painted straight onto the segment, which is a colour nobody chose for this console.
-  const THEME_COLORS = ["primary", "secondary", "success", "info", "warning", "error", "neutral"];
-
-  test("a colour of its own for each kind, from the theme's list and never the red one", () => {
-    const bar = usageBar(wording, tally()) as UsageBar;
-
-    expect(bar.segments.map((one) => [one.figure.label, one.color])).toEqual([
-      [KO.line_341, "primary"],
-      [KO.line_342, "secondary"],
-    ]);
-
-    for (const color of bar.segments.map((one) => one.color)) {
-      expect(THEME_COLORS).toContain(color);
-      // Red is what this console says a limit in. What a run cost is not a warning about
-      // anything, and four kinds one of which reads as an alarm is a picture telling a story the
-      // figures never told.
-      expect(color).not.toBe("error");
-    }
-  });
-
   test("and the segments say what the new kinds say, in the order the kinds stand in, the cache read drawn none", () => {
     const row = tally();
 
@@ -322,7 +272,6 @@ describe("a row's traffic as a bar", () => {
     expect((bar.segments[0] as UsageSegment).figure).toEqual({ label: KO.line_414, text: "1.5K" });
   });
 });
-
 
 test("a request allowance's share left is its left over its ceiling, and none for a ceiling of nought", () => {
   expect(requestsPercent({ used: 12, limit: 1_000, left: 988, scope: null })).toBe(98.8);

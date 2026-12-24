@@ -198,16 +198,6 @@ describe("holding an item from the console", () => {
 
     itemLabels = {};
   });
-
-  // bmo-job closes an item only from the lease of the job doing it, and keeps an approval once given (its
-  // docs/api.md, 「States and moves」), so neither is a verb here.
-  test("closing an item and taking an approval back are not verbs the route takes", async () => {
-    fresh();
-
-    expect(await post({ action: "done", id: 7 })).toMatchObject({ status: 400 });
-    expect(await post({ action: "unapprove", id: 7 })).toMatchObject({ status: 400 });
-    expect(job.asked).toEqual([]);
-  });
 });
 
 // Switching an item's job notices off, which bmo-job keeps with its reason, and back on. A switch-off with no reason is

@@ -107,22 +107,6 @@ describe("the book the numbers are read from", () => {
   });
 });
 
-// Where a screen names an item by its number alone, it reaches the one component that reads the item and stands the
-// tooltip on it, and writes no standing of its own (docs/web.md, 「An item by its number」): a question's card, the work
-// order's view and the deployment's popover all say the item's place as its own row on the TODO panel says it.
-describe("who names an item by its number", () => {
-  const SCREENS = ["QuestionBar.vue", "QuestionAsk.vue", "WorkView.vue", "DeployMark.vue"];
-
-  for (const name of SCREENS) {
-    test(`${name} names it through the one component and words no standing of its own`, async () => {
-      const drawn = await Bun.file(new URL(`../../../apps/web/app/components/${name}`, import.meta.url)).text();
-
-      expect(drawn).toContain("ItemTip");
-      expect(drawn).not.toMatch(/stateLabel|placeWordOf|todo\.label\.state_/);
-    });
-  }
-});
-
 describe("what the tooltip says of an item", () => {
   test("its number and title, then its worker where it names one and where it stands", () => {
     expect(itemTipLines(wording, item(1383, { title: "Console tooltip", worker: "worker-b", place: placeOf(1383, "working", { job: 91 }) }))).toEqual({

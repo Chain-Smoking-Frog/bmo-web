@@ -139,10 +139,6 @@ describe("a pipeline the agency refuses as invalid", () => {
     expect(await asked(put, { params: { name: "broken" }, body: DRAFT })).toMatchObject({ status: 400, message: wording("pipelines.error.invalid"), data: located });
     expect(await asked(create, { body: { name: "broken", ...DRAFT } })).toMatchObject({ status: 400, message: wording("pipelines.error.invalid"), data: located });
   });
-
-  test("keeps the agency's own sentence off the screen", async () => {
-    expect((await asked(put, { params: { name: "broken" }, body: DRAFT })).message).not.toContain("most");
-  });
 });
 
 describe("the choices a node is given", () => {

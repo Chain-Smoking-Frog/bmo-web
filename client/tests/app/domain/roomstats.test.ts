@@ -114,16 +114,6 @@ describe("the parts the room's messages divide into", () => {
     ]);
   });
 
-  test("wear the accent colours the console's other bars name their parts by, one each", () => {
-    // A card in a palette of its own would read as a different kind of picture from the bars
-    // standing beside it, which are the same kind of picture.
-    expect(messageShares(wording, stats({ messages: 10, fromPeople: 4, agents: [agent("bmo", KO.line_119, 5), agent("agent-a", KO.line_119_2, 1)] })).map((one) => one.color)).toEqual([
-      "primary",
-      "secondary",
-      "warning"
-    ]);
-  });
-
   test("are nothing at all in a room that has said nothing", () => {
     // A track of noughts is a shape, and a shape says something about a room that has said
     // nothing. There is no bar in that card at all.

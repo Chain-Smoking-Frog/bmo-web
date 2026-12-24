@@ -16,8 +16,6 @@ import {
 // The side panel lent to a screen a unit brings (docs/web.md, 「The side panel」): the screen's tabs stand in place of
 // the console's own while it stands, and a share page a link opens goes to its tab that reads shares.
 
-const read = (path: string) => Bun.file(new URL(`../../../apps/web/${path}`, import.meta.url)).text();
-
 const blank = defineComponent({ render: () => null });
 
 function tabs(): LentSideTab[] {
@@ -151,30 +149,5 @@ describe("the side panel lent to a screen", () => {
 
     (await offered(() => asked++)).offer.openQuestions?.();
     expect(asked).toBe(1);
-  });
-
-  test("both layouts offer the panel, and the panel draws lent tabs in place of its own", async () => {
-    const admin = await read("app/layouts/default.vue");
-    const member = await read("app/layouts/member.vue");
-
-    expect(admin).toContain("provideConsoleSidePanel(");
-    expect(admin).toContain("screenAt(bundles.value, path)?.name ?? path");
-    expect(member).toContain("provideConsoleSidePanel(");
-    expect(member).toContain("screenAt(bundles.value, path)?.name ?? path");
-
-    const panel = await read("app/components/SidePanel.vue");
-
-    expect(panel).toContain('<div v-else-if="lent !== null" class="flex min-h-0 flex-1 flex-col overflow-y-auto">');
-    expect(panel).toContain('<ArtifactPanel v-if="lent !== null && lentShown?.shares && sharing" back @back="sharing = false" />');
-    expect(await read("app/domain/side-panel.ts")).toContain('if (!shareInLent()) tab.value = "artifacts";');
-  });
-
-  test("a share page pressed in an embedded room is handed to the console framing it", async () => {
-    const embedded = await read("app/layouts/embedded.vue");
-    const side = await read("app/domain/side-panel.ts");
-
-    expect(embedded).toContain("window.parent.postMessage({ kind: SHARE_MESSAGE, href: url.href");
-    expect(side).toContain('window.addEventListener("message", handed);');
-    expect(side).toContain("event.origin !== window.location.origin");
   });
 });

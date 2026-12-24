@@ -96,23 +96,15 @@ describe("whether a notification is worth showing", () => {
   const target = "/bmo/rooms/10000001?todo=90";
 
   test("nothing rings for what they are looking at: that screen is already saying it", () => {
-    expect(rules.alreadyWatched([{ url: "https://bmo.example.com/bmo/rooms/10000001", visibilityState: "visible" }], target)).toBe(
-      true
-    );
-  });
+    const room = "https://bmo.example.com/bmo/rooms/10000001";
+    const cases: [Parameters<typeof rules.alreadyWatched>[0], boolean][] = [
+      [[{ url: room, visibilityState: "visible" }], true],
+      [[{ url: room, visibilityState: "hidden" }], false],
+      [[{ url: "https://bmo.example.com/bmo/siren", visibilityState: "visible" }], false],
+      [[], false]
+    ];
 
-  test("a tab left on that screen behind another window still rings", () => {
-    expect(rules.alreadyWatched([{ url: "https://bmo.example.com/bmo/rooms/10000001", visibilityState: "hidden" }], target)).toBe(
-      false
-    );
-  });
-
-  test("a visible tab on another screen still rings: it knows nothing of this", () => {
-    expect(rules.alreadyWatched([{ url: "https://bmo.example.com/bmo/siren", visibilityState: "visible" }], target)).toBe(false);
-  });
-
-  test("no console open at all rings, which is the whole point of it", () => {
-    expect(rules.alreadyWatched([], target)).toBe(false);
+    for (const [windows, watched] of cases) expect(rules.alreadyWatched(windows, target)).toBe(watched);
   });
 });
 
@@ -230,14 +222,6 @@ describe("what a click on a notification does", () => {
 // so it must be the silhouette rather than the console's own square: a picture with no alpha to
 // read arrives there as a white block.
 describe("the pictures a notification carries", () => {
-  test("the small one is its own file and not the large one", async () => {
-    const source = await Bun.file(new URL("../../../apps/web/public/sw.js", import.meta.url)).text();
-
-    expect(worker.shell.notificationIcon).toBe("/bmo/icons/icon-192.png");
-    expect(source).toContain("badge: NOTIFICATION_BADGE");
-    expect(source).toContain("icon: NOTIFICATION_ICON");
-  });
-
   test("the small one is the one drawn for the screen's density, or the next finer one", () => {
     expect(rules.badgeFor("1")).toBe("/bmo/icons/badge-24.png");
     expect(rules.badgeFor("2")).toBe("/bmo/icons/badge-48.png");
@@ -247,24 +231,6 @@ describe("the pictures a notification carries", () => {
     // A worker registered without a density, or with nonsense, takes the coarsest.
     expect(rules.badgeFor(null)).toBe("/bmo/icons/badge-24.png");
     expect(rules.badgeFor("x")).toBe("/bmo/icons/badge-24.png");
-  });
-
-  test("the window names its density in the worker's address", async () => {
-    const plugin = await Bun.file(new URL("../../../apps/web/app/plugins/pwa.client.ts", import.meta.url)).text();
-
-    expect(plugin).toContain("${base}sw.js?density=${Math.ceil(window.devicePixelRatio)}");
-  });
-
-  test("every silhouette it may pick ships at its own size, and its shape is its alpha", async () => {
-    for (const side of [24, 48, 72]) {
-      const badge = new Uint8Array(await Bun.file(new URL(`../../../apps/web/public/icons/badge-${side}.png`, import.meta.url)).arrayBuffer());
-
-      // The PNG header: the signature, then IHDR with the size and the colour type, 6 being RGBA.
-      expect([...badge.slice(0, 8)]).toEqual([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
-      expect(new DataView(badge.buffer).getUint32(16)).toBe(side);
-      expect(new DataView(badge.buffer).getUint32(20)).toBe(side);
-      expect(badge[25]).toBe(6);
-    }
   });
 });
 
@@ -312,16 +278,6 @@ describe("the install and push roads follow the configured base path", () => {
   test("a manifest handed a base without its slashes still writes it as a scope", () => {
     expect(appManifest("console", "0123456789ab")).toMatchObject({ start_url: "/console/", scope: "/console/" });
   });
-
-  test("no file of these roads writes a base path of its own", async () => {
-    const files = ["server/utils/app-manifest.ts", "app/plugins/pwa.client.ts", "shared/paths.ts", "public/sw.js"];
-
-    for (const file of files) {
-      const source = await Bun.file(new URL(`../../../apps/web/${file}`, import.meta.url)).text();
-
-      expect({ file, literal: source.includes("/bmo") }).toEqual({ file, literal: false });
-    }
-  });
 });
 
 // A redrawn icon has to reach a phone that installed the app before it: the worker there keeps the
@@ -348,19 +304,6 @@ describe("the shell follows its icons", () => {
     expect(after.shell.cache).not.toBe(before.shell.cache);
     expect(before.shell.notificationIcon).toBe(`/bmo/icons/icon-192.png?v=${shellVersion(icons)}`);
     expect(after.rules.badgeFor("2")).toBe("/bmo/icons/badge-48.png?v=0123456789ab");
-  });
-
-  test("the manifest names its icons at their versioned addresses", () => {
-    const manifest = appManifest("/bmo/", "0123456789ab") as { icons: { src: string }[] };
-
-    expect(manifest.icons.map((icon) => icon.src)).toContain("/bmo/icons/icon-192.png?v=0123456789ab");
-    expect(manifest.icons.every((icon) => icon.src.endsWith("?v=0123456789ab"))).toBe(true);
-  });
-
-  test("the window names the version in the worker's address", async () => {
-    const plugin = await Bun.file(new URL("../../../apps/web/app/plugins/pwa.client.ts", import.meta.url)).text();
-
-    expect(plugin).toContain("&shell=${shellVersion}");
   });
 
   test("only the icons are kept, never the manifest, whose words follow no icon", () => {

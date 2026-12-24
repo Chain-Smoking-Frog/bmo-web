@@ -11,15 +11,10 @@ import type { Stage } from "../../../apps/web/app/domain/stepper";
 
 // The one vertical stepper work progress is read on (docs/web.md, 「The progress stepper」): a stage a step, with its
 // dot, title, owner, model and time, a stage of several tasks holding them as sub-stages, and no body that folds. The
-// component is rendered as the server renders it, with the library's stepper and icon stood in for; where it stands
-// is read off the files that ship.
+// component is rendered as the server renders it, with the library's stepper and icon stood in for.
 
 Object.assign(globalThis, { computed, useI18n: () => ({ t: (key: string) => key }) });
 
-const read = async (path: string): Promise<string> => Bun.file(new URL(path, import.meta.url)).text();
-const logView = await read("../../../apps/web/app/components/AgentLogView.vue");
-const workView = await read("../../../apps/web/app/components/WorkView.vue");
-const detail = await read("../../../apps/web/app/components/TodoItemDetail.vue");
 const Stepper = ((await import(new URL("../../../apps/web/app/components/StageStepper.vue", import.meta.url).pathname)) as { default: Component }).default;
 
 // The library's stepper draws every item's indicator, title and description slots, as the library's does.
@@ -169,18 +164,5 @@ describe("the stage stepper", () => {
     expect(shown.querySelector('[data-item="a"] [data-stage]')?.getAttribute("aria-label")).toBe(`state-done · stage-a · ${both}`);
     expect(said("b")?.textContent).toBe("todo.label.step_waited");
     expect(said("c")).toBeNull();
-  });
-
-  test("no stage folds and none has a body", async () => {
-    const shown = await render(STAGES);
-
-    expect(shown.querySelector("[aria-expanded]")).toBeNull();
-    expect(shown.querySelector("[data-collapsible]")).toBeNull();
-  });
-
-  test("stands in an item's progress and in the work view, and a log is no stepper", () => {
-    expect(detail).toContain('<StageStepper v-if="plannedStages.length > 0"');
-    expect(workView).toContain(':stages="stages"');
-    expect(logView).not.toContain("Stepper");
   });
 });

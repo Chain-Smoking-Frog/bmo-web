@@ -64,23 +64,15 @@ describe("the addresses that stand a preview card", () => {
   const BASE = "https://console.example";
 
   test("a secret request's address is left out, and another address keeps its card", () => {
-    const text = `${BASE}/rooms/44?secret=foo&kind=api-key https://other.example/page`;
+    const cases: [string, string[]][] = [
+      [`${BASE}/rooms/44?secret=foo&kind=api-key https://other.example/page`, ["https://other.example/page"]],
+      ["https://other.example/page?secret=foo", ["https://other.example/page?secret=foo"]],
+      [`${BASE}/rooms/44`, [`${BASE}/rooms/44`]],
+      ["https://a.example https://b.example", ["https://a.example", "https://b.example"]]
+    ];
 
-    expect(previewLinks(text, [BASE])).toEqual(["https://other.example/page"]);
+    for (const [text, cards] of cases) expect(previewLinks(text, [BASE])).toEqual(cards);
   });
-
-  test("an address carrying a secret request under no console address keeps its card", () => {
-    expect(previewLinks("https://other.example/page?secret=foo", [BASE])).toEqual(["https://other.example/page?secret=foo"]);
-  });
-
-  test("a console address carrying no secret request keeps its card", () => {
-    expect(previewLinks(`${BASE}/rooms/44`, [BASE])).toEqual([`${BASE}/rooms/44`]);
-  });
-
-  test("a message carrying no secret request is read as messageLinks reads it", () => {
-    expect(previewLinks("https://a.example https://b.example", [BASE])).toEqual(["https://a.example", "https://b.example"]);
-  });
-
   test("the limit counts the cards that stand, so it is applied after the filtering", () => {
     const text = `${BASE}/r?secret=x https://a.example https://b.example https://c.example`;
 

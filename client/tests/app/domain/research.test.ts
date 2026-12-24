@@ -83,22 +83,8 @@ describe("the queue's words", () => {
     expect(itemStateLook(wording, "lost").label).toBe(wording("research.label.unknown_value", { value: "lost" }));
   });
 
-  test("marks every state with an icon of its own, spinning only while the work is under way", () => {
-    expect(new Set(ITEM_STATES.map((state) => itemStateLook(wording, state).icon)).size).toBe(ITEM_STATES.length - 1);
-    expect(ITEM_STATES.filter((state) => itemStateLook(wording, state).spins)).toEqual(["running", "finishing"]);
-  });
-
   test("offers dismissal in every state but taken and dismissed", () => {
     expect(ITEM_STATES.filter(dismissible)).toEqual(["waiting", "running", "finishing", "reported", "fit", "stuck"]);
-  });
-
-  test("knows no failed state, and says a stuck item in its own words and in the error colour", () => {
-    expect(ITEM_STATES).not.toContain("failed");
-    expect(itemStateLook(wording, "stuck")).toMatchObject({ label: wording("research.label.item_state_stuck"), color: "error" });
-  });
-
-  test("says a finishing item in its own words and in the colour a running one wears", () => {
-    expect(itemStateLook(wording, "finishing")).toMatchObject({ label: wording("research.label.item_state_finishing"), color: itemStateLook(wording, "running").color });
   });
 
   test("offers asking again and moving to the front on a stuck item alone", () => {

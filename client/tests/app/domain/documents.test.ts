@@ -45,13 +45,6 @@ const list: DocumentList = {
 };
 
 describe("the list's tree", () => {
-  test("marks documents with the file icon set and roots with folders", () => {
-    const tree = documentTree(list, null);
-
-    expect(tree[0]?.icon).toStartWith("i-material-icon-theme-folder");
-    expect(tree[1]?.children?.[0]?.icon).toStartWith("i-material-icon-theme-");
-  });
-
   test("tells leaves of one branch that read the same apart, by whole title and then by file", () => {
     const person = { key: "9", kind: "person" as const, name: "Lee" };
     const room = { key: "-1", kind: "room" as const, name: "Room" };

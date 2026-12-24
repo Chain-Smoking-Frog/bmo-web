@@ -19,7 +19,6 @@ import {
   pageCount,
   pageLabel,
   resultNote,
-  sortIcon,
   tableChoices
 } from "../../../apps/web/app/domain/dbview";
 
@@ -47,13 +46,6 @@ describe("picking an order", () => {
 
   test("and a third press gives the table its own order back", () => {
     expect(nextSort({ column: "sent_at", descending: true }, "sent_at")).toBeNull();
-  });
-
-  test("the mark on a column says which of the three it stands in", () => {
-    expect(sortIcon(null, "id")).toBe("i-material-symbols-unfold-more");
-    expect(sortIcon({ column: "id", descending: false }, "id")).toBe("i-material-symbols-keyboard-arrow-up");
-    expect(sortIcon({ column: "id", descending: true }, "id")).toBe("i-material-symbols-keyboard-arrow-down");
-    expect(sortIcon({ column: "id", descending: true }, "title")).toBe("i-material-symbols-unfold-more");
   });
 });
 

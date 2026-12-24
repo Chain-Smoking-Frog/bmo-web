@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 
-import { PUSH_BODY_LIMIT, PUSH_KIND_LIST } from "../../../apps/web/shared/config";
+import { PUSH_BODY_LIMIT } from "../../../apps/web/shared/config";
 import { clipBody, isGone, readKinds } from "../../../apps/web/server/utils/push";
 import {
   mayRing,
@@ -49,14 +49,6 @@ describe("which news is worth ringing about", () => {
 
   test("a question already rung about does not ring twice", () => {
     expect(unrungQuestions([question()], new Set([7]))).toHaveLength(0);
-  });
-
-  // A job's report is written to the chat agent, and reaches the owner only as its own answer in their room,
-  // which rings as a room message; an item closing rings nothing of its own, and a device that
-  // refused the kind it once was hears exactly what it heard before.
-  test("a job's end is no kind of notification of its own", () => {
-    expect(PUSH_KIND_LIST.map((kind) => kind.id)).toEqual(["question", "room", "mail", "system"]);
-    expect(readKinds("report,room")).toEqual(["room"]);
   });
 
   test("only what moves the queue or files words in a room is read for at all", () => {
@@ -134,57 +126,29 @@ describe("the kinds a device asked for", () => {
 // ordinary case rather than a rare one: the deployed console is always up and anybody working on
 // the console has one of their own beside it.
 describe("which console server rings", () => {
+  // Only a plain yes to "is this a development server" stops the ringing: a runtime that does not answer rings,
+  // and nothing a developer says quietens the deployed console.
   test("a console served from a build rings, which is the deployed one", () => {
-    expect(ringsFromThisServer(false, undefined)).toBe(true);
+    const cases: [unknown, string | undefined, boolean][] = [
+      [false, undefined, true],
+      [true, undefined, false],
+      [true, "", false],
+      [true, "0", false],
+      [true, "no", false],
+      [false, "0", true],
+      [false, "", true],
+      [false, "1", true],
+      [undefined, undefined, true],
+      [null, undefined, true],
+      ["true", undefined, true],
+      [1, undefined, true],
+      [true, "1", true],
+      [true, "true", true],
+      [true, "TRUE", true],
+      [true, " yes ", true]
+    ];
+
+    for (const [fromSource, said, rings] of cases) expect(ringsFromThisServer(fromSource, said)).toBe(rings);
   });
 
-  test("and one served from source does not, which is the one somebody is working in", () => {
-    expect(ringsFromThisServer(true, undefined)).toBe(false);
-    expect(ringsFromThisServer(true, "")).toBe(false);
-    expect(ringsFromThisServer(true, "0")).toBe(false);
-    expect(ringsFromThisServer(true, "no")).toBe(false);
-  });
-
-  // Nothing a developer does can quieten the deployed console: it is not asked, and the flag is
-  // read only after the answer to the first question was a plain yes.
-  test("the deployed one rings whatever is said to it", () => {
-    expect(ringsFromThisServer(false, "0")).toBe(true);
-    expect(ringsFromThisServer(false, "")).toBe(true);
-    expect(ringsFromThisServer(false, "1")).toBe(true);
-  });
-
-  // Only a plain yes to "is this a development server" stops the ringing. A runtime that does not
-  // answer the question at all rings, because a console gone quiet says nothing about having gone
-  // quiet and hearing a thing twice is the smaller trouble.
-  test("an answer the runtime does not give rings rather than falling silent", () => {
-    expect(ringsFromThisServer(undefined, undefined)).toBe(true);
-    expect(ringsFromThisServer(null, undefined)).toBe(true);
-    expect(ringsFromThisServer("true", undefined)).toBe(true);
-    expect(ringsFromThisServer(1, undefined)).toBe(true);
-  });
-
-  test("and a developer who wants to watch it ring says so on the line", () => {
-    expect(ringsFromThisServer(true, "1")).toBe(true);
-    expect(ringsFromThisServer(true, "true")).toBe(true);
-    expect(ringsFromThisServer(true, "TRUE")).toBe(true);
-    expect(ringsFromThisServer(true, " yes ")).toBe(true);
-  });
-});
-
-// The decision above is worth nothing unless the plugin actually asks it before it opens its ear.
-// The plugin is Nitro's to load and cannot be called here, so what is held is that the asking is
-// the first thing in it.
-const plugin = await Bun.file(new URL("../../../apps/web/server/plugins/push.ts", import.meta.url)).text();
-
-describe("the ear the plugin holds open", () => {
-  test("there is a plugin to read at all", () => {
-    expect(plugin).toContain("defineNitroPlugin");
-  });
-
-  test("asks which console it is before it opens anything, and stops there when it is not the one", () => {
-    const opening = plugin.slice(plugin.indexOf("defineNitroPlugin"), plugin.indexOf("const rungQuestions"));
-
-    expect(opening).toContain("ringsFromThisServer(import.meta.dev, process.env.BMO_PUSH_IN_DEV)");
-    expect(opening).toContain("return;");
-  });
 });

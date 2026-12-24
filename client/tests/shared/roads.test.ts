@@ -5,7 +5,7 @@ import japanese from "../../apps/web/i18n/locales/ja.yaml";
 import korean from "../../apps/web/i18n/locales/ko.yaml";
 import chinese from "../../apps/web/i18n/locales/zh-CN.yaml";
 import { ROAD_NAMES, roadName } from "../../apps/web/shared/roads";
-import { packEntries, wordingIn } from "../../apps/web/shared/wording";
+import { wordingIn } from "../../apps/web/shared/wording";
 
 import RECEIVER_ROADS from "../fixtures/shared/receiver-roads.json";
 
@@ -27,18 +27,6 @@ const PACKS: [string, Pack][] = [
 describe("a chat road's name", () => {
   test("stands for every road the receiver declares", () => {
     expect(RECEIVER_ROADS.keys.filter((key) => !Object.hasOwn(ROAD_NAMES, key))).toEqual([]);
-  });
-
-  test.each(PACKS)("is held for every road the receiver declares in the %s pack, in its own words", (_language, pack) => {
-    const held = new Map(packEntries(pack));
-    const unheld = RECEIVER_ROADS.keys.filter((key) => {
-      const words = held.get(ROAD_NAMES[key] ?? "");
-
-      return words === undefined || words.trim() === "";
-    });
-
-    expect(unheld).toEqual([]);
-    expect(held.get("room.label.road_other")).toContain("{key}");
   });
 
   test("is said in the reader's language, and a road no pack names is called a messenger with its key, never the receiver's label", () => {

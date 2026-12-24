@@ -53,13 +53,20 @@ function asking(path: string): RouteEvent {
 describe("the relay's path", () => {
   test("reaches the service exactly as the bundle wrote it", async () => {
     const written = ["places", encodeURIComponent("volume:/srv/share"), "entries", encodeURIComponent("a file.txt"), encodeURIComponent("\u00e9t\u00e9")].join("/");
+    const cases = [
+      [written, `/${written}`],
+      ["places/volume:x/entries", "/places/volume%3Ax/entries"],
+      ["places/100%/entries", "/places/100%/entries"],
+      ["places/..hidden/a.b/...", "/places/..hidden/a.b/..."]
+    ] as const;
 
-    const response = await handler(asking(written));
+    for (const [asked, received] of cases) {
+      const response = await handler(asking(asked));
 
-    expect(response.status).toBe(200);
-    expect(unit.asked.at(-1)?.path).toBe(`/${written}`);
+      expect(response.status).toBe(200);
+      expect(unit.asked.at(-1)?.path).toBe(received);
+    }
   });
-
   // A service that reads a body by its stated length, as a file's upload does, refuses one sent in chunks.
   let heard: Uint8Array | undefined;
   let framing: { length: string | null; chunked: string | null } | undefined;
@@ -148,18 +155,6 @@ describe("the relay's path", () => {
     globals.signedInUser = signed;
   });
 
-  test("escapes once what the request left bare", async () => {
-    await handler(asking("places/volume:x/entries"));
-
-    expect(unit.asked.at(-1)?.path).toBe("/places/volume%3Ax/entries");
-  });
-
-  test("hands on a segment whose escapes do not read as text as it came", async () => {
-    await handler(asking("places/100%/entries"));
-
-    expect(unit.asked.at(-1)?.path).toBe("/places/100%/entries");
-  });
-
   test("refuses a segment that reads as `.` or `..`, bare or escaped, and asks no unit", async () => {
     const before = unit.asked.length;
 
@@ -173,12 +168,6 @@ describe("the relay's path", () => {
     }
 
     expect(unit.asked.length).toBe(before);
-  });
-
-  test("hands on a segment that only holds dots among other letters", async () => {
-    await handler(asking("places/..hidden/a.b/..."));
-
-    expect(unit.asked.at(-1)?.path).toBe("/places/..hidden/a.b/...");
   });
 
   test("lets the console's screens alone frame an answer whose unit set no policy", async () => {

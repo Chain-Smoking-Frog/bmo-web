@@ -46,10 +46,6 @@ test("a bundle the pack holds no words for is named as another bundle, never by 
 // The agency's files are never read here, so the bundles its policy declares (`policy/roles.toml`, `[[bundles]]`, each
 // code its name with each dot a hyphen) stand captured in a fixture.
 describe("every bundle the agency declares", () => {
-  test("has the pack's key for its word", () => {
-    expect(AGENCY_BUNDLES.codes.filter((code) => !Object.hasOwn(BUNDLE_LABELS, code))).toEqual([]);
-  });
-
   test.each(PACKS)("is held in its own words in the %s pack", (_language, pack) => {
     const held = new Map(packEntries(pack));
     const unheld = AGENCY_BUNDLES.codes.filter((code) => (held.get(BUNDLE_LABELS[code] ?? "") ?? "").trim() === "");

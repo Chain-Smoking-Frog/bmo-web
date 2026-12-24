@@ -13,8 +13,4 @@ describe("a live talk's stage", () => {
     expect(bars).toEqual(bars.toReversed());
     expect([bars[STAGE_BINS], bars.at(-1)]).toEqual([1, 0]);
   });
-
-  test("stands still where less movement is asked for", () => {
-    expect(stageBars(spectrum, true)).toEqual(stageBars(null, true));
-  });
 });

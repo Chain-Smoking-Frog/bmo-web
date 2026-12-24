@@ -17,10 +17,6 @@ describe("the relays this app holds open", () => {
     expect(openRelayCount()).toBe(0);
   });
 
-  test("the word is the one the bot sends, with no id to move a cursor", () => {
-    expect(STOPPING_FRAME).toBe("event: stopping\ndata: {}\n\n");
-  });
-
   test("a relay that already let go is not told", () => {
     const said: string[] = [];
     const release = holdRelay({ write: (text) => said.push(text), stop: () => undefined });

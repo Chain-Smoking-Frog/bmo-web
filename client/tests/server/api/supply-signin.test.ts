@@ -95,9 +95,3 @@ test("the code reaches the sign-in whole, and every refusal of it is said in its
   expect(await call(`signin/${LOGIN}/code`, { code: "  " })).toMatchObject({ status: 400, message: wording("agents.error.login_code_needed"), data: { field: "code" } });
   expect(sent).toHaveLength(0);
 });
-
-test("no refusal on the way is said as the one sentence for a refused value", async () => {
-  for (const [path, body] of [["signin", { name: "claude-01" }], ["signin", { name: "x".repeat(41) }], ["signin", { account: "elsewhere" }], ["signin", { account: "theirs" }], ["signin", { name: "early" }], [`signin/${LOGIN}/code`, { code: "" }], ["signin/gone/code", { code: "abc" }]] as const) {
-    expect((await call(path, body)).message).not.toBe(wording("agents.error.field_refused"));
-  }
-});

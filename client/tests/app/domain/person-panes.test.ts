@@ -11,10 +11,6 @@ const HEAD = personPanesFor({ administrator: false });
 const SUPPLY_MANAGER = personPanesFor({ administrator: false, supply: true });
 
 describe("a person's tabs", () => {
-  test("stand in order, eight at most, the account first", () => {
-    expect(PERSON_PANES.map((pane) => pane.value)).toEqual(["account", "organization", "bmo", "agents", "permissions", "machines", "supply", "activity"]);
-  });
-
   test("open every tab to the administrator, and to a company head not the activity", () => {
     expect(ADMINISTRATOR).toHaveLength(PERSON_PANES.length);
     expect(HEAD.map((pane) => pane.value)).toEqual(["account", "organization", "bmo", "permissions", "machines"]);

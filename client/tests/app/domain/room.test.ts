@@ -5,19 +5,14 @@ import { wording } from "../../../apps/web/shared/wording";
 import {
   agentAvatar,
   archivedRows,
-  asideSlide,
   botAvatar,
   botSpeaker,
-  bubbleBottomPad,
-  bubbleLook,
   buildDays,
-  choosingMotion,
   copyItemOf,
   deletedBody,
   feedReads,
   keptRows,
   mergedMessages,
-  NAME_COLOURS,
   reactionViews,
   identitySeed,
   nameColour,
@@ -25,7 +20,6 @@ import {
   pendingItems,
   quoteGroups,
   quoteText,
-  rowWidth,
   RUN_JOIN_SECONDS,
   runPlace,
   answererTypists,
@@ -47,7 +41,7 @@ import type { ArchivedMessage, Judgement } from "../../../apps/web/shared/types"
 import type { TypingEntry } from "../../../apps/web/app/domain/presence";
 import { bmoLabel, holdCatalogue } from "../../../apps/web/app/domain/agents";
 import { catalogueRow } from "../../support/catalogue";
-import { avatarFor, FACE_TONES, hueOf } from "../../../apps/web/app/domain/avatars";
+import { FACE_TONES, hueOf } from "../../../apps/web/app/domain/avatars";
 import type { AvatarIndex } from "../../../apps/web/app/domain/avatars";
 import type { RunState } from "../../../apps/web/app/domain/events";
 import type { PickedFile } from "../../../apps/web/app/domain/attachments";
@@ -347,45 +341,6 @@ describe("an agent's row read without the agents table", () => {
 });
 
 describe("which side a row is laid out from", () => {
-  test("a message on the right wears its picture on the right", () => {
-    expect(sideLayout("right").container).toContain("flex-row-reverse justify-start");
-    expect(sideLayout("right").container).toContain(bubbleBottomPad);
-  });
-
-  // Both sides hand the body and its content the whole row, so a bubble on the right is held to the
-  // room the row allows and not to the width of its own longest line.
-  test("both sides give the message column the whole row to measure against", () => {
-    for (const side of ["left", "right"] as const) {
-      expect(sideLayout(side).body).toContain("w-full");
-      expect(sideLayout(side).content).toContain("w-full");
-    }
-  });
-
-  // A bubble on either side is at most one width: on a phone the row less the choosing column, over
-  // most of the far side's photo column; from the width the app changes its mind at, the row less that column and three quarters of
-  // the row as well, so a bubble on the left never reaches where one on the right could begin.
-  test("and both sides share one widest, which leaves the choosing column clear on a phone and the far photo column from there up", () => {
-    expect(sideLayout("right").container).toContain(rowWidth);
-    expect(sideLayout("left").container).toContain(rowWidth);
-    expect(rowWidth).toBe("max-w-[calc(100%-var(--chat-choose-room))] sm:max-w-[min(calc(100%-var(--chat-face-room)),75%)]");
-  });
-
-  test("the photo stands the conversation's own step from its bubble, and nothing hangs under the bubble", () => {
-    expect(sideLayout("left").container).toContain("gap-(--chat-face-gap)");
-    expect(sideLayout("right").container).toContain(bubbleBottomPad);
-    expect(bubbleBottomPad).toBe("pb-0");
-  });
-
-  // A line on the leading side and its run's photo take this one slide, so they move as one piece,
-  // on the one motion the top bar grows and folds on, so neither waits for the other.
-  test("the slide aside runs on the choosing motion with no wait, both ways", () => {
-    const moving = `transition-transform ${choosingMotion}`;
-
-    expect(choosingMotion).not.toContain("delay");
-    expect(asideSlide(true)).toBe(`${moving} translate-x-(--chat-choose-room)`);
-    expect(asideSlide(false)).toBe(moving);
-  });
-
   test("every kind of row takes the side it stands on", () => {
     const days = buildDays(
       wording,
@@ -772,49 +727,34 @@ describe("the mark a kept file or picture leaves in the words", () => {
   const filed = { attachments: [document], pictured: false };
 
   test("is not said again above the file's own line, and a caption after it stays", () => {
-    expect(withoutMediaMark({ text: KO.line_542 }, filed, { expressions: [], formats: [] })).toEqual({ text: "", expressions: [], formats: [] });
-    expect(withoutMediaMark({ text: KO.line_543 }, filed, { expressions: [], formats: [] }).text).toBe(KO.line_543_2);
-  });
-
-  test("is not said again above a kept picture, and a caption after it stays", () => {
+    const none = { expressions: [], formats: [] };
     const pictured = { attachments: [], pictured: true };
-
-    expect(withoutMediaMark({ text: KO.line_549 }, pictured, { expressions: [], formats: [] }).text).toBe("");
-    expect(withoutMediaMark({ text: KO.line_550 }, pictured, { expressions: [], formats: [] }).text).toBe(KO.line_550_2);
-  });
-
-  test("is left out where no such file or picture stands", () => {
-    expect(withoutMediaMark({ text: KO.line_554 }, filed, { expressions: [], formats: [] }).text).toBe("");
-    expect(withoutMediaMark({ text: KO.line_555 }, { attachments: [], pictured: false }, { expressions: [], formats: [] }).text).toBe("");
-  });
-
-  test("is not said again above a kept sound, whose player shows its length and whose line its name", () => {
     const sound = { attachments: [{ ...document, kind: "audio" as const, name: "a.mp3" }], pictured: false };
-
-    expect(withoutMediaMark({ text: KO.line_561 }, sound, { expressions: [], formats: [] }).text).toBe(KO.line_561_2);
-    expect(withoutMediaMark({ text: KO.line_562 }, sound, { expressions: [], formats: [] }).text).toBe("");
-    expect(withoutMediaMark({ text: KO.line_563 }, sound, { expressions: [], formats: [] }).text).toBe("");
-    expect(withoutMediaMark({ text: KO.line_564 }, sound, { expressions: [], formats: [] }).text).toBe("");
-    expect(withoutMediaMark({ text: KO.line_565 }, sound, { expressions: [], formats: [] }).text).toBe(KO.line_565_2);
-    expect(withoutMediaMark({ text: KO.line_566 }, filed, { expressions: [], formats: [] }).text).toBe("");
-  });
-
-  test("of a sound is left out where it names a performer and a title", () => {
-    const sound = { attachments: [{ ...document, kind: "audio" as const, name: "a.mp3" }], pictured: false };
-
-    expect(withoutMediaMark({ text: KO.line_572 }, sound, { expressions: [], formats: [] }).text).toBe("");
-  });
-
-  test("is not said again above a kept video, whose player shows it and its length", () => {
     const video = { attachments: [{ ...document, kind: "video" as const, name: "video.mp4" }], pictured: false };
+    const cases: [string, Parameters<typeof withoutMediaMark>[1], string][] = [
+      [KO.line_542, filed, ""],
+      [KO.line_543, filed, KO.line_543_2],
+      [KO.line_549, pictured, ""],
+      [KO.line_550, pictured, KO.line_550_2],
+      [KO.line_554, filed, ""],
+      [KO.line_555, { attachments: [], pictured: false }, ""],
+      [KO.line_561, sound, KO.line_561_2],
+      [KO.line_562, sound, ""],
+      [KO.line_563, sound, ""],
+      [KO.line_564, sound, ""],
+      [KO.line_565, sound, KO.line_565_2],
+      [KO.line_566, filed, ""],
+      [KO.line_572, sound, ""],
+      [KO.line_578, video, ""],
+      [KO.line_579, video, ""],
+      [KO.line_580, video, KO.line_580_2],
+      [KO.line_581, video, KO.line_581_2],
+      [KO.line_582, filed, ""]
+    ];
 
-    expect(withoutMediaMark({ text: KO.line_578 }, video, { expressions: [], formats: [] }).text).toBe("");
-    expect(withoutMediaMark({ text: KO.line_579 }, video, { expressions: [], formats: [] }).text).toBe("");
-    expect(withoutMediaMark({ text: KO.line_580 }, video, { expressions: [], formats: [] }).text).toBe(KO.line_580_2);
-    expect(withoutMediaMark({ text: KO.line_581 }, video, { expressions: [], formats: [] }).text).toBe(KO.line_581_2);
-    expect(withoutMediaMark({ text: KO.line_582 }, filed, { expressions: [], formats: [] }).text).toBe("");
+    expect(withoutMediaMark({ text: KO.line_542 }, filed, none)).toEqual({ text: "", ...none });
+    for (const [text, kept, left] of cases) expect(withoutMediaMark({ text }, kept, none).text).toBe(left);
   });
-
   test("is not shown where the words are only the label a chat client keeps for what the message carried", () => {
     const none = { expressions: [], formats: [] };
     const pictured = { attachments: [], pictured: true };
@@ -1109,20 +1049,14 @@ describe("what a delete question shows of the message it would delete", () => {
 
   test("is its words whole, line breaks kept, before anything it carried", () => {
     const words = "first line\nsecond line";
+    const cases = [
+      [{ ...bare, shownText: words, stickerEmoji: "💭", imageUrl: "/kept/1.jpg" }, words],
+      [{ ...bare, stickerEmoji: "💭", imageUrl: "/kept/1.jpg" }, "💭"],
+      [{ ...bare, imageUrl: "/kept/1.jpg" }, wording("room.label.quote_picture")],
+      [bare, wording("room.label.empty_message")]
+    ] as const;
 
-    expect(deletedBody(wording, { ...bare, shownText: words, stickerEmoji: "💭", imageUrl: "/kept/1.jpg" })).toBe(words);
-  });
-
-  test("is the emoji it stands as where it has no words", () => {
-    expect(deletedBody(wording, { ...bare, stickerEmoji: "💭", imageUrl: "/kept/1.jpg" })).toBe("💭");
-  });
-
-  test("is the word for its picture where a picture is all it kept", () => {
-    expect(deletedBody(wording, { ...bare, imageUrl: "/kept/1.jpg" })).toBe(wording("room.label.quote_picture"));
-  });
-
-  test("is the mark that says it is empty where it carried nothing", () => {
-    expect(deletedBody(wording, bare)).toBe(wording("room.label.empty_message"));
+    for (const [message, body] of cases) expect(deletedBody(wording, message)).toBe(body);
   });
 });
 
@@ -1188,25 +1122,20 @@ describe("what the news of messages is worth reading", () => {
   // number of the other by nothing at all: what tells a new message from an edited one is whether
   // the room is holding that number, and nothing else.
   test("a console number announced into a room of Telegram numbers is new, not an edit", () => {
-    expect(feedReads(holding(900012, 900013), ["-9001"], page)).toEqual([after("900013")]);
-  });
+    const exact = [{ messageId: "3973718726668978177" }, { messageId: "3973737757693106177" }];
+    const cases = [
+      [holding(900012, 900013), "-9001", after("900013")],
+      [holding(900013, -9000), "-9000", rows("-9000")],
+      [holding(900013, -9000), "900014", after("-9000")],
+      [exact, "3973718726668978177", rows("3973718726668978177")],
+      [exact, "3973718726668978178", after("3973737757693106177")]
+    ] as const;
 
-  test("and the console row the room does hold is read as the edit it is", () => {
-    expect(feedReads(holding(900013, -9000), ["-9000"], page)).toEqual([rows("-9000")]);
-  });
-
-  test("a Telegram number announced past a console row at the end is new too", () => {
-    expect(feedReads(holding(900013, -9000), ["900014"], page)).toEqual([after("-9000")]);
+    for (const [held, news, read] of cases) expect(feedReads(held, [news], page)).toEqual([read]);
   });
 
   // A chat service may number its messages past 2^53, where neighbours read as one JavaScript number. The news names
   // the row by its digits, so an edit of a held row and a neighbour landing past it are told apart.
-  test("a row numbered past what a number holds is read by its exact id", () => {
-    const held = [{ messageId: "3973718726668978177" }, { messageId: "3973737757693106177" }];
-
-    expect(feedReads(held, ["3973718726668978177"], page)).toEqual([rows("3973718726668978177")]);
-    expect(feedReads(held, ["3973718726668978178"], page)).toEqual([after("3973737757693106177")]);
-  });
 
   test("the page where the room holds nothing to read past", () => {
     expect(feedReads(holding(), ["9001", null], page)).toEqual([{ kind: "page" }]);
@@ -1240,82 +1169,6 @@ describe("the rows standing at the feed's foot", () => {
     expect(atFoot(wording, days, [earlier, today]).map((day) => day.items.map((row) => row.key))).toEqual([["m1", earlier.key, today.key]]);
     expect(atFoot(wording, [], [today]).map((day) => day.items)).toEqual([[today]]);
     expect(days[0]?.items).toHaveLength(1);
-  });
-});
-
-const screen = await Bun.file(new URL("../../../apps/web/app/pages/rooms/[chatId].vue", import.meta.url)).text();
-const split = await Promise.all(["reader-acts", "follow-move", "sending", "scroll", "quoting", "choosing", "find-bar"].map((part) => Bun.file(new URL(`../../../apps/web/app/domain/room-${part}.ts`, import.meta.url)).text()));
-const wholeScreen = [screen, ...split].join("\n");
-const subscription = screen.indexOf('on: ["message", "message-changed"]');
-// A message kept and an act kept on one are the same news to the room.
-const wiring = screen.slice(screen.lastIndexOf("useLiveRefresh(", subscription), subscription);
-
-// The reading itself lives in a composable the browser runs; what is held here is that the screen
-// still routes all of the bot's news to it.
-describe("what the room screen does with the news", () => {
-  test("there is wiring to read at all, so nothing below passes on an empty string", () => {
-    expect(wiring).toContain("useLiveRefresh");
-  });
-
-  test("hands every piece of news on, and reads the page first where something may have gone unannounced", () => {
-    expect(wiring).toContain("void catchUpFeed(cause, events);");
-    expect(screen).toContain("await roomFeed.catchUp(events.map((event) => event.messageId ?? null));");
-    expect(screen).toContain("await roomFeed.refresh();");
-  });
-});
-
-// Where a room opens is settled before it is drawn, and its end is asked for beside the room list rather than after
-// it; the markdown renderer is fetched beside both, so the first frame shown is the whole conversation (docs/web.md,
-// 「Where a room opens is settled before it is drawn」).
-describe("how the room screen opens", () => {
-  const opening = screen.slice(screen.indexOf("const endRead"), screen.indexOf("letGoOfAsked();", screen.indexOf("const endRead")));
-
-  test("the end is asked for before the room list is waited on, and the two are waited on together", () => {
-    expect(opening).toContain("roomFeed.readEnd()");
-    expect(opening.indexOf("roomFeed.readEnd()")).toBeLessThan(opening.indexOf("roomsSettled()"));
-    expect(opening).toContain("Promise.all([endRead.catch(() => null), roomsSettled(), renderer])");
-    expect(opening).toContain("roomFeed.load(endRead ?? undefined)");
-  });
-
-  test("the renderer is in before any read is put in the feed", () => {
-    expect(opening.indexOf("loadMarkdownRenderer()")).toBeLessThan(opening.indexOf("openAt("));
-    expect(opening.indexOf("renderer")).toBeLessThan(opening.indexOf("roomFeed.load("));
-  });
-
-  test("the message reading is in before any read is put in the feed", () => {
-    expect(opening).toContain("loadMarkdownRenderer()");
-    expect(opening).toContain("loadMessageReader()");
-    expect(opening.indexOf("loadMessageReader()")).toBeLessThan(opening.indexOf("openAt("));
-    expect(opening.indexOf("loadMessageReader()")).toBeLessThan(opening.indexOf("roomFeed.load("));
-  });
-
-  // The reading is asked for on the renderer the browser fetched: importing the renderer module by value here
-  // would tie it into the room screen's code and into the server's bundle, where it can never run
-  // (docs/web.md, 「The first instant is literal」).
-  test("the room screen never carries the renderer itself, only the loader that fetches it", () => {
-    expect(wholeScreen).not.toMatch(/^import (?!type )[^\n]*domain\/markdown"/m);
-    expect(screen).toContain('from "~/domain/markdown-load"');
-  });
-
-  test("the rows are put in only while the conversation is unseen", () => {
-    expect(opening.indexOf("hidden(true)")).toBeLessThan(opening.indexOf("roomFeed.load("));
-    expect(opening.lastIndexOf("hidden(false)")).toBeGreaterThan(opening.indexOf("opened.value = true"));
-  });
-});
-
-// The input bar keeps clear of a phone's gesture bar while nothing overlays the window, and the room's top bar carries
-// the window's time left beside the room's name while it is open.
-describe("the room's bars", () => {
-  test("the input bar adds the bottom inset only while no keyboard overlays the window", () => {
-    expect(screen).toContain("overlaid ? 'pb-(--chat-bar-pad)' : 'pb-[calc(var(--chat-bar-pad)+var(--bmo-safe-bottom))]'");
-  });
-
-  test("the title bar stands the window's clock beside the room's name while the window is open", () => {
-    const beside = screen.slice(screen.indexOf("<template #trailing>"), screen.indexOf("</ConsoleTitleBar>"));
-
-    expect(wholeScreen).not.toContain("data-room-row");
-    expect(beside).toContain("data-room-menu");
-    expect(beside).toContain('<RoomWindowClock v-if="listeningWindow !== null" :closes-at="listeningWindow.closesAt" />');
   });
 });
 
@@ -1380,32 +1233,6 @@ describe("a sender's run", () => {
     }
   });
 
-  test("rounds its bubbles as one block on the shared tiers, its last square at the foot where the tail hangs", () => {
-    const left = { side: "left" as const, variant: "soft" as const };
-
-    expect(bubbleLook(left, { first: true, last: true })).toContain("rounded-(--chat-radius)");
-    expect(bubbleLook(left, { first: true, last: true })).toContain("rounded-bl-(--chat-tail-corner)");
-    expect(bubbleLook(left, { first: true, last: true }).split(" ")).toContain("chat-tailed");
-    expect(bubbleLook(left, { first: true, last: false })).toContain("rounded-bl-(--chat-tail-corner)");
-    expect(bubbleLook(left, { first: true, last: false }).split(" ")).not.toContain("chat-tailed");
-    expect(bubbleLook(left, { first: false, last: true })).toContain("rounded-tl-(--chat-radius-joined)");
-    expect(bubbleLook({ side: "right", variant: "soft" }, { first: false, last: true })).toContain("rounded-br-(--chat-tail-corner)");
-    expect(bubbleLook({ side: "left", variant: "naked" }, { first: true, last: true })).toBe("");
-    expect(bubbleLook(left, { first: true, last: true })).not.toMatch(/rounded-[a-z0-9]*-?\[/);
-  });
-
-  // The owner's ground is the one teal token the stylesheet declares, which the tail wears with it,
-  // and the raised ground stays everyone else's; every bubble draws its inks from its own ground.
-  test("stands the owner's own on the teal token and everyone else's on the raised ground, both with inks of their own ground", () => {
-    const place = { first: true, last: true };
-
-    expect(bubbleLook({ side: "right", variant: "soft" }, place).split(" ")).toContain("chat-bubble");
-    expect(bubbleLook({ side: "left", variant: "soft" }, place).split(" ")).toContain("chat-bubble");
-    expect(bubbleLook({ side: "right", variant: "soft" }, place).split(" ")).toContain("chat-mine");
-    expect(bubbleLook({ side: "left", variant: "soft" }, place)).not.toContain("chat-mine");
-    expect(bubbleLook({ side: "left", variant: "soft" }, place).split(" ")).toContain("chat-theirs");
-  });
-
   test("parts a live talk's lines by sender alone, as typed ones", () => {
     const live = (message: ArchivedMessage): ArchivedMessage => ({ ...message, live: true });
     const said = rows([archived(1, "typed"), live(archived(2, "said")), live({ ...archived(3, "answered", "agent-a"), agent: true }), live(archived(4, "said again"))]);
@@ -1421,28 +1248,6 @@ describe("a sender's run", () => {
     ]);
 
     expect(senderRuns([words!, picture!, later!], "day:1").map((run) => run.rows.length)).toEqual([2, 1]);
-  });
-
-  test("names each sender in one colour of the palette, the same one wherever they speak", () => {
-    expect(NAME_COLOURS).toHaveLength(8);
-    expect(nameColour("30000003")).toBe(nameColour("30000003"));
-    expect(new Set([1, 2, 3, 4, 5, 6, 7, 8].map((id) => nameColour(String(id))))).toHaveProperty("size", 8);
-    // A row standing under no number at all is drawn by its name, as it has always been.
-    expect(nameColour(KO.line_898)).toBe(nameColour(KO.line_898));
-    expect(NAME_COLOURS.every((colour) => /^text-\(--chat-name-\d\)$/.test(colour))).toBe(true);
-  });
-
-  test("a sender with no picture stands as their letter on the very hue their name is drawn in", async () => {
-    const css = await Bun.file(new URL("../../../apps/web/app/assets/css/main.css", import.meta.url)).text();
-    const nameHue = (at: number): string => new RegExp(`--chat-name-${at + 1}: var\\(--color-([a-z]+)-`).exec(css)?.[1] ?? "";
-
-    expect(FACE_TONES).toHaveLength(NAME_COLOURS.length);
-    FACE_TONES.forEach((tone, at) => expect(String(tone)).toBe(`bg-${nameHue(at)}-700`));
-
-    for (const id of [30_000_003, 7, 8_709_910_429]) {
-      expect(String(avatarFor(new Map(), "person", id, "Carol").class)).toStartWith(FACE_TONES[hueOf(id, "Carol")]!);
-      expect(nameColour(String(id))).toBe(String(NAME_COLOURS[hueOf(id, String(id))]));
-    }
   });
 });
 

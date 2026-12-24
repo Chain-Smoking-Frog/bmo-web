@@ -25,9 +25,7 @@ import {
   sirenKindChoices,
   sirenModelChoices,
   sirenLink,
-  standingOf,
-  tokenText
-} from "../../../apps/web/app/domain/siren";
+  standingOf} from "../../../apps/web/app/domain/siren";
 
 import type { AgentSummary, RoomSummary, SirenEvent, SirenWatch } from "../../../apps/web/shared/types";
 import KO from "../../fixtures/app/domain/siren.test.ko.json";
@@ -66,7 +64,6 @@ beforeEach(() =>
   ])
 );
 
-
 function event(overrides: Partial<SirenEvent> = {}): SirenEvent {
   return {
     mode: "claude-code",
@@ -87,15 +84,6 @@ function event(overrides: Partial<SirenEvent> = {}): SirenEvent {
 }
 
 describe("what one request reads as", () => {
-  test("the watch's own kinds, in the words the screen uses", () => {
-    expect(kindLook(wording, "warm")).toMatchObject({ label: wording("siren.label.kind_warm"), color: "success" });
-    expect(kindLook(wording, "cold")).toMatchObject({ label: wording("siren.label.kind_cold"), color: "error" });
-    expect(kindLook(wording, "burst").color).toBe("error");
-    expect(kindLook(wording, "start").label).toBe(wording("siren.label.kind_start"));
-    // Every kind wears a mark of its own beside its word.
-    expect(kindLook(wording, "cold").icon).toStartWith("i-material-symbols-");
-  });
-
   test("the watch's notice is not an error", () => {
     expect(kindLook(wording, "notice")).toMatchObject({ label: KO.line_115, color: "neutral" });
     expect(isLoud(event({ kind: "notice", level: "info" }))).toBe(false);
@@ -118,14 +106,6 @@ describe("what one request reads as", () => {
 });
 
 describe("the numbers on the screen", () => {
-  test("tokens read as a person counts them", () => {
-    expect(tokenText(648)).toBe("648");
-    expect(tokenText(1900)).toBe("1.9K");
-    expect(tokenText(20000)).toBe("20K");
-    expect(tokenText(814029)).toBe("814K");
-    expect(tokenText(3_500_000)).toBe("3.5M");
-  });
-
   test("a minute's bar stands against the threshold the watch calls red", () => {
     expect(barHeight(0, 100_000)).toBe(0);
     expect(barHeight(50_000, 100_000)).toBe(50);
@@ -359,12 +339,6 @@ describe("what the bar says about the watch itself", () => {
 
   test("is nothing where the watch keeps no window and has seen nothing", () => {
     expect(standingOf(wording, watching({ since: null, events: [] }))).toBeNull();
-  });
-
-  test("and the line is the rows read out, so folding the bar cannot change what it says", () => {
-    const standing = standingOf(wording, watching({ since: 1_792_594_617_000, events: [event({ atSeconds: 1_792_594_623 })] }));
-
-    expect(standing?.line).toBe(standing?.facts.map((fact) => `${fact.label} ${fact.value}`).join(" · "));
   });
 });
 

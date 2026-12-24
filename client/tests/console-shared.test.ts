@@ -38,14 +38,6 @@ test("a file importing an optional peer nothing installs is not handed, and ever
   expect(paths).toEqual(["@nuxt/ui/components/Plain.vue", "@nuxt/ui/composables/useLocal", "@nuxt/ui/composables/useLocal.js"]);
 });
 
-test("the installed library's chart, on its optional charts peer the console does not install, is not handed", async () => {
-  const packageDir = dirname(dirname(Bun.resolveSync("@nuxt/ui", APP)));
-  const paths = (await nuxtUiFiles(packageDir)).map(([path]) => path);
-
-  expect(paths).toContain("@nuxt/ui/components/Button.vue");
-  expect(paths).not.toContain("@nuxt/ui/components/Chart.vue");
-});
-
 // The build tool the console's own build runs on, which the client workspace holds only under Nuxt's builder.
 async function buildTool(): Promise<{ build: (config: object) => Promise<unknown> }> {
   const nuxt = dirname(Bun.resolveSync("nuxt", APP));

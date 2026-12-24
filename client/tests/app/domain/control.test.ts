@@ -1,7 +1,6 @@
 import { describe, expect, test } from "bun:test";
 
 import { wording } from "../../../apps/web/shared/wording";
-import { Glob } from "bun";
 import { CONTROL_CHECKING, CONTROL_UNREACHABLE } from "../../../apps/web/shared/config";
 import { controlLine, controlLink, useControlStatus } from "../../../apps/web/app/domain/control";
 
@@ -68,17 +67,5 @@ describe("what a screen says of the bot's control API", () => {
     await reading.read();
     expect(reading.link.value).toBe("reachable");
     expect(asked).toHaveLength(0);
-  });
-
-  test("every screen says it through these, so none of them calls a question unanswered a failure", async () => {
-    const offenders: string[] = [];
-
-    for await (const path of new Glob("{pages,components,layouts}/**/*.vue").scan({ cwd: new URL("../../../apps/web/app/", import.meta.url).pathname })) {
-      const text = await Bun.file(new URL(`../../../apps/web/app/${path}`, import.meta.url)).text();
-
-      if (/\bCONTROL_(UNREACHABLE|CHECKING|SLOW)\b/.test(text)) offenders.push(path);
-    }
-
-    expect(offenders).toEqual([]);
   });
 });

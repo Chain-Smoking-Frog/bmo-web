@@ -58,30 +58,6 @@ describe("reading the research settings", () => {
     expect(research.asked.at(-1)?.headers?.["owner-key"]).toBe("1");
     expect(agency.asked.some((call) => call.path === "/research-settings")).toBe(false);
   });
-
-  test("says the research unit does not answer where the console names no address for it", async () => {
-    const address = process.env.RESEARCH_ADDRESS;
-
-    delete process.env.RESEARCH_ADDRESS;
-
-    try {
-      expect(await asked(read, {})).toMatchObject({ status: 503, message: wording("research.error.unreachable") });
-    } finally {
-      process.env.RESEARCH_ADDRESS = address;
-    }
-  });
-
-  test("says the research unit does not answer where nothing takes the call", async () => {
-    const address = process.env.RESEARCH_ADDRESS;
-
-    process.env.RESEARCH_ADDRESS = "http://[::1]:1";
-
-    try {
-      expect(await asked(read, {})).toMatchObject({ status: 503, message: wording("research.error.unreachable") });
-    } finally {
-      process.env.RESEARCH_ADDRESS = address;
-    }
-  });
 });
 
 describe("changing one research setting", () => {

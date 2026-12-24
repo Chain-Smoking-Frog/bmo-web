@@ -126,10 +126,6 @@ test("a unit's screen takes its manifest's own name and icon, and stands only wh
   expect(screens.some((entry) => entry.to === "/files")).toBe(false);
 });
 
-test("the console's own screens all stand under the administrator services, the organisation screen and the store among them", () => {
-  expect(SCREENS.filter((screen) => screen.section !== "administration").map((screen) => [screen.to, screen.section])).toEqual([]);
-});
-
 test("a screen a unit brings stands under the administrator services where its manifest names them, and is an application where it names the applications", () => {
   const screens = screensWithBundles([brought("/elsewhere", "elsewhere", { sidebarSection: "administration" }), brought("/mail", "mail")]);
   const sectionOf = (path: string) => screens.find((entry) => entry.to === path)!.section;

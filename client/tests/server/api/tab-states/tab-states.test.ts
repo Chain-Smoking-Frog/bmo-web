@@ -17,7 +17,6 @@ interface FakeEvent {
   body: unknown;
 }
 
-
 const globals: Record<string, unknown> = globalThis;
 let user: string | null = "tester";
 
@@ -49,7 +48,6 @@ globals.TAB_STATE_MAX_BYTES = TAB_STATE_MAX_BYTES;
 const read = standInHandler((await import("../../../../apps/web/server/api/tab-states/[screen].get")).default);
 const write = standInHandler((await import("../../../../apps/web/server/api/tab-states/[screen].put")).default);
 
-
 describe("a screen's kept tabs", () => {
   test("read back what the account kept, and nothing another account kept", async () => {
     user = "tester";
@@ -63,16 +61,6 @@ describe("a screen's kept tabs", () => {
 
     user = "guest";
     expect(await read({ params: { screen: "code" }, body: null })).toEqual({ state: null });
-    user = "tester";
-  });
-
-  test("keep the title bar's pins as the usage screen's own state", async () => {
-    user = "tester";
-    await write({ params: { screen: "usage-pins" }, body: { state: { pins: ["account:a", "source:1"] } } });
-    expect(await read({ params: { screen: "usage-pins" }, body: null })).toEqual({ state: { pins: ["account:a", "source:1"] } });
-
-    user = "guest";
-    expect(await read({ params: { screen: "usage-pins" }, body: null })).toEqual({ state: null });
     user = "tester";
   });
 

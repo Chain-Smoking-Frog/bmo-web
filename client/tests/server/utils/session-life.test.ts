@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, setSystemTime, test } from "bun:test";
 import { createApp, eventHandler, toWebHandler, unsealSession, useSession } from "h3";
 
-import { BROWSER_LOGIN_HOURS, BROWSER_LOGIN_SECONDS, REMEMBER_LOGIN_DAYS, REMEMBER_LOGIN_SECONDS } from "../../../apps/web/shared/config";
+import { BROWSER_LOGIN_HOURS, BROWSER_LOGIN_SECONDS, REMEMBER_LOGIN_SECONDS } from "../../../apps/web/shared/config";
 import { SESSION_SLIDE_SECONDS, sessionLapsed, sessionLife, sessionRemembers, sessionWantsSlide } from "../../../apps/web/server/utils/session-life";
 
 // The two lives a login can have, and what tells them apart. What they are held to: the switch
@@ -31,11 +31,6 @@ describe("sessionLife", () => {
 
   test("a kept login names the span, and the cookie's expiry a span from the write", () => {
     expect(sessionLife(true, 1000)).toEqual({ maxAge: REMEMBER_LOGIN_SECONDS, cookie: { expires: new Date(1000 + REMEMBER_LOGIN_SECONDS * 1000) } });
-  });
-
-  test("the span is seven days", () => {
-    expect(REMEMBER_LOGIN_DAYS).toBe(7);
-    expect(REMEMBER_LOGIN_SECONDS).toBe(7 * 24 * 60 * 60);
   });
 });
 

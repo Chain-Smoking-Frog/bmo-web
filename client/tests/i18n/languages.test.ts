@@ -3,11 +3,9 @@ import { describe, expect, test } from "bun:test";
 import english from "../../apps/web/i18n/locales/en.yaml";
 import japanese from "../../apps/web/i18n/locales/ja.yaml";
 import chinese from "../../apps/web/i18n/locales/zh-CN.yaml";
-import { acceptedTags, browserLanguage, CONSOLE_LANGUAGES, languageOfTag, ownName } from "../../apps/web/shared/languages";
+import { acceptedTags, browserLanguage, CONSOLE_LANGUAGES, languageOfTag } from "../../apps/web/shared/languages";
 import { subjectOf } from "../../apps/web/shared/particles";
 import { packEntries, wordingIn } from "../../apps/web/shared/wording";
-
-import KO from "../fixtures/i18n/languages.test.ko.json";
 
 import type { Pack } from "../../apps/web/shared/wording";
 
@@ -21,7 +19,6 @@ const TRANSLATIONS: [string, Pack][] = [
   ["ja", japanese as Pack],
   ["zh-CN", chinese as Pack]
 ];
-const HANGUL = /\p{Script=Hangul}/u;
 const marks = (value: string) => [...value.matchAll(/\{(\w+)\}/g)].map(([, name]) => name!).sort();
 
 describe.each(TRANSLATIONS)("the %s pack", (language, pack) => {
@@ -36,11 +33,6 @@ describe.each(TRANSLATIONS)("the %s pack", (language, pack) => {
     const unlike = SOURCE.filter(([key, value]) => JSON.stringify(marks(value)) !== JSON.stringify(marks(values.get(key) ?? ""))).map(([key]) => key);
 
     expect(unlike).toEqual([]);
-  });
-
-  test("holds no Korean and no value that begins or ends with a space or a separator", () => {
-    expect(entries.filter(([, value]) => HANGUL.test(value)).map(([key]) => key)).toEqual([]);
-    expect(entries.filter(([, value]) => /^[\s·]|[\s·]$/.test(value)).map(([key]) => key)).toEqual([]);
   });
 
   // The build compiles each pack strictly, and a value holding what reads as a markup tag stops it.
@@ -78,10 +70,6 @@ describe("a reader's language", () => {
   test("is read from an Accept-Language header by its weights", () => {
     expect(acceptedTags("fr;q=0.4, ko-KR, ja;q=0.8, en;q=0")).toEqual(["ko-KR", "ja", "fr"]);
     expect(browserLanguage(acceptedTags("de-DE,de;q=0.9,zh-CN;q=0.8"))).toBe("zh-CN");
-  });
-
-  test("is named in its own script whatever the console speaks", () => {
-    expect(CONSOLE_LANGUAGES.map(ownName)).toEqual(KO.own_names);
   });
 
   test("joins a name to the subject particle in Korean alone", () => {

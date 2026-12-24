@@ -9,18 +9,23 @@ import { setModelRegistrations, shortModel } from "../../apps/web/shared/model-s
 afterEach(() => setModelRegistrations([]));
 
 test("a DeepSeek model is DS and its words' initials, then v and its version", () => {
-  expect(shortModel("deepseek-flash")).toBe("DS/DSF");
-  expect(shortModel("deepseek/deepseek-flash")).toBe("DS/DSF");
-  expect(shortModel("deepseek::deepseek-v4-pro")).toBe("DS/DSPv4");
-  expect(shortModel("deepseek/deepseek-v4.1-flash")).toBe("DS/DSFv41");
-});
+  const cases = [
+    ["deepseek-flash", "DS/DSF"],
+    ["deepseek/deepseek-flash", "DS/DSF"],
+    ["deepseek::deepseek-v4-pro", "DS/DSPv4"],
+    ["deepseek/deepseek-v4.1-flash", "DS/DSFv41"],
+    ["qwen3-turbo-chat-coder-iq1_m", "QTCC3"],
+    ["registered/qwen3-turbo-chat-iq3_s", "QTC3"],
+    ["registered::qwen3-turbo-chat-coder-iq1_m", "QTCC3"],
+    ["claude-code/claude-opus-5-5", "CC/CO55"],
+    ["claude-sonnet-5", "CC/CS5"],
+    ["claude-code::claude-haiku-4-5", "CC/CH45"],
+    ["gpt-5.6-sol", "CX/G56sol"],
+    ["codex/gpt-5.6-sol", "CX/G56sol"]
+  ] as const;
 
-test("a Qwen engine is Q and its words' initials, then its version digits, with no provider of its own", () => {
-  expect(shortModel("qwen3-turbo-chat-coder-iq1_m")).toBe("QTCC3");
-  expect(shortModel("registered/qwen3-turbo-chat-iq3_s")).toBe("QTC3");
-  expect(shortModel("registered::qwen3-turbo-chat-coder-iq1_m")).toBe("QTCC3");
+  for (const [model, short] of cases) expect(shortModel(model)).toBe(short);
 });
-
 test("a registered engine resolves its alias and carries no provider", () => {
   setModelRegistrations([{ key: "registered::chat-coder", provider: "registered", model: "qwen3-turbo-chat-coder" }]);
 
@@ -46,17 +51,6 @@ test("a registered alias no registration names stands as the alias itself", () =
 
   expect(shortModel("registered::mystery-coder")).toBe("mystery-coder");
   expect(shortModel("registered::mystery-coder-iq1_m")).toBe("mystery-coder-iq1_m");
-});
-
-test("a Claude model is C and its family's initial, then its version digits with no v", () => {
-  expect(shortModel("claude-code/claude-opus-5-5")).toBe("CC/CO55");
-  expect(shortModel("claude-sonnet-5")).toBe("CC/CS5");
-  expect(shortModel("claude-code::claude-haiku-4-5")).toBe("CC/CH45");
-});
-
-test("a GPT model is G, its version digits, then the family word as it is written", () => {
-  expect(shortModel("gpt-5.6-sol")).toBe("CX/G56sol");
-  expect(shortModel("codex/gpt-5.6-sol")).toBe("CX/G56sol");
 });
 
 test("a model no rule shortens stands whole, and a provider no letters are written for keeps its model whole", () => {

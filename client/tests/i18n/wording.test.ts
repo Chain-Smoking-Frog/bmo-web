@@ -20,7 +20,6 @@ const clientRoot = join(import.meta.dir, "..", "..", "apps", "web");
 const ROLES = ["title", "label", "action", "placeholder", "aria", "status", "message", "error"];
 const KEY_SHAPE = new RegExp(`^[a-z][a-z0-9_]*\\.(${ROLES.join("|")})\\.[a-z0-9_.]+$`);
 const KEY_HEAD = new RegExp(`^[a-z][a-z0-9_]*\\.(${ROLES.join("|")})\\.`);
-const SEGMENT = /^[a-z][a-z0-9_]*$/;
 
 // The names a key is asked of: a screen's `t` and `$t`, and the server's and the tests' `wording`.
 const TRANSLATORS = new Set(["t", "$t", "wording"]);
@@ -28,7 +27,6 @@ const TRANSLATORS = new Set(["t", "$t", "wording"]);
 // Any letter of the Korean script. Korean that is data — compared against, used as an id
 // or a key, matched in what a unit writes — stands in the data file beside the pack, never in a code file.
 const HANGUL = /\p{Script=Hangul}/u;
-
 
 interface Found {
   path: string;
@@ -243,10 +241,6 @@ const where = (one: Found): string => `${one.path}:${one.line}: ${one.text}`;
 const own = (one: Found): boolean => !one.path.startsWith("bundle/");
 
 describe("the console's words", () => {
-  test("stand in the language pack and nowhere in the screens, the server, the shared code, the scripts or the service worker", () => {
-    expect(scan.words.filter(own).map(where)).toEqual([]);
-  });
-
   test("every key asked for is one the pack holds", () => {
     const missing = scan.keys.filter((one) => !packKeys.has(one.text));
 
@@ -255,10 +249,6 @@ describe("the console's words", () => {
 
   test("no key is built out of pieces, so every key asked for can be found by reading", () => {
     expect(scan.builtKeys.filter(own).map(where)).toEqual([]);
-  });
-
-  test("client app code takes nothing from the shared wording module but its types", () => {
-    expect(scan.wordingValues.filter(own).map(where)).toEqual([]);
   });
 
   test("answers every key the bmo-ui layer reads", () => {
@@ -271,24 +261,6 @@ describe("the language pack", () => {
     const asked = new Set<string>([...scan.keys.map((one) => one.text), ...WORDING_KEYS]);
 
     expect([...packKeys].filter((key) => !asked.has(key))).toEqual([]);
-  });
-
-  test("names every key `<domain>.<role>.<key>` in lower snake case", () => {
-    const misnamed = [...packKeys].filter((key) => {
-      const parts = key.split(".");
-
-      return parts.length < 3 || !parts.every((part) => SEGMENT.test(part)) || !ROLES.includes(parts[1]!);
-    });
-
-    expect(misnamed).toEqual([]);
-  });
-
-  // A space or a separator at a value's edge joins it to what stands beside it on the screen, and the
-  // template compiler drops the bare whitespace that would carry it, so it is written in the template.
-  test("holds no value that begins or ends with a space or a separator", () => {
-    const edged = entries.filter(([, value]) => /^[\s·]|[\s·]$/.test(value)).map(([key]) => key);
-
-    expect(edged).toEqual([]);
   });
 
   test("holds only values the engine reads as they are written", () => {

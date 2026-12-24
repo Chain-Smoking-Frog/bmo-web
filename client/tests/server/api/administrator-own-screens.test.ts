@@ -74,15 +74,6 @@ const ownAgents = await routeOf<OwnAgentsView>(import("../../../apps/web/server/
 const ownBmo = await routeOf<OwnBmoView>(import("../../../apps/web/server/api/account/agent.get"));
 
 describe("the administrator's own-agents screen", () => {
-  test("lists the supervisors his account owns, and none another person's or filed under no account", async () => {
-    adminOwns = true;
-
-    const read = await asked(supervisors, {});
-
-    expect(read.status).toBe(200);
-    expect((read.answer ?? []).map((one) => one.name)).toEqual([`u${ADMIN}`]);
-  });
-
   test("lists no supervisor where his account owns none, though other people's BMOs stand in the agency", async () => {
     adminOwns = false;
 

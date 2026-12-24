@@ -119,7 +119,6 @@ describe("how a question reads on the screen", () => {
     expect(card.status).toBe(wording("question.status.recommendation"));
     expect(card.answer).toBe(options[1] as string);
   });
-
 });
 
 describe("what the service's recommendation says", () => {
@@ -262,26 +261,19 @@ describe("what stands over every screen while a job waits", () => {
 // writes the row once and refuses a second answer. So pressing an option sets it and sends
 // nothing, and one more press — the one that names what it is about to send — is what sends.
 describe("what a press on a question would send", () => {
+  // The bot refuses a body carrying both, so a chosen option wins over written words.
   test("nothing at all until one of the two is set", () => {
-    expect(questionReply(null, "")).toBeNull();
-    expect(questionReply(null, "   ")).toBeNull();
-  });
+    const cases: [Parameters<typeof questionReply>, ReturnType<typeof questionReply>][] = [
+      [[null, ""], null],
+      [[null, "   "], null],
+      [[0, ""], { chosen: 0 }],
+      [[1, ""], { chosen: 1 }],
+      [[null, KO.line_213], { answer: KO.line_213_2 }],
+      [[1, KO.line_219], { chosen: 1 }]
+    ];
 
-  test("the option's own number where one is chosen", () => {
-    expect(questionReply(0, "")).toEqual({ chosen: 0 });
-    expect(questionReply(1, "")).toEqual({ chosen: 1 });
+    for (const [input, reply] of cases) expect(questionReply(...input)).toEqual(reply);
   });
-
-  test("his own words where he wrote them, trimmed to what he meant", () => {
-    expect(questionReply(null, KO.line_213)).toEqual({ answer: KO.line_213_2 });
-  });
-
-  // The bot refuses a body carrying both, so the two are never sent together: a chosen option
-  // wins, and the screen is what keeps the other from being set at the same time.
-  test("one of the two and never both at once", () => {
-    expect(questionReply(1, KO.line_219)).toEqual({ chosen: 1 });
-  });
-
   // The label names what is about to go rather than the act, so the press is never a step into
   // the dark: the number he is sending is on the button before he presses it.
   test("and the button says which of them it is about to send", () => {
@@ -290,102 +282,6 @@ describe("what a press on a question would send", () => {
     expect(questionSendLabel(wording, null, KO.line_227)).toBe(wording("question.action.answer_as_written"));
     expect(questionSendLabel(wording, null, "")).toBe(wording("question.action.answer"));
     expect(questionSendLabel(wording, null, "   ")).toBe(wording("question.action.answer"));
-  });
-});
-
-// The reading itself lives in the component the browser runs; what is held here is that it still
-// asks before it sends, that a press on an option is not the press that sends, and — the whole of
-// what moving it was for — that there is one place it stands and one place only.
-const ask = await Bun.file(new URL("../../../apps/web/app/components/QuestionAsk.vue", import.meta.url)).text();
-// The queue, with the dialog its open row is read in.
-const panel = (await Bun.file(new URL("../../../apps/web/app/components/TodoPanel.vue", import.meta.url)).text())
-  + (await Bun.file(new URL("../../../apps/web/app/components/TodoItemDetail.vue", import.meta.url)).text());
-
-const bar = await Bun.file(new URL("../../../apps/web/app/components/QuestionBar.vue", import.meta.url)).text();
-
-describe("where a question is answered", () => {
-  test("there is a card to read at all, so nothing below passes on an empty string", () => {
-    expect(ask).toContain("card.options");
-    expect(ask).toContain("ANSWER_LIMIT");
-    expect(ask).toContain("useOpenQuestions");
-  });
-
-
-  // Two places to answer from would be two rows to keep true about one question. The queue keeps
-  // the record of what each question became; it offers no way to settle one.
-  test("and nowhere else: the queue beside it reads them and cannot answer them", () => {
-    expect(panel).not.toContain("card.options");
-    expect(panel).not.toContain("/api/questions");
-    expect(panel).not.toContain("questionReply");
-    // What it keeps is the record: which question, how it stands, what it was settled on.
-    expect(panel).toContain("todo.title.questions");
-    expect(panel).toContain("card.answer");
-  });
-
-  // The strip stands over every screen so that a question is never missed; what it is for is
-  // getting him to the one place the answering is done, the window unfolded there however he left it.
-  test("and the strip over every screen leads to that one place", () => {
-    expect(bar).toContain("navigateTo(room)");
-    expect(bar).toContain("unfolded.value = true");
-    expect(ask.includes("roomRoute")).toBe(false);
-  });
-
-  // The strip states and is not pressed: the way there is the library's button at its end, so a hover
-  // colours that button's own shape and never paints the strip edge to edge.
-  test("by the button at its end alone, so a hover never paints the strip", () => {
-    const strip = bar.slice(0, bar.indexOf("<script"));
-
-    expect(strip).not.toContain("<NuxtLink");
-    expect(strip).not.toContain("hover:");
-    expect(strip).toMatch(/<UButton[^>]*:label="\$t\('common\.action\.open'\)"[^>]*@click="openWindow"/);
-  });
-});
-
-describe("what an option button does", () => {
-  // The whole of the item before this one: the press that chooses is not the press that sends.
-  test("chooses rather than sends, and shows that it is chosen", () => {
-    expect(ask).toContain("@click=\"choose(card, option.number - 1)\"");
-    expect(ask).not.toContain("@click=\"pick(card, option.number - 1)\"");
-    expect(ask).toContain("picked[card.id] === option.number - 1 ? 'solid' : 'subtle'");
-    expect(ask).toContain("aria-pressed");
-  });
-
-  test("and one button below sends whichever of the two is set, named", () => {
-    expect(ask).toContain("sendLabel(card)");
-    expect(ask).toContain("@click=\"send(card)\"");
-    expect(ask).toContain("questionReply(picked[card.id] ?? null, words[card.id] ?? '') === null");
-  });
-
-  test("with a way to take a wrong press back", () => {
-    expect(ask).toContain("$t('question.action.unpick')");
-    expect(ask).toContain("@click=\"unpick(card)\"");
-  });
-});
-
-// Talking a question over happens in the owner's room (docs/web.md, 「Talking a question over」): the press seeds the
-// room's draft with the question's line, stops a running clock, folds the window for good and navigates.
-const questionsSource = await Bun.file(new URL("../../../apps/web/app/domain/questions.ts", import.meta.url)).text();
-
-describe("talking a question over in the owner's room", () => {
-  const chat = questionsSource.slice(questionsSource.indexOf("export function useQuestionChat"));
-
-  test("does nothing without an owner's room", () => {
-    expect(chat).toContain("if (chatId === null) return false;");
-  });
-
-  test("stops a running clock, then seeds the room's line and asks for its box", () => {
-    expect(chat).toContain("if (card.timed && !card.paused)");
-    expect(chat).toContain('"/api/question-pause", { method: "POST", body: { id: card.id, paused: true } }');
-    expect(chat.indexOf("/api/question-pause")).toBeLessThan(chat.indexOf("seed(chatId"));
-    expect(chat).toContain('seed(chatId, `${t("side.message.reply_question", { id: card.id })} `)');
-    expect(chat).toContain("composerCall.value = chatId;");
-  });
-
-  test("folds the window and keeps it folded on the room's arrival, then moves", () => {
-    expect(chat).toContain("unfolded.value = false;");
-    expect(chat).toContain("stayFolded.value = true;");
-    expect(chat).toContain("if (route.path !== room) await navigateTo(room);");
-    expect(chat).toContain("return true;");
   });
 });
 

@@ -16,24 +16,18 @@ function device(endpoint: string): PushDevice {
 
 describe("whether this browser can be rung", () => {
   test("a browser without push is told so, whatever the server holds", () => {
-    expect(pushStanding({ supported: false, permission: "granted", configured: true })).toBe("unsupported");
-    expect(standingNotice(wording, "unsupported")).toBe(wording(PUSH_UNSUPPORTED));
-  });
+    const cases = [
+      [{ supported: false, permission: "granted", configured: true }, "unsupported", wording(PUSH_UNSUPPORTED)],
+      [{ supported: true, permission: "granted", configured: false }, "unconfigured", wording(PUSH_UNCONFIGURED)],
+      [{ supported: true, permission: "denied", configured: true }, "denied", wording(PUSH_DENIED)],
+      [{ supported: true, permission: "default", configured: true }, "ready", null],
+      [{ supported: true, permission: "granted", configured: true }, "ready", null]
+    ] as const;
 
-  test("a server with no keys cannot ring anybody, however willing the browser", () => {
-    expect(pushStanding({ supported: true, permission: "granted", configured: false })).toBe("unconfigured");
-    expect(standingNotice(wording, "unconfigured")).toBe(wording(PUSH_UNCONFIGURED));
-  });
-
-  test("a refusal in the browser is its own fact and says how to undo it", () => {
-    expect(pushStanding({ supported: true, permission: "denied", configured: true })).toBe("denied");
-    expect(standingNotice(wording, "denied")).toBe(wording(PUSH_DENIED));
-  });
-
-  test("nothing is in the way, so nothing is said", () => {
-    expect(pushStanding({ supported: true, permission: "default", configured: true })).toBe("ready");
-    expect(pushStanding({ supported: true, permission: "granted", configured: true })).toBe("ready");
-    expect(standingNotice(wording, "ready")).toBeNull();
+    for (const [input, standing, notice] of cases) {
+      expect(pushStanding(input)).toBe(standing);
+      expect(standingNotice(wording, standing)).toBe(notice);
+    }
   });
 });
 

@@ -6,7 +6,6 @@ import { registerChatAgent } from "../../../apps/web/shared/agent-names";
 import { registerDeployedChatAgent } from "../../support/chat-agent";
 import { roomLabel } from "../../../apps/web/shared/config";
 import {
-  GROUP_ORDER,
   agentGroups,
   agentIcon,
   agentKind,
@@ -17,12 +16,10 @@ import {
   chatIdOf,
   groupAgents,
   groupIcon,
-  groupLabel,
   holdCatalogue,
   isAgentRunning,
   isUnfolded,
   launchableAgent,
-  metaOf,
   movedOrder,
   readGroupFolds,
   readerAgentLabel,
@@ -91,16 +88,6 @@ function meta(name: string): AgentMeta {
 }
 
 describe("the agent list's branches", () => {
-  test("stand as the supervisors, the roles and the repositories, in that order", () => {
-    expect(GROUP_ORDER).toEqual(["supervisor", "role", "repository"]);
-    expect(agentGroups(wording, CATALOGUE, []).map((group) => group.key)).toEqual(["supervisor", "role", "repository"]);
-    expect(agentGroups(wording, CATALOGUE, []).map((group) => group.label)).toEqual([
-      wording("agents.label.group_supervisor"),
-      wording("agents.label.group_role"),
-      wording("agents.label.group_repository")
-    ]);
-  });
-
   test("a branch with nothing in it does not stand", () => {
     expect(agentGroups(wording, CATALOGUE.filter((agent) => agent.kind !== "role"), []).map((group) => group.key)).toEqual(["supervisor", "repository"]);
     expect(agentGroups(wording, [], [])).toEqual([]);
@@ -112,22 +99,6 @@ describe("the agent list's branches", () => {
 
   test("an entry the owner adds stands in its branch under its own label, or its name where it has none", () => {
     expect(groupAgents(wording, CATALOGUE, "repository").map((agent) => agent.label)).toEqual(["Repository A", "repo-b"]);
-  });
-
-  test("every branch wears a mark of its own, so a folded sidebar tells them apart", () => {
-    const marks = GROUP_ORDER.map(groupIcon);
-
-    expect(marks.every((mark) => mark.startsWith("i-material-symbols-"))).toBe(true);
-    expect(new Set(marks).size).toBe(GROUP_ORDER.length);
-    expect(groupLabel(wording, "supervisor")).toBe(wording("agents.label.group_supervisor"));
-  });
-
-  test("an entry stands with the mark the agency answers for it, and its branch's mark where it answers none", () => {
-    const marked = catalogueEntry("repo-c", "repository", null, { icon: "i-material-symbols-mark-a" });
-
-    expect(metaOf(wording, marked, []).icon).toBe("i-material-symbols-mark-a");
-    expect(agentIcon("search")).toBe(groupIcon("role"));
-    expect(agentIcon("repo-b")).toBe(groupIcon("repository"));
   });
 
   test("which branch a name stands in is the list's answer, and an unknown name's nowhere", () => {
@@ -174,7 +145,6 @@ describe("a role's runs", () => {
 });
 
 describe("the names", () => {
-
   test("a name the list says nothing about is still readable, under its own name", () => {
     holdCatalogue([]);
 

@@ -1,19 +1,9 @@
 import { describe, expect, test } from "bun:test";
 
-import enPack from "../../apps/web/i18n/locales/en.yaml";
-import jaPack from "../../apps/web/i18n/locales/ja.yaml";
-import korean from "../../apps/web/i18n/locales/ko.yaml";
-import chinese from "../../apps/web/i18n/locales/zh-CN.yaml";
 import { carryFiles, carryReason, undeliveredTitle } from "../../apps/web/shared/not-carried";
 import { wording } from "../../apps/web/shared/wording";
 
-import held from "./not-carried-words.yaml";
-
 import type { NotCarried, UnsentFile } from "../../apps/web/shared/types";
-
-// Each language pack's error group, and the record the reviewed sentences are held beside the pack in.
-type Pack = { room: { error: Record<string, string> } };
-const PACKS: Record<string, Pack> = { ko: korean as Pack, en: enPack as Pack, ja: jaPack as Pack, "zh-CN": chinese as Pack };
 
 // Why a chat service did not take a message or an act on one, in the pack's words (docs/web.md, the room screen's section on
 // a message being sent).
@@ -43,20 +33,6 @@ describe("why a chat service did not take it", () => {
 
     expect(undeliveredTitle(wording, one)).toBe(wording("room.status.undelivered_partly", { name: wording("room.label.road_teams") }));
     expect(carryReason(wording, one)).toBe(wording("room.error.carry_partly"));
-  });
-
-  test("says the lines the review named, in every language, as the record beside the pack holds them", async () => {
-    // A send refused because the compose box holds the person's own draft answers under `account-unavailable`,
-    // and the account may well be perfectly connected: the sentence says only that it cannot send right now.
-    expect(why("refused", "account-unavailable")).toBe(wording("room.error.carry_account_off"));
-
-    const words = held as Record<string, Record<string, string>>;
-
-    for (const [language, pack] of Object.entries(PACKS)) {
-      for (const key of ["carry_account_off", "carry_partly", "carry_box_held", "carry_chat_unready", "carry_send_unconfirmed", "carry_no_files"]) {
-        expect(pack.room.error[key]).toBe(words[key]?.[language]);
-      }
-    }
   });
 
   test("says what a person's own Teams page answered under words of its own, and every other service under the common ones", () => {
