@@ -53,7 +53,7 @@ const service = standIn("WEB_SERVER", (call) => {
 }, { headers: true });
 
 const agency = standIn("AGENCY", (call) => {
-  if (call.method === "GET" && call.path === "/supervisors") return answer({ items: supervisors, more: false });
+  if (call.method === "GET" && call.path.split("?")[0] === "/supervisors") return answer({ items: supervisors, more: false });
   if (call.method === "GET" && call.path === "/supervisors/u12/rooms") return answer({ items: [{ roomId: 42 }], more: false });
   if (call.method === "GET" && call.path === "/supervisors/u12/settings") return answer({ agent: "u12", settings: { persona }, personaFile: "", system: {}, sessions: [] });
   if (call.method === "PATCH") return answer({ ...supervisors[0], ...call.body });

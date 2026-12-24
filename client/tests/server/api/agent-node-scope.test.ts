@@ -68,7 +68,7 @@ const agency = standIn(
   (call) => {
     if (call.method === "GET" && call.path === "/supervisors?unit=5&unitSubtree=true") return answer({ items: [SUPERVISOR, MEMBERS_SUPERVISOR, ORPHAN_SUPERVISOR], more: false });
     if (call.method === "GET" && call.path === "/supervisors?ownerAccount=7") return answer({ items: [MEMBERS_SUPERVISOR], more: false });
-    if (call.method === "GET" && call.path === "/supervisors") return answer({ items: [SUPERVISOR, MEMBERS_SUPERVISOR, ORPHAN_SUPERVISOR], more: false });
+    if (call.method === "GET" && call.path.split("?")[0] === "/supervisors") return answer({ items: [SUPERVISOR, MEMBERS_SUPERVISOR, ORPHAN_SUPERVISOR], more: false });
     if (call.method === "GET" && call.path === "/roles") return answer({ roles: [ROLE, IDLE_ROLE], bundles: [], skills: [], lines: ["worker"] });
     if (call.method === "GET" && (call.path === "/slots" || call.path === "/slot-requests?waiting=true")) return answer({ items: [] });
     if (call.method === "GET" && call.path === "/role-agents?unit=5&unitSubtree=true") return answer({ items: [REACHED], more: false });

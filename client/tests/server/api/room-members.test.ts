@@ -30,7 +30,7 @@ const ELSEWHERE = 9_000_000_000_132;
 let agencyAnswers = true;
 const agencyUnit = standIn("AGENCY", (one) => {
   if (!agencyAnswers) return answer({ code: "failed", error: "Not served here." }, 500);
-  if (one.path === "/supervisors") {
+  if (one.path.split("?")[0] === "/supervisors") {
     return answer({
       items: [
         { name: "agent-a", label: "Agent A", ownerAccount: 1 },

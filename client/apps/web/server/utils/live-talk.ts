@@ -66,7 +66,7 @@ export async function liveAgent(chatId: number, signed: SignedIn, ownSupervisor:
 
   if (name === "") return null;
 
-  const page = await agencyRoute<{ items: LiveRow[] }>("GET", "/supervisors");
+  const page = await agencyRoute<{ items: LiveRow[] }>("GET", "/supervisors?bound=all");
   const row = page.items.find((one) => one.name === name);
 
   if (row === undefined || supervisorOwner(row)?.id !== signed.id || row.liveOn !== true) return null;

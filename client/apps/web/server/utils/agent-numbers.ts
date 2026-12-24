@@ -1,4 +1,4 @@
-import { agency, agencyCall } from "./agency";
+import { agency, agencyCall, everySupervisor } from "./agency";
 import { receiver, receiverCall, receiverRooms } from "./receiver";
 import { unitAt } from "./units";
 
@@ -40,7 +40,7 @@ async function ownNumber(roomId: number, agentName: string): Promise<number | nu
 
 async function readNumbers(): Promise<AgentNumbers[]> {
   const [supervisors, rooms] = await Promise.all([
-    agencyCall(agency().GET("/supervisors")).then((answer) => answer.items),
+    everySupervisor(),
     receiverRooms().then((answer) => answer.items).catch(() => [])
   ]);
   // The chat agents are the supervisors, every one alike (docs/web.md, 「Sidebar」).

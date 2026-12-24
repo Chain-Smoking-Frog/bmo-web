@@ -20,7 +20,7 @@ const ASKED = { ...GROUP, accountId: 1 };
 await scratchWebDatabase();
 
 const agency = standIn("AGENCY", (call) => {
-  if (call.path === "/supervisors") {
+  if (call.path.split("?")[0] === "/supervisors") {
     return answer({
       items: [
         { name: "agent-a", label: "Agent A", ownerAccount: 1 },

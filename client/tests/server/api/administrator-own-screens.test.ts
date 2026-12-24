@@ -35,7 +35,7 @@ const SUPERVISOR = (name: string, ownerAccount: number | null) => ({
 let adminOwns = true;
 
 const agency = standIn("AGENCY", (call) => {
-  if (call.method === "GET" && call.path === "/supervisors") {
+  if (call.method === "GET" && call.path.split("?")[0] === "/supervisors") {
     return answer({
       items: [SUPERVISOR(`u${OTHER}`, OTHER), SUPERVISOR("stray", null), ...(adminOwns ? [SUPERVISOR(`u${ADMIN}`, ADMIN)] : []), SUPERVISOR("agent-b", OTHER)],
       more: false

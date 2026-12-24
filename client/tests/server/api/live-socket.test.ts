@@ -56,7 +56,7 @@ const receiver = Bun.serve({
     if (path === `/rooms/${ROOM}/live-talks`) {
       talks.push({ method: request.method, body: await request.json() });
 
-      return answer(request.method === "POST" ? { talk: `${ROOM}-1000`, voices: [{ key: "key-1", name: "tester" }] } : {});
+      return answer(request.method === "POST" ? { talk: `${ROOM}-1000`, voices: [{ key: "key-1", name: "tester" }], names: ["Agent A", "tester"] } : {});
     }
 
     if (path === `/rooms/${ROOM}/live-sounds`) {
@@ -278,6 +278,7 @@ describe("a live talk's socket", () => {
     expect(hearing.opened[0]!.owner).toBe("1");
     expect(new URL(hearing.opened[0]!.url).searchParams.get("patienceMs")).toBe("1200");
     expect(new URL(hearing.opened[0]!.url).searchParams.get("expected")).toBe("key-1");
+    expect(new URL(hearing.opened[0]!.url).searchParams.get("names")).toBe("Agent A,tester");
     // Opened, then opened again for the talk the receiver held no longer.
     expect(talks.map((one) => one.method)).toEqual(["POST", "POST"]);
 
