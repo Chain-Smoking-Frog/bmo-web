@@ -467,11 +467,19 @@ The contract's text is bmo-app-sdk's `docs/attach.md`; this service keeps what i
 - **A new pin past 200 is refused,** 413, and never cut to fit. A pinned room the account's room list does not hold
   counts and stays where it is, whatever is changed around it.
 - **A room given another number is read and changed under the number it has now,** which the console's server asks of
-  the receiver, so an old number is answered and stored no more even before the rows are moved
-  (`docs/boundary.md`, 「A room given another number」). Until those rows are moved, a room whose new number
-  the account does not read keeps the old one; `POST /room-moves` then puts the new number in every list that held the
-  old, whether or not its account reads the room, and it is answered from there on. Where the receiver cannot say which
-  rooms moved, the read or the change is refused.
+  the receiver, so the new number is answered even before the rows are moved (`docs/boundary.md`, 「A room given another
+  number」).
+  - **It is stored under the old one until the service is told of the move,** a room pinned meanwhile among them, so a
+    move undone before that leaves the pin where it was and the next read answers the old number. An account that had
+    pinned both numbers keeps both till then, answered once.
+  - **`POST /room-moves` puts the new number in every list that held the old,** whether or not its account reads the
+    room. An old number stored past it, as a change made beside the move may leave one, takes the new one with the next
+    change.
+  - **A room whose new number the account does not read** is answered under the old one until the rows are moved, and
+    under the new one from there on.
+  - **Each ask of the receiver is waited on for five seconds.** Where it cannot say in that time which rooms moved, the
+    read or the change is refused and the list stands as it was; a change already written stands, and is answered under
+    the numbers known before it.
 
 ### Whose BMO a supervisor is
 

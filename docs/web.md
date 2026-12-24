@@ -683,12 +683,12 @@ nothing.
   manifest's role is `member` and whose section the administrator has left read — and, where the manifest asks
   for the owner key, only when their login has a user.
 - **What a tab knows of its reader belongs to the login it was read for.** The screens they may open (「Screens a
-  unit brings」), the sections their permission reads and whether the start guide opens by itself for them
-  (「The start guide」) are read once for a login and kept for the tab while it stands. Signing in, signing out and
-  one login handing over to another in the same tab, as the join page's way to the login does, drop all three and
-  read them again for the login that stands now, with no new page to read them on; an answer read for a login
-  that no longer stands is never kept over the one read for the login after it. Every shell draws its sidebar,
-  its search and its user menu from the list as it stands, so the screens a login brings stand from the first
+  unit brings」), the sections their permission reads, whether the start guide opens by itself for them
+  (「The start guide」) and the rooms they pinned for themselves (「Sidebar」) are kept for the tab while the login they
+  were read for stands. Signing in, signing out and one login handing over to another in the same tab, as the join
+  page's way to the login does, drop all four, a change of the pinned rooms not yet sent among them, and read them
+  again for the login that stands now, with no new page to read them on; an answer read for a login that no longer
+  stands is never kept over the one read for the login after it. Every shell draws its sidebar, its search and its user menu from the list as it stands, so the screens a login brings stand from the first
   screen after it, at a phone's width and a desk's alike.
 - **Asking for a screen a member may not open takes them to the first one they may:** the first screen of the
   navigation, the console's own or a unit's, standing under a section they read, else their rooms. The way there
@@ -12427,8 +12427,9 @@ reader (bmo-ui's `docs/console-bundles.md`, 「A bundle that differs per reader�
 
 - **A call waits for its answer.** Every call the console's server makes on a unit — a read, a change, a send,
   a file carried, a long operation such as a room's removal or a supervisor's removal — ends when the unit answers
-  or when its connection is refused, breaks or ends; no clock of the console's cuts it short. A unit that took
-  the call and is still working on it is still being asked, and the screen that asked stands as still asking.
+  or when its connection is refused, breaks or ends; no clock of the console's cuts it short. The
+  ask for the pinned rooms' new numbers is an exception, ended after five seconds, since the reader's own pins wait
+  behind it (`docs/accounts.md`, 「A person's own pinned rooms」). A unit that took the call and is still working on it is still being asked, and the screen that asked stands as still asking.
   The browser's request to the console's own route is held the same way, Bun's idle limit being off
   (「Running as a service」).
 - **The console's own server is the only caller.** Each unit's address and token are on the server side alone,

@@ -1065,10 +1065,11 @@ for it, and no file or table of that unit is read meanwhile.
   reads `toRoomId` and `messageId`, the latter exact. A number that leads nowhere is the receiver's 404, and a receiver
   that serves no such route reads the same (`docs/web.md`, 「A room given another number」).
 - **Which rooms were given another number.** Nor does it carry `GET /room-moves`, which the console asks the same way
-  for the rooms an account pinned for itself, reading of each of its `items` the `fromRoomId`, `movedAt` and
-  `undoneAt`: a move made and not undone, of a room pinned, is followed by the route above. A receiver that serves no
-  such list has moved no room, and any other failure refuses the read or the change it was asked for
-  (`docs/accounts.md`, 「A person's own pinned rooms」).
+  for the rooms an account pinned for itself, reading of each of its `items` the `fromRoomId`, `toRoomId`,
+  `movedAt`, `undoneAt` and `owed`: a move made and not undone, of a room pinned, is followed by the route above. `owed` names the units not told of the move yet, this repository's account service among them as `web`, the
+  receiver's name for it; while it stands there, or where a move says no `owed`, the old number stays stored. A receiver
+  that serves no such list has moved no room, and any other failure, five seconds without an answer among them, refuses
+  the read or the change it was asked for (`docs/accounts.md`, 「A person's own pinned rooms」).
 - **A member's mute in a room.** The receiver's published client carries no route for the room's do-not-wake setting
   of a member, so the console asks `GET`, `PUT` and `DELETE /rooms/{roomId}/accounts/{account}/mutes` and
   `GET`, `PUT` and `DELETE /rooms/{roomId}/members/{person}/mutes` on the receiver's address as every unit call is
