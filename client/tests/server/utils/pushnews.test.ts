@@ -4,6 +4,8 @@ import { PUSH_BODY_LIMIT } from "../../../apps/web/shared/config";
 import { clipBody, isGone, readKinds } from "../../../apps/web/server/utils/push";
 import {
   mayRing,
+  QUESTION_RETRY_MOST_MS,
+  QUESTION_RETRY_MS,
   QuestionRinger,
   questionPush,
   questionTtl,
@@ -119,19 +121,34 @@ const ROOMS: Readonly<Record<string, number | null>> = { "account-a": 101, "acco
 // The account whose items alone a login sees; the others see every item.
 const BOARDS: Readonly<Record<string, number>> = { "account-b": 2 };
 
-function ringer(readings: AskedQuestion[][], looking: Readonly<Record<number, string>> = {}, rooms = ROOMS, item: AskedItem | null = null) {
+// A reading that is an error fails with it. Each wait the ringer asked for is kept in `waits`, run by the test alone.
+function ringer(readings: (AskedQuestion[] | Error)[], looking: Readonly<Record<number, string>> = {}, rooms = ROOMS, item: AskedItem | null = null) {
   const rung: { login: string; payload: PushPayload; ttl: number }[] = [];
   const failures: unknown[] = [];
+  const waits: { ms: number; run: () => void; cancelled: boolean }[] = [];
+  const loginReads: Error[] = [];
   let reading = 0;
   const questions = new QuestionRinger({
     base: "/bmo/",
-    read: async () => readings[reading++] ?? [],
+    read: async () => {
+      const read = readings[reading++] ?? [];
+
+      if (read instanceof Error) throw read;
+
+      return read;
+    },
     item: async () => {
       if (item === null) throw new Error("the item could not be read");
 
       return item;
     },
-    logins: async () => ["account-a", "account-b", "account-c"],
+    logins: async () => {
+      const failure = loginReads.shift();
+
+      if (failure !== undefined) throw failure;
+
+      return ["account-a", "account-b", "account-c"];
+    },
     hearer: async (login) => (login in rooms ? { room: rooms[login] ?? null, board: BOARDS[login] ?? null } : null),
     lookingAt: (room) => new Set(looking[room] === undefined ? [] : [looking[room]]),
     ring: async (payload, login, ttl) => {
@@ -140,13 +157,22 @@ function ringer(readings: AskedQuestion[][], looking: Readonly<Record<number, st
       rung.push({ login, payload, ttl });
     },
     now: () => ASKED_AT_MS,
+    later: (run, ms) => {
+      const wait = { ms, run, cancelled: false };
+
+      waits.push(wait);
+
+      return () => {
+        wait.cancelled = true;
+      };
+    },
     failed: (error) => failures.push(error)
   });
 
-  return { questions, rung, failures };
+  return { questions, rung, failures, waits, loginReads };
 }
 
-const asked = (over: Partial<JobQuestion> = {}): AskedQuestion => ({ question: question(over), addressee: null });
+const asked = (over: Partial<JobQuestion> = {}): AskedQuestion => ({ question: question(over), addressee: null, putAt: ASKED_AT_MS - 1 });
 
 describe("ringing the questions put to a person", () => {
   test("rings each once, at the room of each login that answers it, and nothing that already waited", async () => {
@@ -214,6 +240,86 @@ describe("ringing the questions put to a person", () => {
       "account-a question:10",
       "account-b question:10"
     ]);
+  });
+});
+
+// Lets a reading a wait started, on answers already at hand, run to its end.
+const settled = async (): Promise<void> => await new Promise((done) => setImmediate(done));
+
+describe("a reading of the questions that failed", () => {
+  const away = new Error("the job service is away");
+
+  test("is made again by itself, and rings what came meanwhile", async () => {
+    const { questions, rung, waits, failures } = ringer([[], away, [asked()]]);
+
+    await questions.heard();
+    await questions.heard();
+    expect(rung).toEqual([]);
+    expect(waits.map((one) => one.ms)).toEqual([QUESTION_RETRY_MS]);
+
+    waits[0]?.run();
+    await settled();
+    expect(rung.map((one) => one.login)).toEqual(["account-a", "account-b"]);
+    expect(failures).toEqual([away]);
+  });
+
+  test("being the first, takes for old only what was put to a person before the ringer started", async () => {
+    const { questions, rung, waits } = ringer([away, [asked(), { ...asked({ id: 8 }), putAt: ASKED_AT_MS }]], {}, { "account-a": 101 });
+
+    await questions.heard();
+    waits[0]?.run();
+    await settled();
+    expect(rung.map((one) => one.payload.tag)).toEqual(["question:8"]);
+  });
+
+  test("on the logins to ring leaves the question to the next reading", async () => {
+    const { questions, rung, waits, loginReads } = ringer([[], [asked()], [asked()]], {}, { "account-a": 101 });
+
+    await questions.heard();
+    loginReads.push(away);
+    await questions.heard();
+    expect(rung).toEqual([]);
+
+    waits[0]?.run();
+    await settled();
+    expect(rung).toHaveLength(1);
+  });
+
+  test("waits longer each time up to a most, one wait at a time, and starts over once one succeeds", async () => {
+    const { questions, waits } = ringer([away, away, away, away, away, [], away]);
+
+    await questions.heard();
+    // The stream's own word fails while a wait stands, and asks for no second one.
+    await questions.heard();
+    expect(waits).toHaveLength(1);
+
+    for (let at = 0; at < 3; at += 1) {
+      waits.at(-1)?.run();
+      await settled();
+    }
+
+    expect(waits.map((one) => one.ms)).toEqual([QUESTION_RETRY_MS, 4_000, 8_000, QUESTION_RETRY_MOST_MS]);
+
+    await questions.heard();
+    expect(waits.at(-1)?.cancelled).toBe(true);
+
+    await questions.heard();
+    expect(waits.at(-1)?.ms).toBe(QUESTION_RETRY_MS);
+  });
+
+  test("is not made again once the ringer stopped", async () => {
+    const standing = ringer([away, [asked()]]);
+
+    await standing.questions.heard();
+    standing.questions.stop();
+    expect(standing.waits.map((one) => one.cancelled)).toEqual([true]);
+
+    const underWay = ringer([away]);
+    const reading = underWay.questions.heard();
+
+    underWay.questions.stop();
+    await reading;
+    expect(underWay.waits).toEqual([]);
   });
 });
 

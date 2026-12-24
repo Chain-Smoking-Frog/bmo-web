@@ -2,7 +2,6 @@ import { exactJson } from "../utils/exact-json";
 import { agentOf, markedOf } from "../utils/archive";
 import { EVENT_IDS, exactMessage } from "../utils/receiver";
 import { consoleQuestion, job, jobCall, ownersWaitingQuestions } from "../utils/job";
-import { oneAtATime } from "../utils/note-settling";
 import { questionHearer, roomHearers } from "../utils/room-hearers";
 
 import type { Marked } from "#shared/text-marks";
@@ -39,8 +38,10 @@ async function roomTitle(chatId: number): Promise<string> {
   return await roomTitleOf(chatId);
 }
 
-function questionFailed(error: unknown): void {
-  console.error("push: could not ring for a question:", error);
+function later(run: () => void, ms: number): () => void {
+  const timer = setTimeout(run, ms);
+
+  return () => clearTimeout(timer);
 }
 
 export default defineNitroPlugin((nitro) => {
@@ -81,17 +82,17 @@ export default defineNitroPlugin((nitro) => {
     lastLooked: (chatId) => roomWatchers.lastLooked(chatId, Date.now()),
     ring: async (payload, looking, chatId) => await ring(payload, looking, async (user) => await hearers.hears(user, chatId)),
     now: Date.now,
-    later: (run, ms) => {
-      const timer = setTimeout(run, ms);
-
-      return () => clearTimeout(timer);
-    },
+    later,
     failed: (error) => console.error("push: could not ring for a room:", error)
   });
 
   const questions = new QuestionRinger({
     base: useRuntimeConfig().app.baseURL,
-    read: async () => (await ownersWaitingQuestions()).map((question) => ({ question: consoleQuestion(question), addressee: question.addresseeAccount ?? null })),
+    read: async () => (await ownersWaitingQuestions()).map((question) => ({
+      question: consoleQuestion(question),
+      addressee: question.addresseeAccount ?? null,
+      putAt: Math.max(question.createdAt, question.readdressedAt ?? 0)
+    })),
     item: async (todoId) => await jobCall(job().GET("/items/{itemId}", { params: { path: { itemId: todoId } } })),
     logins: async () => [...new Set((await devicesToRing({ kind: "question" })).map((device) => device.user))],
     hearer: questionHearer(),
@@ -100,10 +101,9 @@ export default defineNitroPlugin((nitro) => {
       await ring(payload, new Set(), async (user) => user === login, ttl);
     },
     now: Date.now,
-    failed: questionFailed
+    later,
+    failed: (error) => console.error("push: could not ring for a question:", error)
   });
-  // A question that arrives while one reading is on its way is read by the next, so none is missed.
-  const askedAnew = oneAtATime(() => questions.heard(), questionFailed);
 
   async function heard(event: BotEvent): Promise<void> {
     if (!mayRing(event.type) || event.type === "todo") {
@@ -159,6 +159,7 @@ export default defineNitroPlugin((nitro) => {
   nitro.hooks.hook("close", () => {
     aborted.abort();
     rooms.stop();
+    questions.stop();
   });
 
   void followUnitStream({
@@ -187,9 +188,9 @@ export default defineNitroPlugin((nitro) => {
 
       return { url: `${unit.address}/events?kinds=${QUESTION_KINDS.join(",")}`, headers: { ...unitHeaders(unit), accept: "text/event-stream" } };
     },
-    opened: () => void askedAnew(),
+    opened: () => void questions.heard(),
     heard: (events) => {
-      if (events.some((event) => QUESTION_KINDS.includes(event.name))) void askedAnew();
+      if (events.some((event) => QUESTION_KINDS.includes(event.name))) void questions.heard();
     }
   });
 });

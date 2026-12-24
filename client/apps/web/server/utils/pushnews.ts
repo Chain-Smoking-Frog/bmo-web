@@ -1,6 +1,7 @@
 import { questionPath } from "#shared/paths";
 import { wording } from "#shared/wording";
 import { builtConsole } from "./build";
+import { oneAtATime } from "./note-settling";
 import { clipBody } from "./push";
 import { itemOfAccount } from "./todo-reach";
 
@@ -59,7 +60,13 @@ export function questionTtl(question: Pick<JobQuestion, "dueAt" | "pausedLeft">,
 export interface AskedQuestion {
   question: JobQuestion;
   addressee: string | null;
+  // When it was put to a person, in epoch milliseconds.
+  putAt: number;
 }
+
+// How long after a reading that failed the next is made, and the longest the wait grows to while readings go on failing.
+export const QUESTION_RETRY_MS = 2_000;
+export const QUESTION_RETRY_MOST_MS = 15_000;
 
 // As much of a question's item as tells its title and whose it is.
 export interface AskedItem {
@@ -80,37 +87,76 @@ export interface QuestionRingerDeps {
   // Rings a login's devices, the push service holding it for `ttl` seconds.
   ring: (payload: PushPayload, login: string, ttl: number) => Promise<void>;
   now: () => number;
+  later: (run: () => void, ms: number) => () => void;
   failed: (error: unknown) => void;
 }
 
 // Rings each question put to a person once, on the devices of each login that may answer it and is not looking at the
-// room it answers in, each at that login's own room (docs/web.md, 「Notifications」). The first reading only learns what
-// already waits. A question that left the reading is forgotten, so one put to a person again rings again. A reading is
-// the caller's to make one at a time.
+// room it answers in, each at that login's own room (docs/web.md, 「Notifications」). A question put to them before this
+// ringer started listening rings nothing. A question that left the reading is forgotten, so one put to a person again
+// rings again. One reading is made at a time, and one that failed is made again by itself.
 export class QuestionRinger {
+  // The questions the last reading held, null until one was made.
   private rung: ReadonlySet<number> | null = null;
+  private retry: (() => void) | null = null;
+  private retryMs = QUESTION_RETRY_MS;
+  private stopped = false;
+  private readonly reading: () => Promise<void>;
 
-  constructor(private readonly deps: QuestionRingerDeps) {}
+  constructor(
+    private readonly deps: QuestionRingerDeps,
+    private readonly since: number = deps.now()
+  ) {
+    this.reading = oneAtATime(() => this.read(), (error) => {
+      deps.failed(error);
+      this.readLater();
+    });
+  }
 
+  // The questions moved. What moves while a reading is on its way is read by the next.
   async heard(): Promise<void> {
+    if (!this.stopped) await this.reading();
+  }
+
+  stop(): void {
+    this.stopped = true;
+    this.retry?.();
+    this.retry = null;
+  }
+
+  private async read(): Promise<void> {
     const asked = await this.deps.read();
-    const before = this.rung;
+    const before = this.rung ?? new Set(asked.filter((one) => one.putAt < this.since).map((one) => one.question.id));
+    const fresh = new Set(unrungQuestions(asked.map((one) => one.question), before));
+    // Read before the new questions are taken as rung, so a failure here leaves them to the next reading.
+    const logins = fresh.size === 0 ? [] : await this.deps.logins();
+
+    if (this.stopped) return;
 
     this.rung = new Set(asked.map((one) => one.question.id));
-
-    if (before === null) return;
-
-    const fresh = new Set(unrungQuestions(asked.map((one) => one.question), before));
+    this.retry?.();
+    this.retry = null;
+    this.retryMs = QUESTION_RETRY_MS;
 
     for (const one of asked) {
-      if (fresh.has(one.question)) await this.tell(one).catch(this.deps.failed);
+      if (fresh.has(one.question)) await this.tell(one, logins);
     }
   }
 
-  private async tell({ question, addressee }: AskedQuestion): Promise<void> {
+  private readLater(): void {
+    if (this.stopped || this.retry !== null) return;
+
+    this.retry = this.deps.later(() => {
+      this.retry = null;
+      void this.heard();
+    }, this.retryMs);
+    this.retryMs = Math.min(this.retryMs * 2, QUESTION_RETRY_MOST_MS);
+  }
+
+  private async tell({ question, addressee }: AskedQuestion, logins: readonly string[]): Promise<void> {
     const item = question.todoId === 0 ? null : await this.deps.item(question.todoId).catch(() => null);
 
-    await Promise.all((await this.deps.logins()).map(async (login) => {
+    await Promise.all(logins.map(async (login) => {
       try {
         const answering = await this.deps.hearer(login, addressee);
 
