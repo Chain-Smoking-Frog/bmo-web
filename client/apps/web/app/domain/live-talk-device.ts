@@ -168,7 +168,7 @@ export async function openTalkDevice(handlers: EarHandlers, assets: string, repo
       minSpeechMs: 250,
       onFrameProcessed: (probabilities, frame) => {
         watch.frame(probabilities.isSpeech, frame);
-        handlers.frame(samplesOf(frame), probabilities.isSpeech >= threshold, probabilities.isSpeech >= thresholds.end);
+        handlers.frame(samplesOf(frame), probabilities.isSpeech >= thresholds.end);
       },
       onSpeechStart: () => watch.voice(),
       onSpeechRealStart: () => handlers.started()

@@ -11,7 +11,7 @@ import { briefingSoundUrl } from "./player";
 import { appUrl } from "./urls";
 
 import type { MicrophoneFault } from "./live-microphone";
-import type { Captions, LiveState, LiveTimes, SaidMessage, TalkFailure } from "./live-talk";
+import type { Captions, LiveState, LiveTimes, SaidMessage, TalkFailure, TalkVoices } from "./live-talk";
 import type { TalkTaps } from "./live-talk-device";
 import type { TalkWaits } from "./live-sound";
 import type { Translate } from "#shared/wording";
@@ -22,6 +22,7 @@ export function useLiveTalk(chatId: number, t: Translate, waits: () => TalkWaits
   const opening = ref(false);
   const times = ref<LiveTimes | null>(null);
   const captions = ref<Captions>({ person: "", agent: "" });
+  const voices = shallowRef<TalkVoices>({ voices: new Map(), lines: new Map() });
   const taps = shallowRef<TalkTaps | null>(null);
   const island = useIsland(t);
   const talking = liveTalkingState();
@@ -81,6 +82,7 @@ export function useLiveTalk(chatId: number, t: Translate, waits: () => TalkWaits
     },
     timed: (next) => (times.value = next),
     caption: (next) => (captions.value = next),
+    voiced: (next) => (voices.value = next),
     failed: (what, error, reason) => {
       console.warn("live talk:", error, reason ?? "");
 
@@ -155,5 +157,5 @@ export function useLiveTalk(chatId: number, t: Translate, waits: () => TalkWaits
 
   const speaker = computed(() => (choosable.value ? choice.value.speaker : null));
 
-  return { state, opening, speaker, toggleSpeaker, times, captions, taps, toggle, stop: () => talk.stop(), heard: (messages: SaidMessage[]) => talk.heard(messages) };
+  return { state, opening, speaker, toggleSpeaker, times, captions, voices, taps, toggle, stop: () => talk.stop(), heard: (messages: SaidMessage[]) => talk.heard(messages) };
 }

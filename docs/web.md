@@ -4922,9 +4922,9 @@ Four bounds keep it from growing forever.
 
 - **A voice that was not the sender's stands as a chip under the sender's name** on the message a live talk kept: 목소리 with
   the shown name of the account it sounded like, or 알 수 없는 사람 with its number among several voices. The receiver sets
-  `heardSpeaker` and `heardUnknown` on the message. The socket's `part` carries `speaker`, the message's
-  `heardSpeaker`, and `unknown`, the voice engine's number of an unknown voice where the talk has heard several. The
-  name above stays the sender's, and a recognised voice grants nothing.
+  `heardSpeaker` and `heardUnknown` on the message. The name above stays the sender's, and a recognised voice grants
+  nothing. The talk holds each voice by its number in the talk, with its name, unknown number and whether it is
+  settled, and the voice of each message a part left; a name once told stands for that voice's earlier lines too.
 - **A live talk is held with the reader's own supervisor** in its own room, or with the agent that speaks in the
   reader's private room or in a shared room of the reader and one supervisor alone (`personAndSupervisor`, the reader
   its one member), and only where that supervisor has the talk on (`liveOn`) and a voice or a chosen speech service
@@ -4962,18 +4962,22 @@ Four bounds keep it from growing forever.
 - **The button right of the clip** turns the talk on and off (`app/domain/live-talk.ts`). A talk has no turns: what
   is said goes as it is said, what the agent speaks is played as it is made, and neither waits for the other. Its
   states are listening, and speaking while a spoken line sounds.
-- **A voice detector on the microphone** says which sound goes (`app/domain/live-sound.ts`): from 300 ms before
-  speech begins, with `pause` once it has been quiet for the supervisor's `silenceMs` and `resume` where it goes on,
-  until the part is answered or the quiet has passed `patienceMs` by half a second. The hearing side decides where a
-  part ends. A failure with a chosen service's `reason` is said as the side that failed, why and what to do. The
-  detector's worklet, model and runtime are served under the console's own `/live-talk/`. It listens on the chosen
-  microphone, the default one where that is gone, and how sure a voice must be follows the chosen input sensitivity
-  (「Settings」, the voice section).
-- **A socket that breaks** is opened again (`app/domain/live-link.ts`), up to four times in a row (a socket that stood ten seconds starts the count again), and the sound no
-  `part` has covered is sent again first. A refused one (1008), or one that says the talk is unavailable, ends the
-  talk.
-- **Turning the talk off** closes the microphone and the sound at once, and keeps the socket until what was being
-  said has its `part`, at most ten seconds.
+- **All the microphone's sound goes**, silence included, and the hearing side decides where a part begins and ends.
+  While a line of the agent's sounds, blank sound of the same length goes in its place, the microphone's 300 ms late,
+  until the voice detector says a voice has surely begun; what was held back then goes as it was heard
+  (`app/domain/live-sound.ts`). In speaker mode no voice is told to begin, so only blank sound goes while the agent
+  speaks.
+- **The voice detector on the microphone** stops the agent's line. What it heard begin is waited for as long as the
+  engine says a part is being said (`speaking`), or four seconds where the engine says none. A failure with a chosen
+  service's `reason` is said as the side that failed, why and what to do. The detector's worklet, model and runtime are
+  served under the console's own `/live-talk/`. It listens on the chosen microphone, the default one where that is
+  gone, and how sure a voice must be follows the chosen input sensitivity (「Settings」, the voice section).
+- **A socket that breaks** is opened again (`app/domain/live-link.ts`), up to four times in a row (a socket that stood
+  ten seconds starts the count again), and the sound a part may still be cut from, what no `part` or `quiet` has
+  covered, is sent again first. A refused one (1008), or one that says the talk is unavailable, ends the talk.
+- **Turning the talk off** closes the microphone and the sound at once. Where something was being said, the pause that
+  ends it is made up in blank sound and the socket is kept until the engine says nothing is being said, at most ten
+  seconds.
 - **The agent's own sound** is taken out of the microphone by the browser's own echo cancellation, and while a line
   sounds a voice has to be surer to break in. The browser's noise suppression and gain control are not asked for,
   which can wipe a word's quiet first sound.
@@ -5001,9 +5005,9 @@ Four bounds keep it from growing forever.
   of the page's it waits that sound out, and paused otherwise, or refused by the browser, it goes, having no press.
 - **A line another device sounds** moves the agent's spectrum on the talking one: at its `live-voice` the talk plays
   the same sound on a second player that is not heard, held and let go as the sounding device tells.
-- **Speaking over the agent** holds the line where it stands. Where no part comes of it, or one that left nothing, the
-  line goes on; where a part is kept, the line is let go and the receiver is told how far it was heard. A line not
-  heard yet, and lines told meanwhile, wait for the quiet.
+- **Speaking over the agent** holds the line where it stands. Where no part comes of it, or only ones that left
+  nothing, the line goes on; where a part is kept, the line is let go and the receiver is told how far it was heard. A
+  line not heard yet, and lines told meanwhile, wait for the quiet.
 - **The full view** fills the window as a talk begins: the agent's name, the sound's spectrum, large, the state in
   words (opening the microphone, listening or speaking), the words said, the last times, the speaker switch where
   offered and the end button. The spectrum is two, one over the other, each moving with its own sound: the agent's
@@ -5029,19 +5033,22 @@ opens the receiver's `POST /rooms/{roomId}/live-talks` and the voice engine's `G
 supervisor's waits, and lets the talk go (`DELETE`) with the last socket of it. A supervisor with no waits opens none.
 
 - **The browser sends** its sound as binary frames (16 kHz mono 16-bit little-endian) and one JSON object to a text
-  frame (`LiveSocketWord` of `shared/live-talk.ts`): `pause` and `resume`; `over` and `cut {messageId, seconds}` as
-  speech begins over the agent's voice, in that order, `uncut` where it was no speech, which takes back what was said
-  since the last `over`; `timed`, its figures of an answer, logged.
+  frame (`LiveSocketWord` of `shared/live-talk.ts`): `over` and `cut {messageId, seconds}` as speech begins over the
+  agent's voice, in that order, `uncut` where no part is to take them; `timed`, its figures of an answer, logged.
 - **`over` and `cut` belong to the first part whose sound ends past where they were said.** `over` sends the pack's
   short words of agreement as `passing`, so a part of nothing else is not kept.
-- **The server sends** `ready`, `partial {text}`, `part {messageId, text, speaker, unknown, hearMs, to}` and
-  `failed {code, reason?, to?}` (`LiveSocketEvent`). A `failed` ends the talk only where the socket then closes.
+- **The hearing stream is asked for** the keys of the voices the receiver says the account knows (`expected`), and
+  their names are put on what the engine says of those voices.
+- **The server sends** `ready`, `speaking {on}`, `partial {text, voice}`,
+  `part {messageId, text, voice, hearMs, quietMs, to}`, `quiet {to}` and `failed {code, reason?, to?}`
+  (`LiveSocketEvent`). `voice` is `{number, speaker, unknown, settled}`. `speaking` and `quiet` follow the parts told
+  before them. A `failed` ends the talk only where the socket then closes.
 - **A part** is cut from the socket's sound at the stream's `from` and `to` and posted to the receiver's `live-parts`,
-  one at a time in the order told, the talk opened again once on `no-talk`. `to` counts the samples sent over this
-  socket, so a browser that reconnects sends again the sound no `part` has covered. `messageId` is null where the part
+  and **a sound** that is no speech likewise to `live-sounds`, one at a time in the order told, the talk opened again
+  once on `no-talk`. A sound may begin before a part told earlier ends, so sound is let go at `quiet`, and otherwise
+  only well behind a part's end. `to` counts the samples sent over this socket. `messageId` is null where the part
   left nothing.
-- **A closed socket** ends the talk's hearing, and speech no `part` has covered is dropped: a browser switching the
-  talk off sends `pause`, the quiet that reaches `patienceMs`, and waits for the last `part` before closing.
+- **A closed socket** ends the talk's hearing, and speech no `part` has covered is dropped.
 
 
 ### Room screen

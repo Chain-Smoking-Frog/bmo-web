@@ -1,104 +1,58 @@
 import type { RoomSessionActs } from "#shared/types";
 
-// Which of the microphone's sound a live talk sends (docs/web.md, 「Live talk」): from a moment before speech begins
-// until the part it made is answered, or the speaker has been quiet past the patience. All times are counted in the
-// samples themselves, which is what the hearing side cuts by.
+// The microphone's sound as a live talk sends it (docs/web.md, 「Live talk」): all of it, but silence in the place of
+// what is heard while a line of the agent's sounds, until a voice is surely speaking over it.
 
-/** The pause after which the hearing side is told of it, and how long it may stand before a part is cut anyway. */
+/** The pause after which the hearing side judges a part ended, and how long it may stand before one is cut anyway. */
 export type TalkWaits = NonNullable<RoomSessionActs["liveWaits"]>;
 
 export const LIVE_WAITS: TalkWaits = { silenceMs: 300, patienceMs: 1_200 };
 
 export const PER_MS = 16;
-const BEFORE_SPEECH = 300 * PER_MS;
-// Sent past the patience, so that the hearing side surely reaches it.
-const PAST_PATIENCE_MS = 500;
+// How late the sound goes while a line sounds: what a voice said before it was sure of is still held.
+const HELD_BACK = 300 * PER_MS;
 
-export interface GateOut {
-  sound: (samples: Int16Array) => void;
-  pause: () => void;
-  resume: () => void;
-  // Sound stopped going, the speaker quiet past the patience.
-  stopped: () => void;
-}
+/** Sends as many samples as it is handed, whatever it sends in their place. */
+export class MicFeed {
+  private held: Int16Array[] = [];
+  private length = 0;
+  private holding = false;
 
-export class SoundGate {
-  private before: Int16Array[] = [];
-  private sending = false;
-  private paused = false;
-  private silent = 0;
+  constructor(private readonly out: (samples: Int16Array) => void) {}
 
-  constructor(private readonly out: GateOut, private readonly waits: TalkWaits = LIVE_WAITS) {}
+  frame(samples: Int16Array): void {
+    if (!this.holding) return this.out(samples);
 
-  get open(): boolean {
-    return this.sending;
-  }
+    this.held.push(samples);
+    this.length += samples.length;
 
-  /** The speaker is speaking, or has not yet paused. */
-  get voiced(): boolean {
-    return this.sending && !this.paused;
-  }
+    while (this.length - this.held[0]!.length >= HELD_BACK) {
+      const first = this.held.shift()!;
 
-  /** How long the sound sent has been quiet at its end. */
-  get quietSamples(): number {
-    return this.silent;
-  }
-
-  // `begins` where the frame starts speech, `holds` where it carries speech already begun on.
-  frame(samples: Int16Array, begins: boolean, holds: boolean): void {
-    if (!this.sending) {
-      this.before.push(samples);
-
-      while (this.before.reduce((sum, one) => sum + one.length, 0) - this.before[0]!.length >= BEFORE_SPEECH + samples.length) this.before.shift();
-
-      if (!begins) return;
-
-      this.sending = true;
-      this.paused = false;
-      this.silent = 0;
-      this.out.resume();
-      for (const one of this.before.splice(0)) this.out.sound(one);
-
-      return;
-    }
-
-    if (this.paused && begins) {
-      this.paused = false;
-      this.silent = 0;
-      this.out.resume();
-    }
-
-    this.out.sound(samples);
-
-    if (!this.paused && holds) {
-      this.silent = 0;
-
-      return;
-    }
-
-    this.silent += samples.length;
-
-    if (!this.paused && this.silent >= this.waits.silenceMs * PER_MS) {
-      this.paused = true;
-      this.out.pause();
-    } else if (this.paused && this.silent >= (this.waits.patienceMs + PAST_PATIENCE_MS) * PER_MS) {
-      this.sending = false;
-      this.out.stopped();
+      this.length -= first.length;
+      this.out(new Int16Array(first.length));
     }
   }
 
-  /** A part was answered: with the speaker paused, there is nothing more to send. */
-  taken(): void {
-    if (this.paused) this.sending = false;
+  /** A line of the agent's began to sound. */
+  hold(): void {
+    this.holding = true;
   }
 
-  /** The microphone closes: the quiet that ends what was being said is made up, so that its part is still cut. */
-  flush(): void {
-    if (!this.sending) return;
+  /** A voice speaks over the line: what was held back goes as it was heard. */
+  pass(): void {
+    this.release((samples) => samples);
+  }
 
-    if (!this.paused) this.out.pause();
+  /** The line stopped sounding with nobody over it: what was held back was its own sound. */
+  quiet(): void {
+    this.release((samples) => new Int16Array(samples.length));
+  }
 
-    this.sending = false;
-    this.out.sound(new Int16Array((this.waits.patienceMs + PAST_PATIENCE_MS) * PER_MS));
+  private release(as: (samples: Int16Array) => Int16Array): void {
+    this.holding = false;
+    this.length = 0;
+
+    for (const samples of this.held.splice(0)) this.out(as(samples));
   }
 }

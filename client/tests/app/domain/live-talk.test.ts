@@ -6,11 +6,11 @@ import { lineFollower, LIVE_CLOSING_MS, LIVE_PART_MS, LiveTalk, serviceFailureTe
 import { linesOf, microphoneAsked, talkPlayer, talkRoad } from "../../../apps/web/app/domain/live-talk-device";
 
 import type { TalkSocket } from "../../../apps/web/app/domain/live-link";
-import type { Captions, EarHandlers, LiveState, LiveTimes, SoundEvents, TalkFailure } from "../../../apps/web/app/domain/live-talk";
-import type { LiveSocketEvent, LiveTalkLine } from "../../../apps/web/shared/live-talk";
+import type { Captions, EarHandlers, LiveState, LiveTimes, SoundEvents, TalkFailure, TalkVoices } from "../../../apps/web/app/domain/live-talk";
+import type { LiveSocketEvent, LiveTalkLine, LiveVoice } from "../../../apps/web/shared/live-talk";
 import type { VoiceBriefing } from "../../../apps/web/shared/types";
 
-// A live talk in the browser (docs/web.md, 「Live talk」): the sound sent as it is said and the agent's lines played as
+// A live talk in the browser (docs/web.md, 「Live talk」): all the microphone's sound sent as it comes and the agent's lines played as
 // they are made, with the microphone, the socket and the speaker standing in.
 
 globalsRestoredAfter(["$fetch"]);
@@ -26,9 +26,10 @@ const ended = (answerId: string | null, handed = false): LiveTalkLine => ({ type
 const FRAME = 512;
 
 class Socket implements TalkSocket {
-  // The words sent, and the samples of sound, in the order they went.
+  // The words sent, the samples of sound, and how many of those are not blank.
   words: Record<string, unknown>[] = [];
   samples = 0;
+  real = 0;
   closed = false;
   onopen: (() => void) | null = null;
   onmessage: ((message: { data: unknown }) => void) | null = null;
@@ -36,7 +37,10 @@ class Socket implements TalkSocket {
 
   send(data: string | ArrayBuffer): void {
     if (typeof data === "string") this.words.push(JSON.parse(data) as Record<string, unknown>);
-    else this.samples += data.byteLength / 2;
+    else {
+      this.samples += data.byteLength / 2;
+      this.real += new Int16Array(data).filter((one) => one !== 0).length;
+    }
   }
 
   close(): void {
@@ -47,9 +51,13 @@ class Socket implements TalkSocket {
     this.onmessage!({ data: JSON.stringify(event) });
   }
 
+  speaking(on: boolean): void {
+    this.says({ type: "speaking", on });
+  }
+
   // A part of all that was sent.
-  part(messageId: string | null, text = "hello", to = this.samples): void {
-    this.says({ type: "part", messageId, text, speaker: null, unknown: null, hearMs: 100, to });
+  part(messageId: string | null, text = "hello", voice: LiveVoice | null = null, quietMs = 500): void {
+    this.says({ type: "part", messageId, text, voice, hearMs: 100, quietMs, to: this.samples });
   }
 
   types(): unknown[] {
@@ -78,6 +86,7 @@ async function talk() {
   const states: LiveState[] = [];
   const times: LiveTimes[] = [];
   const captions: Captions[] = [];
+  const voices: TalkVoices[] = [];
   const failures: TalkFailure[] = [];
   const sockets: Socket[] = [];
   const timers: { ms: number; run: () => void; off: boolean }[] = [];
@@ -123,16 +132,20 @@ async function talk() {
     changed: (state) => states.push(state),
     timed: (next) => times.push(next),
     caption: (next) => captions.push(next),
+    voiced: (next) => voices.push(next),
     failed: (what) => failures.push(what)
   });
 
   await one.start();
   sockets[0]!.onopen!();
 
+  // The samples the microphone handed over.
+  let mic = 0;
   const frames = (ms: number, voice: boolean): void => {
     for (let at = 0; at < ms; at += 32) {
       clock += 32;
-      ears.frame(new Int16Array(FRAME), voice, voice);
+      mic += FRAME;
+      ears.frame(new Int16Array(FRAME).fill(1), voice);
     }
   };
 
@@ -141,6 +154,8 @@ async function talk() {
     states,
     times,
     captions,
+    voices,
+    mic: () => mic,
     failures,
     sockets,
     timers,
@@ -162,75 +177,66 @@ async function talk() {
 }
 
 describe("what is said", () => {
-  test("goes as it is said, from a moment before it began until its part, each pause and return told", async () => {
+  test("all goes as it comes, silence included", async () => {
     const t = await talk();
 
     t.frames(1_000, false);
-    expect(t.socket().samples).toBe(0);
-
     t.speaks();
-    expect(t.socket().types()).toEqual(["resume"]);
-    expect(t.socket().samples).toBeGreaterThanOrEqual((640 + 300) * 16);
-
-    t.frames(400, false);
-    t.speaks(320);
-    t.frames(400, false);
-    expect(t.socket().types()).toEqual(["resume", "pause", "resume", "pause"]);
-
-    t.socket().part("10");
-    const sent = t.socket().samples;
-
     t.frames(1_000, false);
-    expect(t.socket().samples).toBe(sent);
+
+    expect([t.socket().samples, t.socket().real]).toEqual([t.mic(), t.mic()]);
+    expect(t.socket().words).toEqual([]);
   });
 
   test("shows as it is heard, and words that left nothing give the line back", async () => {
     const t = await talk();
 
     t.speaks();
-    t.socket().says({ type: "partial", text: "hel" });
+    t.socket().speaking(true);
+    t.socket().says({ type: "partial", text: "hel", voice: null });
     expect(t.person()).toBe("hel");
-    t.frames(400, false);
     t.socket().part("10", "hello");
+    t.socket().speaking(false);
     expect(t.person()).toBe("hello");
 
-    t.speaks();
-    t.socket().says({ type: "partial", text: "um" });
-    t.frames(400, false);
-    t.socket().part(null, "um");
+    t.socket().speaking(true);
+    t.socket().says({ type: "partial", text: "um", voice: null });
+    t.socket().speaking(false);
     expect(t.person()).toBe("hello");
   });
 
-  test("goes on being sent where an earlier part is answered after later words", async () => {
+  test("names each voice by its number, for its earlier lines too, and starts over where a number is given again", async () => {
     const t = await talk();
+    const voice = (speaker: string | null, settled: boolean): LiveVoice => ({ number: 1, speaker, unknown: null, settled });
 
-    t.speaks();
-    t.frames(400, false);
-    const first = t.socket().samples;
+    t.socket().part("10", "first", voice(null, false));
+    t.socket().says({ type: "partial", text: "next", voice: voice("tester", true) });
+    t.socket().part("11", "next", voice(null, true));
 
-    t.speaks();
-    t.frames(400, false);
-    t.socket().part("10", "first", first);
-    const sent = t.socket().samples;
+    expect(t.captions.at(-1)!.voice).toBe(1);
+    expect([...t.voices.at(-1)!.lines]).toEqual([["10", 1], ["11", 1]]);
+    expect(t.voices.at(-1)!.voices.get(1)).toEqual(voice("tester", true));
+
+    t.socket().part("12", "another", voice(null, false));
+
+    expect([...t.voices.at(-1)!.lines]).toEqual([["12", 1]]);
+    expect(t.voices.at(-1)!.voices.get(1)).toEqual(voice(null, false));
+  });
+
+  test("and a part may still be cut from is sent again first on a socket that broke, and a refused one ends the talk", async () => {
+    const t = await talk();
 
     t.frames(320, false);
-    expect(t.socket().samples).toBeGreaterThan(sent);
-  });
+    t.socket().says({ type: "quiet", to: t.socket().samples });
+    const letGo = t.mic();
 
-  test("not yet answered is sent again first on a socket that broke, and a refused one ends the talk", async () => {
-    const t = await talk();
-
-    t.speaks();
-    t.frames(400, false);
-    const sent = t.socket().samples;
-
+    t.frames(640, true);
     t.socket().onclose!({ code: 1006 });
     t.fire(1_000);
     t.socket().onopen!();
 
     expect(t.sockets).toHaveLength(2);
-    expect(t.socket().samples).toBe(sent);
-    expect(t.socket().types()).toEqual(["pause"]);
+    expect(t.socket().samples).toBe(t.mic() - letGo);
 
     t.socket().onclose!({ code: 1008 });
     expect(t.failures).toEqual(["turn"]);
@@ -256,14 +262,37 @@ describe("what is said", () => {
     const t = await talk();
 
     t.speaks();
+    t.socket().speaking(true);
     t.one.stop();
     expect(t.one.state).toBe("off");
-    expect(t.socket().types()).toEqual(["resume", "pause"]);
+    // The pause that ends it is made up in blank sound, past the patience.
+    expect([t.socket().samples - t.mic(), t.socket().real]).toEqual([2_200 * 16, t.mic()]);
     expect(t.socket().closed).toBe(false);
 
     t.socket().part("10");
+    t.socket().speaking(false);
     expect(t.socket().closed).toBe(true);
     expect(t.timers.some((timer) => timer.ms === LIVE_CLOSING_MS && !timer.off)).toBe(false);
+  });
+
+  test("just begun as the talk is turned off is waited for until the engine heard it out", async () => {
+    const t = await talk();
+
+    t.speaks();
+    t.one.stop();
+    t.socket().speaking(false);
+    expect(t.socket().closed).toBe(false);
+    t.socket().speaking(true);
+    t.socket().speaking(false);
+    expect(t.socket().closed).toBe(true);
+  });
+
+  test("is not waited for by a talk turned off in silence", async () => {
+    const t = await talk();
+
+    t.frames(2_000, false);
+    t.one.stop();
+    expect([t.socket().closed, t.socket().samples]).toEqual([true, t.mic()]);
   });
 });
 
@@ -287,7 +316,20 @@ describe("what the agent speaks", () => {
     expect(t.one.state).toBe("listening");
   });
 
-  test("stops as the speaker begins, goes on where it was no speech, and is told of as cut", async () => {
+  test("is heard by the engine as blank sound of the same length while no voice speaks over it", async () => {
+    const t = await talk();
+
+    t.one.speech("sounding", speech(1, "20"));
+    t.sounds();
+    t.frames(2_016, false);
+    t.ends();
+    expect([t.socket().samples, t.socket().real]).toEqual([t.mic(), 0]);
+
+    t.frames(320, false);
+    expect(t.socket().real).toBe(10 * FRAME);
+  });
+
+  test("stops as a voice speaks over it, what was held back going as it was heard, and is told of as cut", async () => {
     const t = await talk();
 
     t.one.speech("sounding", speech(1, "20"));
@@ -296,13 +338,50 @@ describe("what the agent speaks", () => {
 
     expect(t.speaker).toEqual(["hush"]);
     expect(t.one.state).toBe("listening");
-    expect(t.socket().words.slice(1)).toEqual([{ type: "over" }, { type: "cut", messageId: "20", seconds: 1.3 }]);
+    expect(t.socket().words).toEqual([{ type: "over" }, { type: "cut", messageId: "20", seconds: 1.3 }]);
+    expect(t.socket().samples).toBe(t.mic());
+    expect(t.socket().real).toBeGreaterThanOrEqual(300 * 16);
+  });
 
-    // No part comes of it.
-    t.frames(2_200, false);
+  test("goes on where the engine heard no voice in time", async () => {
+    const t = await talk();
+
+    t.one.speech("sounding", speech(1, "20"));
+    t.sounds();
+    t.speaks();
     t.fire(LIVE_PART_MS);
+
     expect(t.speaker).toEqual(["hush", "resume"]);
     expect(t.socket().types().at(-1)).toBe("uncut");
+  });
+
+  test("waits out what the engine hears, and goes on where that left nothing", async () => {
+    const t = await talk();
+
+    t.one.speech("sounding", speech(1, "20"));
+    t.sounds();
+    t.speaks();
+    t.socket().speaking(true);
+    t.fire(LIVE_PART_MS);
+    expect(t.speaker).toEqual(["hush"]);
+
+    t.socket().part(null);
+    t.socket().speaking(false);
+    expect(t.speaker).toEqual(["hush", "resume"]);
+    expect(t.socket().types().at(-1)).toBe("uncut");
+  });
+
+  test("goes on where the socket that heard the voice broke and the next hears none", async () => {
+    const t = await talk();
+
+    t.one.speech("sounding", speech(1, "20"));
+    t.sounds();
+    t.speaks();
+    t.socket().speaking(true);
+    t.socket().onclose!({ code: 1006 });
+    t.fire(LIVE_PART_MS);
+
+    expect(t.speaker).toEqual(["hush", "resume"]);
   });
 
   test("is let go where words were said over it, and what came meanwhile is played in the quiet", async () => {
@@ -311,30 +390,31 @@ describe("what the agent speaks", () => {
     t.one.speech("sounding", speech(1, "20"));
     t.sounds();
     t.speaks();
+    t.socket().speaking(true);
     t.one.speech("sounding", speech(2, "21"));
+    t.socket().part("30", "wait");
+    expect(t.speaker).toEqual(["hush", "stop"]);
     expect(t.played).toEqual(["/sound/1"]);
 
-    t.frames(400, false);
-    t.socket().part("30", "wait");
-
-    expect(t.speaker).toEqual(["hush", "stop"]);
+    t.socket().speaking(false);
     expect(t.played).toEqual(["/sound/1", "/sound/2"]);
+    expect(t.socket().types()).not.toContain("uncut");
   });
 
   test("times the first line after a part, from the end of what was said", async () => {
     const t = await talk();
 
     t.speaks();
-    t.frames(320, false);
-    t.tick(180);
-    t.socket().part("10");
+    t.socket().speaking(true);
+    t.socket().part("10", "hello", null, 400);
+    t.socket().speaking(false);
     t.tick(2_000);
     t.one.speech("sounding", speech(1, null));
     t.tick(300);
     t.sounds();
 
-    expect(t.times).toEqual([{ silenceMs: 400, judgeMs: null, hearMs: 100, sentenceMs: 2_000, voiceMs: 300, playMs: 0, totalMs: 2_800, messageId: "10" }]);
-    expect(t.socket().words.at(-1)).toMatchObject({ type: "timed", totalMs: 2_800 });
+    expect(t.times).toEqual([{ silenceMs: 300, judgeMs: null, hearMs: 100, sentenceMs: 2_000, voiceMs: 300, playMs: 0, totalMs: 2_700, messageId: "10" }]);
+    expect(t.socket().words.at(-1)).toMatchObject({ type: "timed", totalMs: 2_700 });
   });
 });
 

@@ -15,8 +15,8 @@ import { scratchWebDatabase } from "../../support/web-database";
 
 import type { Server, WebSocketHandler } from "bun";
 
-// A live talk's socket (docs/web.md, 「The live talk's socket」): who it opens for, and each part the hearing stream
-// finishes cut from the browser's sound and kept by the receiver, in the order told.
+// A live talk's socket (docs/web.md, 「The live talk's socket」): who it opens for, and each part and other sound the
+// hearing stream tells cut from the browser's sound and kept by the receiver, in the order told.
 
 const ROOM = -32;
 const SESSION = { name: "nuxt-session", password: "live-socket-test-password-0123456789" };
@@ -38,7 +38,8 @@ process.env.WEB_SERVER_TOKEN = accounts.token;
 let privateOf: number | null = 1;
 // Refusals still to be answered with `no-talk`.
 let lost = 0;
-const parts: { form: FormData; at: number }[] = [];
+const parts: FormData[] = [];
+const sounds: FormData[] = [];
 const talks: { method: string; body: unknown }[] = [];
 let nextMessage = 40;
 
@@ -55,7 +56,13 @@ const receiver = Bun.serve({
     if (path === `/rooms/${ROOM}/live-talks`) {
       talks.push({ method: request.method, body: await request.json() });
 
-      return answer(request.method === "POST" ? { talk: `${ROOM}-1000` } : {});
+      return answer(request.method === "POST" ? { talk: `${ROOM}-1000`, voices: [{ key: "key-1", name: "tester" }] } : {});
+    }
+
+    if (path === `/rooms/${ROOM}/live-sounds`) {
+      sounds.push(await request.formData());
+
+      return answer({ messageId: nextMessage++ });
     }
 
     if (path === `/rooms/${ROOM}/live-parts`) {
@@ -67,11 +74,11 @@ const receiver = Bun.serve({
         return answer({ code: "no-talk", error: "No such talk." }, 404);
       }
 
-      parts.push({ form, at: parts.length });
+      parts.push(form);
       // The first is answered late, so the order kept is the socket's own.
       if (parts.length === 1) await Bun.sleep(30);
 
-      return answer({ messageId: nextMessage++ });
+      return answer({ messageId: nextMessage++, speaker: parts.length === 1 ? "tester" : "guest", unknown: null });
     }
 
     return answer({ code: "not-found", error: "Not served here." }, 404);
@@ -175,7 +182,7 @@ async function until(holds: () => boolean): Promise<void> {
 }
 
 const samples = (...values: number[]): Uint8Array<ArrayBuffer> => new Uint8Array(new Int16Array(values).buffer);
-const part = (id: number, from: number, to: number) => JSON.stringify({ type: "part", id, text: `part ${id}`, from, to, more: false, timings: { settledMs: 9 }, speaker: { key: "1", unknown: null } });
+const part = (id: number, from: number, to: number) => JSON.stringify({ type: "part", id, text: `part ${id}`, from, to, more: false, quietMs: 700, timings: { settledMs: 9 }, speaker: { key: `key-${id}`, unknown: null, number: id, settled: true } });
 
 async function soundOf(form: FormData): Promise<number[]> {
   return [...new Int16Array((await (form.get("file") as File).arrayBuffer()).slice(44))];
@@ -224,37 +231,53 @@ describe("a live talk's socket", () => {
     hearing.opened.length = 0;
   });
 
-  test("keeps each part's own sound in the order told, what was said over the agent with the part it was said in", async () => {
+  test("keeps each part's and sound's own sound in the order told, what was said over the agent with its part", async () => {
     const { socket, heard } = opened(tester);
     const words = (type: string): number => heard.filter((event) => event.type === type).length;
 
     await until(() => words("ready") === 1);
     socket.send(samples(1, 2, 3, 4));
-    socket.send(JSON.stringify({ type: "pause" }));
-    await until(() => hearing.frames.length === 2);
+    await until(() => hearing.frames.length === 1);
     // The next part's speech begins over the agent while the first is still to come.
     socket.send(JSON.stringify({ type: "over" }));
     socket.send(JSON.stringify({ type: "cut", messageId: "9007199254740993", seconds: 1.5 }));
     socket.send(samples(5, 6, 7, 8));
-    await until(() => hearing.frames.length === 3);
+    await until(() => hearing.frames.length === 2);
 
     lost = 1;
     hearing.socket!.send(part(1, 0, 3));
-    hearing.socket!.send(part(2, 3, 8));
-    await until(() => words("part") === 2);
+    hearing.socket!.send(part(2, 3, 6));
+    // It began before the part told last ended.
+    hearing.socket!.send(JSON.stringify({ type: "sound", id: 3, from: 4, to: 8, sounds: [{ name: "Dog", code: "dog", score: 0.9 }] }));
+    hearing.socket!.send(JSON.stringify({ type: "speaking", on: false }));
+    hearing.socket!.send(JSON.stringify({ type: "quiet", to: 7 }));
+    await until(() => words("quiet") === 1);
 
-    expect(heard.filter((event) => event.type === "part")).toMatchObject([
-      { messageId: "40", text: "part 1", to: 3, hearMs: 9, speaker: null },
-      { messageId: "41", text: "part 2", to: 8 }
-    ]);
-    expect(await Promise.all(parts.map((one) => soundOf(one.form)))).toEqual([[1, 2, 3], [4, 5, 6, 7, 8]]);
-    expect(parts.map((one) => [one.form.get("passing"), one.form.get("cut")])).toEqual([
+    // What follows the parts is told after them, however long they took to keep.
+    expect(heard.map((event) => event.type)).toEqual(["ready", "part", "part", "speaking", "quiet"]);
+    expect(heard[1]).toMatchObject({ messageId: "40", text: "part 1", to: 3, hearMs: 9, voice: { number: 1, speaker: "tester", unknown: null, settled: true } });
+    expect(heard[1]!.quietMs as number).toBeGreaterThanOrEqual(700);
+    expect(await Promise.all(parts.map(soundOf))).toEqual([[1, 2, 3], [4, 5, 6]]);
+    expect(await Promise.all(sounds.map(soundOf))).toEqual([[5, 6, 7, 8]]);
+    expect(parts.map((form) => [form.get("passing"), form.get("cut")])).toEqual([
       [null, null],
       [wordingIn("ko")("room.message.live_agreements"), '{"messageId":9007199254740993,"seconds":1.5}']
     ]);
-    expect(parts[0]!.form.get("part")).toBe(part(1, 0, 3));
+    expect(parts[0]!.get("part")).toBe(part(1, 0, 3));
+
+    // A name a part was kept under is known to the words that follow it.
+    hearing.socket!.send(JSON.stringify({ type: "partial", text: "so", speaker: { key: "key-2", number: 2, settled: true } }));
+    // What the quiet let go is not cut again.
+    socket.send(samples(9, 10));
+    await until(() => hearing.frames.length === 3 && words("partial") === 1);
+    expect(heard.find((event) => event.type === "partial")).toMatchObject({ voice: { number: 2, speaker: "guest" } });
+    hearing.socket!.send(part(3, 0, 10));
+    await until(() => words("part") === 3);
+    expect(await soundOf(parts[2]!)).toEqual([8, 9, 10]);
+
     expect(hearing.opened[0]!.owner).toBe("1");
     expect(new URL(hearing.opened[0]!.url).searchParams.get("patienceMs")).toBe("1200");
+    expect(new URL(hearing.opened[0]!.url).searchParams.get("expected")).toBe("key-1");
     // Opened, then opened again for the talk the receiver held no longer.
     expect(talks.map((one) => one.method)).toEqual(["POST", "POST"]);
 
@@ -263,4 +286,3 @@ describe("a live talk's socket", () => {
     expect(talks[2]).toEqual({ method: "DELETE", body: { account: 1, since: 1000 } });
   });
 });
-

@@ -1,11 +1,11 @@
 import { withoutMark } from "#shared/text-marks";
 
 import { LiveLink } from "./live-link";
-import { LIVE_WAITS, SoundGate } from "./live-sound";
+import { LIVE_WAITS, MicFeed, PER_MS } from "./live-sound";
 
 import type { TalkSocket } from "./live-link";
 import type { TalkWaits } from "./live-sound";
-import type { LiveSocketEvent, LiveTalkLine, LiveVoicePhase } from "#shared/live-talk";
+import type { LiveSocketEvent, LiveTalkLine, LiveVoice, LiveVoicePhase } from "#shared/live-talk";
 import type { Translate } from "#shared/wording";
 import type { BotEvent, ExactMessageId, VoiceBriefing } from "#shared/types";
 
@@ -14,9 +14,12 @@ import type { BotEvent, ExactMessageId, VoiceBriefing } from "#shared/types";
 
 export type LiveState = "off" | "listening" | "speaking";
 
-// How long a part is still waited for once its sound stopped going, and how long a closing talk waits for its last one.
+// How long the engine is waited for to hear the voice the browser heard begin, and how long a closing talk waits for
+// its last part.
 export const LIVE_PART_MS = 4_000;
 export const LIVE_CLOSING_MS = 10_000;
+// Sent past the patience as the talk closes, so that the engine surely reaches it.
+const PAST_PATIENCE_MS = 1_000;
 // A sound that stood this long before the talk began, by clocks that may differ, is none of this talk's.
 export const SINCE_MARGIN_MS = 60_000;
 
@@ -50,8 +53,8 @@ export interface TalkEars {
 }
 
 export interface EarHandlers {
-  // Each piece of the microphone's sound, 16 kHz mono, and whether it begins speech or carries it on.
-  frame: (samples: Int16Array, begins: boolean, holds: boolean) => void;
+  // Each piece of the microphone's sound, 16 kHz mono, and whether a voice sounds in it.
+  frame: (samples: Int16Array, voiced: boolean) => void;
   // A voice that is surely speech has begun.
   started: () => void;
   failed: (error: unknown) => void;
@@ -122,6 +125,14 @@ export interface SaidMessage {
 export interface Captions {
   person: string;
   agent: string;
+  // The number of the voice the person's words are said in.
+  voice?: number;
+}
+
+/** Who spoke in this talk: each voice by its number, and the voice of each message a part left. */
+export interface TalkVoices {
+  voices: ReadonlyMap<number, LiveVoice>;
+  lines: ReadonlyMap<ExactMessageId, number>;
 }
 
 export type TalkFailure = "open" | "turn" | "voice" | "mic";
@@ -141,6 +152,7 @@ export interface TalkDeps {
   changed: (state: LiveState) => void;
   timed: (times: LiveTimes) => void;
   caption: (captions: Captions) => void;
+  voiced?: (voices: TalkVoices) => void;
   // `reason` is the voice engine's code where a chosen speech service failed.
   failed: (what: TalkFailure, error: unknown, reason?: string) => void;
 }
@@ -180,7 +192,7 @@ interface Open {
   ears: TalkEars;
   speaker: TalkSpeaker;
   link: LiveLink;
-  gate: SoundGate;
+  feed: MicFeed;
   since: number;
 }
 
@@ -188,9 +200,16 @@ export class LiveTalk {
   state: LiveState = "off";
   private on: Open | null = null;
   private opening = false;
-  // Something is being said that no part has answered, over which nothing is spoken.
+  // Something is being said that the engine has not told the end of, over which nothing is spoken.
   private holding = false;
   private hushed = false;
+  // The engine hears a part being said.
+  private hearing = false;
+  // Calls off the wait for the engine to hear the voice the browser heard begin.
+  private unheard: (() => void) | null = null;
+  // Words were told as spoken over the line, and no part has taken them yet.
+  private overTold = false;
+  private voicedAt = -Infinity;
   private line: Line | null = null;
   private queued: Line[] = [];
   private readonly told = new Set<number>();
@@ -199,11 +218,13 @@ export class LiveTalk {
   private said: SaidMessage[] = [];
   private captions: Captions = { person: "", agent: "" };
   // The person's words of the last part kept, shown again where what came after was nothing.
-  private kept = "";
+  private kept: Pick<Captions, "person" | "voice"> = { person: "" };
+  private readonly voices = new Map<number, LiveVoice>();
+  private readonly lines = new Map<ExactMessageId, number>();
   private endedAt = 0;
   private part: LastPart | null = null;
-  private givenUp: (() => void) | null = null;
-  private closing: { link: LiveLink; until: number; calledOff: () => void } | null = null;
+  // `heard` once the engine was hearing a part of what the closing talk said.
+  private closing: { link: LiveLink; heard: boolean; calledOff: () => void } | null = null;
   // Moves as the talk is turned off, so that what was under way for it is dropped.
   private run = 0;
 
@@ -219,8 +240,11 @@ export class LiveTalk {
 
     try {
       const opened = await this.deps.open({
-        frame: (samples, begins, holds) => {
-          if (run === this.run) this.on?.gate.frame(samples, begins, holds);
+        frame: (samples, voiced) => {
+          if (run !== this.run || this.on === null) return;
+          if (voiced) this.voicedAt = this.deps.now();
+
+          this.on.feed.frame(samples);
         },
         started: () => {
           if (run === this.run) this.started();
@@ -244,6 +268,9 @@ export class LiveTalk {
         socket: () => this.deps.socket(since),
         after: this.deps.after,
         event: (event) => this.event(link, event),
+        broke: () => {
+          if (run === this.run) this.deafened();
+        },
         lost: (code) => {
           if (run !== this.run) return this.closed(link);
 
@@ -251,26 +278,9 @@ export class LiveTalk {
           this.deps.failed("turn", code ?? "lost", code);
         }
       });
-      const gate = new SoundGate(
-        {
-          sound: (samples) => link.sound(samples),
-          pause: () => {
-            this.endedAt = this.deps.now() - Math.round(gate.quietSamples / 16);
-            link.word({ type: "pause" });
-          },
-          resume: () => {
-            this.givenUp?.();
-            this.givenUp = null;
-            link.word({ type: "resume" });
-          },
-          stopped: () => {
-            this.givenUp = this.deps.after(LIVE_PART_MS, () => this.giveUp());
-          }
-        },
-        this.deps.waits() ?? LIVE_WAITS
-      );
+      const feed = new MicFeed((samples) => link.sound(samples));
 
-      this.on = { ears: opened.ears, speaker: opened.speaker, link, gate, since };
+      this.on = { ears: opened.ears, speaker: opened.speaker, link, feed, since };
       this.move("listening");
     } catch (error) {
       if (run === this.run) this.deps.failed("open", error);
@@ -287,25 +297,28 @@ export class LiveTalk {
     this.on = null;
 
     if (on !== null) {
-      const waiting = on.gate.open || this.givenUp !== null;
+      const patienceMs = (this.deps.waits() ?? LIVE_WAITS).patienceMs;
+      const waiting = this.hearing || this.holding || this.deps.now() - this.voicedAt < patienceMs;
 
       on.ears.close();
       on.speaker.close();
+      on.feed.quiet();
 
       // What was just said is still being cut into its part, which only an open socket keeps.
       if (waiting) {
-        const until = on.link.sent - (on.gate.voiced ? 0 : on.gate.quietSamples);
-
         this.closed(this.closing?.link);
-        this.closing = { link: on.link, until, calledOff: this.deps.after(LIVE_CLOSING_MS, () => this.closed(on.link)) };
-        on.gate.flush();
+        this.closing = { link: on.link, heard: this.hearing, calledOff: this.deps.after(LIVE_CLOSING_MS, () => this.closed(on.link)) };
+        on.link.sound(new Int16Array((patienceMs + PAST_PATIENCE_MS) * PER_MS));
       } else {
         on.link.close();
       }
     }
 
-    this.givenUp?.();
-    this.givenUp = null;
+    this.unheard?.();
+    this.unheard = null;
+    this.hearing = false;
+    this.overTold = false;
+    this.voicedAt = -Infinity;
     this.holding = false;
     this.hushed = false;
     this.line = null;
@@ -313,7 +326,10 @@ export class LiveTalk {
     this.told.clear();
     this.named.clear();
     this.part = null;
-    this.kept = "";
+    this.kept = { person: "" };
+    this.voices.clear();
+    this.lines.clear();
+    this.tellVoices();
     this.caption({ person: "", agent: "" });
     this.move("off");
   }
@@ -349,8 +365,10 @@ export class LiveTalk {
 
     if (on === null) return;
 
+    on.feed.pass();
     this.holding = true;
 
+    if (!this.hearing) this.awaitHearing();
     if (this.line === null || this.hushed) return;
 
     this.hushed = true;
@@ -359,12 +377,29 @@ export class LiveTalk {
     this.move("listening");
   }
 
+  // A voice the engine does not hear in time was no speech.
+  private awaitHearing(): void {
+    this.unheard?.();
+    this.unheard = this.deps.after(LIVE_PART_MS, () => {
+      this.unheard = null;
+      this.settle();
+    });
+  }
+
+  // A new socket hears from the start, and tells nothing of the parts the broken one heard.
+  private deafened(): void {
+    this.hearing = false;
+
+    if (this.holding) this.awaitHearing();
+  }
+
   // Tells the server what of the agent's voice is being spoken over.
   private over({ link, speaker }: Open): void {
     if (this.line === null || !this.line.sounded) return;
 
     const messageId = this.named.get(this.line.id);
 
+    this.overTold = true;
     link.word({ type: "over" });
 
     if (messageId !== undefined) link.word({ type: "cut", messageId, seconds: Math.round(speaker.heardSeconds() * 10) / 10 });
@@ -373,50 +408,81 @@ export class LiveTalk {
   private event(link: LiveLink, event: LiveSocketEvent): void {
     const on = this.on;
 
-    if (on === null || on.link !== link) {
-      const closing = this.closing;
+    if (on === null || on.link !== link) return this.closingEvent(link, event);
 
-      if (closing?.link === link && (event.type === "part" || event.type === "failed") && (event.to ?? 0) >= closing.until) this.closed(link);
+    if (event.type === "speaking") {
+      this.hearing = event.on;
 
-      return;
-    }
-
-    if (event.type === "partial") {
-      if (event.text !== "") this.caption({ ...this.captions, person: event.text });
-    } else if (event.type === "part") {
-      const last = this.covers(on, event.to);
-
-      if (event.messageId !== null) {
-        this.kept = event.text;
-        if (last) this.part = { messageId: event.messageId, endedAt: this.endedAt, keptAt: this.deps.now(), hearMs: event.hearMs ?? 0, timed: false };
+      if (event.on) {
+        this.unheard?.();
+        this.unheard = null;
+      } else if (this.unheard === null) {
+        // A voice still awaited is not the one whose end this tells.
+        this.settle();
       }
+    } else if (event.type === "partial") {
+      this.meet(event.voice);
 
-      this.caption({ ...this.captions, person: this.kept });
-      this.answered(on, event.messageId !== null, last);
+      if (event.text !== "") this.caption({ ...this.captions, person: event.text, voice: event.voice?.number });
+    } else if (event.type === "part") {
+      this.meet(event.voice, event.messageId);
+      this.answered(on, event);
     } else if (event.type === "failed") {
       // A talk whose pauses cannot be judged still cuts its parts at the patience.
       if (event.code === "turn-unjudged") return;
-
-      if (event.to !== undefined) this.answered(on, false, this.covers(on, event.to));
 
       // A socket about to close says why once it is given up.
       if (event.to !== undefined || event.reason !== undefined) this.deps.failed("turn", event.code, event.reason);
     }
   }
 
-  // Whether a part ending at `to` holds the last of what was said.
-  private covers({ gate, link }: Open, to: number): boolean {
-    return !gate.voiced && to >= link.sent - gate.quietSamples;
+  private closingEvent(link: LiveLink, event: LiveSocketEvent): void {
+    const closing = this.closing;
+
+    if (closing?.link !== link || event.type !== "speaking") return;
+
+    if (event.on) closing.heard = true;
+    else if (closing.heard) this.closed(link);
   }
 
-  // A part was answered: `kept` where it left a message, `last` where nothing said after it still waits for its own.
-  private answered(on: Open, kept: boolean, last: boolean): void {
-    if (last) {
-      this.givenUp?.();
-      this.givenUp = null;
-      on.gate.taken();
-      this.holding = false;
+  // What is now told of a voice; a name once told stays.
+  private meet(voice: LiveVoice | null, messageId: ExactMessageId | null = null): void {
+    if (voice === null) return;
+
+    let before = this.voices.get(voice.number);
+
+    // Nothing settled comes undone, so this number was given again: the engine started over.
+    if (before?.settled === true && !voice.settled) {
+      for (const [line, number] of this.lines) if (number === voice.number) this.lines.delete(line);
+
+      before = undefined;
     }
+
+    const speaker = voice.speaker ?? before?.speaker ?? null;
+
+    this.voices.set(voice.number, { number: voice.number, speaker, unknown: speaker === null ? (voice.unknown ?? before?.unknown ?? null) : null, settled: voice.settled });
+
+    if (messageId !== null) this.lines.set(messageId, voice.number);
+
+    this.tellVoices();
+  }
+
+  private tellVoices(): void {
+    this.deps.voiced?.({ voices: new Map(this.voices), lines: new Map(this.lines) });
+  }
+
+  // A part was told. The engine tells that nothing more is being said only after it.
+  private answered(on: Open, event: Extract<LiveSocketEvent, { type: "part" }>): void {
+    const kept = event.messageId !== null;
+    const now = this.deps.now();
+
+    if (event.messageId !== null) {
+      this.kept = { person: event.text, voice: event.voice?.number };
+      this.part = { messageId: event.messageId, endedAt: now - event.quietMs, keptAt: now, hearMs: event.hearMs ?? 0, timed: false };
+    }
+
+    this.caption({ agent: this.captions.agent, ...this.kept });
+    this.overTold = false;
 
     // A line not heard yet is not one that was spoken over: it waits for the quiet.
     if (kept && this.hushed && this.line?.sounded === true) {
@@ -432,18 +498,19 @@ export class LiveTalk {
     this.goOn(on);
   }
 
-  // Sound stopped going and no part came of it: it was no speech.
-  private giveUp(): void {
+  // Nothing more is being said.
+  private settle(): void {
     const on = this.on;
-
-    this.givenUp = null;
 
     if (on === null) return;
 
     this.holding = false;
-    on.link.forget();
-    on.link.word({ type: "uncut" });
-    this.caption({ ...this.captions, person: this.kept });
+
+    // Words told as over the line that no part took would mark a later one.
+    if (this.overTold) on.link.word({ type: "uncut" });
+
+    this.overTold = false;
+    this.caption({ agent: this.captions.agent, ...this.kept });
     this.goOn(on);
   }
 
@@ -549,6 +616,9 @@ export class LiveTalk {
     if (this.state === state) return;
 
     this.state = state;
+    if (state === "speaking") this.on?.feed.hold();
+    else this.on?.feed.quiet();
+
     this.on?.ears.speaking(state === "speaking");
     this.deps.changed(state);
   }

@@ -1,7 +1,7 @@
 import type { LiveSocketEvent, LiveSocketWord } from "#shared/live-talk";
 
 // The socket of one live talk as the browser holds it (docs/web.md, 「The live talk's socket」): it is opened again
-// where it breaks, and sound no part has answered yet is sent again first.
+// where it breaks, and the sound a part may still be cut from is sent again first.
 
 export interface TalkSocket {
   send: (data: string | ArrayBuffer) => void;
@@ -29,6 +29,8 @@ export interface LinkDeps {
   event: (event: LiveSocketEvent) => void;
   // The talk cannot be carried on; `code` where the console's server said why.
   lost: (code: string | undefined) => void;
+  // A socket broke; the one opened in its place hears from the start.
+  broke: () => void;
 }
 
 const bytesOf = (samples: Int16Array): ArrayBuffer => new Uint8Array(samples.buffer, samples.byteOffset, samples.byteLength).slice().buffer;
@@ -43,11 +45,10 @@ export class LiveLink {
   private socket: TalkSocket | null = null;
   private standing = false;
   private closed = false;
-  // The sound not yet answered by a part, `from` the sample of this socket its first one is.
+  // The sound a part may still be cut from, `from` the sample of this socket its first one is.
   private held: Int16Array[] = [];
   private from = 0;
   private unsent: LiveSocketWord[] = [];
-  private paused = false;
   private tries = 0;
   private refusal: string | undefined;
   private calledOff: (() => void) | null = null;
@@ -57,11 +58,6 @@ export class LiveLink {
     this.connect();
   }
 
-  /** The samples sent on this socket. */
-  get sent(): number {
-    return this.held.reduce((sum, one) => sum + one.length, this.from);
-  }
-
   sound(samples: Int16Array): void {
     this.held.push(samples);
 
@@ -69,15 +65,8 @@ export class LiveLink {
   }
 
   word(word: LiveSocketWord): void {
-    if (word.type === "pause" || word.type === "resume") this.paused = word.type === "pause";
-
     if (this.standing) this.socket!.send(JSON.stringify(word));
-    else if (word.type !== "pause" && word.type !== "resume") this.unsent.push(word);
-  }
-
-  /** Nothing of what was sent is waited for any more. */
-  forget(): void {
-    this.drop(this.sent);
+    else this.unsent.push(word);
   }
 
   close(): void {
@@ -114,7 +103,6 @@ export class LiveLink {
       // What was said of the agent's voice goes first, so that the part cut from the sound takes it.
       for (const word of this.unsent.splice(0)) socket.send(JSON.stringify(word));
       for (const samples of this.held) socket.send(bytesOf(samples));
-      if (this.paused) socket.send(JSON.stringify({ type: "pause" }));
     };
     socket.onmessage = (message) => {
       if (this.socket !== socket) return;
@@ -123,7 +111,7 @@ export class LiveLink {
 
       if (event.type === "ready") this.stood = this.deps.after(LIVE_STOOD_MS, () => (this.tries = 0));
       if (event.type === "failed") this.refusal = event.code;
-      if ((event.type === "part" || event.type === "failed") && event.to !== undefined) this.drop(event.to);
+      if ((event.type === "part" || event.type === "failed" || event.type === "quiet") && event.to !== undefined) this.drop(event.to);
 
       this.deps.event(event);
     };
@@ -134,6 +122,7 @@ export class LiveLink {
       this.stood?.();
       // A new socket counts its samples from the first one it is sent.
       this.from = 0;
+      this.deps.broke();
 
       if (code === REFUSED || this.refusal === "unavailable" || this.tries >= RETRIES) {
         this.closed = true;

@@ -72,9 +72,6 @@ export type LiveTalkLine =
 /** What the browser says on a talk's socket beside its sound, one JSON object to a text frame; its sound goes as
  * binary frames of 16 kHz mono 16-bit little-endian samples (docs/web.md, 「The live talk's socket」). */
 export type LiveSocketWord =
-  // The speaker fell silent, and speaks again.
-  | { type: "pause" }
-  | { type: "resume" }
   // Speech began over the agent's voice, and how far into which of its messages.
   | { type: "over" }
   | { type: "cut"; messageId: ExactMessageId; seconds: number }
@@ -83,21 +80,35 @@ export type LiveSocketWord =
   // The browser's figures of an answer, which are logged.
   | ({ type: "timed" } & Record<string, unknown>);
 
-/** A part as it was kept: null `messageId` where it left nothing. */
-export interface LiveHeard {
-  messageId: ExactMessageId | null;
+/** A voice of the talk as far as it is told apart. `number` stays while the talk does, `speaker` is the name it is
+ * known by and `unknown` the number of a voice nobody registered; `settled` once nothing more is to be told of it. */
+export interface LiveVoice {
+  number: number;
   speaker: string | null;
   unknown: number | null;
+  settled: boolean;
+}
+
+/** A part as it was kept: null `messageId` where it left nothing, `voice` null where nobody was told apart. */
+export interface LiveHeard {
+  messageId: ExactMessageId | null;
+  voice: LiveVoice | null;
   hearMs: number | null;
+  // How long ago its speaker stopped speaking.
+  quietMs: number;
 }
 
 /** What the console's server says on a talk's socket, one JSON object to a text frame. */
 export type LiveSocketEvent =
   | { type: "ready" }
+  // Whether a part is being said; false only after every part it opened was told.
+  | { type: "speaking"; on: boolean }
   // The words so far of the part being said.
-  | { type: "partial"; text: string }
+  | { type: "partial"; text: string; voice: LiveVoice | null }
   // A part the speaker finished; `to` is the sample, of all this socket was sent, the next part begins with.
   | ({ type: "part"; text: string; to: number } & LiveHeard)
+  // No part still to be told holds any sound before the sample `to`.
+  | { type: "quiet"; to: number }
   // `to` as a part's, where a part was not kept.
   | { type: "failed"; code: string; reason?: string; to?: number };
 

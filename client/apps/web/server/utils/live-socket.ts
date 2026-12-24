@@ -10,19 +10,19 @@ import { speakerOf } from "./console-rooms";
 import { cookiesOf, signedIn } from "./bundle-relay";
 import { openUpstream } from "./old-token";
 import { openedRoute } from "./opened-routes";
-import { exactMessage, forgetRoomList } from "./receiver";
+import { forgetRoomList } from "./receiver";
 import { roadFetch } from "./road";
 import { accountReads } from "./room-reach";
 import { sectionAccessOf } from "./section-access";
 import { unitAt, unitHeaders } from "./units";
 
-import type { LiveHeard, LiveSocketEvent, LiveSocketWord } from "#shared/live-talk";
+import type { LiveHeard, LiveSocketEvent, LiveSocketWord, LiveVoice } from "#shared/live-talk";
 import type { ExactMessageId } from "#shared/types";
 import type { SignedIn } from "./accounts";
 import type { LiveAgent } from "./live-talk";
 
-// The browser's socket of one live talk (docs/web.md, 「The live talk's socket」): its sound and pauses handed on to
-// the voice engine's hearing stream, and each part the engine finishes cut from that sound and kept by the receiver.
+// The browser's socket of one live talk (docs/web.md, 「The live talk's socket」): all its sound handed on to the voice
+// engine's hearing stream, and each part and other sound the engine tells cut from it and kept by the receiver.
 
 /** The browser's end, as crossws gives it. */
 export interface LivePeer {
@@ -43,6 +43,8 @@ const UNAUTHORIZED = 1008;
 const FAILED = 1011;
 const TRY_AGAIN = 1013;
 const MESSAGE_ID: ReadonlySet<string> = new Set(["messageId"]);
+// A sound that is no speech may be told after a part it began before, so this much is held behind a part's end.
+const KEPT_BEHIND = 30 * SAMPLE_RATE;
 
 // The open sockets of each talk, by room, account and the moment it was switched on: a talk is let go with the last.
 const openTalks = new Map<string, number>();
@@ -71,7 +73,7 @@ function leave(key: string): boolean {
   return left <= 0;
 }
 
-// The sound received and not yet cut off, as sample numbers of everything received.
+// The sound received and not yet let go, as sample numbers of everything received.
 class Sound {
   private chunks: Buffer[] = [];
   private start = 0;
@@ -86,17 +88,32 @@ class Sound {
     return Math.floor(this.received / SAMPLE_BYTES);
   }
 
-  /** The bytes of samples `from` to `to`; everything before `to` is let go. */
-  cut(from: number, to: number): Buffer {
+  /** The bytes of samples `from` to `to`, as far as they are held. */
+  slice(from: number, to: number): Buffer {
+    const held = this.held();
+
+    return Buffer.from(held.subarray(this.at(held, from), this.at(held, to)));
+  }
+
+  /** Lets go of everything before sample `to`. */
+  drop(to: number): void {
+    const held = this.held();
+    const taken = this.at(held, to);
+
+    this.start += taken;
+    this.chunks = [Buffer.from(held.subarray(taken))];
+  }
+
+  private held(): Buffer {
     const held = Buffer.concat(this.chunks);
-    const at = (sample: number): number => Math.min(Math.max(sample * SAMPLE_BYTES - this.start, 0), held.length);
-    const part = Buffer.from(held.subarray(at(from), at(to)));
-    const rest = Buffer.from(held.subarray(at(to)));
 
-    this.start += held.length - rest.length;
-    this.chunks = [rest];
+    this.chunks = [held];
 
-    return part;
+    return held;
+  }
+
+  private at(held: Buffer, sample: number): number {
+    return Math.min(Math.max(sample * SAMPLE_BYTES - this.start, 0), held.length);
   }
 }
 
@@ -136,13 +153,50 @@ interface Talk {
   talk: string;
 }
 
-// A part as the hearing stream tells it, and the words it was told in.
-interface Part {
-  text: string;
+// Who the hearing stream says a voice is.
+interface Speaker {
+  key?: string | null;
+  unknown?: number | null;
+  number?: number | null;
+  settled?: boolean;
+}
+
+// A part or a sound as the hearing stream tells it: where it lies in the sound.
+interface Span {
   from: number;
   to: number;
+}
+
+interface Part extends Span {
+  text: string;
+  quietMs?: number;
   timings?: { settledMs?: unknown };
-  speaker?: { key?: string | null; unknown?: number | null; voices?: number };
+  speaker?: Speaker;
+}
+
+// An event of the hearing stream.
+type Hearing =
+  | { type: "speaking"; on: boolean }
+  | { type: "partial"; text?: string; speaker?: Speaker }
+  | ({ type: "part" } & Part)
+  | ({ type: "sound" } & Span)
+  | { type: "quiet"; to: number }
+  | { type: "failed"; code?: string; reason?: string };
+
+// A voice the account knows: the key the hearing stream tells it by, and its name.
+interface KnownVoice {
+  key: string;
+  name: string;
+}
+
+interface Opened {
+  talk: string;
+  voices: KnownVoice[];
+}
+
+// What the screen is told of a voice; none where the hearing stream numbered nobody.
+function voiceOf(speaker: Speaker | undefined, name: string | null, unknown: number | null): LiveVoice | null {
+  return typeof speaker?.number !== "number" ? null : { number: speaker.number, speaker: name, unknown, settled: speaker.settled === true };
 }
 
 function receiverAt(path: string, method: string, body: FormData | string): Promise<Response> {
@@ -158,7 +212,7 @@ function receiverAt(path: string, method: string, body: FormData | string): Prom
 }
 
 // The talk opened at the receiver, under its name there; null where the receiver refuses it.
-async function openTalk(chatId: number, account: string, name: string, since: number): Promise<string | null> {
+async function openTalk(chatId: number, account: string, name: string, since: number): Promise<Opened | null> {
   const answer = await receiverAt(`/rooms/${chatId}/live-talks`, "POST", JSON.stringify({ account: Number(account), name, since }));
 
   if (!answer.ok) {
@@ -167,7 +221,7 @@ async function openTalk(chatId: number, account: string, name: string, since: nu
     return null;
   }
 
-  return ((await answer.json()) as { talk: string }).talk;
+  return (await answer.json()) as Opened;
 }
 
 // Whether the login may change a room through the console, which the route guard judges of requests and not of upgrades.
@@ -193,7 +247,9 @@ export class LiveSocket {
   private talk: Talk | null = null;
   private passing = "";
   private key: string | null = null;
-  // The parts are posted one at a time, in the order they were told.
+  // The names voices are known by, by the hearing stream's keys.
+  private readonly names = new Map<string, string>();
+  // The parts and sounds are posted one at a time, in the order they were told, and what follows them waits its turn.
   private posted: Promise<void> = Promise.resolve();
   private over = false;
 
@@ -232,26 +288,30 @@ export class LiveSocket {
 
     this.passing = wordingIn(said)("room.message.live_agreements");
     const key = `${chatId}:${speaker.account}:${since}`;
-    let talk: string | null = null;
+    let opened: Opened | null = null;
 
     openTalks.set(key, (openTalks.get(key) ?? 0) + 1);
 
     try {
-      talk = await openTalk(chatId, speaker.account, speaker.name, Number(since));
+      opened = await openTalk(chatId, speaker.account, speaker.name, Number(since));
     } finally {
-      if (talk === null) leave(key);
+      if (opened === null) leave(key);
     }
 
-    if (talk === null) return this.fail("unavailable", UNAUTHORIZED);
+    if (opened === null) return this.fail("unavailable", UNAUTHORIZED);
 
     this.key = key;
-
-    this.talk = { chatId, agent, account: speaker.account, name: speaker.name, since: Number(since), talk };
+    this.learn(opened.voices);
+    this.talk = { chatId, agent, account: speaker.account, name: speaker.name, since: Number(since), talk: opened.talk };
 
     // The socket may have closed while the talk was opened, its close having found no talk to let go.
     if (this.over) return await this.release();
 
     this.hear(this.talk, /^[a-z]{2,3}$/.test(language) ? language : said.split("-")[0]!);
+  }
+
+  private learn(voices: KnownVoice[]): void {
+    for (const { key, name } of voices) this.names.set(key, name);
   }
 
   private hear({ agent, talk }: Talk, language: string): void {
@@ -267,6 +327,7 @@ export class LiveSocket {
       talk,
       silenceMs: String(agent.waits!.silenceMs),
       patienceMs: String(agent.waits!.patienceMs),
+      ...(this.names.size === 0 ? {} : { expected: [...this.names.keys()].join(",") }),
       ...(agent.hearing === null ? {} : { service: String(agent.hearing) })
     }).toString();
 
@@ -308,10 +369,6 @@ export class LiveSocket {
     const at = this.sound.samples;
 
     switch (word?.type) {
-      case "pause":
-      case "resume":
-        this.forward(JSON.stringify({ type: word.type }));
-        break;
       case "over":
         this.notes.push({ at, over: true });
         break;
@@ -352,22 +409,58 @@ export class LiveSocket {
     // A part told after the socket closed is not kept: its talk may already be let go.
     if (this.over) return;
 
-    let event: Partial<Part> & { type?: string; code?: string; reason?: string };
+    let event: Hearing;
 
     try {
-      event = JSON.parse(raw) as typeof event;
+      event = JSON.parse(raw) as Hearing;
     } catch {
       return;
     }
 
-    if (event.type === "partial") this.tell({ type: "partial", text: event.text ?? "" });
-    else if (event.type === "failed") this.tell({ type: "failed", code: event.code ?? "failed", ...(event.reason === undefined ? {} : { reason: event.reason }) });
-    else if (event.type === "part") this.part(raw, event as Part);
+    switch (event.type) {
+      case "speaking": {
+        const { on } = event;
+
+        this.queue(() => this.tell({ type: "speaking", on }));
+        break;
+      }
+      case "partial": {
+        const { speaker } = event;
+        const name = this.names.get(speaker?.key ?? "") ?? null;
+
+        this.tell({ type: "partial", text: event.text ?? "", voice: voiceOf(speaker, name, speaker?.unknown ?? null) });
+        break;
+      }
+      case "part":
+        this.part(raw, event);
+        break;
+      case "sound":
+        this.noise(raw, event);
+        break;
+      case "quiet": {
+        const { to } = event;
+
+        this.sound.drop(to);
+        this.queue(() => this.tell({ type: "quiet", to }));
+        break;
+      }
+      case "failed":
+        this.tell({ type: "failed", code: event.code ?? "failed", ...(event.reason === undefined ? {} : { reason: event.reason }) });
+        break;
+    }
+  }
+
+  private queue(next: () => void | Promise<void>): void {
+    this.posted = this.posted.then(next);
   }
 
   private part(raw: string, part: Part): void {
     const talk = this.talk!;
-    const sound = wav(this.sound.cut(part.from, part.to));
+    const sound = wav(this.sound.slice(part.from, part.to));
+    const told = Date.now();
+
+    this.sound.drop(part.to - KEPT_BEHIND);
+
     const taken = this.notes.filter((note) => note.at < part.to);
 
     this.notes = this.notes.filter((note) => note.at >= part.to);
@@ -375,9 +468,11 @@ export class LiveSocket {
     const over = taken.some((note) => note.over === true);
     const cut = taken.findLast((note) => note.cut !== undefined)?.cut;
 
-    this.posted = this.posted.then(async () => {
+    this.queue(async () => {
       try {
-        this.tell({ type: "part", ...(await this.post(talk, raw, part, sound, over, cut)), text: part.text, to: part.to });
+        const kept = await this.keepPart(talk, raw, part, sound, over, cut);
+
+        this.tell({ type: "part", ...kept, text: part.text, to: part.to, quietMs: (part.quietMs ?? 0) + Date.now() - told });
       } catch (error) {
         console.warn(`room ${talk.chatId}: a part of a live talk was not kept: ${String(error)}`);
         this.tell({ type: "failed", code: "unkept", to: part.to });
@@ -385,47 +480,65 @@ export class LiveSocket {
     });
   }
 
-  // The part kept by the receiver, the talk opened again once where the receiver holds it no longer.
-  private async post(talk: Talk, raw: string, part: Part, sound: Buffer, over: boolean, cut: Note["cut"]): Promise<LiveHeard> {
-    const send = (): Promise<Response> => {
+  // A sound that is no speech: kept in the room, and nothing of it told to the browser.
+  private noise(raw: string, { from, to }: Span): void {
+    const talk = this.talk!;
+    const sound = wav(this.sound.slice(from, to));
+
+    this.queue(async () => {
+      try {
+        await this.send(talk, "live-sounds", "sound.wav", sound, (form) => form.set("sound", raw));
+        forgetRoomList();
+      } catch (error) {
+        console.warn(`room ${talk.chatId}: a sound of a live talk was not kept: ${String(error)}`);
+      }
+    });
+  }
+
+  // A form of the talk and its sound posted to the receiver, the talk opened again once where it is held no longer.
+  private async send(talk: Talk, path: string, name: string, sound: Buffer, fill: (form: FormData) => void): Promise<string> {
+    const post = (): Promise<Response> => {
       const form = new FormData();
 
       form.set("talk", talk.talk);
-      form.set("part", raw);
-      if (over) form.set("passing", this.passing);
-      if (cut !== undefined) form.set("cut", exactJsonText(cut, MESSAGE_ID));
-      form.set("file", new File([new Uint8Array(sound)], "part.wav", { type: "audio/wav" }));
+      fill(form);
+      form.set("file", new File([new Uint8Array(sound)], name, { type: "audio/wav" }));
 
-      return receiverAt(`/rooms/${talk.chatId}/live-parts`, "POST", form);
+      return receiverAt(`/rooms/${talk.chatId}/${path}`, "POST", form);
     };
 
-    let answer = await send();
+    let answer = await post();
 
     if (answer.status === 404 && ((await answer.clone().json().catch(() => null)) as { code?: unknown } | null)?.code === "no-talk") {
-      talk.talk = (await openTalk(talk.chatId, talk.account, talk.name, talk.since)) ?? talk.talk;
-      answer = await send();
+      const opened = await openTalk(talk.chatId, talk.account, talk.name, talk.since);
+
+      if (opened !== null) {
+        talk.talk = opened.talk;
+        this.learn(opened.voices);
+      }
+
+      answer = await post();
     }
 
     if (!answer.ok) throw new Error(`the receiver answered ${answer.status} ${await answer.text().catch(() => "")}`);
 
-    const { messageId } = exactJson(await answer.text(), MESSAGE_ID) as { messageId: ExactMessageId | null };
+    return answer.text();
+  }
+
+  private async keepPart(talk: Talk, raw: string, part: Part, sound: Buffer, over: boolean, cut: Note["cut"]): Promise<Omit<LiveHeard, "quietMs">> {
+    const answer = await this.send(talk, "live-parts", "part.wav", sound, (form) => {
+      form.set("part", raw);
+      if (over) form.set("passing", this.passing);
+      if (cut !== undefined) form.set("cut", exactJsonText(cut, MESSAGE_ID));
+    });
+    const { messageId, speaker, unknown } = exactJson(answer, MESSAGE_ID) as { messageId: ExactMessageId | null; speaker: string | null; unknown: number | null };
 
     if (messageId !== null) forgetRoomList();
+    if (speaker !== null && typeof part.speaker?.key === "string") this.names.set(part.speaker.key, speaker);
 
     const hearMs = typeof part.timings?.settledMs === "number" ? part.timings.settledMs : null;
-    const key = part.speaker?.key ?? null;
-    let speaker: string | null = null;
 
-    // The receiver shows a name for another account's recognised voice alone, which it keeps on the message.
-    if (messageId !== null && key !== null && key !== talk.account) {
-      // The published client names no `heardSpeaker`.
-      speaker = await exactMessage(talk.chatId, messageId).then((message) => (message as { heardSpeaker?: string | null }).heardSpeaker ?? null).catch(() => null);
-    }
-
-    // An unknown voice is numbered only where the talk has heard several.
-    const unknown = key === null && (part.speaker?.voices ?? 0) > 1 ? (part.speaker?.unknown ?? null) : null;
-
-    return { messageId, speaker, unknown, hearMs };
+    return { messageId, voice: voiceOf(part.speaker, speaker, unknown), hearMs };
   }
 
   private tell(event: LiveSocketEvent): void {
