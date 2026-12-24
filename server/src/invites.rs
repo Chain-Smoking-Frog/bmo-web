@@ -13,13 +13,13 @@ use bmo_web_client::{
   AcceptAsk, Accepted, HistoryChange, Installs, Invite, InviteAsk, InviteState, InviteUnit, InviteUnits,
   InviteView, Invites, OWNER_KEY, Proof, UnitRef, UserNode,
 };
-use rand::RngCore;
 use sea_orm::{ConnectionTrait, TransactionTrait};
 use sumida::api::authz::Authz;
 use sumida::api::authz::write::{SubjectKey, TupleWrite};
 
 use crate::history::{Change, record};
 use crate::ids::shown;
+use crate::issued::unmarked;
 use crate::nodes::{AttachedAgent, Nodes, agent_of, attached_named};
 use crate::routes::{Answer, Body, user_in};
 use crate::units::{UNIT, every_unit, heads, path_of};
@@ -58,20 +58,11 @@ pub(crate) async fn login<C: ConnectionTrait>(db: &C, headers: &HeaderMap) -> Re
   Ok((user, administrator))
 }
 
-fn hub(service: &Service) -> Result<&Nodes, Refusal> {
+pub(crate) fn hub(service: &Service) -> Result<&Nodes, Refusal> {
   service.nodes.as_deref().ok_or_else(|| {
     Refusal::new(StatusCode::SERVICE_UNAVAILABLE, "no jake hub is set, so no machine can be proven")
       .coded("no-hub")
   })
-}
-
-/// An invitation's token: 24 random bytes in hex, bare of the mark the service's other secrets carry, since the
-/// desktop app's link (jake's `bmo://connect`) takes an invitation's token only as 48 hex characters.
-fn fresh_token() -> String {
-  let mut bytes = [0u8; 24];
-
-  rand::rng().fill_bytes(&mut bytes);
-  bytes.iter().map(|byte| format!("{byte:02x}")).collect()
 }
 
 /// A unit and its company, as references.
@@ -165,7 +156,8 @@ pub async fn make<C: ConnectionTrait>(
   unit_and_company(db, unit).await?;
   let hours = ask.hours.unwrap_or(DEFAULT_HOURS).clamp(1, MOST_HOURS);
   let now = now_ms();
-  let token = fresh_token();
+  // Bare of the mark: the desktop app's link (jake's `bmo://connect`) takes a token only as 48 hex characters.
+  let token = unmarked();
 
   run(
     db,
@@ -592,7 +584,7 @@ async fn renewal_route(
     }
   }
 
-  let renewed = fresh_token();
+  let renewed = unmarked();
   let expires_at = now_ms() + DEFAULT_HOURS * 3_600_000;
 
   run(

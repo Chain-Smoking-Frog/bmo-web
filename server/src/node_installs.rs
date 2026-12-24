@@ -11,10 +11,10 @@ use axum::http::{HeaderMap, StatusCode, header};
 use axum::response::{IntoResponse, Response};
 use axum::routing::{get, post};
 use bmo_web_client::{Installs, NodeInstall, NodeInstallAsk, NodeInstallState, NodeInstallsPending};
-use rand::RngCore;
 use sea_orm::{ConnectionTrait, QueryResult};
 use sha2::{Digest, Sha256};
 
+use crate::issued::unmarked;
 use crate::machines::{administrator_or_itself, fresh_name, not_left, user_exists};
 use crate::nodes::{Nodes, attached_named, code_installs};
 use crate::routes::{Answer, Body, user_in};
@@ -41,15 +41,6 @@ fn hub(service: &Service) -> Result<&Nodes, Refusal> {
     Refusal::new(StatusCode::SERVICE_UNAVAILABLE, "no jake hub is set, so no node can be installed")
       .coded("no-hub")
   })
-}
-
-/// An install code: 24 random bytes in hex, bare of the mark the service's secrets carry, since a chat that hides
-/// a secret's shape would break the line it stands in; it is kept as its hash alone.
-fn fresh_code() -> String {
-  let mut bytes = [0u8; 24];
-
-  rand::rng().fill_bytes(&mut bytes);
-  bytes.iter().map(|byte| format!("{byte:02x}")).collect()
 }
 
 fn hashed(code: &str) -> String {
@@ -112,7 +103,9 @@ pub async fn make<C: ConnectionTrait>(
   user_exists(db, user).await?;
   not_left(db, user).await?;
 
-  let code = fresh_code();
+  // Bare of the mark, since a chat that hides a secret's shape would break the line it stands in; kept as its
+  // hash alone.
+  let code = unmarked();
   let agent = fresh_name(user);
   let made_at = now_ms();
   let closes_at = made_at + LIFETIME_MS;

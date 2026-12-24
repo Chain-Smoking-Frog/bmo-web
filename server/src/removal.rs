@@ -16,14 +16,13 @@ use bmo_web_client::{
   UnitRemoval,
 };
 use sea_orm::{ConnectionTrait, TransactionTrait, Value};
-use sumida::api::authz::Authz;
 
 use crate::ids::shown;
 use crate::readers::reader;
 use crate::routes::{Answer, Body, user_in};
 use crate::secrets::Space;
+use crate::security::administers;
 use crate::units::unit_in;
-use crate::users::user_subject;
 use crate::{Refusal, Service, all, one, run, tree_edits};
 
 /// The name a removal record keeps this service's own result under, beside the content units'.
@@ -340,10 +339,6 @@ async fn unit_remover(service: &Service, headers: &HeaderMap, unit: i32) -> Resu
   ))
 }
 
-async fn administrator<C: ConnectionTrait>(db: &C, user: i32) -> Result<bool, Refusal> {
-  Ok(Authz::is_superuser(&user_subject(db, user).await?, db).await?)
-}
-
 /// Every user sumida holds the platform administrator now.
 async fn administrators<C: ConnectionTrait>(db: &C) -> Result<Vec<i32>, Refusal> {
   let mut found = vec![];
@@ -351,7 +346,7 @@ async fn administrators<C: ConnectionTrait>(db: &C) -> Result<Vec<i32>, Refusal>
   for row in all(db, r#"SELECT "id" FROM "users" ORDER BY "id""#, vec![]).await? {
     let user: i32 = row.try_get("", "id")?;
 
-    if administrator(db, user).await? {
+    if administers(db, user).await? {
       found.push(user);
     }
   }
@@ -391,7 +386,7 @@ async fn account<C: ConnectionTrait>(db: &C, user: i32) -> Result<Account, Refus
     login: row.try_get("", "username")?,
     full_name: row.try_get("", "full_name")?,
     left: row.try_get("", "left")?,
-    administrator: administrator(db, user).await?,
+    administrator: administers(db, user).await?,
   })
 }
 
@@ -576,7 +571,7 @@ async fn subtree<C: ConnectionTrait>(db: &C, unit: i32) -> Result<Subtree, Refus
       user: shown(user),
       name: row.try_get("", "name")?,
       left: row.try_get("", "left")?,
-      administrator: administrator(db, user).await?,
+      administrator: administers(db, user).await?,
     });
   }
 

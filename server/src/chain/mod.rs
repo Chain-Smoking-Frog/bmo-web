@@ -619,6 +619,28 @@ pub async fn locked_over<C: ConnectionTrait>(
 // ---------------------------------------------------------------------------------------------------------
 // The kinds
 
+/// A kind whose links only narrow the keys offered above them, every choice standing where nothing narrows: set
+/// with rules at the platform and a unit's link, a unit's head writing its own.
+pub(crate) fn narrowing_keys(key: &str, description: &str, choices: Vec<String>) -> ChainKind {
+  let default = Value::Array(choices.iter().cloned().map(Value::String).collect());
+
+  ChainKind {
+    key: key.to_owned(),
+    declared_by: UNIT.to_owned(),
+    description: description.to_owned(),
+    shape: ChainShape::Keys,
+    choices,
+    mode: ChainMode::Narrowing,
+    default: Some(default),
+    rules: true,
+    levels: vec![ChainLevel::Platform, ChainLevel::Unit],
+    unit_permission: crate::units::HEADS.to_owned(),
+    person_writer: ChainPersonWriter::Heads,
+    person_raises: false,
+    titles: Default::default(),
+  }
+}
+
 fn bad_kind(why: impl Into<String>) -> Refusal {
   Refusal::bad(why).coded("bad-kind")
 }

@@ -11,6 +11,7 @@ use axum::{Json, Router};
 use bmo_web_client::{ChatNodeProbe, NodeService, NodeServices};
 use sea_orm::{ConnectionTrait, QueryResult};
 
+use crate::ids::key_fits;
 use crate::routes::{Answer, Body};
 use crate::{Refusal, Service, all, now_ms, run};
 
@@ -23,21 +24,12 @@ fn broken(rule: impl Into<String>) -> Refusal {
   Refusal::bad(rule).coded("bad-node-service")
 }
 
-/// A key of lowercase letters, digits and hyphens, beginning with a letter.
-fn key_fits(key: &str) -> bool {
-  (1..=KEY_MAX).contains(&key.len())
-    && key.starts_with(|first: char| first.is_ascii_lowercase())
-    && key
-      .bytes()
-      .all(|byte| byte.is_ascii_lowercase() || byte.is_ascii_digit() || byte == b'-')
-}
-
 /// A declaration judged: refused where its key, its name or its probe breaks a rule.
 fn judged(key: &str, declared: NodeService) -> Result<NodeService, Refusal> {
   if declared.key != key {
     return Err(broken(format!("the body declares `{}`, the path names `{key}`", declared.key)));
   }
-  if !key_fits(key) {
+  if !key_fits(key, KEY_MAX) {
     return Err(broken(format!(
       "a node service's key is 1 to {KEY_MAX} lowercase letters, digits and hyphens, beginning with a letter"
     )));

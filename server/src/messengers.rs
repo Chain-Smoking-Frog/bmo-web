@@ -21,6 +21,7 @@ use serde_json::{Value, json};
 use sea_orm::ConnectionTrait;
 
 use crate::agency::PersonNode;
+use crate::chain::narrowing_keys;
 use crate::chain::{Link, Subject};
 use crate::readers::{Reader, reader};
 use crate::receiver::{ChatService, Receiver};
@@ -38,24 +39,11 @@ pub fn account_key(service: &str) -> String {
 
 /// The chat services the links below may use, out of those the receiver lists, every one where nothing narrows them.
 pub fn services_kind(choices: Vec<String>) -> ChainKind {
-  let default = Value::Array(choices.iter().cloned().map(Value::String).collect());
-
-  ChainKind {
-    key: SERVICES_KIND.to_owned(),
-    declared_by: crate::UNIT.to_owned(),
-    description: "The chat services the links below may use, narrowing the services offered above them."
-      .to_owned(),
-    shape: ChainShape::Keys,
+  narrowing_keys(
+    SERVICES_KIND,
+    "The chat services the links below may use, narrowing the services offered above them.",
     choices,
-    mode: ChainMode::Narrowing,
-    default: Some(default),
-    rules: true,
-    levels: vec![ChainLevel::Platform, ChainLevel::Unit],
-    unit_permission: crate::units::HEADS.to_owned(),
-    person_writer: ChainPersonWriter::Heads,
-    person_raises: false,
-    titles: Default::default(),
-  }
+  )
 }
 
 /// A person's messenger account on one chat service, kept at their own link and written by this service alone.

@@ -90,7 +90,7 @@ async fn administers<C: ConnectionTrait>(db: &C, caller: &Caller) -> Result<bool
     return Ok(false);
   };
 
-  match is_administrator(db, user).await {
+  match crate::security::administers(db, user).await {
     Err(refusal) if refusal.status == StatusCode::NOT_FOUND => Ok(false),
     standing => standing,
   }
@@ -505,10 +505,6 @@ pub fn given_kind() -> ChainKind {
 /// A stored flag read as a setting's own value, none where the link follows above.
 fn flag_of(value: Option<serde_json::Value>) -> Option<bool> {
   value.and_then(|value| value.as_bool())
-}
-
-async fn is_administrator<C: ConnectionTrait>(db: &C, user: i32) -> Result<bool, Refusal> {
-  Ok(Authz::is_superuser(&user_subject(db, user).await?, db).await?)
 }
 
 /// A person's own BMO as the rules know it, named by its owner's user id (`bmo.sz`).

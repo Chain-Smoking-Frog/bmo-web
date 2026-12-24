@@ -40,3 +40,12 @@ impl Visitor<'_> for UserVisitor {
 pub fn user<'de, D: Deserializer<'de>>(reader: D) -> Result<i32, D::Error> {
   reader.deserialize_any(UserVisitor)
 }
+
+/// Whether `key` is lowercase letters, digits and hyphens, begins with a letter and runs to `most` at most.
+pub(crate) fn key_fits(key: &str, most: usize) -> bool {
+  (1..=most).contains(&key.len())
+    && key.starts_with(|first: char| first.is_ascii_lowercase())
+    && key
+      .bytes()
+      .all(|byte| byte.is_ascii_lowercase() || byte.is_ascii_digit() || byte == b'-')
+}

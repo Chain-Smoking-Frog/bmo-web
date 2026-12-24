@@ -10,13 +10,12 @@ use axum::extract::{Path, State};
 use axum::http::{HeaderMap, StatusCode};
 use axum::routing::get;
 use axum::{Json, Router};
-use bmo_web_client::{
-  ChainKind, ChainLevel, ChainMode, ChainPersonWriter, ChainShape, SecretField, SecretInput, SecretKind,
-  SecretKinds,
-};
+use bmo_web_client::{ChainKind, SecretField, SecretInput, SecretKind, SecretKinds};
 use sea_orm::{ConnectionTrait, DatabaseConnection, QueryResult};
 use serde_json::Value;
 
+use crate::chain::narrowing_keys;
+use crate::ids::key_fits;
 use crate::relations::read_by_named_person;
 use crate::routes::{Answer, Body};
 use crate::secrets::administrator;
@@ -43,14 +42,6 @@ fn broken(rule: impl Into<String>) -> Refusal {
   Refusal::bad(rule).coded("bad-kind")
 }
 
-fn kind_key(key: &str) -> bool {
-  (1..=KEY_MAX).contains(&key.len())
-    && key.starts_with(|first: char| first.is_ascii_lowercase())
-    && key
-      .bytes()
-      .all(|byte| byte.is_ascii_lowercase() || byte.is_ascii_digit() || byte == b'-')
-}
-
 fn field_key(key: &str) -> bool {
   (1..=FIELD_KEY_MAX).contains(&key.len())
     && !key.starts_with(|first: char| first.is_ascii_digit())
@@ -63,7 +54,7 @@ fn characters(text: &str) -> usize {
 
 /// Whether `kind` keeps every rule of a kind's shape, refused `bad-kind` naming the first it breaks.
 pub fn shaped(kind: &SecretKind) -> Result<(), Refusal> {
-  if !kind_key(&kind.key) {
+  if !key_fits(&kind.key, KEY_MAX) {
     return Err(broken(format!(
       "a kind's key is one to {KEY_MAX} of `a`-`z`, `0`-`9` and `-`, beginning with a letter"
     )));
@@ -211,24 +202,11 @@ pub fn read_off<'kinds>(keys: &[&str], kinds: &'kinds [SecretKind]) -> Option<&'
 /// `keys`, `narrowing`, every registered kind by default, with rules, at the platform and a unit's link, a
 /// unit's head writing its own.
 pub fn chain_kind(choices: Vec<String>) -> ChainKind {
-  let default = Value::Array(choices.iter().cloned().map(Value::String).collect());
-
-  ChainKind {
-    key: CHAIN_KIND.to_owned(),
-    declared_by: crate::UNIT.to_owned(),
-    description: "The secret kinds the links below may keep, narrowing the kinds offered above them."
-      .to_owned(),
-    shape: ChainShape::Keys,
+  narrowing_keys(
+    CHAIN_KIND,
+    "The secret kinds the links below may keep, narrowing the kinds offered above them.",
     choices,
-    mode: ChainMode::Narrowing,
-    default: Some(default),
-    rules: true,
-    levels: vec![ChainLevel::Platform, ChainLevel::Unit],
-    unit_permission: crate::units::HEADS.to_owned(),
-    person_writer: ChainPersonWriter::Heads,
-    person_raises: false,
-    titles: Default::default(),
-  }
+  )
 }
 
 /// The registry's keys, in the order the kinds were added.

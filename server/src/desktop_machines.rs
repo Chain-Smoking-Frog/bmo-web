@@ -12,7 +12,7 @@ use axum::routing::post;
 use bmo_web_client::{DesktopMachineState, DesktopMachinesPending, MachineKind, NodeBinding};
 use sea_orm::{ConnectionTrait, QueryResult};
 
-use crate::invites::node_of;
+use crate::invites::{hub, node_of};
 use crate::machines::{fresh_name, rebind};
 use crate::nodes::{Nodes, attached_named};
 use crate::routes::Answer;
@@ -192,13 +192,6 @@ pub async fn settle<C: ConnectionTrait>(db: &C, agent: &str) -> Result<(), Refus
   }
 
   Ok(())
-}
-
-fn hub(service: &Service) -> Result<&Nodes, Refusal> {
-  service.nodes.as_deref().ok_or_else(|| {
-    Refusal::new(StatusCode::SERVICE_UNAVAILABLE, "no jake hub is set, so no machine can be proven")
-      .coded("no-hub")
-  })
 }
 
 async fn proof_route(State(service): State<Service>) -> Answer<DesktopMachinesPending> {
