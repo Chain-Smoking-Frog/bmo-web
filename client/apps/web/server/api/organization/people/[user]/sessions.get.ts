@@ -1,17 +1,16 @@
 import { listRooms } from "../../../../utils/archive";
 import { personsAgents, rosterPersonForAdministrator } from "../../../../utils/roster";
+import { finiteNumber } from "#shared/answer-values";
 
 import type { RosterSession } from "#shared/roster";
 
 type Held = Record<string, unknown>;
 
-const count = (value: unknown): number | null => (typeof value === "number" && Number.isFinite(value) ? value : null);
-
 // The context a session's last send left, as the agency states it: `carried` tokens against the model's `window`.
 function contextOf(value: unknown): RosterSession["context"] {
   const held: Held = typeof value === "object" && value !== null ? (value as Held) : {};
-  const carried = count(held.carried);
-  const window = count(held.window);
+  const carried = finiteNumber(held.carried);
+  const window = finiteNumber(held.window);
 
   return carried === null || window === null ? null : { carried, window };
 }

@@ -5,6 +5,7 @@ import { clockFitsCall, clockKey, foldClock, newClock, settleClock } from "./too
 import { valueText } from "./value-text";
 import { failureText } from "bmo-ui/app/domain/errors";
 import { sameRowsKept } from "./same-kept";
+import { finiteNumber } from "#shared/answer-values";
 
 import type { ToolClockView } from "./tool-clock";
 import type { AgentLogClock, AgentLogContext, AgentLogContextState, AgentLogKind, AgentLogLine, AgentLogPage } from "#shared/types";
@@ -693,10 +694,6 @@ export interface ProgressRecord {
   context: { size: number; used: number } | null;
 }
 
-function numberOf(value: unknown): number | null {
-  return typeof value === "number" && Number.isFinite(value) ? value : null;
-}
-
 function recordOf(text: string): Record<string, unknown> | null {
   try {
     const parsed: unknown = JSON.parse(text);
@@ -716,15 +713,15 @@ export function progressOf(line: Pick<AgentLogLine, "kind" | "text">): ProgressR
 
   const usage = record.usage !== null && typeof record.usage === "object" ? (record.usage as Record<string, unknown>) : null;
   const context = record.context !== null && typeof record.context === "object" ? (record.context as Record<string, unknown>) : null;
-  const size = numberOf(context?.size);
-  const used = numberOf(context?.used);
+  const size = finiteNumber(context?.size);
+  const used = finiteNumber(context?.used);
 
   return {
     phase: typeof record.phase === "string" ? record.phase : null,
     state: typeof record.state === "string" ? record.state : null,
     tool: typeof record.tool === "string" ? record.tool : null,
     callId: typeof record.toolCallId === "string" ? record.toolCallId : null,
-    usage: usage === null ? null : { inputTokens: numberOf(usage.inputTokens), outputTokens: numberOf(usage.outputTokens), cacheReadTokens: numberOf(usage.cacheReadTokens) },
+    usage: usage === null ? null : { inputTokens: finiteNumber(usage.inputTokens), outputTokens: finiteNumber(usage.outputTokens), cacheReadTokens: finiteNumber(usage.cacheReadTokens) },
     context: size === null || used === null || size <= 0 ? null : { size, used }
   };
 }

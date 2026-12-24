@@ -3,6 +3,7 @@ import { jobRunName } from "#shared/run-name";
 import { providerLabelOf, slotSourceOf } from "../utils/agency-words";
 import { onOwnPlace, repositorySummary, runPlace, slotRunsOf } from "../utils/agent-list";
 import { agentOwners, listedRuns } from "../utils/agent-ownership";
+import { recordOf } from "#shared/answer-values";
 
 import type { H3Event } from "h3";
 
@@ -19,7 +20,6 @@ import type { AgentSummary, JobWait, RoleSlotRun, StopTarget } from "#shared/typ
 
 type Held = Record<string, unknown>;
 
-const held = (value: unknown): Held | null => (typeof value === "object" && value !== null && !Array.isArray(value) ? (value as Held) : null);
 const count = (value: unknown): number => (typeof value === "number" && Number.isFinite(value) ? value : 0);
 
 // A job going now, by its id: the run its log is kept under, the item it is a run of, and what it waits on.
@@ -113,7 +113,7 @@ export default defineEventHandler(async (event): Promise<AgentRunsView> => {
   });
 
   const reservations = (Array.isArray(slots.items) ? slots.items : []).flatMap((item): RoleReservation[] => {
-    const row = held(item);
+    const row = recordOf(item);
     const reserved = count(row?.reserved);
 
     return typeof row?.role === "string" && reserved > 0 ? [{ role: row.role, reserved }] : [];

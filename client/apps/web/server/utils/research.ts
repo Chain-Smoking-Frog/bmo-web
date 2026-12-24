@@ -3,6 +3,7 @@ import { wording } from "#shared/wording";
 import { signedInUser } from "./accounts";
 import { ownerHeaders } from "./owner-key";
 import { unitFetch } from "./units";
+import { safeInteger } from "#shared/answer-values";
 
 import type { H3Event } from "h3";
 
@@ -524,8 +525,6 @@ export async function readResearchSources(owner: ResearchOwner): Promise<Researc
 }
 
 const wordOf = (value: unknown): string | null => (typeof value === "string" && value.trim() !== "" ? value.trim() : null);
-const countOf = (value: unknown): number | null => (typeof value === "number" && Number.isSafeInteger(value) ? value : null);
-
 // A list of words, each a word; anything else is no list.
 function wordsOf(value: unknown): string[] | null {
   if (!Array.isArray(value)) return null;
@@ -563,7 +562,7 @@ function sourceFieldsOf(fields: Record<string, unknown>): ResearchSourceChange |
   for (const name of ["everyMinutes", "limit"] as const) {
     if (fields[name] === undefined) continue;
 
-    const count = countOf(fields[name]);
+    const count = safeInteger(fields[name]);
 
     if (count === null) return null;
 

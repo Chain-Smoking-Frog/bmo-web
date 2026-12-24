@@ -1,3 +1,5 @@
+import { recordOf } from "#shared/answer-values";
+
 import type { WorkCheckContent } from "#shared/agency";
 
 // The work checks' routes as the console relays them (docs/web.md, 「Pipeline screen」, the checks tab). The agency's
@@ -19,14 +21,10 @@ export const WORK_CHECK_CALL = {
   }
 };
 
-function plain(value: unknown): Record<string, unknown> | null {
-  return typeof value === "object" && value !== null && !Array.isArray(value) ? (value as Record<string, unknown>) : null;
-}
-
 /** A check's content as the body gives it; null where a field is not of its type. Whether a value stands is the agency's
  * to say. */
 export function workCheckContentOf(body: unknown): WorkCheckContent | null {
-  const given = plain(body);
+  const given = recordOf(body);
 
   if (given === null) return null;
 

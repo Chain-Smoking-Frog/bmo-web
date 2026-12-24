@@ -4,6 +4,7 @@ import { linkSender, listUsers, shownName, userOf } from "./account-service";
 import { fail } from "./fail";
 import { MESSAGE_IDS, receiver, receiverCall, receiverRoute } from "./receiver";
 import { streamedForm } from "./streamed-forms";
+import { safeInteger } from "#shared/answer-values";
 
 import type { SignedIn } from "./accounts";
 import type { SpooledFile } from "./streamed-forms";
@@ -75,16 +76,12 @@ export async function accountRooms(account: number): Promise<number[]> {
   try {
     const rooms = (await receiverRoute<{ rooms?: unknown } | null>(`/accounts/${account}/rooms`))?.rooms;
 
-    return Array.isArray(rooms) ? rooms.flatMap((one: unknown) => numberOf(one) ?? []) : [];
+    return Array.isArray(rooms) ? rooms.flatMap((one: unknown) => safeInteger(one) ?? []) : [];
   } catch (error) {
     if (unserved(error)) return [];
 
     throw error;
   }
-}
-
-function numberOf(value: unknown): number | null {
-  return typeof value === "number" && Number.isSafeInteger(value) ? value : null;
 }
 
 /** The account a change in a room is made as, the field the receiver reads it by on every room write (its

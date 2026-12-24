@@ -1,4 +1,5 @@
 import { loginNumbers } from "#shared/claude-logins";
+import { finiteNumber, nonEmptyText, recordOf } from "#shared/answer-values";
 
 import type { components } from "@agency/client/schema";
 import type { LoginRow } from "#shared/claude-logins";
@@ -13,53 +14,41 @@ type Schemas = components["schemas"];
 
 type Held = Record<string, unknown>;
 
-function held(value: unknown): Held | null {
-  return typeof value === "object" && value !== null && !Array.isArray(value) ? (value as Held) : null;
-}
-
-function text(value: unknown): string | null {
-  return typeof value === "string" && value !== "" ? value : null;
-}
-
-function count(value: unknown): number | null {
-  return typeof value === "number" && Number.isFinite(value) ? value : null;
-}
-
 /** One window as the agency's headline pick states it, or none where the value is not one. */
 export function headlineOf(value: unknown): HeadlineWindow | null {
-  const window = held(value);
-  const name = text(window?.name);
-  const utilization = count(window?.utilization);
+  const window = recordOf(value);
+  const name = nonEmptyText(window?.name);
+  const utilization = finiteNumber(window?.utilization);
 
   if (window === null || name === null || utilization === null) return null;
 
   return {
     name,
     utilization,
-    resetsAt: count(window.resetsAt),
-    durationMinutes: count(window.durationMinutes),
-    limitName: text(window.limitName)
+    resetsAt: finiteNumber(window.resetsAt),
+    durationMinutes: finiteNumber(window.durationMinutes),
+    limitName: nonEmptyText(window.limitName)
   };
 }
 
 /** A balance as the agency answers it, or none where it states no amount and currency. */
 export function balanceOf(value: unknown): UsageBalance | null {
-  const balance = held(value);
+  const balance = recordOf(value);
   const amount = typeof balance?.amount === "number" && Number.isFinite(balance.amount) ? balance.amount : null;
-  const currency = text(balance?.currency);
-  const seenAt = count(balance?.seenAt);
+  const currency = nonEmptyText(balance?.currency);
+  const seenAt = finiteNumber(balance?.seenAt);
 
   return amount === null || currency === null || seenAt === null ? null : { amount, currency, seenAt, requests: requestsOf(balance?.requests) };
 }
 
 // A request allowance as the agency answers it, or none where it states no figure of the three.
 function requestsOf(value: unknown): UsageBalance["requests"] {
-  const requests = held(value);
-  const used = count(requests?.used);
-  const limit = count(requests?.limit);
-  const left = count(requests?.left);
+  const requests = recordOf(value);
+  const used = finiteNumber(requests?.used);
+  const limit = finiteNumber(requests?.limit);
+  const left = finiteNumber(requests?.left);
 
-  return used === null || limit === null || left === null ? null : { used, limit, left, scope: text(requests?.scope) };
+  return used === null || limit === null || left === null ? null : { used, limit, left, scope: nonEmptyText(requests?.scope) };
 }
 
 /**
@@ -70,9 +59,9 @@ export function roadUsages(providers: readonly unknown[], active: ActiveUsage | 
   const roads: RoadUsage[] = [];
 
   for (const one of providers) {
-    const provider = held(one);
-    const name = text(provider?.name);
-    const quota = held(provider?.quota);
+    const provider = recordOf(one);
+    const name = nonEmptyText(provider?.name);
+    const quota = recordOf(provider?.quota);
 
     if (name === null || provider?.enabled === false || name === active?.provider) continue;
 
@@ -80,7 +69,7 @@ export function roadUsages(providers: readonly unknown[], active: ActiveUsage | 
 
     if (balance === null) continue;
 
-    const label = text(provider?.label);
+    const label = nonEmptyText(provider?.label);
 
     if (label === null) throw new Error(`the agency's GET /providers answered no \`label\` for provider ${name}`);
 
@@ -95,8 +84,8 @@ export function providerLabels(providers: readonly unknown[]): ReadonlyMap<strin
   const labels = new Map<string, string>();
 
   for (const one of providers) {
-    const name = text(held(one)?.name);
-    const label = text(held(one)?.label);
+    const name = nonEmptyText(recordOf(one)?.name);
+    const label = nonEmptyText(recordOf(one)?.label);
 
     if (name !== null && label !== null) labels.set(name, label);
   }
@@ -118,8 +107,8 @@ function accountNames(fallback: Held | null): Map<string, string> {
   const names = new Map<string, string>();
 
   for (const account of Array.isArray(fallback?.accounts) ? fallback.accounts : []) {
-    const id = text(held(account)?.id);
-    const name = text(held(account)?.name);
+    const id = nonEmptyText(recordOf(account)?.id);
+    const name = nonEmptyText(recordOf(account)?.name);
 
     if (id !== null && name !== null) names.set(id, name);
   }
@@ -136,9 +125,9 @@ function loginRows(fallback: Held | null): LoginRow[] {
   const rows: LoginRow[] = [];
 
   for (const account of Array.isArray(fallback?.accounts) ? fallback.accounts : []) {
-    const one = held(account);
-    const id = text(one?.id);
-    const name = text(one?.name);
+    const one = recordOf(account);
+    const id = nonEmptyText(one?.id);
+    const name = nonEmptyText(one?.name);
 
     if (id === null || name === null) continue;
 
@@ -160,10 +149,10 @@ function loginRows(fallback: Held | null): LoginRow[] {
  * provider's figures.
  */
 export function activeUsage(answer: unknown, labels: ReadonlyMap<string, string>, chatProvider: string | null = null): ActiveUsage | null {
-  const fallback = held(answer);
-  const named = held(fallback?.active);
-  const active = named !== null && (chatProvider === null || text(named.provider) === chatProvider) ? named : null;
-  const provider = text(active?.provider) ?? chatProvider;
+  const fallback = recordOf(answer);
+  const named = recordOf(fallback?.active);
+  const active = named !== null && (chatProvider === null || nonEmptyText(named.provider) === chatProvider) ? named : null;
+  const provider = nonEmptyText(active?.provider) ?? chatProvider;
 
   if (provider === null) return null;
 
@@ -171,7 +160,7 @@ export function activeUsage(answer: unknown, labels: ReadonlyMap<string, string>
     return { provider, label: labelOf(labels, provider), account: null, accountName: null, loginNumber: null, logins: 0, session: null, week: null, balance: null };
   }
 
-  const account = text(active.account);
+  const account = nonEmptyText(active.account);
 
   return {
     provider,
@@ -179,7 +168,7 @@ export function activeUsage(answer: unknown, labels: ReadonlyMap<string, string>
     account,
     accountName: account === null ? null : slotAccountName(active, account),
     loginNumber: account === null ? null : (loginNumbers(loginRows(fallback)).get(account) ?? null),
-    logins: count(active.accounts) ?? 0,
+    logins: finiteNumber(active.accounts) ?? 0,
     session: headlineOf(active.session),
     week: headlineOf(active.week),
     balance: balanceOf(active.balance)
@@ -188,7 +177,7 @@ export function activeUsage(answer: unknown, labels: ReadonlyMap<string, string>
 
 // The name of the login the slot goes out on, which the agency answers beside the login itself.
 function slotAccountName(active: Held, account: string): string {
-  const name = text(active.accountName);
+  const name = nonEmptyText(active.accountName);
 
   if (name === null) throw new Error(`the agency's GET /fallback answered no \`active.accountName\` for account ${account}`);
 
@@ -200,9 +189,9 @@ function accountsOff(fallback: Held | null): Set<string> {
   const off = new Set<string>();
 
   for (const account of Array.isArray(fallback?.accounts) ? fallback.accounts : []) {
-    const id = text(held(account)?.id);
+    const id = nonEmptyText(recordOf(account)?.id);
 
-    if (id !== null && held(account)?.enabled === false) off.add(id);
+    if (id !== null && recordOf(account)?.enabled === false) off.add(id);
   }
 
   return off;
@@ -219,7 +208,7 @@ export function accountUsages(
   labels: ReadonlyMap<string, string>,
   providersOff: ReadonlySet<string> = new Set()
 ): AccountUsage[] {
-  const fallback = held(answer);
+  const fallback = recordOf(answer);
   const names = accountNames(fallback);
   const numbers = loginNumbers(loginRows(fallback));
   const off = accountsOff(fallback);
@@ -254,32 +243,32 @@ interface UsageGroup {
 // What a group spent apart and whole. The agency answers both unsplit figures on every group; a group that names
 // neither is refused, naming the field.
 function splitOf(group: Held, key: string): UsageGroup["split"] {
-  const unsplitRuns = count(group.unsplitJobs);
-  const unsplitTokens = count(group.unsplitTokens);
+  const unsplitRuns = finiteNumber(group.unsplitJobs);
+  const unsplitTokens = finiteNumber(group.unsplitTokens);
 
   if (unsplitRuns === null) throw new Error(`the agency's GET /usage answered no \`unsplitJobs\` for group ${key}`);
   if (unsplitTokens === null) throw new Error(`the agency's GET /usage answered no \`unsplitTokens\` for group ${key}`);
 
   return {
-    inputTokens: count(group.inputTokens),
-    outputTokens: count(group.outputTokens),
-    cacheReadTokens: count(group.cacheReadTokens),
-    cacheWriteTokens: count(group.cacheWriteTokens),
+    inputTokens: finiteNumber(group.inputTokens),
+    outputTokens: finiteNumber(group.outputTokens),
+    cacheReadTokens: finiteNumber(group.cacheReadTokens),
+    cacheWriteTokens: finiteNumber(group.cacheWriteTokens),
     unsplitRuns,
     unsplitTokens
   };
 }
 
 function groupOf(value: unknown): UsageGroup | null {
-  const group = held(value);
-  const key = text(group?.key);
+  const group = recordOf(value);
+  const key = nonEmptyText(group?.key);
 
   if (group === null || key === null) return null;
 
-  const tokens = count(group.tokens) ?? 0;
-  const jobs = count(group.jobs) ?? 0;
+  const tokens = finiteNumber(group.tokens) ?? 0;
+  const jobs = finiteNumber(group.jobs) ?? 0;
 
-  return { key, tokens, jobs, contextTokens: count(group.contextTokens), split: splitOf(group, key) };
+  return { key, tokens, jobs, contextTokens: finiteNumber(group.contextTokens), split: splitOf(group, key) };
 }
 
 /**
@@ -340,7 +329,7 @@ export function peopleUsages(
   labels: ReadonlyMap<string, string>,
   providersOff: ReadonlySet<string> = new Set()
 ): PersonUsage[] {
-  const answer = held(fallback);
+  const answer = recordOf(fallback);
   const rows = (Array.isArray(answer?.accounts) ? answer.accounts : []) as readonly { userId?: unknown }[];
   const owned = Map.groupBy(accounts.filter((account) => ownerOf(account) !== null), (account) => ownerOf(account)!);
 
@@ -377,13 +366,13 @@ function figureOf(value: unknown): number | null {
 
 /** One meter as the agency answers it, or none where it states no name and no figure used. */
 export function sourceMeterOf(value: unknown): UsageSourceMeter | null {
-  const meter = held(value);
-  const name = text(meter?.name);
+  const meter = recordOf(value);
+  const name = nonEmptyText(meter?.name);
   const used = figureOf(meter?.used);
 
   if (meter === null || name === null || used === null) return null;
 
-  return { name, used, limit: figureOf(meter.limit), remaining: figureOf(meter.remaining), unit: text(meter.unit), resetsAt: count(meter.resetsAt) };
+  return { name, used, limit: figureOf(meter.limit), remaining: figureOf(meter.remaining), unit: nonEmptyText(meter.unit), resetsAt: finiteNumber(meter.resetsAt) };
 }
 
 /**
@@ -394,10 +383,10 @@ export function usageSources(items: readonly unknown[]): UsageSource[] {
   const sources: UsageSource[] = [];
 
   for (const one of items) {
-    const source = held(one);
-    const id = count(source?.id);
-    const name = text(source?.name);
-    const url = text(source?.url);
+    const source = recordOf(one);
+    const id = finiteNumber(source?.id);
+    const name = nonEmptyText(source?.name);
+    const url = nonEmptyText(source?.url);
 
     if (source === null || id === null || name === null || url === null) continue;
 
@@ -405,12 +394,12 @@ export function usageSources(items: readonly unknown[]): UsageSource[] {
       id,
       name,
       url,
-      secret: text(source.secret),
+      secret: nonEmptyText(source.secret),
       enabled: source.enabled !== false,
       meters: (Array.isArray(source.meters) ? source.meters : []).map(sourceMeterOf).filter((meter): meter is UsageSourceMeter => meter !== null),
-      readAt: count(source.readAt),
-      failure: text(source.failure),
-      failedAt: count(source.failedAt)
+      readAt: finiteNumber(source.readAt),
+      failure: nonEmptyText(source.failure),
+      failedAt: finiteNumber(source.failedAt)
     });
   }
 

@@ -1,4 +1,5 @@
 import { wording } from "#shared/wording";
+import { nonEmptyText } from "#shared/answer-values";
 
 import type { components } from "@agency/client/schema";
 import type { FallbackChanged } from "#shared/types";
@@ -74,31 +75,30 @@ export default defineEventHandler(async (event): Promise<FallbackChanged> => {
 
 const isUnitId = (value: unknown): value is number => typeof value === "number" && Number.isSafeInteger(value) && value > 0;
 
-const text = (value: unknown): string | null => (typeof value === "string" && value !== "" ? value : null);
 const truth = (value: unknown): boolean | null => (typeof value === "boolean" ? value : null);
 
 // One change handed to the agency, which writes it, its refusal said on the screen by the pack's sentence for its
 // code. The agency's fixed API takes the change as one PATCH of the fallback, made for the person signed in.
 async function toAgency(event: H3Event, sent: Record<string, unknown>): Promise<FallbackChanged> {
   const change: FallbackChange = {
-    action: text(sent.action),
+    action: nonEmptyText(sent.action),
     order: null,
     provider: null,
     enabled: truth(sent.enabled),
-    account: text(sent.account),
-    name: text(sent.name),
-    kind: text(sent.kind),
-    path: text(sent.path),
+    account: nonEmptyText(sent.account),
+    name: nonEmptyText(sent.name),
+    kind: nonEmptyText(sent.kind),
+    path: nonEmptyText(sent.path),
     // An endpoint account's own fields are none the screen sets; an API key's secret is named by its name alone.
     endpoint: null,
-    keyFile: text(sent.keyFile),
+    keyFile: nonEmptyText(sent.keyFile),
     models: null,
     basePrompt: null,
     registration: null,
     key: null,
     mode: null,
     // A key's workspace left empty is let go, its requests spent in the key's default; another kind names none.
-    ...(sent.workspace === undefined ? {} : { workspace: text(sent.workspace) }),
+    ...(sent.workspace === undefined ? {} : { workspace: nonEmptyText(sent.workspace) }),
     ...(sent.unitId === undefined ? {} : { unitId: isUnitId(sent.unitId) ? sent.unitId : null })
   };
 

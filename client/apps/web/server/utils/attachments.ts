@@ -3,6 +3,7 @@ import { wording } from "#shared/wording";
 import { agencyRoute } from "./agency";
 import { unitNamed } from "./chain-names";
 import { fail } from "./fail";
+import { nonEmptyText, nonEmptyTexts, stringsOf } from "#shared/answer-values";
 
 import type { SignedIn } from "./accounts";
 import type { AgencyCall } from "./agency";
@@ -47,26 +48,12 @@ function accountOf(signed: SignedIn): string {
   return String(signed.id);
 }
 
-function names(value: unknown): string[] {
-  return Array.isArray(value) ? value.filter((one): one is string => typeof one === "string") : [];
-}
-
-function textsOf(value: unknown): Record<string, string> {
-  if (value === null || typeof value !== "object" || Array.isArray(value)) return {};
-
-  return Object.fromEntries(Object.entries(value).filter((entry): entry is [string, string] => typeof entry[1] === "string" && entry[1] !== ""));
-}
-
-function textOf(value: unknown): string | null {
-  return typeof value === "string" && value !== "" ? value : null;
-}
-
 function builtInOf(value: unknown): BuiltInItem[] {
   if (!Array.isArray(value)) return [];
 
   return value
     .filter((one): one is Record<string, unknown> => one !== null && typeof one === "object")
-    .map((one) => ({ name: String(one.name ?? ""), title: textOf(one.title), titles: textsOf(one.titles), description: textOf(one.description), on: one.on !== false }))
+    .map((one) => ({ name: String(one.name ?? ""), title: nonEmptyText(one.title), titles: nonEmptyTexts(one.titles), description: nonEmptyText(one.description), on: one.on !== false }))
     .filter((one) => one.name !== "");
 }
 
@@ -77,19 +64,19 @@ function holderOf(value: Record<string, unknown>): AttachmentHolder {
   return {
     kind: value.kind === "supervisor" ? "supervisor" : "agent",
     name: String(value.name ?? ""),
-    label: textOf(value.label),
-    role: textOf(value.role),
-    line: textOf(value.line),
+    label: nonEmptyText(value.label),
+    role: nonEmptyText(value.role),
+    line: nonEmptyText(value.line),
     takes: { skills: takes.skills === true, mcp: takes.mcp === true },
-    skills: names(value.skills),
-    mcp: names(value.mcp),
+    skills: stringsOf(value.skills),
+    mcp: stringsOf(value.mcp),
     builtIn: { skills: builtInOf(builtIn.skills), mcp: builtInOf(builtIn.mcp) },
     builtInFixed: value.builtInFixed === true
   };
 }
 
 function itemOf(value: Record<string, unknown>): AttachableItem {
-  return { name: String(value.name ?? ""), title: textOf(value.title), titles: textsOf(value.titles), origin: value.origin === "installed" ? "installed" : "own" };
+  return { name: String(value.name ?? ""), title: nonEmptyText(value.title), titles: nonEmptyTexts(value.titles), origin: value.origin === "installed" ? "installed" : "own" };
 }
 
 // Whether the reader may change what their agents are handed: allowed where the chain did not answer, which the
@@ -100,7 +87,7 @@ async function mayOf(value: unknown): Promise<OwnPermission> {
 
   if (allowed) return { allowed, decided: null };
 
-  const from = textOf(may.from);
+  const from = nonEmptyText(may.from);
 
   return { allowed, decided: (from === null ? null : await unitNamed(from)) ?? { by: "platform" } };
 }

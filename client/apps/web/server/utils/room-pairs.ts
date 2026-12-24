@@ -1,4 +1,5 @@
 import { receiverRooms } from "./receiver";
+import { safeInteger } from "#shared/answer-values";
 
 // The rooms of the receiver's room list that are a one-to-one between two people on a chat service (docs/web.md,
 // 「Profile photos」): the receiver's `pair`, the two sender numbers its last kept member list holds. The receiver
@@ -16,15 +17,11 @@ export interface RoomLine {
   privateOf: number | null;
 }
 
-function numberOf(value: unknown): number | null {
-  return typeof value === "number" && Number.isSafeInteger(value) ? value : null;
-}
-
 function pairIn(value: unknown): readonly [number, number] | null {
   if (!Array.isArray(value) || value.length !== 2) return null;
 
-  const one = numberOf(value[0]);
-  const other = numberOf(value[1]);
+  const one = safeInteger(value[0]);
+  const other = safeInteger(value[1]);
 
   return one === null || other === null || one === other ? null : [one, other];
 }
@@ -37,11 +34,11 @@ export async function roomLines(): Promise<RoomLine[]> {
 
   return (page.items as unknown[]).flatMap((one) => {
     const view = typeof one === "object" && one !== null ? (one as Record<string, unknown>) : null;
-    const id = numberOf(view?.id);
+    const id = safeInteger(view?.id);
 
     if (view === null || id === null) return [];
 
-    const senders = Array.isArray(view.senders) ? view.senders.flatMap((sender: unknown) => numberOf(sender) ?? []) : [];
+    const senders = Array.isArray(view.senders) ? view.senders.flatMap((sender: unknown) => safeInteger(sender) ?? []) : [];
 
     return [
       {
@@ -49,8 +46,8 @@ export async function roomLines(): Promise<RoomLine[]> {
         title: typeof view.title === "string" ? view.title : null,
         senders,
         pair: pairIn(view.pair),
-        private: numberOf(view.privateOf) !== null || view.sealed === true,
-        privateOf: numberOf(view.privateOf)
+        private: safeInteger(view.privateOf) !== null || view.sealed === true,
+        privateOf: safeInteger(view.privateOf)
       }
     ];
   });

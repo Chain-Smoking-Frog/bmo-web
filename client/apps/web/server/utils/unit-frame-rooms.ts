@@ -1,6 +1,7 @@
 import { agency, agencyCall } from "./agency";
 import { deploymentJob, jobCall } from "./job";
 import { frameEvent } from "./sse-frames";
+import { recordOf, safeInteger } from "#shared/answer-values";
 
 // Which room a frame of bmo-job's, the agency's or the voice engine's stream is of, as the console relays them
 // (docs/web.md, 「Access」). bmo-job names a room as its number written as text in a member's `scope`, an item's and a
@@ -39,10 +40,6 @@ const ROOM_FREE_AGENCY_KINDS: readonly string[] = ["supervisor.changed", "role.c
 
 type Fields = Record<string, unknown>;
 
-function fieldsOf(value: unknown): Fields | null {
-  return typeof value === "object" && value !== null && !Array.isArray(value) ? (value as Fields) : null;
-}
-
 function parsed(text: string): unknown {
   try {
     return JSON.parse(text);
@@ -53,10 +50,6 @@ function parsed(text: string): unknown {
 
 function roomNumber(value: unknown): number | null {
   return typeof value === "number" && Number.isSafeInteger(value) && value !== 0 ? value : null;
-}
-
-function idOf(value: unknown): number | null {
-  return typeof value === "number" && Number.isSafeInteger(value) ? value : null;
 }
 
 /** The room a bmo-job scope names: its text where it is a room's number, none for any other scope or none. */
@@ -95,12 +88,12 @@ export class UnitFrameRooms {
     if (event === null) return "unknown";
     if (event.name === "job-run") return "none";
 
-    const data = fieldsOf(parsed(event.data));
+    const data = recordOf(parsed(event.data));
 
     if (data === null) return "unknown";
 
     const kind = typeof data.kind === "string" ? data.kind : "";
-    const member = fieldsOf(data.data);
+    const member = recordOf(data.data);
 
     if (event.name === "job") return await this.jobRoom(kind, member ?? {}, signal);
     if (event.name === "agency") return await this.agencyRoom(kind, member ?? data, signal);
@@ -110,7 +103,7 @@ export class UnitFrameRooms {
   }
 
   private async jobRoom(kind: string, member: Fields, signal: AbortSignal | undefined): Promise<UnitFrameRoom> {
-    const id = idOf(member.id);
+    const id = safeInteger(member.id);
 
     if ("scope" in member) {
       const scope = Promise.resolve(typeof member.scope === "string" ? member.scope : null);
@@ -130,15 +123,15 @@ export class UnitFrameRooms {
       return scope === undefined ? "none" : scopeRoom(scope);
     }
 
-    const leased = fieldsOf(member.item);
+    const leased = recordOf(member.item);
 
     if (leased !== null && "scope" in leased) return scopeRoom(leased.scope);
 
-    const item = idOf(member.itemId) ?? (kind === "item.deleted" ? id : null);
+    const item = safeInteger(member.itemId) ?? (kind === "item.deleted" ? id : null);
 
     if (item !== null) return await this.scoped(this.itemScopes, item, async (one) => await this.reads.itemScope(one, signal));
 
-    const question = idOf(member.questionId) ?? (kind === "question.deleted" ? id : null);
+    const question = safeInteger(member.questionId) ?? (kind === "question.deleted" ? id : null);
 
     if (question !== null) return await this.scoped(this.questionScopes, question, async (one) => await this.reads.questionScope(one, signal));
 
@@ -156,7 +149,7 @@ export class UnitFrameRooms {
     if (room !== null) return { room };
 
     if (kind.startsWith("job.")) {
-      const item = idOf(member.itemId);
+      const item = safeInteger(member.itemId);
 
       if (item !== null) return await this.scoped(this.itemScopes, item, async (one) => await this.reads.itemScope(one, signal));
     }

@@ -1,11 +1,8 @@
 import { receiverRooms, receiverRoute } from "./receiver";
+import { safeInteger } from "#shared/answer-values";
 
 // Whose private room each room is, as the receiver keeps it (docs/web.md, 「Access」): a light read of the receiver's
 // room list and of one room, which the room list, the faces and every reach judgement share.
-
-function numberOf(value: unknown): number | null {
-  return typeof value === "number" && Number.isSafeInteger(value) ? value : null;
-}
 
 /** Whose private room a room is, as the receiver keeps it on every room it reads (its `docs/api.md`, 「Rooms」):
  * `privateOf`, the account whose private room it is, or null for every other room — a group room is no one's however
@@ -20,7 +17,7 @@ export interface RoomPrivacy {
 export const SHARED: RoomPrivacy = { privateOf: null, sealed: false };
 
 export function privacyIn(view: { privateOf?: unknown; sealed?: unknown } | null | undefined): RoomPrivacy {
-  return { privateOf: numberOf(view?.privateOf), sealed: view?.sealed === true };
+  return { privateOf: safeInteger(view?.privateOf), sealed: view?.sealed === true };
 }
 
 /** Whether an account may change a room of this privacy: any room but another account's private room or a sealed
@@ -43,7 +40,7 @@ export interface RoomStanding {
 
 export async function roomStanding(room: number): Promise<RoomStanding> {
   const view = await receiverRoute<{ privateOf?: unknown; sealed?: unknown; senders?: unknown } | null>(`/rooms/${room}`);
-  const senders = Array.isArray(view?.senders) ? view.senders.flatMap((sender: unknown) => numberOf(sender) ?? []) : [];
+  const senders = Array.isArray(view?.senders) ? view.senders.flatMap((sender: unknown) => safeInteger(sender) ?? []) : [];
 
   return { privacy: privacyIn(view), senders };
 }
@@ -77,7 +74,7 @@ function roomsIn(value: unknown): { id: number; privacy: RoomPrivacy }[] {
 
   return value.flatMap((one: unknown) => {
     const view = typeof one === "object" && one !== null ? (one as { id?: unknown; privateOf?: unknown; sealed?: unknown }) : null;
-    const id = numberOf(view?.id);
+    const id = safeInteger(view?.id);
 
     return id === null ? [] : [{ id, privacy: privacyIn(view) }];
   });

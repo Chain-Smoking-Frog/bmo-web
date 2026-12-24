@@ -7,6 +7,7 @@ import { platformAppNames } from "./app-names";
 import { readerReach } from "./app-permissions";
 import { fail } from "./fail";
 import { callerOf } from "./organization";
+import { nonEmptyText, nonEmptyTexts, recordOrEmpty } from "#shared/answer-values";
 
 import type { SignedIn } from "./accounts";
 import type { AgencyCall } from "./agency";
@@ -130,18 +131,6 @@ export function catalogueParam(id: string | undefined): string {
   return id;
 }
 
-// A map of locales to text as the agency answers it, every value a string.
-function texts(value: unknown): Record<string, string> {
-  if (value === null || typeof value !== "object" || Array.isArray(value)) return {};
-
-  return Object.fromEntries(Object.entries(value).filter((entry): entry is [string, string] => typeof entry[1] === "string" && entry[1] !== ""));
-}
-
-// A word the agency answers, or null where it answers none.
-function word(value: unknown): string | null {
-  return typeof value === "string" && value !== "" ? value : null;
-}
-
 // How an MCP item is reached, as the agency answers it (its `docs/api.md`, 「catalogue」): `transport` with, for a
 // remote server, its `url`, `auth`, `header` and `secret` and, for a local one, its `command`, each null where the
 // manifest names none; null where it answers none or one that does not read.
@@ -156,13 +145,13 @@ function catalogueServerOf(value: unknown): CatalogueServer | null {
     return { transport: "local", command };
   }
 
-  const url = word(raw.url);
+  const url = nonEmptyText(raw.url);
 
   if (raw.transport !== "remote" || url === null) return null;
 
   const auth = raw.auth === "bearer" || raw.auth === "header" ? raw.auth : "none";
 
-  return { transport: "remote", url, auth, header: auth === "header" ? word(raw.header) : null, secret: auth === "none" ? null : word(raw.secret) };
+  return { transport: "remote", url, auth, header: auth === "header" ? nonEmptyText(raw.header) : null, secret: auth === "none" ? null : nonEmptyText(raw.secret) };
 }
 
 // A memory pack as the agency answers it, each lesson that reads whole; none where an agency answering before packs
@@ -180,11 +169,6 @@ function lessonsOf(value: unknown): CatalogueLesson[] {
   });
 }
 
-// A JSON object's own entries, none for anything else.
-function plain(value: unknown): Record<string, unknown> {
-  return value !== null && typeof value === "object" && !Array.isArray(value) ? (value as Record<string, unknown>) : {};
-}
-
 // An extension manifest as the agency answers it: what a screen shows the item by and what it says it contributes.
 // None where the item carries no manifest, as every item shared before the store opened did.
 function extensionOf(value: unknown): CatalogueExtension | null {
@@ -199,19 +183,19 @@ function extensionOf(value: unknown): CatalogueExtension | null {
 
   const about: Record<string, Record<string, string>> = {};
 
-  for (const [point, told] of Object.entries(plain(raw.about))) {
-    const said = Object.entries(plain(told)).filter((one): one is [string, string] => typeof one[1] === "string" && one[1].trim() !== "");
+  for (const [point, told] of Object.entries(recordOrEmpty(raw.about))) {
+    const said = Object.entries(recordOrEmpty(told)).filter((one): one is [string, string] => typeof one[1] === "string" && one[1].trim() !== "");
 
     if (said.length > 0) about[point] = Object.fromEntries(said);
   }
 
   return {
-    publisher: word(raw.publisher),
-    version: word(raw.version),
-    iconSvg: word(raw.iconSvg),
-    iconName: word(raw.iconName),
+    publisher: nonEmptyText(raw.publisher),
+    version: nonEmptyText(raw.version),
+    iconSvg: nonEmptyText(raw.iconSvg),
+    iconName: nonEmptyText(raw.iconName),
     categories: Array.isArray(raw.categories) ? raw.categories.filter((one): one is string => typeof one === "string") : [],
-    repository: word(raw.repository),
+    repository: nonEmptyText(raw.repository),
     engines: Object.fromEntries(Object.entries((raw.engines ?? {}) as Record<string, unknown>).filter(([, one]) => typeof one === "string")) as Record<string, string>,
     dependencies: Array.isArray(raw.dependencies) ? raw.dependencies.filter((one): one is string => typeof one === "string") : [],
     contributes: lists,
@@ -224,20 +208,20 @@ function originOf(value: unknown): CatalogueOrigin | null {
   if (value === null || typeof value !== "object" || Array.isArray(value)) return null;
 
   const raw = value as Record<string, unknown>;
-  const repository = word(raw.repository);
+  const repository = nonEmptyText(raw.repository);
 
   if (repository === null) return null;
 
   // The agency pins every install to a commit; an origin that names none is refused.
-  const commit = word(raw.commit);
+  const commit = nonEmptyText(raw.commit);
 
   if (commit === null) throw new Error(`the agency answered no \`commit\` for the origin ${repository}`);
 
   return {
     repository,
-    gitRef: word(raw.gitRef) ?? "HEAD",
+    gitRef: nonEmptyText(raw.gitRef) ?? "HEAD",
     commit,
-    upstream: word(raw.upstream),
+    upstream: nonEmptyText(raw.upstream),
     waiting: raw.waiting === true
   };
 }
@@ -252,23 +236,23 @@ function registryOriginOf(value: unknown): CatalogueRegistryOrigin | null {
   if (value === null || typeof value !== "object" || Array.isArray(value)) return null;
 
   const raw = value as Record<string, unknown>;
-  const registry = word(raw.registry);
+  const registry = nonEmptyText(raw.registry);
 
   if (registry === null) return null;
 
-  const version = word(raw.version);
-  const sourceHash = word(raw.sourceHash);
+  const version = nonEmptyText(raw.version);
+  const sourceHash = nonEmptyText(raw.sourceHash);
 
   if (version === null || sourceHash === null) throw new Error(`the agency answered no pin for an origin of ${registry}`);
 
   return {
     registry,
-    publisher: word(raw.publisher) ?? "",
-    slug: word(raw.slug) ?? "",
+    publisher: nonEmptyText(raw.publisher) ?? "",
+    slug: nonEmptyText(raw.slug) ?? "",
     version,
     sourceHash,
     verdict: verdictState(raw.verdict),
-    upstream: word(raw.upstream),
+    upstream: nonEmptyText(raw.upstream),
     waiting: raw.waiting === true
   };
 }
@@ -283,7 +267,7 @@ function pluginKindOf(value: unknown): PluginKind {
 }
 
 function permissionsOf(value: unknown): CataloguePermissions {
-  const raw = plain(value) as Partial<CataloguePermissions>;
+  const raw = recordOrEmpty(value) as Partial<CataloguePermissions>;
 
   return { network: Array.isArray(raw.network) ? raw.network : [], secrets: Array.isArray(raw.secrets) ? raw.secrets : [] };
 }
@@ -292,16 +276,16 @@ function toolsOf(value: unknown): CataloguePartTool[] {
   if (!Array.isArray(value)) return [];
 
   return value.flatMap((one) => {
-    const raw = plain(one);
+    const raw = recordOrEmpty(one);
 
-    return typeof raw.name === "string" ? [{ name: raw.name, title: word(raw.title), description: word(raw.description) ?? "" }] : [];
+    return typeof raw.name === "string" ? [{ name: raw.name, title: nonEmptyText(raw.title), description: nonEmptyText(raw.description) ?? "" }] : [];
   });
 }
 
 // What a plugin holds. A record from before plugins names no parts: it holds the one item its old fields tell of.
 function partsOf(value: unknown, sole: () => CataloguePart): CataloguePart[] {
   const listed = (Array.isArray(value) ? value : []).flatMap((one): CataloguePart[] => {
-    const raw = plain(one);
+    const raw = recordOrEmpty(one);
     const kind = kindOf(raw.kind);
 
     if (kind === null || typeof raw.name !== "string") return [];
@@ -310,9 +294,9 @@ function partsOf(value: unknown, sole: () => CataloguePart): CataloguePart[] {
       {
         kind,
         name: raw.name,
-        path: word(raw.path) ?? "",
-        titles: texts(raw.titles),
-        descriptions: texts(raw.descriptions),
+        path: nonEmptyText(raw.path) ?? "",
+        titles: nonEmptyTexts(raw.titles),
+        descriptions: nonEmptyTexts(raw.descriptions),
         permissions: permissionsOf(raw.permissions),
         tools: toolsOf(raw.tools),
         hooks: Array.isArray(raw.hooks) ? raw.hooks.filter((hook): hook is string => typeof hook === "string") : [],
@@ -342,37 +326,37 @@ function leftOutOf(value: unknown): CatalogueLeftOut[] {
   if (!Array.isArray(value)) return [];
 
   return value.flatMap((one) => {
-    const raw = plain(one);
+    const raw = recordOrEmpty(one);
 
-    return typeof raw.kind === "string" && typeof raw.name === "string" ? [{ kind: raw.kind, name: raw.name, path: word(raw.path) ?? "" }] : [];
+    return typeof raw.kind === "string" && typeof raw.name === "string" ? [{ kind: raw.kind, name: raw.name, path: nonEmptyText(raw.path) ?? "" }] : [];
   });
 }
 
 function iconOf(svg: unknown, name: unknown): CatalogueIcon | null {
-  const icon = { svg: word(svg), name: word(name) };
+  const icon = { svg: nonEmptyText(svg), name: nonEmptyText(name) };
 
   return icon.svg === null && icon.name === null ? null : icon;
 }
 
 // A publisher's link is opened from a plugin's page only over https.
 function linkOf(value: unknown): string | null {
-  const url = word(value);
+  const url = nonEmptyText(value);
 
   return url !== null && URL.parse(url)?.protocol === "https:" ? url : null;
 }
 
 // A plugin's listing; an icon it does not carry is the one its extension manifest names.
 function listingOf(value: unknown, extension: CatalogueExtension | null): CatalogueListing {
-  const raw = plain(value);
-  const icon = plain(raw.icon);
-  const links = plain(raw.links);
+  const raw = recordOrEmpty(value);
+  const icon = recordOrEmpty(raw.icon);
+  const links = recordOrEmpty(raw.links);
 
   return {
     category: (CATALOGUE_CATEGORIES as readonly unknown[]).includes(raw.category) ? (raw.category as CatalogueCategory) : null,
-    details: texts(raw.details),
+    details: nonEmptyTexts(raw.details),
     icon: iconOf(icon.svg, icon.name) ?? iconOf(extension?.iconSvg, extension?.iconName),
     links: { documentation: linkOf(links.documentation), support: linkOf(links.support), website: linkOf(links.website), privacy: linkOf(links.privacy) },
-    developer: word(raw.developer)
+    developer: nonEmptyText(raw.developer)
   };
 }
 
@@ -391,8 +375,8 @@ function sharedAtOf(value: unknown, versions: CatalogueVersion[]): number | null
 export function catalogueAppOf(value: CatalogueApp): CatalogueApp {
   const raw = value as Partial<CatalogueApp> & Record<string, unknown>;
   const kind = pluginKindOf(raw.kind);
-  const titles = texts(raw.titles);
-  const descriptions = texts(raw.descriptions);
+  const titles = nonEmptyTexts(raw.titles);
+  const descriptions = nonEmptyTexts(raw.descriptions);
   const server = kind === "mcp" ? catalogueServerOf(raw.server) : null;
   const extension = extensionOf(raw.extension);
   const sole = (permissions: unknown) => () => solePart(kind, value.name, titles, descriptions, permissions, server);
@@ -535,7 +519,7 @@ function previewedOf(read: CataloguePreview | CatalogueRegistryPreview) {
   const kind = pluginKindOf(read.kind);
   const extension = extensionOf(read.extension);
   const permissions = permissionsOf(read.permissions);
-  const written = (said: unknown) => (typeof said === "string" ? {} : texts(said));
+  const written = (said: unknown) => (typeof said === "string" ? {} : nonEmptyTexts(said));
 
   return {
     kind,
@@ -608,7 +592,7 @@ export async function searchRegistry(signed: SignedIn, registry: string, q: stri
   const path = await registryPath(signed, `/${registry}/search`, asked, query);
   const read = await agencyRoute<{ items?: CatalogueRegistryHit[]; nextCursor?: string | null }>("GET", path, undefined, REGISTRY_CALL);
 
-  return { items: (read.items ?? []).map((hit) => ({ ...hit, version: word(hit.version) })), nextCursor: word(read.nextCursor) };
+  return { items: (read.items ?? []).map((hit) => ({ ...hit, version: nonEmptyText(hit.version) })), nextCursor: nonEmptyText(read.nextCursor) };
 }
 
 /** A registry's skill read and shown with nothing kept, the newest version where none is named. */

@@ -2,7 +2,8 @@
 // refused before anything is sent; whether its graph stands is the agency's to say.
 
 import { KINDS } from "./pipeline-words";
-import { flag, isRecord, listOf, oneOf, orNull, readSharedFile, shape, text } from "./shared-file";
+import { flag, listOf, oneOf, orNull, readSharedFile, shape, text } from "./shared-file";
+import { isRecord } from "#shared/answer-values";
 
 import type { PipelineAgent, PipelineDefinition, PipelineEdge, PipelineNode, PipelineTool } from "#shared/agency";
 import type { Positions } from "./pipeline-graph";

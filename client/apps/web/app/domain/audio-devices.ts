@@ -1,4 +1,5 @@
 import { microphoneAsked } from "./live-talk-device";
+import { nonEmptyText } from "#shared/answer-values";
 
 import type { RealTimeVADOptions } from "@ricky0123/vad-web";
 import type { Ref } from "vue";
@@ -21,8 +22,6 @@ const AUDIO_STATE = "bmo-audio-devices";
 const MIDDLE_SENSITIVITY = 50;
 const UNCHOSEN: AudioChoice = { input: null, output: null, sensitivity: MIDDLE_SENSITIVITY, speaker: false };
 
-const deviceOf = (value: unknown): string | null => (typeof value === "string" && value !== "" ? value : null);
-
 const sensitivityOf = (value: unknown): number =>
   typeof value === "number" && value >= 0 && value <= 100 ? value : MIDDLE_SENSITIVITY;
 
@@ -40,7 +39,7 @@ export function audioChoiceOf(raw: string | null): AudioChoice {
 
   const { input, output, sensitivity, speaker } = kept as Record<string, unknown>;
 
-  return { input: deviceOf(input), output: deviceOf(output), sensitivity: sensitivityOf(sensitivity), speaker: speaker === true };
+  return { input: nonEmptyText(input), output: nonEmptyText(output), sensitivity: sensitivityOf(sensitivity), speaker: speaker === true };
 }
 
 export function keptAudioChoice(): AudioChoice {

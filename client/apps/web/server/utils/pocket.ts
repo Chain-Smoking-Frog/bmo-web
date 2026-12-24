@@ -5,6 +5,7 @@ import { fail } from "./fail";
 import { ownRoom } from "./owner";
 import { ownerHeaders } from "./owner-key";
 import { unitAt, unitHeaders } from "./units";
+import { finiteNumber } from "#shared/answer-values";
 
 import type { SignedIn } from "./accounts";
 import type { BackgroundSource } from "./room-background";
@@ -51,10 +52,6 @@ function text(value: unknown): string | null {
   return typeof value === "string" && value.trim() !== "" ? value : null;
 }
 
-function number(value: unknown): number | null {
-  return typeof value === "number" && Number.isFinite(value) ? value : null;
-}
-
 /** One kept call as the list shows it, where its wake is for this room: what it is, its note, how often a watch
  * checks, the moment a reminder waits for, the agent it wakes and when it started. A call naming no room wakes in
  * the owner's private chat, so it stands there; any other call is left out. */
@@ -68,7 +65,7 @@ export function backgroundCall(call: unknown, room: number, ownersChat: number |
 
   const id = text(field(call, "id"));
   const tool = text(field(call, "tool"));
-  const startedAt = number(field(call, "startedAt"));
+  const startedAt = finiteNumber(field(call, "startedAt"));
 
   if (id === null || tool === null || startedAt === null) return null;
 
@@ -76,7 +73,7 @@ export function backgroundCall(call: unknown, room: number, ownersChat: number |
   const argument = (name: string): unknown => (typeof asked === "object" && asked !== null ? Reflect.get(asked, name) : undefined);
   const waits = tool === WAIT_TOOL;
   const watches = waits && text(argument("check")) !== null;
-  const seconds = number(argument("seconds"));
+  const seconds = finiteNumber(argument("seconds"));
   const moment = text(argument("until"));
   const until = !waits || watches ? null : seconds !== null ? startedAt + seconds * 1000 : moment === null ? null : Date.parse(moment);
 
@@ -85,7 +82,7 @@ export function backgroundCall(call: unknown, room: number, ownersChat: number |
     kind: watches ? "watch" : waits ? "reminder" : "call",
     tool,
     note: text(argument("note")),
-    everySeconds: watches ? (number(argument("every")) ?? 60) : null,
+    everySeconds: watches ? (finiteNumber(argument("every")) ?? 60) : null,
     until: until === null || Number.isNaN(until) ? null : until,
     agent: text(field(call, "agent")),
     startedAt,

@@ -4,6 +4,7 @@ import { mcpCallOf } from "#shared/mcp-names";
 
 import { agency, agencyCall } from "./agency";
 import { unitFetch } from "./units";
+import { finiteNumber } from "#shared/answer-values";
 
 import type { LogLine } from "@agency/client";
 import type { AgentLogClock, AgentLogClockEvent, AgentLogLine, AgentLogPage, AgentLogPatch, AgentLogReview, AgentLogReviewActor, AgentLogState, AgentLogTool } from "#shared/types";
@@ -298,10 +299,6 @@ function oneOf<T extends string>(value: unknown, allowed: readonly T[]): T | nul
   return typeof value === "string" && (allowed as readonly string[]).includes(value) ? (value as T) : null;
 }
 
-function numberOr(value: unknown): number | null {
-  return typeof value === "number" && Number.isFinite(value) ? value : null;
-}
-
 /**
  * What the agency's call clock said of a tool call, as the fields it keeps on the note it wrote (the agency's
  * `docs/agent-control.md`, 「A run's tool calls are held to a clock」); null for a note that carries none. The
@@ -323,10 +320,10 @@ export function clockOf(line: Pick<LogLine, "fields"> & { metadata?: unknown }):
     call: typeof clock.call === "string" ? clock.call : null,
     tool: clock.tool,
     command: typeof clock.command === "string" ? clock.command : "",
-    pid: numberOr(clock.pid),
-    elapsedMs: numberOr(clock.elapsedMs),
-    silentMs: numberOr(clock.silentMs),
-    keptMs: numberOr(clock.keptMs),
+    pid: finiteNumber(clock.pid),
+    elapsedMs: finiteNumber(clock.elapsedMs),
+    silentMs: finiteNumber(clock.silentMs),
+    keptMs: finiteNumber(clock.keptMs),
     why: typeof clock.why === "string" ? clock.why : null,
     cut: oneOf(clock.cut, CLOCK_CUTS),
     outcome: oneOf(clock.outcome, CLOCK_OUTCOMES)
@@ -348,11 +345,11 @@ export function reviewOf(line: Pick<LogLine, "fields"> & { metadata?: unknown })
 
   const move = held as Record<string, unknown>;
   const actor = oneOf(move.actor, REVIEW_ACTORS);
-  const round = numberOr(move.round);
+  const round = finiteNumber(move.round);
 
   if (typeof move.code !== "string" || actor === null || round === null) return null;
 
-  return { code: move.code, stage: numberOr(move.stage), round, actor };
+  return { code: move.code, stage: finiteNumber(move.stage), round, actor };
 }
 
 // The most diff lines one line's changes are sent with; a change past it stands as the ordinary result instead

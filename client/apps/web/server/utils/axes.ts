@@ -7,6 +7,7 @@ import { seatsHere } from "./agent-list";
 import { filedAccount, supervisorOwner } from "./agent-ownership";
 import { defaultAnswerer } from "./owner";
 import { bundleWordOf, providerLabelOf, roadReasonOf } from "./agency-words";
+import { finiteNumber, nonEmptyText, recordOrEmpty } from "#shared/answer-values";
 
 import type { Provider, Repository, Role, Supervisor } from "@agency/client";
 import type { components } from "@agency/client/schema";
@@ -25,35 +26,32 @@ type Schemas = components["schemas"];
 // agency asks it as the person signed in on it (docs/boundary.md, 「Calls the console makes」); a read handed none is
 // the deployment's own, for the console's own bookkeeping.
 
-const text = (value: unknown): string | null => (typeof value === "string" && value !== "" ? value : null);
-const number = (value: unknown): number | null => (typeof value === "number" && Number.isFinite(value) ? value : null);
-const record = (value: unknown): Record<string, unknown> => (value !== null && typeof value === "object" && !Array.isArray(value) ? (value as Record<string, unknown>) : {});
 const list = (value: unknown): unknown[] => (Array.isArray(value) ? value : []);
 
 /** A road read off what holds its fields — an agency's row or a screen's body; none where it names no provider and
  * model. */
 export function roadOf(value: unknown): RoadView | null {
-  const held = record(value);
-  const provider = text(held.provider);
-  const model = text(held.model);
+  const held = recordOrEmpty(value);
+  const provider = nonEmptyText(held.provider);
+  const model = nonEmptyText(held.model);
 
   if (provider === null || model === null) return null;
 
-  return { provider, model, effort: text(held.effort), thinking: text(held.thinking), answerTokens: number(held.answerTokens), advisor: text(held.advisor), subagentModel: text(held.subagentModel) };
+  return { provider, model, effort: nonEmptyText(held.effort), thinking: nonEmptyText(held.thinking), answerTokens: finiteNumber(held.answerTokens), advisor: nonEmptyText(held.advisor), subagentModel: nonEmptyText(held.subagentModel) };
 }
 
 /** One window of peak hours as the screen reads it; none where it carries no start, end or zone. */
 export function restWindowOf(value: unknown): RestWindowView | null {
-  const held = record(value);
-  const starts = text(held.starts);
-  const ends = text(held.ends);
-  const timezone = text(held.timezone);
+  const held = recordOrEmpty(value);
+  const starts = nonEmptyText(held.starts);
+  const ends = nonEmptyText(held.ends);
+  const timezone = nonEmptyText(held.timezone);
 
   if (starts === null || ends === null || timezone === null) return null;
 
   const days = list(held.days).filter((day): day is number => typeof day === "number");
 
-  return { days, starts, ends, timezone, startsAt: number(held.startsAt), endsAt: number(held.endsAt) };
+  return { days, starts, ends, timezone, startsAt: finiteNumber(held.startsAt), endsAt: finiteNumber(held.endsAt) };
 }
 
 // Only a null is every provider; a missing or empty list does not read.
@@ -66,16 +64,16 @@ function windowProvidersOf(value: unknown): string[] | null | undefined {
 
 /** A kept window with the providers it is for, none where it does not read. */
 export function heldRestWindowOf(value: unknown): HeldRestWindow | null {
-  const id = number(record(value).id);
+  const id = finiteNumber(recordOrEmpty(value).id);
   const window = restWindowOf(value);
-  const providers = windowProvidersOf(record(value).providers);
+  const providers = windowProvidersOf(recordOrEmpty(value).providers);
 
   return id === null || window === null || providers === undefined ? null : { id, ...window, providers };
 }
 
 /** One provider as the screen reads it: the pack's word for its code, its switch, its lines and its reason. */
 export function providerViewOf(provider: Provider): ProviderView {
-  const held = record(provider);
+  const held = recordOrEmpty(provider);
   const said = roadReasonOf(held.reason, held.reasonCode);
 
   return {
@@ -87,10 +85,10 @@ export function providerViewOf(provider: Provider): ProviderView {
     lines: list(held.lines).filter((one): one is string => typeof one === "string"),
     reason: said.reason,
     reasonEnglish: said.reasonEnglish,
-    foldRatioDefault: number(held.foldRatioDefault),
-    keyFile: text(held.keyFile),
+    foldRatioDefault: finiteNumber(held.foldRatioDefault),
+    keyFile: nonEmptyText(held.keyFile),
     takesWorkspace: held.takesWorkspace === true,
-    workspace: text(held.workspace),
+    workspace: nonEmptyText(held.workspace),
     ownersEngine: provider.ownersEngine,
     takesAdvisor: provider.takesAdvisor,
     advisorWords: provider.takesAdvisor ? provider.advisorWords : [],
@@ -121,8 +119,8 @@ export function providerFormOf(provider: Provider): ProviderFormView {
     builtIn: provider.builtIn,
     road: provider.road,
     protocol: protocolOf(provider.protocol),
-    addresses: provider.addresses === null ? null : provider.addresses.map((one) => ({ node: one.node, url: one.url, mostRuns: number(one.mostRuns) })),
-    models: provider.models === null ? null : provider.models.map((one) => ({ key: one.key, label: text(one.label), model: text(one.model) }))
+    addresses: provider.addresses === null ? null : provider.addresses.map((one) => ({ node: one.node, url: one.url, mostRuns: finiteNumber(one.mostRuns) })),
+    models: provider.models === null ? null : provider.models.map((one) => ({ key: one.key, label: nonEmptyText(one.label), model: nonEmptyText(one.model) }))
   };
 }
 
@@ -216,8 +214,8 @@ export async function setProviderWorkspace(name: string, workspace: string | nul
 }
 
 function providerModelOf(value: unknown): ProviderModelView[] {
-  const held = record(value);
-  const id = text(held.id);
+  const held = recordOrEmpty(value);
+  const id = nonEmptyText(held.id);
 
   if (id === null) return [];
 
@@ -226,7 +224,7 @@ function providerModelOf(value: unknown): ProviderModelView[] {
     efforts: list(held.efforts).filter((one): one is string => typeof one === "string"),
     inService: typeof held.inService === "boolean" ? held.inService : null,
     thinking: typeof held.thinking === "boolean" ? held.thinking : null,
-    answerTokens: number(held.answerTokens)
+    answerTokens: finiteNumber(held.answerTokens)
   }];
 }
 
@@ -234,7 +232,7 @@ function providerModelOf(value: unknown): ProviderModelView[] {
 export async function readProviderModels(name: string): Promise<ProviderModelsView> {
   const answer = await agencyCall(agency().GET("/provider-models/{providerName}", { params: { path: { providerName: name } } }));
 
-  return { provider: answer.provider, models: answer.models.flatMap(providerModelOf), staleReadAt: number(answer.staleReadAt) };
+  return { provider: answer.provider, models: answer.models.flatMap(providerModelOf), staleReadAt: finiteNumber(answer.staleReadAt) };
 }
 
 /**
@@ -251,7 +249,7 @@ function runsAsOwner(supervisor: Supervisor): boolean {
 export function supervisorViewOf(supervisor: Supervisor, answerer: string | null): SupervisorView {
   const warming: Record<string, boolean> = {};
 
-  for (const [provider, on] of Object.entries(record(supervisor.warming))) {
+  for (const [provider, on] of Object.entries(recordOrEmpty(supervisor.warming))) {
     if (typeof on === "boolean") warming[provider] = on;
   }
 
@@ -287,13 +285,13 @@ function researchRoadOf(held: Schemas["ResearchRoad"] | undefined): ResearchRoad
 /** A research setting as a screen sent it: a kind the agency takes, and on `chosen` its provider and model; null
  * where it holds neither. */
 function researchRoadChangeOf(held: unknown): Schemas["ResearchRoad"] | null {
-  const sent = record(held);
+  const sent = recordOrEmpty(held);
 
   if (sent.kind === "agent" || sent.kind === "supervisor") return { kind: sent.kind };
   if (sent.kind !== "chosen") return null;
 
-  const provider = text(sent.provider);
-  const model = text(sent.model);
+  const provider = nonEmptyText(sent.provider);
+  const model = nonEmptyText(sent.model);
 
   return provider === null || model === null ? null : { kind: "chosen", provider, model };
 }
@@ -363,7 +361,7 @@ export async function supervisorOwnedBy(name: string, account: number | null): P
 
 /** A supervisor's change as a screen sent it, each field of its own shape; null where the body names none. */
 export function supervisorChangeOf(body: unknown): Schemas["SupervisorChange"] | null {
-  const held = record(body);
+  const held = recordOrEmpty(body);
   const change: Schemas["SupervisorChange"] = {};
 
   if (typeof held.label === "string" && held.label.trim() !== "") change.label = held.label.trim();
@@ -378,7 +376,7 @@ export function supervisorChangeOf(body: unknown): Schemas["SupervisorChange"] |
   if (typeof held.foldRatio === "number") change.foldRatio = held.foldRatio;
   // A name tag emptied goes back to the default.
   if ("nameTag" in held) change.nameTag = typeof held.nameTag === "string" && held.nameTag.trim() !== "" ? held.nameTag.trim() : null;
-  if ("repository" in held) change.repository = text(held.repository);
+  if ("repository" in held) change.repository = nonEmptyText(held.repository);
   if ("researchRoad" in held) {
     const researchRoad = researchRoadChangeOf(held.researchRoad);
 
@@ -395,7 +393,7 @@ export function supervisorChangeOf(body: unknown): Schemas["SupervisorChange"] |
   if ("warming" in held) {
     const warming: Record<string, boolean> = {};
 
-    for (const [provider, on] of Object.entries(record(held.warming))) {
+    for (const [provider, on] of Object.entries(recordOrEmpty(held.warming))) {
       if (typeof on !== "boolean") return null;
 
       warming[provider] = on;
@@ -571,7 +569,7 @@ const wholeFrom = (value: unknown, least: number): value is number => typeof val
  * where the body does not read as one; whether the values stand is the agency's to say.
  */
 export function roleChangeOf(body: unknown, adding: boolean): (Schemas["RoleChange"] & Following & { name?: string }) | null {
-  const held = record(body);
+  const held = recordOrEmpty(body);
   const change: Schemas["RoleChange"] & Following & { name?: string } = {};
 
   if ("followsAsker" in held) {
@@ -581,31 +579,31 @@ export function roleChangeOf(body: unknown, adding: boolean): (Schemas["RoleChan
   }
 
   if (adding) {
-    if (text(held.name) === null) return null;
+    if (nonEmptyText(held.name) === null) return null;
 
     change.name = (held.name as string).trim();
   }
 
   if ("label" in held) {
-    if (text(held.label) === null) return null;
+    if (nonEmptyText(held.label) === null) return null;
 
     change.label = (held.label as string).trim();
   }
 
   if ("bundles" in held) {
-    if (!Array.isArray(held.bundles) || !held.bundles.every((one) => text(one) !== null)) return null;
+    if (!Array.isArray(held.bundles) || !held.bundles.every((one) => nonEmptyText(one) !== null)) return null;
 
     change.bundles = held.bundles as string[];
   }
 
   if ("line" in held) {
-    if (text(held.line) === null) return null;
+    if (nonEmptyText(held.line) === null) return null;
 
     change.line = held.line as string;
   }
 
   if ("skills" in held) {
-    if (held.skills !== null && (!Array.isArray(held.skills) || !held.skills.every((one) => text(one) !== null))) return null;
+    if (held.skills !== null && (!Array.isArray(held.skills) || !held.skills.every((one) => nonEmptyText(one) !== null))) return null;
 
     change.skills = held.skills === null ? null : (held.skills as string[]).map((one) => one.trim());
   }
@@ -614,13 +612,13 @@ export function roleChangeOf(body: unknown, adding: boolean): (Schemas["RoleChan
     if (!(field in held)) continue;
     if (held[field] !== null && typeof held[field] !== "string") return null;
 
-    change[field] = text(typeof held[field] === "string" ? (held[field] as string).trim() : null) === null ? null : (held[field] as string);
+    change[field] = nonEmptyText(typeof held[field] === "string" ? (held[field] as string).trim() : null) === null ? null : (held[field] as string);
   }
 
   if ("providerPrompts" in held) {
     if (held.providerPrompts === null || typeof held.providerPrompts !== "object" || Array.isArray(held.providerPrompts)) return null;
 
-    const prompts = record(held.providerPrompts);
+    const prompts = recordOrEmpty(held.providerPrompts);
 
     if (!Object.values(prompts).every((one) => one === null || typeof one === "string")) return null;
 
@@ -637,7 +635,7 @@ export function roleChangeOf(body: unknown, adding: boolean): (Schemas["RoleChan
   }
 
   if ("providerPromptsFollowRelease" in held) {
-    if (!Array.isArray(held.providerPromptsFollowRelease) || held.providerPromptsFollowRelease.length === 0 || !held.providerPromptsFollowRelease.every((one) => text(one) !== null)) return null;
+    if (!Array.isArray(held.providerPromptsFollowRelease) || held.providerPromptsFollowRelease.length === 0 || !held.providerPromptsFollowRelease.every((one) => nonEmptyText(one) !== null)) return null;
 
     change.providerPromptsFollowRelease = held.providerPromptsFollowRelease as string[];
   }
@@ -751,7 +749,7 @@ export async function useRoad(name: string, position: number, madeFor?: H3Event)
 }
 
 function roleSessionOf(session: Schemas["RoleSession"]): RoleSessionView {
-  const context = record(session.context);
+  const context = recordOrEmpty(session.context);
 
   return {
     id: session.id,
@@ -763,8 +761,8 @@ function roleSessionOf(session: Schemas["RoleSession"]): RoleSessionView {
     openedAt: session.openedAt,
     lastAnsweredAt: session.lastAnsweredAt,
     runs: session.runs,
-    contextTokens: number(context.tokens),
-    contextShare: number(context.share),
+    contextTokens: finiteNumber(context.tokens),
+    contextShare: finiteNumber(context.share),
     valid: session.valid
   };
 }
@@ -778,20 +776,20 @@ export async function readRoleSessions(name: string, before: number | null, limi
 }
 
 function checkoutOf(value: unknown): CheckoutView[] {
-  const held = record(value);
-  const path = text(held.path);
+  const held = recordOrEmpty(value);
+  const path = nonEmptyText(held.path);
 
   if (path === null) return [];
 
   // The job holding it, as the agency answers it: an object of its own, or its fields on the checkout itself.
   const job = held.job === undefined ? held : held.job;
-  const holding = record(job);
-  const jobId = number(holding.jobId);
-  const itemId = number(holding.itemId);
-  const role = text(holding.role);
+  const holding = recordOrEmpty(job);
+  const jobId = finiteNumber(holding.jobId);
+  const itemId = finiteNumber(holding.itemId);
+  const role = nonEmptyText(holding.role);
 
-  const name = text(held.name);
-  const kind = text(held.kind);
+  const name = nonEmptyText(held.name);
+  const kind = nonEmptyText(held.kind);
 
   if (name === null) throw new Error(`the agency answered no \`name\` for the checkout at ${path}`);
   if (kind === null) throw new Error(`the agency answered no \`kind\` for the checkout at ${path}`);
@@ -799,7 +797,7 @@ function checkoutOf(value: unknown): CheckoutView[] {
   return [{
     name,
     path,
-    nodeName: text(held.nodeName),
+    nodeName: nonEmptyText(held.nodeName),
     kind,
     job: job === null || (jobId === null && itemId === null && role === null) ? null : { jobId, itemId, role }
   }];
@@ -808,7 +806,7 @@ function checkoutOf(value: unknown): CheckoutView[] {
 function samplingOf(value: unknown): Record<string, number | boolean> {
   const values: Record<string, number | boolean> = {};
 
-  for (const [name, held] of Object.entries(record(value))) {
+  for (const [name, held] of Object.entries(recordOrEmpty(value))) {
     if (typeof held === "number" || typeof held === "boolean") values[name] = held;
   }
 
@@ -820,7 +818,7 @@ function samplingOf(value: unknown): Record<string, number | boolean> {
 function samplingAsked(value: unknown): Record<string, number | boolean | null> | null {
   const values: Record<string, number | boolean | null> = {};
 
-  for (const [name, held] of Object.entries(record(value))) {
+  for (const [name, held] of Object.entries(recordOrEmpty(value))) {
     if (held !== null && typeof held !== "boolean" && (typeof held !== "number" || !Number.isFinite(held))) return null;
 
     values[name] = held;
@@ -833,16 +831,16 @@ function samplingAsked(value: unknown): Record<string, number | boolean | null> 
 // read as a setting is left out.
 function samplingSettingsOf(value: unknown): GenerationSetting[] {
   return list(value).flatMap((one): GenerationSetting[] => {
-    const held = record(one);
-    const name = text(held.name);
+    const held = recordOrEmpty(one);
+    const name = nonEmptyText(held.name);
 
     if (name === null) return [];
     if (held.switch === true) return [{ name, switch: true }];
 
     return [{
       name,
-      min: number(held.min) ?? 0,
-      max: number(held.max),
+      min: finiteNumber(held.min) ?? 0,
+      max: finiteNumber(held.max),
       ...(held.aboveMin === true ? { aboveMin: true } : {}),
       ...(held.whole === true ? { whole: true } : {})
     }];
@@ -854,10 +852,10 @@ function nodeCheckoutsAsked(value: unknown): NodeCheckoutAsk[] | null {
   if (!Array.isArray(value)) return null;
 
   const asked = value.map((one): NodeCheckoutAsk | null => {
-    const held = record(one);
-    const nodeName = text(held.nodeName);
+    const held = recordOrEmpty(one);
+    const nodeName = nonEmptyText(held.nodeName);
 
-    return nodeName === null || (held.path !== null && held.path !== undefined && typeof held.path !== "string") ? null : { nodeName, path: text(held.path) };
+    return nodeName === null || (held.path !== null && held.path !== undefined && typeof held.path !== "string") ? null : { nodeName, path: nonEmptyText(held.path) };
   });
 
   return asked.every((one) => one !== null) ? (asked as NodeCheckoutAsk[]) : null;
@@ -894,11 +892,11 @@ export async function readRepositories(listed: (rows: Repository[]) => Repositor
 
 /** A repository's fields as a screen sent them, each of its own shape; null where any is not. */
 export function repositoryChangeOf(body: unknown, adding: boolean): Schemas["RepositoryAsk"] | null {
-  const held = record(body);
+  const held = recordOrEmpty(body);
   const change: Schemas["RepositoryAsk"] = {};
 
   if (adding) {
-    if (text(held.name) === null) return null;
+    if (nonEmptyText(held.name) === null) return null;
 
     change.name = (held.name as string).trim();
 
@@ -931,9 +929,9 @@ export function repositoryChangeOf(body: unknown, adding: boolean): Schemas["Rep
   }
 
   if ("pin" in held) {
-    const pin = held.pin === null ? null : record(held.pin);
+    const pin = held.pin === null ? null : recordOrEmpty(held.pin);
 
-    if (pin !== null && (text(pin.provider) === null || text(pin.model) === null)) return null;
+    if (pin !== null && (nonEmptyText(pin.provider) === null || nonEmptyText(pin.model) === null)) return null;
 
     change.pin = pin === null ? null : { provider: pin.provider as string, model: pin.model as string };
   }
@@ -1002,13 +1000,13 @@ export async function readRepositoryRemoval(name: string, madeFor: H3Event): Pro
     throw fail(502, wording("agents.error.repository_removal_read_failed"));
   }
 
-  const held = record(asked.error);
-  const confirmation = text(held.confirmation);
-  const expiresAt = number(held.expiresAt);
+  const held = recordOrEmpty(asked.error);
+  const confirmation = nonEmptyText(held.confirmation);
+  const expiresAt = finiteNumber(held.expiresAt);
 
   if (confirmation === null || expiresAt === null) throw fail(502, wording("agents.error.repository_removal_read_failed"));
 
-  return { repositoryName: text(held.repositoryName) ?? name, checkouts: list(held.checkouts).flatMap(checkoutOf), confirmation, expiresAt };
+  return { repositoryName: nonEmptyText(held.repositoryName) ?? name, checkouts: list(held.checkouts).flatMap(checkoutOf), confirmation, expiresAt };
 }
 
 /** `name` removed, with the confirmation the removal's first call answered for it, carried to the agency in its
@@ -1031,7 +1029,7 @@ export async function readSupervisorRooms(name: string, madeFor: H3Event): Promi
 export async function readSupervisorRoadState(name: string, madeFor: H3Event): Promise<SupervisorRoadStateView> {
   const road = await agencyCall(agency(madeFor).GET("/supervisors/{supervisorName}/road", { params: { path: { supervisorName: name } } }));
 
-  return { answers: road.answers, reason: text(road.reason) };
+  return { answers: road.answers, reason: nonEmptyText(road.reason) };
 }
 
 /** The nodes the agency places jobs on, in the node list's order, each by its label and how it is reached in the pack's

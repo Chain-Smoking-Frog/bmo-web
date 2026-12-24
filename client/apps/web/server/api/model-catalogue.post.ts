@@ -1,4 +1,5 @@
 import { wording } from "#shared/wording";
+import { finiteNumber } from "#shared/answer-values";
 
 import type { components } from "@agency/client/schema";
 
@@ -6,7 +7,6 @@ type ModelCatalogueChange = components["schemas"]["ModelCatalogueChange"];
 import type { CatalogueView, ModelUseState } from "#shared/agency";
 
 const text = (value: unknown): string | null => (typeof value === "string" ? value : null);
-const whole = (value: unknown): number | null => (typeof value === "number" && Number.isFinite(value) ? value : null);
 const truth = (value: unknown): boolean | null => (typeof value === "boolean" ? value : null);
 
 // One change of the model catalogue, or a choice of an entry for its engine, carried to the agency under the
@@ -27,17 +27,17 @@ export default defineEventHandler(async (event): Promise<CatalogueView> => {
     name,
     label: text(body.label),
     file: text(body.file),
-    bytes: whole(body.bytes),
+    bytes: finiteNumber(body.bytes),
     sha256: text(body.sha256),
     source: text(body.source),
     engine: text(body.engine),
     registration: text(body.registration),
     note: text(body.note),
     thinking: truth(body.thinking),
-    temperature: whole(body.temperature),
-    topP: whole(body.topP),
-    presencePenalty: whole(body.presencePenalty),
-    maxTokens: whole(body.maxTokens),
+    temperature: finiteNumber(body.temperature),
+    topP: finiteNumber(body.topP),
+    presencePenalty: finiteNumber(body.presencePenalty),
+    maxTokens: finiteNumber(body.maxTokens),
     by: session.user.name
   };
   const view = await agencyCall(

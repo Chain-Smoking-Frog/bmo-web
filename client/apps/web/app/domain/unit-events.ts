@@ -1,5 +1,6 @@
 import { exactMessageIdOf } from "#shared/message-ids";
 import { briefingStateOf } from "#shared/voice-briefings";
+import { finiteNumber, recordOf } from "#shared/answer-values";
 
 import type { BotEvent, VoiceBriefing } from "#shared/types";
 
@@ -11,20 +12,13 @@ import type { BotEvent, VoiceBriefing } from "#shared/types";
 type Fields = Record<string, unknown>;
 
 const text = (value: unknown): string | null => (typeof value === "string" ? value : null);
-const number = (value: unknown): number | null => (typeof value === "number" && Number.isFinite(value) ? value : null);
-
-// What an event carries, as the object it is, or null where it carries none.
-function fieldsOf(value: unknown): Fields | null {
-  return typeof value === "object" && value !== null && !Array.isArray(value) ? (value as Fields) : null;
-}
-
 // The item an event's member belongs to, where it names one: an item by its own number, and every member
 // nested under one by the item's.
 function itemOf(kind: string, member: Fields): number | null {
-  if (kind.startsWith("item.")) return number(member.id);
+  if (kind.startsWith("item.")) return finiteNumber(member.id);
   if (kind === "queue.changed" || kind === "queue.moved") return null;
 
-  return number(member.itemId) ?? number(member.item);
+  return finiteNumber(member.itemId) ?? finiteNumber(member.item);
 }
 
 // Whether bmo-job's kind moves the TODO's list, the queue or a question the panel stands.
@@ -44,20 +38,20 @@ function todoKind(kind: string): boolean {
  * receiver's; a kind the console reads nothing of is null.
  */
 export function jobEvent(data: Fields): BotEvent | null {
-  const id = number(data.id);
-  const at = number(data.at) ?? 0;
+  const id = finiteNumber(data.id);
+  const at = finiteNumber(data.at) ?? 0;
   const kind = text(data.kind);
 
   if (id === null || kind === null) return null;
 
-  const member = fieldsOf(data.data) ?? data;
+  const member = recordOf(data.data) ?? data;
 
   // A kind bmo-job read before its stream named every member: the queue moved and the talk moved, with the item
   // at the top of the event.
   if (kind === "queue_moved") return { id, at, type: "todo", chatId: 0, messageId: null };
 
   if (kind === "talk_moved") {
-    const item = number(data.item);
+    const item = finiteNumber(data.item);
 
     return item === null ? null : { id, at, type: "todo-talk", chatId: 0, messageId: null, todoId: item };
   }
@@ -87,16 +81,16 @@ export function jobEvent(data: Fields): BotEvent | null {
  */
 export function agencyEvent(data: Fields): BotEvent | null {
   const kind = text(data.kind);
-  const id = number(data.id) ?? 0;
-  const at = number(data.at) ?? 0;
-  const member = fieldsOf(data.data);
+  const id = finiteNumber(data.id) ?? 0;
+  const at = finiteNumber(data.at) ?? 0;
+  const member = recordOf(data.data);
 
   if (kind === null) return null;
 
   if (kind === "session.changed") {
     const moved = member ?? data;
 
-    return { id, at: number(moved.at) ?? at, type: "agency-run", chatId: 0, messageId: null, agent: null, run: text(moved.run) };
+    return { id, at: finiteNumber(moved.at) ?? at, type: "agency-run", chatId: 0, messageId: null, agent: null, run: text(moved.run) };
   }
 
   if (kind === "run.created" || kind === "run.changed" || kind === "run.stopped" || kind === "session.created") {
@@ -104,21 +98,21 @@ export function agencyEvent(data: Fields): BotEvent | null {
     const agent = text(moved.agentName) ?? text(moved.agent);
     const run = kind.startsWith("run.") ? (text(moved.unitName) ?? text(moved.name) ?? text(moved.run)) : text(moved.run);
 
-    return { id, at: number(moved.at) ?? at, type: "agency-run", chatId: 0, messageId: null, agent, run };
+    return { id, at: finiteNumber(moved.at) ?? at, type: "agency-run", chatId: 0, messageId: null, agent, run };
   }
 
   if (kind === "job.created" || kind === "job.changed" || kind === "job.ended") {
     const job = member ?? data;
-    const room = number(job.roomId);
-    const item = number(job.itemId);
+    const room = finiteNumber(job.roomId);
+    const item = finiteNumber(job.itemId);
 
-    return { id, at: number(job.startedAt) ?? at, type: "worker-run", chatId: room ?? 0, messageId: null, ...(item === null ? {} : { todoId: item }) };
+    return { id, at: finiteNumber(job.startedAt) ?? at, type: "worker-run", chatId: room ?? 0, messageId: null, ...(item === null ? {} : { todoId: item }) };
   }
 
   if (kind === "background-work.created" || kind === "background-work.ended") {
     const work = member ?? data;
 
-    return { id, at, type: "agency-background", chatId: number(work.roomId) ?? 0, messageId: null };
+    return { id, at, type: "agency-background", chatId: finiteNumber(work.roomId) ?? 0, messageId: null };
   }
 
   if (kind === "account.changed" || kind === "account-login-notice") return { id, at, type: "agency-account", chatId: 0, messageId: null };
@@ -132,25 +126,25 @@ export function agencyEvent(data: Fields): BotEvent | null {
 
 // A briefing's number, which the engine writes as a number or as its digits; null where it is neither.
 function briefingIdOf(value: unknown): number | null {
-  const id = number(value) ?? Number(text(value) ?? Number.NaN);
+  const id = finiteNumber(value) ?? Number(text(value) ?? Number.NaN);
 
   return Number.isSafeInteger(id) ? id : null;
 }
 
 // The engine's stop of a room's briefings, or of every room's where it names none.
 function stoppedEvent(data: Fields): BotEvent | null {
-  const stop = fieldsOf(data.data);
+  const stop = recordOf(data.data);
 
   if (stop === null) return null;
 
   const named = stop.chatId ?? null;
-  const room = named === null ? null : number(named);
+  const room = named === null ? null : finiteNumber(named);
 
   if (named !== null && room === null) return null;
 
   const briefingIds = (Array.isArray(stop.briefingIds) ? stop.briefingIds : []).map(briefingIdOf).filter((id) => id !== null);
 
-  return { id: number(data.id) ?? 0, at: number(data.at) ?? 0, type: "voice-briefings-stopped", chatId: 0, messageId: null, stoppedRoom: room, briefingIds };
+  return { id: finiteNumber(data.id) ?? 0, at: finiteNumber(data.at) ?? 0, type: "voice-briefings-stopped", chatId: 0, messageId: null, stoppedRoom: room, briefingIds };
 }
 
 /** One of the voice engine's briefing events as the screens read it (its `docs/boundary-api.md`, 「Events」): what it
@@ -162,12 +156,12 @@ export function voiceEvent(data: Fields): BotEvent | null {
   if (kind === "briefings.stopped") return stoppedEvent(data);
 
   const phase = kind === "briefing.created" ? "created" : kind === "briefing.sounding" ? "sounding" : kind === "briefing.ended" ? "ended" : kind === "briefing.changed" ? "changed" : null;
-  const row = fieldsOf(data.data);
+  const row = recordOf(data.data);
 
   if (phase === null || row === null) return null;
 
   const id = briefingIdOf(row.id);
-  const chatId = number(row.chatId);
+  const chatId = finiteNumber(row.chatId);
 
   if (id === null || chatId === null) return null;
 
@@ -179,13 +173,13 @@ export function voiceEvent(data: Fields): BotEvent | null {
     kind: row.kind === "full" || row.kind === "speech" ? row.kind : "summary",
     title: text(row.title),
     state: briefingStateOf(row.state),
-    durationMs: number(row.durationMs),
+    durationMs: finiteNumber(row.durationMs),
     plays: row.plays !== false,
     voiceMessageId: exactMessageIdOf(row.voiceMessageId),
     spoken: row.synthesisId !== null && row.synthesisId !== undefined,
-    soundAt: number(row.soundAt),
-    finishedAt: number(row.finishedAt)
+    soundAt: finiteNumber(row.soundAt),
+    finishedAt: finiteNumber(row.finishedAt)
   };
 
-  return { id: number(data.id) ?? 0, at: number(data.at) ?? 0, type: "voice-briefing", chatId, messageId, phase, voice };
+  return { id: finiteNumber(data.id) ?? 0, at: finiteNumber(data.at) ?? 0, type: "voice-briefing", chatId, messageId, phase, voice };
 }

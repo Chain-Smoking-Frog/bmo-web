@@ -1,6 +1,7 @@
 import { wording } from "#shared/wording";
 
 import { fail } from "./fail";
+import { isRecord } from "#shared/answer-values";
 
 import type { DesktopRelease, DesktopReleaseChannel, DesktopReleaseFile } from "#shared/desktop-release";
 
@@ -146,10 +147,6 @@ function webAddress(value: unknown): value is string {
 
 function filled(value: unknown): value is string {
   return typeof value === "string" && value.trim() !== "";
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
 // The page is told the release could not be read; what went wrong stays on the server as the error's cause.

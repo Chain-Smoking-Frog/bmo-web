@@ -8,6 +8,7 @@ import { RECEIVER_CODES } from "./receiver";
 import { roomEntry } from "./room-entry";
 import { roomStandingSupervisors, supervisorBotNumbers } from "./room-supervisors";
 import { unitFetch } from "./units";
+import { safeInteger } from "#shared/answer-values";
 
 import type { SignedIn } from "./accounts";
 import type { RoomChatMembers, RoomEntry, RoomMember, RoomMembersView, RoomMentionable } from "#shared/types";
@@ -60,10 +61,6 @@ interface WireMembers {
   members?: unknown;
 }
 
-function personOf(value: unknown): number | null {
-  return typeof value === "number" && Number.isSafeInteger(value) ? value : null;
-}
-
 function statusOf(value: unknown): string | null {
   return typeof value === "string" && value.trim() !== "" ? value : null;
 }
@@ -72,7 +69,7 @@ function statusOf(value: unknown): string | null {
 function memberOf(row: WireMember): ReadMember | null {
   if (typeof row.name !== "string" || row.name.trim() === "") return null;
 
-  const person = personOf(row.person);
+  const person = safeInteger(row.person);
 
   return { person, face: person, name: row.name, status: statusOf(row.statusMessage) };
 }

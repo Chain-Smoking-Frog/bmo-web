@@ -5,6 +5,7 @@ import { ownerKeyOf } from "./owner-key";
 import { SECRET_INPUTS } from "#shared/secret-kinds";
 import { SECRET_NAME_MAX, secretNameIsPlain } from "#shared/secrets";
 import { wording } from "#shared/wording";
+import { recordOrEmpty } from "#shared/answer-values";
 
 import type { SecretField, SecretInput, SecretKind } from "#shared/secret-kinds";
 import type { ProfileCaller } from "./account-service";
@@ -73,16 +74,12 @@ export function secretFailure(error: unknown, otherwise: string): Error {
   return fail(500, wording(otherwise));
 }
 
-function record(value: unknown): Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value) ? (value as Record<string, unknown>) : {};
-}
-
 function text(value: unknown): string {
   return typeof value === "string" ? value : "";
 }
 
 function fieldOf(value: unknown): SecretField {
-  const field = record(value);
+  const field = recordOrEmpty(value);
   const input = SECRET_INPUTS.find((one) => one === field.input);
 
   if (input === undefined) throw fail(400, wording("secrets.error.bad_kind"));
@@ -92,7 +89,7 @@ function fieldOf(value: unknown): SecretField {
 
 /** A kind read out of a request's body in its own shape, the server holding it to the kind's rules. */
 export function kindOfBody(body: unknown): SecretKind {
-  const kind = record(body);
+  const kind = recordOrEmpty(body);
 
   if (!Array.isArray(kind.fields)) throw fail(400, wording("secrets.error.bad_kind"));
 

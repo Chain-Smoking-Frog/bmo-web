@@ -2,6 +2,7 @@ import { PIPELINE_CODES, faultAt } from "#shared/pipelines";
 
 import { agency, agencyCall } from "./agency";
 import { unitRefusalOf } from "./units";
+import { recordOf } from "#shared/answer-values";
 
 import type { H3Event } from "h3";
 import type { PipelineChoices, PipelineEdge, PipelineNode } from "#shared/agency";
@@ -16,19 +17,15 @@ export const PIPELINE_CALL = { codes: PIPELINE_CODES };
 /** The body of a pipeline's create or change: its nodes and its edges, each a plain object that names what the fault
  * location reads; whether the pipeline stands is the agency's to say. Null where the body is not of that shape. */
 export function pipelineBodyOf(body: unknown): { node: PipelineNode[]; edge: PipelineEdge[] } | null {
-  const given = plain(body);
+  const given = recordOf(body);
   const node = given?.node;
   const edge = given?.edge;
 
   if (!Array.isArray(node) || !Array.isArray(edge)) return null;
-  if (!node.every((one) => typeof plain(one)?.key === "string")) return null;
-  if (!edge.every((one) => typeof plain(one)?.from === "string" && typeof plain(one)?.to === "string")) return null;
+  if (!node.every((one) => typeof recordOf(one)?.key === "string")) return null;
+  if (!edge.every((one) => typeof recordOf(one)?.from === "string" && typeof recordOf(one)?.to === "string")) return null;
 
   return { node: node as PipelineNode[], edge: edge as PipelineEdge[] };
-}
-
-function plain(value: unknown): Record<string, unknown> | null {
-  return typeof value === "object" && value !== null && !Array.isArray(value) ? (value as Record<string, unknown>) : null;
 }
 
 /** A save refused as an invalid pipeline answers with where the draft is wrong beside the pack's sentence; any other

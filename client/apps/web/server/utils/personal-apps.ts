@@ -4,6 +4,7 @@ import { wording } from "#shared/wording";
 import { agencyRoute } from "./agency";
 import { readerReach } from "./app-permissions";
 import { fail } from "./fail";
+import { stringsOf } from "#shared/answer-values";
 
 import type { SignedIn } from "./accounts";
 import type { AgencyCall } from "./agency";
@@ -49,10 +50,6 @@ interface AgencyApp {
   kept?: unknown;
 }
 
-function texts(value: unknown): string[] {
-  return Array.isArray(value) ? value.filter((one): one is string => typeof one === "string") : [];
-}
-
 function entryOf(value: unknown): PersonalAppEntry | null {
   const entry = value as { name?: unknown; title?: unknown; description?: unknown } | null;
 
@@ -68,8 +65,8 @@ function appOf(value: AgencyApp): PersonalApp {
     version: String(value.version ?? ""),
     putAt: typeof value.putAt === "number" ? value.putAt : 0,
     entries: (Array.isArray(value.entries) ? value.entries : []).map(entryOf).filter((entry): entry is PersonalAppEntry => entry !== null),
-    permissions: { network: texts(value.permissions?.network), secrets: texts(value.permissions?.secrets) },
-    kept: Array.isArray(value.kept) ? texts(value.kept) : null
+    permissions: { network: stringsOf(value.permissions?.network), secrets: stringsOf(value.permissions?.secrets) },
+    kept: Array.isArray(value.kept) ? stringsOf(value.kept) : null
   };
 }
 

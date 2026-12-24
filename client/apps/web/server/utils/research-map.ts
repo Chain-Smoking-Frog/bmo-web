@@ -1,6 +1,7 @@
 import { presetLinkOf, presetMapOf } from "#shared/research";
 
 import { researchFetch } from "./research";
+import { recordOf } from "#shared/answer-values";
 
 import type { ResearchOwner } from "./research";
 import type { ResearchPreset, ResearchPresetLink, ResearchPresetNode, ResearchPresetPut, ResearchRunMap } from "#shared/research";
@@ -37,26 +38,22 @@ const textual = (fields: Record<string, unknown>, names: readonly string[]): boo
 
 const placed = (value: unknown): boolean => value === undefined || value === null || Number.isFinite(value);
 
-function fieldsOf(value: unknown): Record<string, unknown> | null {
-  return typeof value === "object" && value !== null && !Array.isArray(value) ? (value as Record<string, unknown>) : null;
-}
-
 function isNode(value: unknown): boolean {
-  const node = fieldsOf(value);
+  const node = recordOf(value);
 
   return node !== null && textual(node, ["key", "ko", "en", "holds"]) && (node.optional === undefined || typeof node.optional === "boolean") && placed(node.x) && placed(node.y);
 }
 
 function isLink(value: unknown): boolean {
-  const link = fieldsOf(value);
+  const link = recordOf(value);
 
   return link !== null && textual(link, ["from", "to"]) && (link.label === undefined || typeof link.label === "string");
 }
 
 /** A preset to keep, read off a body: its map's nodes and links, each of its own shape, and its purpose. */
 export function researchPresetPutOf(body: unknown): ResearchPresetPut | null {
-  const fields = fieldsOf(body);
-  const map = fieldsOf(fields?.map);
+  const fields = recordOf(body);
+  const map = recordOf(fields?.map);
 
   if (fields === null || map === null || !Array.isArray(map.nodes) || !map.nodes.every(isNode)) return null;
 

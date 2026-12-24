@@ -1,6 +1,7 @@
 import { wording } from "#shared/wording";
 
 import { bundleWordOf } from "./agency-words";
+import { finiteNumber, nonEmptyText, recordOf } from "#shared/answer-values";
 
 import type { Repository, Role, Supervisor } from "@agency/client";
 import type { AgentSummary, RepositoryCheckout, RoleSlotRun, RoleView } from "#shared/types";
@@ -12,18 +13,6 @@ import type { AgentSummary, RepositoryCheckout, RoleSlotRun, RoleView } from "#s
 // console meets」).
 
 type Held = Record<string, unknown>;
-
-function held(value: unknown): Held | null {
-  return typeof value === "object" && value !== null && !Array.isArray(value) ? (value as Held) : null;
-}
-
-function text(value: unknown): string | null {
-  return typeof value === "string" && value !== "" ? value : null;
-}
-
-function count(value: unknown): number | null {
-  return typeof value === "number" && Number.isFinite(value) ? value : null;
-}
 
 const EMPTY: Omit<AgentSummary, "name" | "kind" | "label"> = {
   aliases: null,
@@ -58,21 +47,21 @@ export function supervisorSummary(supervisor: Supervisor, answerer: string | nul
     ...EMPTY,
     name: supervisor.name,
     kind: "supervisor",
-    label: text(supervisor.label),
-    aliases: text(supervisor.aliases),
-    icon: text(supervisor.icon),
+    label: nonEmptyText(supervisor.label),
+    aliases: nonEmptyText(supervisor.aliases),
+    icon: nonEmptyText(supervisor.icon),
     sessionScope: supervisor.sessionScope === "agent" || supervisor.sessionScope === "room" ? supervisor.sessionScope : null,
     promptShape: supervisor.promptShape === "window" || supervisor.promptShape === "pieces" ? supervisor.promptShape : null,
     defaultAnswerer: supervisor.name === answerer,
-    provider: text(supervisor.provider),
-    model: text(supervisor.model),
-    effort: text(supervisor.effort)
+    provider: nonEmptyText(supervisor.provider),
+    model: nonEmptyText(supervisor.model),
+    effort: nonEmptyText(supervisor.effort)
   };
 }
 
 /** One role as the agent list stands it, with the runs its slots hold now. */
 export function roleSummary(role: Role, runs: readonly RoleSlotRun[]): AgentSummary {
-  const provider = text(role.provider);
+  const provider = nonEmptyText(role.provider);
   const placed = onOrder(roadsOf(seatsHere(role.agents ?? [])), provider);
 
   return {
@@ -83,8 +72,8 @@ export function roleSummary(role: Role, runs: readonly RoleSlotRun[]): AgentSumm
     provider,
     model: placed.model,
     effort: placed.effort,
-    waitingFor: text(role.waitingFor),
-    line: text(role.line),
+    waitingFor: nonEmptyText(role.waitingFor),
+    line: nonEmptyText(role.line),
     running: role.running,
     waiting: role.waiting,
     maxConcurrent: role.maxConcurrent,
@@ -95,19 +84,19 @@ export function roleSummary(role: Role, runs: readonly RoleSlotRun[]): AgentSumm
 /** One checkout of a repository, read as the agency's `docs/api.md` states it: its path and the job holding it, the job
  * standing beside the path or under `job`. */
 export function checkoutOf(value: unknown): RepositoryCheckout | null {
-  const checkout = held(value);
+  const checkout = recordOf(value);
 
   if (checkout === null) return null;
 
-  const job = held(checkout.job) ?? checkout;
+  const job = recordOf(checkout.job) ?? checkout;
 
   return {
-    name: text(checkout.name),
-    path: text(checkout.path),
-    node: text(checkout.nodeName),
-    jobId: count(job.jobId),
-    itemId: count(job.itemId),
-    role: text(job.role)
+    name: nonEmptyText(checkout.name),
+    path: nonEmptyText(checkout.path),
+    node: nonEmptyText(checkout.nodeName),
+    jobId: finiteNumber(job.jobId),
+    itemId: finiteNumber(job.itemId),
+    role: nonEmptyText(job.role)
   };
 }
 
@@ -117,41 +106,41 @@ export function repositorySummary(repository: Repository): AgentSummary {
     ...EMPTY,
     name: repository.name,
     kind: "repository",
-    label: text(repository.label),
-    icon: text(repository.icon),
-    path: text(repository.path),
-    node: text(repository.nodeName),
+    label: nonEmptyText(repository.label),
+    icon: nonEmptyText(repository.icon),
+    path: nonEmptyText(repository.path),
+    node: nonEmptyText(repository.nodeName),
     checkouts: (Array.isArray(repository.checkouts) ? repository.checkouts : []).flatMap((one) => checkoutOf(one) ?? [])
   };
 }
 
 /** Every active run the agency's `GET /slots` answers, read as its `docs/api.md` states them. */
 export function slotRunsOf(answer: unknown): RoleSlotRun[] {
-  const items = held(answer)?.items;
+  const items = recordOf(answer)?.items;
 
   return (Array.isArray(items) ? items : []).flatMap((item) => {
-    const role = held(item);
+    const role = recordOf(item);
     const runs = role?.runs;
 
     return (Array.isArray(runs) ? runs : []).flatMap((value): RoleSlotRun[] => {
-      const run = held(value);
-      const name = text(run?.role) ?? text(role?.role);
+      const run = recordOf(value);
+      const name = nonEmptyText(run?.role) ?? nonEmptyText(role?.role);
 
       return run === null || name === null
         ? []
         : [{
             role: name,
-            path: text(run.path),
-            provider: text(run.provider),
-            model: text(run.model),
-            source: text(run.source),
-            since: count(run.since),
-            session: text(run.session),
-            runName: text(run.runName),
-            jobId: count(run.jobId),
-            title: text(run.title),
-            agent: text(run.agent),
-            seatPlace: text(run.place),
+            path: nonEmptyText(run.path),
+            provider: nonEmptyText(run.provider),
+            model: nonEmptyText(run.model),
+            source: nonEmptyText(run.source),
+            since: finiteNumber(run.since),
+            session: nonEmptyText(run.session),
+            runName: nonEmptyText(run.runName),
+            jobId: finiteNumber(run.jobId),
+            title: nonEmptyText(run.title),
+            agent: nonEmptyText(run.agent),
+            seatPlace: nonEmptyText(run.place),
             roomId: null
           }];
     });
@@ -160,23 +149,23 @@ export function slotRunsOf(answer: unknown): RoleSlotRun[] {
 
 /** Whether a seat's, a run's or a wait's place is the console's own: `todo`, or none. */
 export function onOwnPlace(place: unknown): boolean {
-  const named = text(place);
+  const named = nonEmptyText(place);
 
   return named === null || named === "todo";
 }
 
 /** The seats of the console's own place, the only ones its lists hold. */
 export function seatsHere<Seat extends object>(seats: readonly Seat[]): Seat[] {
-  return seats.filter((seat) => onOwnPlace(held(seat)?.place));
+  return seats.filter((seat) => onOwnPlace(recordOf(seat)?.place));
 }
 
 /** A role with its cap, its runs and its waits counted over the console's own place alone, read off `GET /slots` and
  * the waiting `GET /slot-requests`: the agency counts every place. */
 export function countedHere(role: Role, slots: unknown, waits: unknown): Role {
-  const asked = held(waits)?.items;
+  const asked = recordOf(waits)?.items;
   const runsApart = slotRunsOf(slots).filter((run) => run.role === role.name && !onOwnPlace(run.seatPlace)).length;
-  const waitsApart = (Array.isArray(asked) ? asked : []).filter((one) => held(one)?.role === role.name && !onOwnPlace(held(one)?.seatPlace)).length;
-  const seatsApart = (role.agents ?? []).filter((agent) => agent.enabled && !onOwnPlace(held(agent)?.place)).length;
+  const waitsApart = (Array.isArray(asked) ? asked : []).filter((one) => recordOf(one)?.role === role.name && !onOwnPlace(recordOf(one)?.seatPlace)).length;
+  const seatsApart = (role.agents ?? []).filter((agent) => agent.enabled && !onOwnPlace(recordOf(agent)?.place)).length;
 
   return {
     ...role,

@@ -1,12 +1,13 @@
 // What the files the console shares are read by (docs/web.md): JSON of one format and version whose contents are of
 // that format's shape.
 
+import { isRecord } from "#shared/answer-values";
+
 /** Why a file is not read: not JSON, a file of another kind, a version not read here, or contents of another shape. */
 export type FileFault = "json" | "format" | "version" | "shape";
 
 export type Check = (value: unknown) => boolean;
 
-export const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === "object" && value !== null && !Array.isArray(value);
 export const text: Check = (value) => typeof value === "string";
 export const flag: Check = (value) => typeof value === "boolean";
 export const oneOf = (...allowed: unknown[]): Check => (value) => allowed.includes(value);

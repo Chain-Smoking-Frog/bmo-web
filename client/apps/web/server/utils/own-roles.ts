@@ -4,6 +4,7 @@ import { agencyRoute } from "./agency";
 import { bundleOf } from "./axes";
 import { changeIn, flagShape, namesShape, orNullShape, textShape } from "./change-shapes";
 import { accountOf, namer, permissionOf } from "./own-agents";
+import { nonEmptyText, stringsOf } from "#shared/answer-values";
 
 import type { SignedIn } from "./accounts";
 import type { AgencyCall } from "./agency";
@@ -58,20 +59,17 @@ interface AgencyOwnRoles {
   lines?: unknown;
 }
 
-const textOf = (value: unknown): string | null => (typeof value === "string" && value !== "" ? value : null);
-const namesOf = (value: unknown): string[] => (Array.isArray(value) ? value.filter((one): one is string => typeof one === "string") : []);
-
 function valuesOf(role: AgencyFields): OwnRoleValues {
   const name = String(role.name ?? "");
 
   return {
     name,
-    label: textOf(role.label) ?? name,
+    label: nonEmptyText(role.label) ?? name,
     line: String(role.line ?? ""),
-    description: textOf(role.description),
-    prompt: textOf(role.prompt),
-    bundles: namesOf(role.bundles),
-    skills: Array.isArray(role.skills) ? namesOf(role.skills) : null
+    description: nonEmptyText(role.description),
+    prompt: nonEmptyText(role.prompt),
+    bundles: stringsOf(role.bundles),
+    skills: Array.isArray(role.skills) ? stringsOf(role.skills) : null
   };
 }
 
@@ -79,10 +77,10 @@ function layerOf(layer: AgencyFields | null | undefined): OwnRoleLayer | null {
   if (layer === null || layer === undefined) return null;
 
   return {
-    description: textOf(layer.description),
-    prompt: textOf(layer.prompt),
-    bundles: Array.isArray(layer.bundles) ? namesOf(layer.bundles) : null,
-    skills: Array.isArray(layer.skills) ? namesOf(layer.skills) : null
+    description: nonEmptyText(layer.description),
+    prompt: nonEmptyText(layer.prompt),
+    bundles: Array.isArray(layer.bundles) ? stringsOf(layer.bundles) : null,
+    skills: Array.isArray(layer.skills) ? stringsOf(layer.skills) : null
   };
 }
 
@@ -115,8 +113,8 @@ export async function ownRoles(signed: SignedIn): Promise<OwnRolesView> {
     most: typeof read.most === "number" ? read.most : 0,
     nameMost: typeof read.nameMost === "number" ? read.nameMost : 0,
     bundles: (read.bundles ?? []).map(bundleOf),
-    skills: namesOf(read.skills),
-    lines: namesOf(read.lines)
+    skills: stringsOf(read.skills),
+    lines: stringsOf(read.lines)
   };
 }
 

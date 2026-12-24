@@ -1,5 +1,6 @@
 import { logFilterFrom } from "#shared/monitor-logs";
 import { wording } from "#shared/wording";
+import { nonEmptyText } from "#shared/answer-values";
 
 import type { LogPage } from "#shared/monitor-logs";
 
@@ -11,8 +12,7 @@ export default defineEventHandler(async (event): Promise<LogPage> => {
   const query = getQuery(event);
   const filter = logFilterFrom(query);
   const reading = logReading(wording("monitor_logs.label.masked"));
-  const cursor = (value: unknown): string | null => (typeof value === "string" && value !== "" ? value : null);
-  const after = cursor(query.after);
+  const after = nonEmptyText(query.after);
 
-  return after === null ? readOlderLogLines(filter, cursor(query.before), reading) : readNewerLogLines(filter, after, reading);
+  return after === null ? readOlderLogLines(filter, nonEmptyText(query.before), reading) : readNewerLogLines(filter, after, reading);
 });

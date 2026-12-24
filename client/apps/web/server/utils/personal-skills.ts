@@ -5,6 +5,7 @@ import { wording } from "#shared/wording";
 
 import { agencyRoute } from "./agency";
 import { fail } from "./fail";
+import { nonEmptyText, nonEmptyTexts } from "#shared/answer-values";
 
 import type { SignedIn } from "./accounts";
 import type { AgencyCall } from "./agency";
@@ -44,28 +45,18 @@ export function skillParam(name: string | undefined): string {
   return name;
 }
 
-function textOf(value: unknown): string | null {
-  return typeof value === "string" && value !== "" ? value : null;
-}
-
-function textsOf(value: unknown): Record<string, string> {
-  if (value === null || typeof value !== "object" || Array.isArray(value)) return {};
-
-  return Object.fromEntries(Object.entries(value).filter((entry): entry is [string, string] => typeof entry[1] === "string" && entry[1] !== ""));
-}
-
 function skillOf(value: Record<string, unknown>): PersonalSkill {
   return {
     name: String(value.name ?? ""),
     description: typeof value.description === "string" ? value.description : "",
-    title: textOf(value.title),
-    summary: textOf(value.summary),
-    titles: textsOf(value.titles),
-    summaries: textsOf(value.summaries),
-    language: textOf(value.language),
+    title: nonEmptyText(value.title),
+    summary: nonEmptyText(value.summary),
+    titles: nonEmptyTexts(value.titles),
+    summaries: nonEmptyTexts(value.summaries),
+    language: nonEmptyText(value.language),
     version: String(value.version ?? ""),
     origin: value.origin === "installed" ? "installed" : "own",
-    app: textOf(value.app),
+    app: nonEmptyText(value.app),
     attachedTo: Array.isArray(value.attachedTo) ? value.attachedTo.filter((one): one is string => typeof one === "string") : []
   };
 }

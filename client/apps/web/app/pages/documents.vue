@@ -187,6 +187,7 @@ import { FULL_SHEET, SPLIT_HANDLE } from "bmo-ui/app/domain/side-parts";
 import { useNarrow } from "bmo-ui/app/domain/screen";
 import { useKeptTabs } from "~/domain/tab-state";
 import { fileTabLabel, lastSeen, mergeTabs, moveTab, openInTabs, pinTab } from "bmo-ui/app/domain/tabs";
+import { nonEmptyText } from "#shared/answer-values";
 
 import type { KeptDocumentTabs, OpenDocument, ReaderView } from "~/domain/documents";
 import type { BarAction, BarTab } from "bmo-ui/app/domain/tabs";
@@ -268,13 +269,9 @@ const tools = computed<BarAction[]>(() => [
 const reader = useTemplateRef<{ goTo: (slug: string) => void; goToLine: (line: number) => void }>("pane");
 const sides = useTemplateRef<{ panelsRef: Array<{ collapse: () => void; expand: () => void; isCollapsed: boolean }> }>("sides");
 
-function queryText(value: unknown): string | null {
-  return typeof value === "string" && value !== "" ? value : null;
-}
-
 const selected = computed(() => {
-  const root = queryText(route.query.root);
-  const path = queryText(route.query.path);
+  const root = nonEmptyText(route.query.root);
+  const path = nonEmptyText(route.query.path);
 
   return root === null || path === null ? null : { root, path };
 });

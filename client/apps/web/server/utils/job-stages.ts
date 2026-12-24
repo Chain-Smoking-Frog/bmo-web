@@ -4,6 +4,7 @@ import { isJobUnderWay } from "./agency";
 import { ledgerRuns } from "./job-runs";
 import { runSeconds, seatWaits } from "./stage-figures";
 import { readTodoReviews } from "./todos";
+import { finiteNumber, nonEmptyText } from "#shared/answer-values";
 
 import type { Job as AgencyJob } from "@agency/client";
 import type { JobStage, JobStageReport, JobStageSeat, JobStages, TodoReview } from "#shared/types";
@@ -22,14 +23,6 @@ import type { LedgerRun } from "./stage-figures";
 // The agency's milliseconds into the seconds this console keeps.
 const secondsOf = (ms: number): number => Math.floor(ms / 1000);
 
-function textOf(value: unknown): string | null {
-  return typeof value === "string" && value !== "" ? value : null;
-}
-
-function countOf(value: unknown): number | null {
-  return typeof value === "number" && Number.isFinite(value) ? value : null;
-}
-
 // One row of the review's `stageSeats`, read field by field: the client the console vendors was generated before
 // the agency answered a seat per stage (docs/boundary.md, 「Gaps the console meets」). A row that is no row leaves
 // its stage with no seat rather than shifting the seats of the stages after it.
@@ -39,15 +32,15 @@ export function seatOf(row: unknown): JobStageSeat | null {
   const seat = row as Record<string, unknown>;
 
   return {
-    key: textOf(seat.key),
-    role: textOf(seat.role),
-    agent: textOf(seat.agent),
-    provider: textOf(seat.provider),
-    model: textOf(seat.model),
+    key: nonEmptyText(seat.key),
+    role: nonEmptyText(seat.role),
+    agent: nonEmptyText(seat.agent),
+    provider: nonEmptyText(seat.provider),
+    model: nonEmptyText(seat.model),
     taken: seat.taken === true,
-    part: textOf(seat.part),
-    partIndex: countOf(seat.partIndex),
-    parts: countOf(seat.parts)
+    part: nonEmptyText(seat.part),
+    partIndex: finiteNumber(seat.partIndex),
+    parts: finiteNumber(seat.parts)
   };
 }
 
@@ -90,9 +83,9 @@ function reportOf(entry: TodoReview): JobStageReport {
  */
 export function jobStagesOf(job: AgencyJob, runs: readonly LedgerRun[], reviews: readonly TodoReview[], readAt: number): JobStages {
   const review = reviewOf(job);
-  const labels = Array.isArray(review.stages) ? review.stages.map((one) => textOf(one)) : [];
+  const labels = Array.isArray(review.stages) ? review.stages.map((one) => nonEmptyText(one)) : [];
   const seats = Array.isArray(review.stageSeats) ? review.stageSeats.map(seatOf) : [];
-  const current = countOf(review.stage);
+  const current = finiteNumber(review.stage);
   const underWay = isJobUnderWay(job.state);
   const entries = entriesOfJob(reviews, job.id);
   const reports = entries.filter((one) => one.kind === "report" && one.stage !== null);

@@ -8,6 +8,7 @@ import { agentRoadsOf, bundleOf } from "./axes";
 import { changeIn, flagShape, namesShape, numberShape, orNullShape, textShape } from "./change-shapes";
 import { fail } from "./fail";
 import { unitNamed } from "./chain-names";
+import { nonEmptyText } from "#shared/answer-values";
 
 import type { SignedIn } from "./accounts";
 import type { AgencyCall } from "./agency";
@@ -104,15 +105,11 @@ interface AgencyOwnAgents {
   providers?: { name?: unknown; label?: unknown; lines?: unknown; off?: unknown; from?: unknown }[];
 }
 
-function textOf(value: unknown): string | null {
-  return typeof value === "string" && value !== "" ? value : null;
-}
-
 function roadOf(value: AgencyRoad | null | undefined): OwnRoad | null {
-  const provider = textOf(value?.provider);
-  const model = textOf(value?.model);
+  const provider = nonEmptyText(value?.provider);
+  const model = nonEmptyText(value?.model);
 
-  return provider === null || model === null ? null : { provider, model, effort: textOf(value?.effort) };
+  return provider === null || model === null ? null : { provider, model, effort: nonEmptyText(value?.effort) };
 }
 
 // A list of names, null where none is given; an empty list is a choice of none.
@@ -129,7 +126,7 @@ function textsByProvider(value: unknown): Record<string, string> {
 
 function settingsOf(agent: AgencySettings): OwnAgentSettings {
   return {
-    prompt: textOf(agent.prompt),
+    prompt: nonEmptyText(agent.prompt),
     providerPrompts: textsByProvider(agent.providerPrompts),
     bundles: namesOrNull(agent.bundles),
     skills: namesOrNull(agent.skills),
@@ -166,7 +163,7 @@ function originsOf(value: AgencyAgent["origins"]): OwnOrigins {
 
 function presetOf(value: AgencyRole["preset"]): OwnRolePreset {
   return {
-    prompt: textOf(value?.prompt),
+    prompt: nonEmptyText(value?.prompt),
     providerPrompts: textsByProvider(value?.providerPrompts),
     bundles: namesOrNull(value?.bundles) ?? [],
     skills: namesOrNull(value?.skills) ?? [],
@@ -179,7 +176,7 @@ export function namer(): (link: unknown) => Promise<DecidedBy> {
   const named = new Map<string, Promise<DecidedBy>>();
 
   return async (link) => {
-    const key = textOf(link);
+    const key = nonEmptyText(link);
 
     if (key === null) return null;
     if (!named.has(key)) named.set(key, unitNamed(key));
@@ -200,7 +197,7 @@ async function agentOf(value: AgencyAgent, name: (link: unknown) => Promise<Deci
 
   return {
     name: String(value.name ?? ""),
-    label: textOf(agent?.label),
+    label: nonEmptyText(agent?.label),
     held: agent !== null,
     road: agent === null ? roadOf(supplied?.road) : roadOf(agent),
     roads: agentRoadsOf(agent?.roads),
@@ -225,7 +222,7 @@ export async function ownAgents(signed: SignedIn): Promise<OwnAgentsView> {
     (read.roles ?? []).map(
       async (role): Promise<OwnRoleView> => ({
         role: String(role.role ?? ""),
-        label: textOf(role.label) ?? String(role.role ?? ""),
+        label: nonEmptyText(role.label) ?? String(role.role ?? ""),
         line: String(role.line ?? ""),
         off: role.off === true,
         offBy: role.off === true ? ((await name(role.offFrom)) ?? { by: "platform" }) : null,
@@ -241,7 +238,7 @@ export async function ownAgents(signed: SignedIn): Promise<OwnAgentsView> {
 
       return {
         name: String(one.name ?? ""),
-        label: textOf(one.label) ?? String(one.name ?? ""),
+        label: nonEmptyText(one.label) ?? String(one.name ?? ""),
         lines: Array.isArray(one.lines) ? one.lines.filter((line): line is string => typeof line === "string") : [],
         // The owner's switch is the platform's own doing; a chain closure names the link that said so.
         off,
@@ -353,14 +350,14 @@ async function instructionsOf(read: AgencyInstructions): Promise<OwnInstructions
   const agents = Object.fromEntries(Object.entries(read.agents ?? {}).flatMap(([agent, text]) => (typeof text === "string" ? [[agent, text]] : [])));
   const named: InstructedAgent[] = (read.named ?? []).map((one) => ({
     name: String(one.name ?? ""),
-    label: textOf(one.label),
+    label: nonEmptyText(one.label),
     kind: one.kind === "supervisor" ? "supervisor" : "agent",
-    role: textOf(one.role)
+    role: nonEmptyText(one.role)
   }));
 
   return {
     allowed: await permissionOf(read.allowed, name),
-    all: textOf(read.all),
+    all: nonEmptyText(read.all),
     agents,
     named,
     organisation: await Promise.all((read.organisation ?? []).map(async (one) => ({ by: (await name(one.from)) ?? { by: "platform" }, text: String(one.text ?? "") }))),

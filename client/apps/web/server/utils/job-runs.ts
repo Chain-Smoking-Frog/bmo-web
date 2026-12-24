@@ -8,6 +8,7 @@ import { jobFigures } from "./run-tally";
 import { placeUnstaged, runSeconds, seatWaits, stageFigures, waitedOf } from "./stage-figures";
 import { readTodoReviews } from "./todos";
 import { planOf } from "../../app/domain/tool-view";
+import { finiteNumber } from "#shared/answer-values";
 
 import type { Job as AgencyJob } from "@agency/client";
 import type { components } from "@agency/client/schema";
@@ -279,22 +280,21 @@ export async function ledgerRuns(names: readonly string[]): Promise<LedgerRun[]>
   return rows.map((row) => {
     const counts = (row.counts ?? {}) as { tools?: unknown };
     const usage = row.usage;
-    const figure = (value: unknown): number | null => (typeof value === "number" && Number.isFinite(value) ? value : null);
 
     return {
       unit: row.unitName,
       stage: typeof row.stage === "number" ? row.stage : null,
       startedAt: row.startedAt,
       endedAt: row.endedAt,
-      tools: figure(counts.tools),
+      tools: finiteNumber(counts.tools),
       spent:
         usage === null || usage === undefined
           ? null
           : {
-              inputTokens: figure(usage.inputTokens),
-              outputTokens: figure(usage.outputTokens),
-              cacheReadTokens: figure(usage.cacheReadTokens),
-              cacheWriteTokens: figure(usage.cacheWriteTokens)
+              inputTokens: finiteNumber(usage.inputTokens),
+              outputTokens: finiteNumber(usage.outputTokens),
+              cacheReadTokens: finiteNumber(usage.cacheReadTokens),
+              cacheWriteTokens: finiteNumber(usage.cacheWriteTokens)
             }
     };
   });

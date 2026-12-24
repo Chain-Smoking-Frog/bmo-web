@@ -1,4 +1,5 @@
 import { callHostedTool, HostedToolFailed, settingsToolSession } from "./tool-host";
+import { nonEmptyText } from "#shared/answer-values";
 
 import type { ToolResult } from "./tool-host";
 
@@ -77,10 +78,6 @@ class KeptReads<T> {
   }
 }
 
-function text(value: unknown): string | null {
-  return typeof value === "string" && value !== "" ? value : null;
-}
-
 // What the link preview entry answers of a page's head; null where its answer carries none.
 function pageHeadOf(result: ToolResult): PageHead | null {
   const answer = result.structuredContent;
@@ -89,7 +86,7 @@ function pageHeadOf(result: ToolResult): PageHead | null {
 
   const head = answer as Record<string, unknown>;
 
-  return { title: text(head.title), description: text(head.description), siteName: text(head.siteName), image: text(head.image) };
+  return { title: nonEmptyText(head.title), description: nonEmptyText(head.description), siteName: nonEmptyText(head.siteName), image: nonEmptyText(head.image) };
 }
 
 // The picture the picture entry answers as its one image piece; null where it answers none.
