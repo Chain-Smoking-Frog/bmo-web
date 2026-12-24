@@ -1,7 +1,7 @@
 //! The server's language pack (docs/language-pack.md): every word a person is told, one folder to a
-//! language under the server's `lang/` and one YAML file in it to a part, compiled in here and imported by
-//! the console's tests from the same files. Each part is read once in each language, on first use, into its
-//! type, and a request reads it in the language it names.
+//! language under the server's `lang/` and one YAML file in it to a part, compiled in here. Each
+//! part is read once in each language, on first use, into its type, and a request reads it in the language it
+//! names.
 
 use std::ops::Deref;
 use std::sync::OnceLock;
@@ -10,65 +10,14 @@ use serde::de::DeserializeOwned;
 use serde_json::Value;
 
 pub mod account_mail;
-pub mod agent_catalogue;
-pub mod agents;
-pub mod backups;
-pub mod borrow;
-pub mod branch_split;
-pub mod browse;
-pub mod casebook;
 pub mod chat_health;
-pub mod chat_turn;
-pub mod checkout_holds;
-pub mod claude_token;
-pub mod consult;
-pub mod control_answers;
-pub mod deployment;
-pub mod dev_servers;
 pub mod draws;
-pub mod files;
 pub mod fixed_lines;
-pub mod full_suite;
-pub mod gate_eval;
-pub mod generation;
-pub mod job_questions;
 pub mod job_titles;
-pub mod laya_agreement;
-pub mod machine_stand_in;
-pub mod memory_verbs;
-pub mod models;
-pub mod node_land;
-pub mod nodes;
-pub mod outside_hosting;
-pub mod owner_sends;
 pub mod particles;
-pub mod process_memory;
-pub mod providers;
-pub mod reference_benches;
-pub mod remote_browser;
-pub mod remote_desktop;
-pub mod resident_run;
 pub mod roads;
-pub mod room_removal;
-pub mod run_stop;
 pub mod secret_kinds;
-pub mod sends;
-pub mod sessions;
-pub mod songs;
-pub mod span_words;
-pub mod status_line;
 pub mod supervisors;
-pub mod talk;
-pub mod test_count;
-pub mod todo_blocks;
-pub mod todo_reading;
-pub mod tool_calls;
-pub mod tool_probe;
-pub mod usage_report;
-pub mod voice;
-pub mod voice_script;
-pub mod word_chain;
-pub mod worker_fold;
 
 /// One part read from its file's text. A file that does not read as its type is a fault of the build,
 /// which every part's own test meets before anything runs on it.
@@ -251,7 +200,7 @@ fn overlaid(words: &mut Value, over: Value) {
 }
 
 /// A part of the pack, compiled in from its file in every language and read in the language the work running now
-/// speaks: `crate::part!(pub WORDS: Words = "word-chain");`.
+/// speaks: `crate::part!(pub WORDS: Words = "roads");`.
 #[macro_export]
 macro_rules! part {
   ($vis:vis $name:ident: $type:ty = $file:literal) => {

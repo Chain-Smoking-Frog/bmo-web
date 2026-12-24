@@ -10,8 +10,7 @@
   (`docs/boundary.md`, 「The codes the packs render」).
 - **Two packs stand under one set of rules, one to each reader.**
   - **The server's pack** is what the server says and renders for other units: one folder to a language under
-    the pack's `lang/` folder in `server/`, one YAML file in it to a part. The server reads it into types; the
-    console's tests read the same files where a test builds an expected line from a part.
+    the pack's `lang/` folder in `server/`, one YAML file in it to a part. The server reads it into types.
   - **The console's pack** is what its screens show: one file to a language under `client/apps/web/i18n/locales/`
     (`docs/web.md`, 「Wording and the language pack」). It also answers every key the bmo-ui layer reads, and
     those keys count as asked for, so none of them is pruned as unread. A console bundle carries its own pack
@@ -45,14 +44,11 @@
 - **The languages are named in one place on each side:** the server's part reader, which compiles every folder
   in, and the locales the console's i18n module is given with the console's own list of the languages it
   speaks. Nothing else names a language.
-- **A part whose words only Korean needs stays Korean in every language:** the readings the voice script speaks a
-  Korean figure or particle aloud by are the Korean voice's own, and another language's file holds them as they
-  stand.
 
 ## A part is a file
 
-- **One file to a part, named for what it is** — `running-report.yaml` for the report of what is running,
-  `room-removal.yaml` for what a room's removal says. A part is the words of one feature.
+- **One file to a part, named for what it is** — `fixed-lines.yaml` for the fixed lines a room is told,
+  `account-mail.yaml` for the mail an account is sent. A part is the words of one feature.
 - **A key is `<part>.<group>.<key>`:** the file, then a mapping inside it, then the line, in lower snake case. A
   group may hold groups where a feature's words fall into more than one kind.
 - **Every key is commented** with what it is and the marks it carries.
@@ -80,7 +76,6 @@
   asking on its own account does. The console's server names the reader's language on every call it makes.
   Work the server runs outside a request speaks Korean.
 - **The console's server** reads its own pack through `shared/wording.ts`, as `docs/web.md` says.
-- **A console test** imports a server part with the runtime's own YAML import and reads its keys by name.
 
 ## What other units read
 
