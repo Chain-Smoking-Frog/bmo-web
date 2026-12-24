@@ -196,9 +196,10 @@ describe("what is said", () => {
     t.socket().speaking(true);
     t.socket().says({ type: "partial", text: "hel", voice: null });
     expect(t.person()).toBe("hel");
+    expect(t.captions.at(-1)!.messageId).toBeUndefined();
     t.socket().part("10", "hello");
     t.socket().speaking(false);
-    expect(t.person()).toBe("hello");
+    expect([t.person(), t.captions.at(-1)!.messageId]).toEqual(["hello", "10"]);
 
     t.socket().speaking(true);
     t.socket().says({ type: "partial", text: "um", voice: null });

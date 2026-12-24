@@ -236,6 +236,11 @@ export interface MessagePlace {
   address?: string | null;
 }
 
+/** One thing heard in a sound that is no speech; `code` is what a screen words it by. */
+export interface HeardSound {
+  code: string;
+}
+
 export interface ArchivedMessage {
   chatId: number;
   messageId: ExactMessageId;
@@ -271,11 +276,13 @@ export interface ArchivedMessage {
   transcript?: string | null;
   voiceSeconds?: number | null;
   voiceState?: string | null;
-  // Who a live talk's voice sounded like when it was not the sender, by the shown name of the account whose voice it
-  // matched, or, among several voices, the number of a voice nobody registered; null on any other message. Neither is
-  // the sender: the message stands under the account that sent the recording.
+  // Who a live talk's voice sounded like, by the shown name of the account whose voice it matched, or the number of a
+  // voice nobody registered; null on any other message. Neither is the sender: the message stands under the account
+  // that sent the recording.
   heardSpeaker?: string | null;
   heardUnknown?: number | null;
+  // What was heard in a sound of a live talk that is no speech; absent on any other message.
+  sounds?: HeardSound[] | null;
   attachments?: MessageAttachment[];
   expressions?: TelegramExpression[];
   // The formatting entities its words were sent with, on the same base as the expressions; absent where none

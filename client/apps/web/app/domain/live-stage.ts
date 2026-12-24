@@ -1,4 +1,7 @@
 import type { LiveState } from "./live-talk";
+import type { LiveVoice } from "#shared/live-talk";
+import type { HeardSound } from "#shared/room-shapes";
+import type { Translate } from "#shared/wording";
 
 // The bars of a live talk's stage (docs/web.md, 「Live talk」), each from nought to one, mirrored about the middle so
 // the low pitches a voice lives in stand at the centre.
@@ -25,4 +28,27 @@ export function stateFace(state: LiveState): { icon: string; moves: string; word
   if (state === "speaking") return { icon: "i-material-symbols-volume-up", moves: "motion-safe:animate-pulse", words: "room.status.live_speaking" };
 
   return { icon: "i-material-symbols-progress-activity", moves: "motion-safe:animate-spin", words: "room.status.live_opening" };
+}
+
+/** The name a line of a talk stands under, from what the talk tells of its voice and what its message holds; `sender`
+ * where neither tells of a voice. */
+export function lineName(t: Translate, sender: string, voice: LiveVoice | undefined, kept: { heardSpeaker?: string; heardUnknown?: number } = {}): string {
+  const speaker = voice?.speaker ?? kept.heardSpeaker;
+
+  if (speaker !== undefined) return speaker;
+  if (voice === undefined && kept.heardUnknown === undefined) return sender;
+
+  const unknown = voice?.unknown ?? kept.heardUnknown;
+
+  // A voice may be settled before the part that numbers it is kept.
+  if (voice?.settled === false || unknown === undefined) return t("room.label.live_analysing");
+
+  return t("room.label.heard_unknown", { number: unknown });
+}
+
+/** What a sound that is no speech stands as, by the codes of what was heard in it. */
+export function soundName(t: Translate, sounds: readonly HeardSound[]): string {
+  const names = [...new Set(sounds.map((sound) => sound.code))].map((code) => t(`room.sound.${code}`));
+
+  return t("room.label.sound", { name: names.join(", ") });
 }

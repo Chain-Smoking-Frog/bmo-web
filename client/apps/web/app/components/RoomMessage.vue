@@ -175,8 +175,8 @@
                       <!-- A message stands under the name of whoever said it, and nothing beside it (docs/web.md, the
                            naming rule). -->
                       <span data-words v-if="named" data-name class="truncate text-sm leading-(--chat-meta-line) font-medium" :class="nameColour(senderIdentity(props.item))">{{ props.item.senderName }}</span>
-                      <!-- A live talk's voice that was not the sender's, by the account it sounded like or by the number of a
-                           voice nobody registered; the name above stays the sender's (docs/web.md, 「Live talk」). -->
+                      <!-- What a live talk heard: a voice that was not the sender's, or a sound that is no speech; the name
+                           above stays the sender's (docs/web.md, 「Live talk」). -->
                       <span v-if="heardAs !== ''" class="flex min-w-0 items-center gap-1 text-sm leading-(--chat-meta-line) text-dimmed">
                         <UIcon name="i-material-symbols-graphic-eq" class="size-3.5 shrink-0" aria-hidden="true" />
                         <span class="truncate">{{ heardAs }}</span>
@@ -503,6 +503,7 @@ import { keepFitted } from "~/domain/bubble-fit";
 import { chipLook } from "~/domain/chips";
 import { quoteGroups, senderIdentity } from "~/domain/room";
 import { messageMenu, reactionStrip } from "~/domain/messagemenu";
+import { soundName } from "~/domain/live-stage";
 import { mineReaction } from "~/domain/message-acts";
 import { mediaUrl } from "~/domain/player";
 import type { ChipState } from "~/domain/voice-chip-player";
@@ -625,6 +626,7 @@ const chipIcon = computed<string>(() => {
 const empty = computed<boolean>(
   () =>
     !props.item.shownText &&
+    props.item.sounds === undefined &&
     props.item.imageUrl === null &&
     (props.item.attachments ?? []).length === 0 &&
     stickerEmoji.value === null &&
@@ -753,9 +755,11 @@ const filed = computed<MessageAttachment[]>(() =>
   )
 );
 
-// The chip of a live talk's voice that was not the sender's: the account it sounded like, else the number of a voice
-// nobody registered; empty where the receiver showed neither.
+// The chip of what a live talk heard: a sound that is no speech, else a voice that was not the sender's, by the account
+// it sounded like or the number of a voice nobody registered; empty where there is neither.
 const heardAs = computed<string>(() => {
+  if (props.item.sounds !== undefined) return soundName(t, props.item.sounds);
+  if (props.item.heardSpeaker === props.item.senderName) return "";
   if (props.item.heardSpeaker !== undefined) return t("room.label.heard_speaker", { name: props.item.heardSpeaker });
   if (props.item.heardUnknown !== undefined) return t("room.label.heard_unknown", { number: props.item.heardUnknown });
 

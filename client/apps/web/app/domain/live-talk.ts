@@ -127,6 +127,8 @@ export interface Captions {
   agent: string;
   // The number of the voice the person's words are said in.
   voice?: number;
+  // The message the person's words are kept as; none while they are being said.
+  messageId?: ExactMessageId;
 }
 
 /** Who spoke in this talk: each voice by its number, and the voice of each message a part left. */
@@ -218,7 +220,7 @@ export class LiveTalk {
   private said: SaidMessage[] = [];
   private captions: Captions = { person: "", agent: "" };
   // The person's words of the last part kept, shown again where what came after was nothing.
-  private kept: Pick<Captions, "person" | "voice"> = { person: "" };
+  private kept: Pick<Captions, "person" | "voice" | "messageId"> = { person: "" };
   private readonly voices = new Map<number, LiveVoice>();
   private readonly lines = new Map<ExactMessageId, number>();
   // The voice numbers a part told as settled.
@@ -429,7 +431,7 @@ export class LiveTalk {
     } else if (event.type === "partial") {
       this.meet(event.voice);
 
-      if (event.text !== "") this.caption({ ...this.captions, person: event.text, voice: event.voice?.number });
+      if (event.text !== "") this.caption({ agent: this.captions.agent, person: event.text, voice: event.voice?.number });
     } else if (event.type === "part") {
       this.meetPart(event.voice, event.messageId);
       this.answered(on, event);
@@ -494,7 +496,7 @@ export class LiveTalk {
     const now = this.deps.now();
 
     if (event.messageId !== null) {
-      this.kept = { person: event.text, voice: event.voice?.number };
+      this.kept = { person: event.text, voice: event.voice?.number, messageId: event.messageId };
       this.part = { messageId: event.messageId, endedAt: now - event.quietMs, keptAt: now, hearMs: event.hearMs ?? 0, timed: false };
     }
 

@@ -144,7 +144,7 @@
                 :state="liveState"
                 :taps="liveTaps"
                 :captions="liveCaptions"
-                :person="speaker.name"
+                :person="livePerson"
                 :agent="liveAgentName"
                 :lines="liveLines"
                 :times="liveTimes"
@@ -516,6 +516,7 @@ import { useRoomChoosing } from "~/domain/room-choosing";
 import { useRoomFindBar } from "~/domain/room-find-bar";
 import { useSectionAccess, useSectionAccessReady } from "~/domain/section-access";
 import { useInitialRead } from "bmo-ui/app/domain/loading";
+import { lineName, soundName } from "~/domain/live-stage";
 import { useLiveTalk } from "~/domain/live-talk-room";
 import { useVoiceChipPlayer } from "~/domain/voice-chip-player";
 import { POLL_INTERVAL_MS } from "#shared/config";
@@ -632,7 +633,7 @@ function handBack(): void {
 
 const roomFeed = useRoomFeed(t, chatId, () => void followMove());
 const quoteOrigins = useQuoteOrigins(chatId, roomFeed.messages);
-const { state: liveState, opening: liveOpening, times: liveTimes, captions: liveCaptions, taps: liveTaps, speaker: liveSpeaker, toggleSpeaker: toggleLiveSpeaker, toggle: toggleLive, stop: stopLive, heard: liveHeard } = useLiveTalk(chatId, t, () => sessionActs.value?.liveWaits);
+const { state: liveState, opening: liveOpening, times: liveTimes, captions: liveCaptions, voices: liveVoices, taps: liveTaps, speaker: liveSpeaker, toggleSpeaker: toggleLiveSpeaker, toggle: toggleLive, stop: stopLive, heard: liveHeard } = useLiveTalk(chatId, t, () => sessionActs.value?.liveWaits);
 
 watch(roomFeed.messages, liveHeard);
 
@@ -1373,6 +1374,16 @@ watch(liveOn, (on) => {
   liveSince.value = items.value.findLast((item) => item.messageId !== null)?.key ?? null;
 });
 
+const voiceNumbered = (number: number | undefined) => (number === undefined ? undefined : liveVoices.value.voices.get(number));
+
+// The message the person's last words are kept as, once the room holds it.
+const keptSaying = computed(() => {
+  const { messageId } = liveCaptions.value;
+
+  return messageId === undefined ? undefined : items.value.find((item) => item.messageId === messageId);
+});
+const livePerson = computed(() => lineName(t, speaker.value.name, voiceNumbered(liveCaptions.value.voice), keptSaying.value));
+
 const liveLines = computed(() => {
   if (!liveOn.value) return [];
 
@@ -1381,11 +1392,20 @@ const liveLines = computed(() => {
   // A window of the history that no longer holds where the talk began shows none of it.
   if (liveSince.value !== null && since === -1) return [];
 
-  return items.value.slice(since + 1).flatMap((item) => {
-    const words = item.transcript ?? item.shownText;
+  const lines = items.value.slice(since + 1).flatMap((item) => {
+    if (item.notice || item.thinking || item.deleted) return [];
+    if (item.sounds !== undefined) return [{ key: item.key, name: soundName(t, item.sounds), words: "" }];
 
-    return item.notice || item.thinking || item.deleted || words.trim() === "" ? [] : [{ key: item.key, name: item.senderName, words }];
+    const words = item.transcript ?? item.shownText;
+    const voice = item.messageId === null ? undefined : voiceNumbered(liveVoices.value.lines.get(item.messageId));
+
+    return words.trim() === "" ? [] : [{ key: item.key, name: lineName(t, item.senderName, voice, item), words }];
   });
+
+  // Words being said, or kept and not yet among the room's messages, stand last.
+  if (liveCaptions.value.person !== "" && keptSaying.value === undefined) lines.push({ key: "saying", name: livePerson.value, words: liveCaptions.value.person });
+
+  return lines;
 });
 
 // Ending a talk whose microphone is still opening takes the toggle's own way out.

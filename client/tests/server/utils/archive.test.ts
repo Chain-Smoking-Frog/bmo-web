@@ -214,7 +214,10 @@ const sharedVenue = { latitude: 37.5665, longitude: 126.978, live: false, title:
 const liveLines = [
   message(98, { room: -34, kind: "live" }),
   message(99, { room: -34, kind: "live-handed" }),
-  message(100, { room: -34 })
+  message(100, { room: -34 }),
+  message(101, { room: -34, kind: "live", heardSpeaker: "person-a", heardUnknown: null }),
+  message(102, { room: -34, kind: "live", heardSpeaker: null, heardUnknown: 2 }),
+  message(103, { room: -34, kind: "live-sound", sounds: [{ name: "Dog", code: "dog", score: 0.5 }] })
 ];
 const sharedPlaces = [
   message(95, { room: -33, text: "[Venue] A venue", place: sharedVenue }),
@@ -871,7 +874,12 @@ describe("a page of a room", () => {
   test("marks the lines of a live talk, a handed one among them, and no other", async () => {
     const read = (await readMessagePage(-34, null, 50)).messages;
 
-    expect(read.map((one) => [one.messageId, one.live === true])).toEqual([["98", true], ["99", true], ["100", false]]);
+    expect(read.map((one) => [one.messageId, one.live === true])).toEqual([["98", true], ["99", true], ["100", false], ["101", true], ["102", true], ["103", false]]);
+    expect(read.slice(3).map((one) => [one.heardSpeaker, one.heardUnknown, one.sounds?.map((sound) => sound.code)])).toEqual([
+      [read[3]!.senderName, null, undefined],
+      [null, 2, undefined],
+      [null, null, ["dog"]]
+    ]);
   });
 
   test("a message numbered past 2^53 carries its exact id", async () => {

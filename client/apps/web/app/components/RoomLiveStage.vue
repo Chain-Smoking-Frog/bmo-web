@@ -29,7 +29,7 @@
               <template v-if="listed">
                 <div v-for="line in props.lines" :key="line.key" class="flex min-w-0 flex-col">
                   <span class="truncate text-sm text-muted">{{ line.name }}</span>
-                  <p class="break-words whitespace-pre-wrap">{{ line.words }}</p>
+                  <p v-if="line.words !== ''" class="break-words whitespace-pre-wrap">{{ line.words }}</p>
                 </div>
               </template>
               <template v-else>

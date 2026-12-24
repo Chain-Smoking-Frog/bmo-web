@@ -4922,9 +4922,15 @@ Four bounds keep it from growing forever.
 
 - **A voice that was not the sender's stands as a chip under the sender's name** on the message a live talk kept: 목소리 with
   the shown name of the account it sounded like, or 알 수 없는 사람 with its number among several voices. The receiver sets
-  `heardSpeaker` and `heardUnknown` on the message. The name above stays the sender's, and a recognised voice grants
-  nothing. The talk holds each voice by its number in the talk, with its name, unknown number and whether it is
-  settled, and the voice of each message a part left; a name once told stands for that voice's earlier lines too.
+  `heardSpeaker` and `heardUnknown` on the message; a `heardSpeaker` that is the sender's own draws no chip. The name
+  above stays the sender's, and a recognised voice grants nothing.
+- **A sound that is no speech** (`sounds` on its message) stands as a chip `소리: {name}` with the play chip and no words,
+  each name the pack's `room.sound.<code>`.
+- **The talk's list of lines names each by its voice** (`lineName`): the name it is known by, else 분석 중 while it is
+  still being told apart, else 알 수 없는 사람 with its number; a line with no voice stands under its sender, and a sound
+  under its own name. The talk holds each voice by its number in the talk, with its name, unknown number and whether
+  it is settled, and the voice of each message a part left; the message's `heardSpeaker` and `heardUnknown` stand
+  where the talk tells nothing. Words being said, or kept and not yet among the room's messages, stand last.
 - **A live talk is held with the reader's own supervisor** in its own room, or with the agent that speaks in the
   reader's private room or in a shared room of the reader and one supervisor alone (`personAndSupervisor`, the reader
   its one member), and only where that supervisor has the talk on (`liveOn`) and a voice or a chosen speech service

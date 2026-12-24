@@ -15,7 +15,7 @@ import { pictureShape } from "./picture-sizes";
 import { exactAnswer, exactHoldingMessages, exactMessage, exactMessages, receiver, receiverCall, receiverRooms } from "./receiver";
 import { exactIdsJson } from "./exact-json";
 
-import type { ArchivedMessage, ExactMessageId, ForwardedFrom, Judgement, JudgementMark, MessageAttachment, MessagePage, MessagePlace, MessageReaction, NotCarried, Quote, RoomHolding, RoomHoldingPage, RoomSummary, Situation } from "#shared/types";
+import type { ArchivedMessage, ExactMessageId, ForwardedFrom, HeardSound, Judgement, JudgementMark, MessageAttachment, MessagePage, MessagePlace, MessageReaction, NotCarried, Quote, RoomHolding, RoomHoldingPage, RoomSummary, Situation } from "#shared/types";
 import type { Marked } from "#shared/text-marks";
 import type { KeptLine } from "./account-service";
 import type { MessageMedia } from "./message-media";
@@ -95,6 +95,10 @@ interface ReceivedMessage {
   voiceState: string | null;
   // Whether the message's file is on its way (`gathering`) or cannot arrive (`failed`); null on any other message.
   fileState: string | null;
+  // Who a live talk's voice sounded like, and what a sound of one that is no speech was heard as.
+  heardSpeaker: string | null;
+  heardUnknown: number | null;
+  sounds: HeardSound[] | null;
   // What the record keeps done to it, in unix seconds, and its reactions as the record keeps them, unnamed.
   editedAt: number | null;
   deletedAt: number | null;
@@ -119,7 +123,7 @@ export interface PagePeople {
 // A message as the receiver's own document answers it, read into the names the room screen stands on: its
 // every message id in it is exact, and the room it stands in is its own.
 function receivedOf(message: ExactMessage): ReceivedMessage {
-  const sent = message as ExactMessage & { voice?: SentVoice | null; readerAccount?: number | null; undelivered?: NotCarried[]; readCount?: number | null; quotedPassage?: string | null; place?: MessagePlace | null };
+  const sent = message as ExactMessage & { voice?: SentVoice | null; readerAccount?: number | null; undelivered?: NotCarried[]; readCount?: number | null; quotedPassage?: string | null; place?: MessagePlace | null; heardSpeaker?: string | null; heardUnknown?: number | null; sounds?: HeardSound[] | null };
   const moment = (ms: number | null | undefined): number | null => (ms == null ? null : seconds(ms));
 
   return {
@@ -150,6 +154,9 @@ function receivedOf(message: ExactMessage): ReceivedMessage {
     voiceSeconds: message.voiceSeconds ?? null,
     voiceState: message.voiceState ?? null,
     fileState: message.fileState ?? null,
+    heardSpeaker: sent.heardSpeaker ?? null,
+    heardUnknown: sent.heardUnknown ?? null,
+    sounds: sent.sounds ?? null,
     editedAt: moment(message.editedAt),
     deletedAt: moment(message.deletedAt),
     pinnedAt: moment(message.pinnedAt),
@@ -515,6 +522,10 @@ async function messagesOf(chatId: number, received: readonly ReceivedMessage[]):
         transcript: message.transcript,
         voiceSeconds: message.voiceSeconds,
         voiceState: message.voiceState,
+        // The sender's own voice goes by the name the row stands under.
+        heardSpeaker: message.heardSpeaker === message.senderName ? (nameFor(message) ?? message.senderName) : message.heardSpeaker,
+        heardUnknown: message.heardUnknown,
+        ...(message.sounds === null ? {} : { sounds: message.sounds }),
         editedAt: message.editedAt,
         deletedAt: message.deletedAt,
         pinnedAt: message.pinnedAt,

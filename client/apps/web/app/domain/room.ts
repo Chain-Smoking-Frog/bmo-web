@@ -13,6 +13,7 @@ import type {
   ArchivedMessage,
   ExactMessageId,
   ForwardedFrom,
+  HeardSound,
   Situation,
   Judgement,
   JudgementMark,
@@ -397,10 +398,12 @@ export interface FeedItem {
   transcript?: string;
   voiceSeconds?: number;
   voiceState?: string;
-  // Who a live talk's voice sounded like, where it was not the sender: a shown name, or the number of a voice nobody
-  // registered. The sender's own name stays the row's name.
+  // Who a live talk's voice sounded like: a shown name, or the number of a voice nobody registered. The sender's own
+  // name stays the row's name.
   heardSpeaker?: string;
   heardUnknown?: number;
+  // A sound of a live talk that is no speech, whose row stands under what was heard in place of words.
+  sounds?: HeardSound[];
   // Whether the bot sent this message as the service rather than as the chat agent, as the server says: the row
   // stands as a system line rather than an answer.
   notice: boolean;
@@ -1621,7 +1624,7 @@ function feedItemOf(
   const attachments = deleted ? [] : (message.attachments ?? []);
   const pictured = !deleted && message.imagePath !== null;
   // A message said aloud, by whatever made it; a sound sent as music or as a file is none.
-  const aloud = message.voiceSeconds != null || message.voiceState != null || message.live === true || mediaMark(message)?.kind === "voice";
+  const aloud = message.voiceSeconds != null || message.voiceState != null || message.live === true || message.sounds != null || mediaMark(message)?.kind === "voice";
   const voiceNote = aloud ? attachments.find((attachment) => attachment.kind === "audio" && playable(attachment)) : undefined;
   // A picture the message was sent as a sticker stands as a sticker, never as a photo.
   const sticker = pictured && message.sticker === true;
@@ -1655,7 +1658,7 @@ function feedItemOf(
     sentAt: message.sentAt,
     text: message.text,
     ...(message.literal === true ? { literal: true } : {}),
-    shownText: deleted ? "" : shown.text,
+    shownText: deleted || message.sounds != null ? "" : shown.text,
     ...(deleted || message.place === undefined ? {} : { place: message.place }),
     ...(deleted && held.text.trim() !== "" ? { deletedText: held.text } : {}),
     ...(heldPicture ? { deletedImageUrl: imageUrlFor(message.chatId, message.messageId) } : {}),
@@ -1683,6 +1686,7 @@ function feedItemOf(
     ...(deleted || message.voiceState == null ? {} : { voiceState: message.voiceState }),
     ...(deleted || message.heardSpeaker == null ? {} : { heardSpeaker: message.heardSpeaker }),
     ...(deleted || message.heardUnknown == null ? {} : { heardUnknown: message.heardUnknown }),
+    ...(deleted || message.sounds == null ? {} : { sounds: message.sounds }),
     editedAt: message.editedAt ?? null,
     pinnedAt: deleted ? null : (message.pinnedAt ?? null),
     ...(deleted || message.undelivered === undefined ? {} : { undelivered: message.undelivered }),
