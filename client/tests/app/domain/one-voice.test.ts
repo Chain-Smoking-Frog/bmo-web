@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 
-import { BRIEFING_PAUSE_MS, BRIEFING_SETTLE_MS, BriefingDesk, CLAIM_MS } from "../../../apps/web/app/domain/briefing";
+import { BRIEFING_PAUSE_MS, BRIEFING_SETTLE_MS, BRIEFING_TRIAL_KEY, BriefingDesk, CLAIM_MS, TALK_WAIT_MS } from "../../../apps/web/app/domain/briefing";
 import { offerOf, oneVoice, STILL_MS } from "../../../apps/web/app/domain/one-voice";
 
 import { BRIEFING_SHOWN_MS } from "../../../apps/web/shared/config";
@@ -28,14 +28,18 @@ class TabSound implements BriefingSound {
   ready: boolean;
   private released = false;
   private begin: (() => void) | null = null;
+  // Whether it was once played within a press, after which a browser that asks for one starts it at any time.
+  private pressed = false;
 
-  constructor(readonly id: string, private readonly on: SoundHandlers, private readonly refuses: () => boolean, coming: Coming) {
+  constructor(readonly id: string, private readonly on: SoundHandlers, private readonly at: Tab["at"], coming: Coming) {
     this.flows = coming.flows;
     this.ready = coming.ready;
   }
 
   async play(): Promise<void> {
-    if (this.refuses()) throw Object.assign(new Error("nobody pressed"), { name: "NotAllowedError" });
+    this.pressed ||= this.at.pressing;
+
+    if (this.at.refuses || (this.at.needsPress && !this.pressed)) throw Object.assign(new Error("nobody pressed"), { name: "NotAllowedError" });
 
     this.paused = false;
     await Promise.resolve();
@@ -101,7 +105,9 @@ interface Tab {
   desk: BriefingDesk;
   sounds: TabSound[];
   shown: () => BriefingShown | null;
-  at: { rank: number; muted: boolean; page: boolean; refuses: boolean; coming: Coming };
+  // The briefings waiting behind the one standing, as the screens are told of them.
+  queued: () => string[];
+  at: { rank: number; muted: boolean; page: boolean; refuses: boolean; needsPress: boolean; pressing: boolean; talk: boolean; coming: Coming };
   leave: () => void;
   // The browser freezes the tab: its page is told, and then nothing of it runs until it thaws.
   freeze: () => void;
@@ -150,17 +156,19 @@ function standInBrowser(locked = true) {
 
   function open(): Tab {
     const index = tabs.length;
-    const at = { rank: index, muted: false, page: false, refuses: false, coming: { flows: true, ready: true } };
+    const at = { rank: index, muted: false, page: false, refuses: false, needsPress: false, pressing: false, talk: false, coming: { flows: true, ready: true } };
     const sounds: TabSound[] = [];
     let shown: BriefingShown | null = null;
+    let queued: string[] = [];
     let leave = (): void => undefined;
     let freezes = (): void => undefined;
     let thaws = (): void => undefined;
     const deps: DeskDeps = {
       t: (key: string) => key,
       shown: { read: () => shown, write: (next) => (shown = next) },
+      queued: (keys) => (queued = keys),
       sound: (src, on) => {
-        const sound = new TabSound(src, on, () => at.refuses, at.coming);
+        const sound = new TabSound(src, on, at, at.coming);
 
         sounds.push(sound);
         return sound;
@@ -169,7 +177,7 @@ function standInBrowser(locked = true) {
       players: () => [],
       pagePlaying: () => at.page,
       muted: () => at.muted,
-      talkHeld: async () => false,
+      talkHeld: async () => at.talk,
       sounds: () => undefined,
       channel: (hear) => {
         claims.set(index, hear);
@@ -205,7 +213,7 @@ function standInBrowser(locked = true) {
       }
     };
     const { desk } = oneVoice((made) => new BriefingDesk(made), deps, locked ? shared : null);
-    const tab: Tab = { desk, sounds, shown: () => shown, at, leave: () => leave(), freeze, thaw };
+    const tab: Tab = { desk, sounds, shown: () => shown, queued: () => queued, at, leave: () => leave(), freeze, thaw };
 
     // Told twice, as a page kept for the back button is.
     function freeze(): void {
@@ -293,7 +301,7 @@ describe("briefings in two tabs of one browser", () => {
     const { browser, second } = await twoTabs();
 
     expect(browser.aloud()).toEqual(["1"]);
-    expect(second.shown()?.phase).toBe("paused");
+    expect(second.shown()?.phase).toBe("waiting");
 
     await browser.end();
     expect(browser.aloud()).toEqual(["2"]);
@@ -870,6 +878,122 @@ describe("a tab that freezes", () => {
 
     expect(browser.aloud()).toEqual([]);
     expect(first.shown()?.phase).toBe("paused");
+  });
+});
+
+// A line of a live talk held on another device, heard by one tab alone.
+function sayLine(tab: Tab, id: number): void {
+  tab.at.talk = true;
+  void tab.desk.hear({ ...heardOf(id, 9), speech: true });
+}
+
+describe("a live talk's line", () => {
+  test("is dropped once it has waited a while for another tab's voice", async () => {
+    const { browser, second } = await twoTabs();
+
+    second.shown()?.stop();
+    sayLine(second, 7);
+    await browser.pass(CLAIM_MS + TALK_WAIT_MS - 1);
+    expect(second.desk.playing()).toBe("briefing:7");
+
+    await browser.pass(1);
+    expect(second.desk.playing()).toBeNull();
+
+    await browser.end();
+    expect(browser.aloud()).toEqual([]);
+  });
+
+  test("plays where its turn comes before that", async () => {
+    const { browser, second } = await twoTabs();
+
+    second.shown()?.stop();
+    sayLine(second, 7);
+    await browser.pass(CLAIM_MS + TALK_WAIT_MS - BRIEFING_PAUSE_MS - 1);
+    await browser.end();
+
+    expect(browser.aloud()).toEqual(["7"]);
+  });
+
+  test("is dropped alone where it stands behind a briefing that waits", async () => {
+    const { browser, second } = await twoTabs();
+
+    sayLine(second, 7);
+    await browser.pass(CLAIM_MS);
+    expect(second.desk.queued()).toEqual(["briefing:7"]);
+
+    await browser.pass(TALK_WAIT_MS);
+    expect(second.desk.queued()).toEqual([]);
+    expect(second.desk.playing()).toBe("briefing:2");
+  });
+
+  test("waits out its own tab's voice however long, and then another tab's only a while", async () => {
+    const browser = standInBrowser();
+    const first = browser.open();
+    const second = browser.open();
+
+    sayLine(second, 7);
+    sayLine(second, 8);
+    sayLine(second, 9);
+    await browser.pass(CLAIM_MS + 5_000);
+    second.sounds[0]?.end();
+    await settled();
+    await browser.pass(BRIEFING_PAUSE_MS);
+    expect(browser.aloud()).toEqual(["8"]);
+
+    void first.desk.hear(heardOf(1, 1));
+    await browser.pass(CLAIM_MS);
+    second.sounds[1]?.end();
+    await settled();
+    await browser.pass(BRIEFING_PAUSE_MS + TALK_WAIT_MS - 1);
+    expect(browser.aloud()).toEqual(["1"]);
+    expect(second.desk.playing()).toBe("briefing:9");
+
+    await browser.pass(1);
+    expect(second.desk.playing()).toBeNull();
+  });
+});
+
+describe("the trial voice", () => {
+  test("shows that it waits while another tab plays, and plays in its turn", async () => {
+    const browser = standInBrowser();
+
+    browser.open();
+    await browser.tell(1, 1);
+
+    const second = browser.open();
+
+    second.desk.trial("trial", "/settings");
+    expect(second.shown()).toMatchObject({ key: BRIEFING_TRIAL_KEY, phase: "waiting" });
+
+    await browser.end();
+    expect(browser.aloud()).toEqual(["trial"]);
+    expect(second.shown()?.phase).toBe("playing");
+  });
+
+  test("is told as waiting behind its own tab's briefing, and is taken out alone", async () => {
+    const { browser, first } = await oneRoom();
+
+    first.desk.trial("trial", "/settings");
+    expect(first.queued()).toEqual(["briefing:2", BRIEFING_TRIAL_KEY]);
+
+    first.desk.dropTrial();
+    expect(first.queued()).toEqual(["briefing:2"]);
+    expect(browser.aloud()).toEqual(["1"]);
+
+    await browser.end();
+    expect(first.queued()).toEqual([]);
+  });
+
+  test("plays by the press that asked for it, though its turn comes later", async () => {
+    const { browser, second } = await twoTabs();
+
+    second.shown()?.stop();
+    Object.assign(second.at, { needsPress: true, pressing: true });
+    second.desk.trial("trial", "/settings");
+    second.at.pressing = false;
+    await browser.end();
+
+    expect(browser.aloud()).toEqual(["trial"]);
   });
 });
 

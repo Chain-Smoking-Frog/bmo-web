@@ -5077,6 +5077,7 @@ briefing:
     title: ボイスブリーフィング
   status:
     settings_loading: ボイスブリーフィングの設定を読み込み中…
+    waiting: 再生の順番待ち
 home:
   label:
     bmo_link: チャットエージェント接続

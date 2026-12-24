@@ -66,9 +66,10 @@ export function briefingKey(id: number): string {
   return `briefing:${id}`;
 }
 
-// Where a briefing's sound stands. Loading is the moment before the browser has said anything;
+// Where a briefing's sound stands. Loading is the moment before the browser has said anything; waiting is one that
+// plays by itself once the browser's turn comes to it;
 // blocked is a browser that refused to start a sound nobody pressed for, which waits for a press.
-export type BriefingPhase = "loading" | "playing" | "paused" | "blocked";
+export type BriefingPhase = "loading" | "playing" | "waiting" | "paused" | "blocked";
 
 // The briefing the player stands for while it plays: the sound itself, its title, how far it has played, and its
 // presses.
@@ -99,6 +100,11 @@ export function liveTalkingState(): Ref<boolean> {
 
 export function briefingState(): Ref<BriefingShown | null> {
   return useState<BriefingShown | null>(BRIEFING_STATE, () => null);
+}
+
+/** The keys of what waits behind the briefing standing in the player, in the order it will play. */
+export function briefingQueueState(): Ref<string[]> {
+  return useState<string[]>("bmo-briefing-queue", () => []);
 }
 
 // How many bars the visualiser stands, and which bins of the tapped spectrum each one reads: a
@@ -218,6 +224,10 @@ const EARLY_KEPT = 8;
 // The breath between one briefing ending and the next one waiting behind it starting.
 export const BRIEFING_PAUSE_MS = 600;
 
+// How long a line of a live talk waits for another tab's voice before it is dropped: it is heard on the device that
+// talks already, and said much later here it would only confuse.
+export const TALK_WAIT_MS = 3_000;
+
 // How long a briefing played to its end stays in the player before it goes (docs/web.md, 「Messages」, the briefing's
 // player).
 export const BRIEFING_SETTLE_MS = 1_500;
@@ -284,14 +294,16 @@ export interface OtherTabs {
   offer: (left: HeardBriefing[]) => string;
   // Tells them that this tab can play what a stopped one still has waiting.
   free: () => void;
-  // Whether this tab waits for the browser's turn.
-  asking: () => boolean;
+  // When this tab began to wait for the browser's turn; none while it does not.
+  askedAt: () => number | null;
 }
 
 export interface DeskDeps {
   t: Translate;
   // The player's state: what stands while a briefing plays, and nothing otherwise.
   shown: { read: () => BriefingShown | null; write: (shown: BriefingShown | null) => void };
+  // Told the keys of what waits behind it, each time they change.
+  queued?: (keys: string[]) => void;
   sound: (src: string, handlers: SoundHandlers) => BriefingSound;
   src: (id: number) => string;
   // The screen's own players, which a briefing starting pauses.
@@ -329,6 +341,8 @@ interface Playable {
   title: string | null;
   // The briefing's id where it is a talk's line, which plays with no player; null otherwise.
   talkLine: number | null;
+  // When it came to this tab.
+  cameAt: number;
   // The briefing as it was heard; none for the trial voice.
   heard: HeardBriefing | null;
 }
@@ -465,6 +479,7 @@ export class BriefingDesk {
       to: heard.messageId === null ? `/rooms/${heard.chatId}` : `/rooms/${heard.chatId}?at=${heard.messageId}`,
       title: heard.title,
       talkLine: talkLine ? heard.id : null,
+      cameAt: this.deps.now(),
       heard
     };
   }
@@ -475,7 +490,17 @@ export class BriefingDesk {
   trial(src: string, to: string): void {
     if (this.current?.playable.key === BRIEFING_TRIAL_KEY || this.waiting.some((one) => one.playable.key === BRIEFING_TRIAL_KEY)) return;
 
-    this.line({ key: BRIEFING_TRIAL_KEY, chatId: null, src, to, title: null, talkLine: null, heard: null }, false);
+    this.line({ key: BRIEFING_TRIAL_KEY, chatId: null, src, to, title: null, talkLine: null, cameAt: this.deps.now(), heard: null }, false);
+  }
+
+  // Takes the trial voice out from among those waiting, and nothing else.
+  dropTrial(): void {
+    this.queue(this.waiting.filter((one) => one.playable.key !== BRIEFING_TRIAL_KEY));
+  }
+
+  private queue(waiting: Waiting[]): void {
+    this.waiting = waiting;
+    this.deps.queued?.(this.queued());
   }
 
   // The engine stopped a room's briefings, or every room's (docs/web.md, 「Messages」, the briefing's player): the one
@@ -492,7 +517,7 @@ export class BriefingDesk {
 
     const reaches = (playable: Playable): boolean => playable.chatId !== null && (stop.chatId === null || stop.chatId === playable.chatId);
 
-    this.waiting = this.waiting.filter((one) => !reaches(one.playable));
+    this.queue(this.waiting.filter((one) => !reaches(one.playable)));
 
     if (this.current !== null && reaches(this.current.playable)) {
       this.finish(this.current.playable.key);
@@ -523,8 +548,10 @@ export class BriefingDesk {
 
   // Played now, or behind the one playing, those already waiting and those that may come back from an offer.
   private line(playable: Playable, byItself: boolean): void {
+    if (playable.talkLine !== null) void this.dropLate(playable);
+
     if (this.current !== null || this.waiting.length > 0 || this.offering > 0) {
-      this.waiting.push({ playable, byItself });
+      this.queue([...this.waiting, { playable, byItself }]);
 
       return;
     }
@@ -585,7 +612,7 @@ export class BriefingDesk {
     const { stops } = this;
 
     this.offering += 1;
-    this.waiting = this.waiting.filter(({ playable }) => playable.heard === null);
+    this.queue(this.waiting.filter(({ playable }) => playable.heard === null));
 
     const name = others.offer(left);
     const won = await Promise.all(left.map((heard) => this.win(heard, name)));
@@ -593,7 +620,7 @@ export class BriefingDesk {
     this.offering -= 1;
 
     if (stops === this.stops) {
-      this.waiting.unshift(...won.flatMap((playable) => (playable === null ? [] : [{ playable, byItself: true }])));
+      this.queue([...won.flatMap((playable) => (playable === null ? [] : [{ playable, byItself: true }])), ...this.waiting]);
     }
 
     if (this.current === null) void this.next();
@@ -657,7 +684,7 @@ export class BriefingDesk {
   close(): void {
     this.closed = true;
     this.withdraw();
-    this.waiting = [];
+    this.queue([]);
     this.stops += 1;
 
     if (this.current !== null) {
@@ -698,7 +725,7 @@ export class BriefingDesk {
     if (this.frozen) return rank + STOPPED_BEHIND;
     if (others === undefined || rank < 0) return rank;
     if (this.lastInLine()) return rank + STOPPED_BEHIND;
-    if (this.current?.stopped === true || (this.current?.held === true && !others.asking())) return rank;
+    if (this.current?.stopped === true || (this.current?.held === true && others.askedAt() === null)) return rank;
 
     return this.has(chatId) ? Math.min(rank, SAME_ROOM_RANK) : rank;
   }
@@ -790,8 +817,9 @@ export class BriefingDesk {
       waits: () => {
         current.held = true;
         this.goOn(current);
-        this.move(current, "paused");
+        this.move(current, "waiting");
         this.tell(current);
+        void this.dropAllLate();
       },
       // A talk's line has no player to stay in, so it goes at once.
       ended: () => (playable.talkLine === null ? void this.settle(current) : this.finish(key)),
@@ -892,6 +920,40 @@ export class BriefingDesk {
     this.finish(current.playable.key);
   }
 
+  // A line that has been here a while goes where this tab then waits for another tab's voice.
+  private async dropLate(line: Playable): Promise<void> {
+    const { others } = this.deps;
+
+    if (others === undefined) return;
+
+    await this.talkWaitFrom(line.cameAt);
+
+    if (others.askedAt() !== null) this.dropLines((one) => one === line);
+  }
+
+  // Every line that has been here a while goes once this tab has waited that long for another tab's voice.
+  private async dropAllLate(): Promise<void> {
+    const askedAt = this.deps.others?.askedAt() ?? null;
+
+    if (askedAt === null) return;
+
+    await this.talkWaitFrom(askedAt);
+
+    if (this.deps.others?.askedAt() === askedAt) {
+      this.dropLines((one) => one.talkLine !== null && one.cameAt + TALK_WAIT_MS <= this.deps.now());
+    }
+  }
+
+  private async talkWaitFrom(from: number): Promise<void> {
+    for (let left = TALK_WAIT_MS; left > 0; left = from + TALK_WAIT_MS - this.deps.now()) await this.deps.wait(left);
+  }
+
+  private dropLines(late: (playable: Playable) => boolean): void {
+    this.queue(this.waiting.filter((one) => !late(one.playable)));
+
+    if (this.current !== null && late(this.current.playable)) this.finish(this.current.playable.key);
+  }
+
   private move(current: Current, phase: BriefingPhase): void {
     const shown = this.deps.shown.read();
 
@@ -936,7 +998,7 @@ export class BriefingDesk {
     }
 
     // stop-listening is a stop to listening: what waits behind it goes too.
-    this.waiting = [];
+    this.queue([]);
     this.stops += 1;
     this.finish(current.playable.key);
   }
@@ -975,9 +1037,10 @@ export class BriefingDesk {
 
     await this.deps.wait(BRIEFING_PAUSE_MS);
 
-    const upcoming = this.current === null ? this.waiting.shift() : undefined;
+    const [upcoming, ...rest] = this.waiting;
 
-    if (upcoming !== undefined) {
+    if (this.current === null && upcoming !== undefined) {
+      this.queue(rest);
       this.start(upcoming.playable, upcoming.byItself);
     }
   }
@@ -1144,6 +1207,11 @@ export function playTrialBriefing(to: string): void {
   openDesk?.trial(appUrl(TRIAL_FILE), to);
 }
 
+/** Takes the trial voice out from among those waiting to play. */
+export function dropTrialBriefing(): void {
+  openDesk?.dropTrial();
+}
+
 // The console's briefings, heard for as long as the layout that calls this stands.
 export function useBriefings(t: Translate): void {
   if (import.meta.server) {
@@ -1151,6 +1219,7 @@ export function useBriefings(t: Translate): void {
   }
 
   const state = briefingState();
+  const queue = briefingQueueState();
   const talking = liveTalkingState();
   const island = useIsland(t);
   const { muted: mute } = useBriefingMute();
@@ -1161,6 +1230,7 @@ export function useBriefings(t: Translate): void {
     {
       t,
       shown: { read: () => state.value, write: (next) => (state.value = next) },
+      queued: (keys) => (queue.value = keys),
       sound: elementSound,
       src: briefingSoundUrl,
       players: pagePlayers,

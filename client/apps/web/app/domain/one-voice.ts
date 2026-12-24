@@ -99,7 +99,7 @@ export function oneVoice(make: (deps: DeskDeps) => BriefingDesk, deps: DeskDeps,
     ...deps,
     sound: (src, on) => turn.sound((heeded) => deps.sound(src, heeded), on),
     pagePlaying: turn.pagePlaying,
-    others: { offer, free: () => relay.post({ free: true }), asking: turn.asking }
+    others: { offer, free: () => relay.post({ free: true }), askedAt: turn.askedAt }
   });
   const relay = browser.relay((said) => {
     if (isFree(said)) desk.offerAgain();
@@ -184,8 +184,8 @@ interface Turn {
   sound: (make: (on: SoundHandlers) => BriefingSound, on: SoundHandlers) => BriefingSound;
   /** Whether the page plays a sound of its own or this desk waits for the turn: either holds a briefing back. */
   pagePlaying: () => boolean;
-  /** Whether this desk waits for the turn. */
-  asking: () => boolean;
+  /** When this desk began to wait for the turn; none while it does not. */
+  askedAt: () => number | null;
   /** Gives up the turn and any wait for it as the page freezes. */
   freeze: () => void;
   /** Asks again for the sound that gave its turn or its wait up. */
@@ -195,7 +195,7 @@ interface Turn {
 // One desk's hold on the browser's turn. `resume` plays the briefing the desk holds back.
 function turnOf(locks: SharedBrowser["locks"], deps: Pick<DeskDeps, "pagePlaying" | "now" | "wait">, resume: () => void): Turn {
   const { pagePlaying, now } = deps;
-  let waiting = false;
+  let askedAt: number | null = null;
   // Whether the sound given the turn just now was asked for over the page's own sound, as a press asks.
   let overPage = false;
   // What gives back the turn of a briefing that is over, kept for a breath; its sound may be gone by then.
@@ -219,8 +219,6 @@ function turnOf(locks: SharedBrowser["locks"], deps: Pick<DeskDeps, "pagePlaying
     let request: { abort: AbortController; overPage: boolean } | null = null;
     let giveBack: (() => void) | null = null;
     let started = false;
-    // Whether the browser refused to start it until a press.
-    let refused = false;
     // Why it gave its turn up to ask again by itself: it made no progress and waits for its data, or the page froze.
     let away: "still" | "frozen" | null = null;
     // When it last made progress in the turn it has, and whether it has made any.
@@ -262,7 +260,7 @@ function turnOf(locks: SharedBrowser["locks"], deps: Pick<DeskDeps, "pagePlaying
       if (request !== null) {
         request.abort.abort();
         request = null;
-        waiting = false;
+        askedAt = null;
       }
 
       giveBack?.();
@@ -292,7 +290,7 @@ function turnOf(locks: SharedBrowser["locks"], deps: Pick<DeskDeps, "pagePlaying
       const mine = { abort: new AbortController(), overPage: over };
 
       request = mine;
-      waiting = true;
+      askedAt = now();
       locks.request(TURN, { signal: mine.abort.signal }, () => (request === mine ? new Promise<void>(take) : undefined)).catch(() => {
         if (request !== mine) return;
 
@@ -304,7 +302,7 @@ function turnOf(locks: SharedBrowser["locks"], deps: Pick<DeskDeps, "pagePlaying
     function take(done: () => void): void {
       overPage = request?.overPage ?? false;
       request = null;
-      waiting = false;
+      askedAt = null;
       giveBack = done;
       started = false;
       movedAt = now();
@@ -377,11 +375,10 @@ function turnOf(locks: SharedBrowser["locks"], deps: Pick<DeskDeps, "pagePlaying
         if (!inner.muted && giveBack === null) {
           wait();
 
-          // The press is over by the time the turn comes, so it is spent on the sound here, which starts nothing.
-          if (refused) {
-            void inner.play().catch(() => undefined);
-            inner.pause();
-          }
+          // A press is over by the time the turn comes, so it is spent on the sound here, which starts nothing. A
+          // browser may ask for one at any sound, so it is not left until one was refused.
+          void inner.play().catch(() => undefined);
+          inner.pause();
 
           throw new DOMException("another voice has the turn", "AbortError");
         }
@@ -392,10 +389,8 @@ function turnOf(locks: SharedBrowser["locks"], deps: Pick<DeskDeps, "pagePlaying
         try {
           await inner.play();
         } catch (error) {
-          refused = (error as { name?: unknown } | null)?.name === "NotAllowedError";
-
           // Any other end of it is told by the sound itself; by now it may be asking for a new turn.
-          if (refused) leave();
+          if ((error as { name?: unknown } | null)?.name === "NotAllowedError") leave();
 
           throw error;
         }
@@ -413,8 +408,8 @@ function turnOf(locks: SharedBrowser["locks"], deps: Pick<DeskDeps, "pagePlaying
 
   return {
     sound,
-    pagePlaying: () => waiting || (!overPage && pagePlaying()),
-    asking: () => waiting,
+    pagePlaying: () => askedAt !== null || (!overPage && pagePlaying()),
+    askedAt: () => askedAt,
     freeze: () => {
       endRest();
       standing?.freeze();

@@ -5059,6 +5059,7 @@ briefing:
     title: Voice briefing
   status:
     settings_loading: Reading voice briefing settings…
+    waiting: Waiting its turn to play
 home:
   label:
     bmo_link: Chat agent connection

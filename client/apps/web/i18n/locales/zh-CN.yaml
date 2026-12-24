@@ -5077,6 +5077,7 @@ briefing:
     title: 语音简报
   status:
     settings_loading: 正在读取语音简报设置…
+    waiting: 等待轮到播放
 home:
   label:
     bmo_link: 聊天智能体连接
