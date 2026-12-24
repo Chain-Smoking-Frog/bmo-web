@@ -1,7 +1,7 @@
 <template>
   <!-- The reader's own roles (docs/web.md, 「Settings」, the own-roles section): the roles supplied to them, each as it
        stands, written over or off for them, with the way back to it; then the roles they made. -->
-  <div class="flex min-w-0 flex-col gap-6" data-own-roles>
+  <div class="flex min-w-0 flex-col gap-6">
     <ContentSkeleton v-if="view === null && failure === ''" :rows="3" list-class="flex flex-col divide-y divide-default" :label="$t('own_roles.status.loading')">
       <div class="flex items-center gap-4 py-3">
         <div class="flex min-w-0 flex-1 flex-col gap-1">
@@ -18,10 +18,10 @@
     </div>
 
     <template v-else>
-      <p v-if="withheldLine !== null" class="text-sm text-muted" data-own-roles-withheld>{{ withheldLine }}</p>
-      <p v-if="actionFailure !== ''" role="alert" class="break-words text-sm text-error" data-own-roles-failure>{{ actionFailure }}</p>
+      <p v-if="withheldLine !== null" class="text-sm text-muted">{{ withheldLine }}</p>
+      <p v-if="actionFailure !== ''" role="alert" class="break-words text-sm text-error">{{ actionFailure }}</p>
 
-      <SettingsGroup v-if="part === 'supplied'" :title="$t('own_roles.title.supplied')" data-own-supplied-roles>
+      <SettingsGroup v-if="part === 'supplied'" :title="$t('own_roles.title.supplied')">
         <SettingsList
           :rows="view.roles"
           :columns="suppliedColumns"
@@ -30,23 +30,23 @@
           :empty="$t('own_roles.label.no_supplied')"
           :loading-label="$t('own_roles.status.loading')"
         >
-          <template #title="{ row }"><span :data-own-supplied-role="row.name">{{ row.label }}</span></template>
+          <template #title="{ row }"><span>{{ row.label }}</span></template>
           <template #sub="{ row }">
             <span class="block">{{ describe(row) }}</span>
-            <span v-if="standing(row) !== ''" class="block text-toned" data-own-role-standing>{{ standing(row) }}</span>
+            <span v-if="standing(row) !== ''" class="block text-toned">{{ standing(row) }}</span>
           </template>
-          <template #name-cell="{ row, query }"><SearchText :data-own-supplied-role="row.original.name" :text="row.original.label" :query="query" /></template>
+          <template #name-cell="{ row, query }"><SearchText :text="row.original.label" :query="query" /></template>
           <template #description-cell="{ row, query }"><SearchText class="wrap-anywhere" :text="describe(row.original)" :query="query" /></template>
-          <template #standing-cell="{ row }"><span v-if="standing(row.original) !== ''" data-own-role-standing>{{ standing(row.original) }}</span></template>
+          <template #standing-cell="{ row }"><span v-if="standing(row.original) !== ''">{{ standing(row.original) }}</span></template>
           <template #actions="{ row }">
-            <USwitch :model-value="!row.off" :label="$t('own_roles.label.use')" :disabled="busy !== '' || offClosed(row)" :loading="busy === row.name" data-own-role-off @update:model-value="(on: boolean) => void change(row.name, { off: !on })" />
-            <IconButton size="sm" icon="i-material-symbols-restart-alt" :label="$t('own_roles.aria.back', { name: row.label })" :disabled="busy !== '' || (!row.offOwn && laidFields(row.layer).length === 0)" data-own-role-back @click="void back(row)" />
-            <IconButton size="sm" icon="i-material-symbols-settings-outline" :label="$t('agents.aria.settings_of', { name: row.label })" :disabled="busy !== ''" data-row-settings @click="edit(row)" />
+            <USwitch :model-value="!row.off" :label="$t('own_roles.label.use')" :disabled="busy !== '' || offClosed(row)" :loading="busy === row.name" @update:model-value="(on: boolean) => void change(row.name, { off: !on })" />
+            <IconButton size="sm" icon="i-material-symbols-restart-alt" :label="$t('own_roles.aria.back', { name: row.label })" :disabled="busy !== '' || (!row.offOwn && laidFields(row.layer).length === 0)" @click="void back(row)" />
+            <IconButton size="sm" icon="i-material-symbols-settings-outline" :label="$t('agents.aria.settings_of', { name: row.label })" :disabled="busy !== ''" @click="edit(row)" />
           </template>
         </SettingsList>
       </SettingsGroup>
 
-      <SettingsGroup v-else :title="$t('own_roles.title.own')" data-own-made-roles>
+      <SettingsGroup v-else :title="$t('own_roles.title.own')">
         <p v-if="full" class="py-2 text-sm text-muted">{{ $t("own_roles.error.too_many") }}</p>
         <SettingsList
           :rows="view.own"
@@ -56,13 +56,13 @@
           :empty="$t('own_roles.label.no_own')"
           :loading-label="$t('own_roles.status.loading')"
         >
-          <template #title="{ row }"><span :data-own-made-role="row.name">{{ row.label }}</span></template>
+          <template #title="{ row }"><span>{{ row.label }}</span></template>
           <template #sub="{ row }">{{ row.description }}</template>
-          <template #name-cell="{ row, query }"><SearchText :data-own-made-role="row.original.name" :text="row.original.label" :query="query" /></template>
+          <template #name-cell="{ row, query }"><SearchText :text="row.original.label" :query="query" /></template>
           <template #description-cell="{ row, query }"><SearchText class="wrap-anywhere" :text="row.original.description ?? ''" :query="query" /></template>
           <template #actions="{ row }">
-            <IconButton size="sm" icon="i-material-symbols-settings-outline" :label="$t('agents.aria.settings_of', { name: row.label })" :disabled="busy !== ''" data-row-settings @click="edit(row)" />
-            <IconButton size="sm" color="error" icon="i-material-symbols-delete-outline" :label="$t('own_roles.aria.remove', { name: row.label })" :disabled="busy !== ''" data-own-role-remove @click="void remove(row)" />
+            <IconButton size="sm" icon="i-material-symbols-settings-outline" :label="$t('agents.aria.settings_of', { name: row.label })" :disabled="busy !== ''" @click="edit(row)" />
+            <IconButton size="sm" color="error" icon="i-material-symbols-delete-outline" :label="$t('own_roles.aria.remove', { name: row.label })" :disabled="busy !== ''" @click="void remove(row)" />
           </template>
         </SettingsList>
       </SettingsGroup>

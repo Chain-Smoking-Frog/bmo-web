@@ -3,7 +3,7 @@
        and each member's permissions, what the reader may do to them, leaving, the settings, an offered ownership and
        a succession under way. Every act goes to the room at once and the room is read again; a refusal is said under
        the list. -->
-  <section class="mt-4 flex min-w-0 flex-col gap-3 border-t border-default pt-4" data-room-federation>
+  <section class="mt-4 flex min-w-0 flex-col gap-3 border-t border-default pt-4">
     <div class="flex min-w-0 items-center gap-2">
       <h3 class="min-w-0 flex-1 truncate text-base text-highlighted">{{ $t("room_federation.title.section") }}</h3>
       <UButton
@@ -13,7 +13,6 @@
         variant="ghost"
         icon="i-material-symbols-settings-outline"
         :label="$t('room_federation.action.settings')"
-        data-room-federation-settings-open
         @click="settingsOpen = true"
       />
       <UButton
@@ -25,7 +24,6 @@
         :label="$t('members.action.leave')"
         :loading="busy === 'leave'"
         :disabled="busy !== ''"
-        data-room-federation-leave
         @click="void leave()"
       />
     </div>
@@ -36,7 +34,7 @@
     </ContentSkeleton>
 
     <template v-if="view !== null && standing !== null">
-      <div v-if="view.transfer !== null" class="flex min-w-0 flex-wrap items-center gap-2" data-room-federation-transfer>
+      <div v-if="view.transfer !== null" class="flex min-w-0 flex-wrap items-center gap-2">
         <span class="min-w-0 flex-1 break-words text-sm text-toned">{{ $t("room_federation.label.offered", { name: nameOf(view.transfer.to) }) }}</span>
         <UButton
           v-if="standing.accepts"
@@ -44,12 +42,11 @@
           :label="$t('room_federation.action.accept')"
           :loading="busy === 'accept'"
           :disabled="busy !== ''"
-          data-room-federation-accept
           @click="void act('accept', 'ownership/accept', 'POST')"
         />
       </div>
 
-      <div v-if="view.succession.open || view.succession.claims.length > 0" class="flex min-w-0 flex-col gap-2" data-room-federation-succession>
+      <div v-if="view.succession.open || view.succession.claims.length > 0" class="flex min-w-0 flex-col gap-2">
         <span class="text-sm text-toned">
           {{
             view.succession.open
@@ -57,23 +54,22 @@
               : $t("room_federation.label.succession_claims", { n: view.succession.claims.length, total: view.succession.voters.length })
           }}
         </span>
-        <span v-for="(candidate, voter) in view.succession.votes" :key="voter" class="break-words text-sm text-dimmed" data-room-federation-ballot>
+        <span v-for="(candidate, voter) in view.succession.votes" :key="voter" class="break-words text-sm text-dimmed">
           {{ $t("room_federation.label.ballot", { voter: nameOf(String(voter)), candidate: nameOf(candidate) }) }}
         </span>
         <div v-if="standing.votes" class="flex min-w-0 items-center gap-2">
-          <ChoiceSelect v-model="choice" class="min-w-0 flex-1" :items="candidates" value-key="value" :aria-label="$t('room_federation.label.candidate')" :placeholder="$t('room_federation.label.candidate')" data-room-federation-candidate />
+          <ChoiceSelect v-model="choice" class="min-w-0 flex-1" :items="candidates" value-key="value" :aria-label="$t('room_federation.label.candidate')" :placeholder="$t('room_federation.label.candidate')" />
           <UButton
             :label="$t('room_federation.action.vote')"
             :loading="busy === 'vote'"
             :disabled="busy !== '' || choice === undefined"
-            data-room-federation-vote
             @click="void act('vote', 'votes', 'POST', { candidate: choice })"
           />
         </div>
       </div>
 
       <ul class="flex min-w-0 flex-col gap-1">
-        <li v-for="row in rows" :key="row.member.user" class="flex min-w-0 flex-col" :data-room-federation-member="row.member.user">
+        <li v-for="row in rows" :key="row.member.user" class="flex min-w-0 flex-col">
           <div class="flex min-h-12 min-w-0 items-start gap-2 px-2 py-2">
             <div class="flex min-w-0 flex-1 flex-col">
               <span class="truncate text-sm text-highlighted">{{ nameOf(row.member.user) }}</span>
@@ -87,7 +83,6 @@
               :icon="opened === row.member.user ? 'i-material-symbols-expand-less' : 'i-material-symbols-expand-more'"
               :label="$t('room_federation.action.manage', { name: nameOf(row.member.user) })"
               :aria-expanded="opened === row.member.user"
-              data-room-federation-manage
               @click="opened = opened === row.member.user ? '' : row.member.user"
             />
           </div>
@@ -100,7 +95,6 @@
                 :label="$t(PERMISSION_LABELS[permission])"
                 :loading="busy === `${permission} ${row.member.user}`"
                 :disabled="busy !== '' || !row.acts.grants.includes(permission)"
-                :data-room-federation-permission="permission"
                 @update:model-value="(on: boolean) => void grant(row.member, permission, on)"
               />
             </div>
@@ -113,7 +107,6 @@
                 :label="$t(row.acts.admin === 'appoint' ? 'room_federation.action.appoint' : 'room_federation.action.dismiss')"
                 :loading="busy === `admin ${row.member.user}`"
                 :disabled="busy !== ''"
-                data-room-federation-admin
                 @click="void act(`admin ${row.member.user}`, `admins/${encodeURIComponent(row.member.user)}`, row.acts!.admin === 'appoint' ? 'PUT' : 'DELETE')"
               />
               <UButton
@@ -124,7 +117,6 @@
                 :label="$t('room_federation.action.transfer')"
                 :loading="busy === `transfer ${row.member.user}`"
                 :disabled="busy !== ''"
-                data-room-federation-transfer-to
                 @click="void transfer(row.member)"
               />
               <UButton
@@ -135,7 +127,6 @@
                 :label="$t('members.action.take_out')"
                 :loading="busy === `kick ${row.member.user}`"
                 :disabled="busy !== ''"
-                data-room-federation-kick
                 @click="void kick(row.member)"
               />
             </div>
@@ -145,7 +136,7 @@
 
       <RoomFederationSettingsDialog v-model:open="settingsOpen" :chat-id="props.chatId" :settings="view.settings" :owner="standing.owner" @saved="void changed()" />
     </template>
-    <p v-if="actFailure !== ''" role="alert" class="text-sm text-error" data-room-federation-failure>{{ actFailure }}</p>
+    <p v-if="actFailure !== ''" role="alert" class="text-sm text-error">{{ actFailure }}</p>
   </section>
 </template>
 

@@ -14,13 +14,13 @@
       <ContentSkeleton v-else-if="output === null && failure === ''" :rows="6" listClass="flex flex-col gap-1" :label="$t('room.status.background_output_loading')">
         <div class="flex min-h-5 items-center"><SkeletonBar class="h-4 w-full max-w-md" /></div>
       </ContentSkeleton>
-      <p v-else-if="output === null" role="alert" class="text-sm text-error" data-background-output-failed>{{ failure }}</p>
-      <EmptyState v-else-if="output.lines.length === 0" data-background-output-empty :text="$t('room.message.background_output_empty')" />
+      <p v-else-if="output === null" role="alert" class="text-sm text-error">{{ failure }}</p>
+      <EmptyState v-else-if="output.lines.length === 0" :text="$t('room.message.background_output_empty')" />
       <div v-else class="flex min-w-0 flex-col gap-2">
-        <p v-if="output.more" class="text-sm text-muted tabular-nums" data-background-output-last>
+        <p v-if="output.more" class="text-sm text-muted tabular-nums">
           {{ $t("room.message.background_output_last", { n: countText(output.lines.length) }) }}
         </p>
-        <pre ref="lines" class="font-mono text-sm whitespace-pre-wrap wrap-anywhere text-toned" data-background-output-lines>{{ output.lines.join("\n") }}</pre>
+        <pre ref="lines" class="font-mono text-sm whitespace-pre-wrap wrap-anywhere text-toned">{{ output.lines.join("\n") }}</pre>
         <p v-if="failure !== ''" role="alert" class="text-sm text-error">{{ failure }}</p>
       </div>
     </template>
@@ -34,7 +34,6 @@
           :label="$t('room.action.background_output_all')"
           :loading="reading === 'whole'"
           :disabled="reading !== null"
-          data-background-output-all
           @click="void read(true)"
         />
         <UButton
@@ -44,7 +43,6 @@
           :label="$t('common.action.refresh')"
           :loading="reading === 'again'"
           :disabled="reading !== null"
-          data-background-output-refresh
           @click="void read(whole)"
         />
       </div>

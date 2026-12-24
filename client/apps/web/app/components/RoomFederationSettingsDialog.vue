@@ -2,7 +2,7 @@
   <!-- A shared room's settings (docs/web.md, 「Shared rooms」): only what was changed is sent, and those of succession
        and earlier history stand for the owner alone. -->
   <SettingsDialog :key="openings" v-model:open="open" :title="$t('room_federation.title.settings')" :dirty="changes">
-    <form id="room-federation-settings" class="flex min-w-0 flex-col gap-3" data-room-federation-settings @submit.prevent="void save()">
+    <form id="room-federation-settings" class="flex min-w-0 flex-col gap-3" @submit.prevent="void save()">
       <UFormField required :label="$t('room.label.room_open_title')" name="title">
         <UInput v-model="form.title" class="w-full" :maxlength="ROOM_TITLE_LIMIT" />
       </UFormField>
@@ -20,7 +20,7 @@
           <UInputNumber v-model="waitDays" class="w-full" :min="1" />
         </UFormField>
         <UFormField :label="$t('room_federation.label.mode')" name="mode">
-          <ChoiceSelect v-model="form.succession_mode" :items="modes" value-key="value" class="w-full" data-room-federation-mode />
+          <ChoiceSelect v-model="form.succession_mode" :items="modes" value-key="value" class="w-full" />
         </UFormField>
         <SettingsRow class="py-0!" :label="$t('room_federation.label.early_close')">
           <USwitch :aria-label="$t('room_federation.label.early_close')" v-model="form.vote_early_close" :disabled="form.succession_mode !== 'vote'" />

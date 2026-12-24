@@ -7,7 +7,7 @@
        group of them under its title. One save sends what changed, the road whole, and a refusal stands under the
        form. -->
   <SettingsDialog v-model:open="open" :title="props.title" :dirty="changed">
-    <form :id="formId" class="flex flex-col gap-4" data-road-dialog @submit.prevent="void save()">
+    <form :id="formId" class="flex flex-col gap-4" @submit.prevent="void save()">
       <UFormField :label="$t('agents.label.agent_provider')" name="provider">
         <ChoiceSelect
           :model-value="draft.provider === '' ? NONE : draft.provider"
@@ -15,7 +15,6 @@
           value-key="value"
           class="w-full"
           :aria-label="$t('agents.label.agent_provider')"
-          data-road-dialog-provider
           @update:model-value="(value: string) => pickProvider(value)"
         />
       </UFormField>
@@ -28,7 +27,6 @@
             class="w-full min-w-0"
             :loading="reading"
             :aria-label="$t('common.label.model')"
-            data-road-dialog-model
             @update:model-value="(value: string) => pickModel(value)"
           />
         </UFormField>
@@ -39,7 +37,6 @@
             value-key="value"
             class="w-full"
             :aria-label="$t('agents.label.effort')"
-            data-road-dialog-effort
             @update:model-value="(value: string) => (draft.effort = value === DEFAULT_EFFORT ? null : value)"
           />
         </UFormField>
@@ -51,7 +48,6 @@
         class="flex flex-col gap-3"
         :role="section.title === null ? undefined : 'group'"
         :aria-labelledby="section.title === null ? undefined : `${formId}-group-${at}`"
-        :data-road-dialog-group="section.title === null ? undefined : ''"
       >
         <p v-if="section.title !== null" :id="`${formId}-group-${at}`" class="text-sm font-medium text-default">{{ section.title }}</p>
         <USwitch
@@ -60,16 +56,15 @@
           :model-value="draft.switches[one.key] === true"
           :label="one.label"
           :description="one.description"
-          :data-road-dialog-switch="one.key"
           @update:model-value="(on: boolean) => (draft.switches = { ...draft.switches, [one.key]: on })"
         />
       </div>
       <p v-if="readFailure !== ''" role="alert" class="break-words text-sm text-error">{{ readFailure }}</p>
-      <p v-if="failure !== ''" role="alert" class="break-words text-sm text-error" data-road-dialog-failure>{{ failure }}</p>
+      <p v-if="failure !== ''" role="alert" class="break-words text-sm text-error">{{ failure }}</p>
     </form>
     <template #footer="{ close: shut }">
       <UButton :label="$t('common.action.cancel')" color="neutral" variant="ghost" :disabled="saving" @click="shut()" />
-      <UButton type="submit" :form="formId" :label="$t('common.action.save')" :loading="saving" :disabled="saving || !complete || !changed" data-road-dialog-save />
+      <UButton type="submit" :form="formId" :label="$t('common.action.save')" :loading="saving" :disabled="saving || !complete || !changed" />
     </template>
   </SettingsDialog>
 </template>

@@ -2,7 +2,7 @@
   <!-- The platform's operations apart from its supply (docs/web.md, 「System and organisation」, the deploys and notices
        page): how often the agency puts the waiting commits live, the spans and sizes of its queue notices, and the
        owner's notice switches, each a tab of the page, under the deployment's rest while it rests. -->
-  <div class="flex flex-col gap-4" data-platform-operations>
+  <div class="flex flex-col gap-4">
     <!-- The deployment's rest, while it rests, with its end for the administrator. -->
     <RestBand :rest="rest" :now="now" :take="takeRest" />
 

@@ -19,7 +19,7 @@
     </div>
 
     <template v-else>
-    <SettingsRow v-for="setting in settings" :key="setting.field" :data-secret-setting="setting.field" :label="$t(setting.label)">
+    <SettingsRow v-for="setting in settings" :key="setting.field" :label="$t(setting.label)">
       <template #description>
         <span v-if="refusals[setting.field]" class="text-sm text-error">{{ refusals[setting.field] }}</span>
         <span v-else class="text-sm text-muted">{{ $t("agents.label.secret_of_kind", { kind: kindName(setting.kind) }) }}</span>

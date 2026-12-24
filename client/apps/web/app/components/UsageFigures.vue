@@ -4,9 +4,9 @@
        columns, so the names read down one column, the bars start on one line and the figures end on one line; the
        balance, which has no whole, keeps the bar's place empty. Where the group is narrow each bar takes a line of its
        own under its row. A group the agency states neither windows nor a balance for says so in one line. -->
-  <div class="@container/usage-figures" data-usage-figures>
+  <div class="@container/usage-figures">
     <dl class="grid grid-cols-[minmax(0,max-content)_minmax(0,1fr)_auto_auto] items-center gap-x-2 gap-y-1 text-sm">
-      <div v-for="window in props.group.windows" :key="window.name" class="col-span-full grid grid-cols-subgrid items-center gap-y-1" data-usage-window>
+      <div v-for="window in props.group.windows" :key="window.name" class="col-span-full grid grid-cols-subgrid items-center gap-y-1">
         <dt class="col-start-1 row-start-1 max-w-32 min-w-0 truncate text-muted">{{ windowLabel($t, window) }}</dt>
         <dd class="contents">
           <UProgress
@@ -30,7 +30,7 @@
       </div>
 
       <!-- What a provider paid by the request or an endpoint account has left in money. -->
-      <div v-if="props.group.balance !== null" class="col-span-full grid grid-cols-subgrid items-center" data-usage-balance>
+      <div v-if="props.group.balance !== null" class="col-span-full grid grid-cols-subgrid items-center">
         <dt class="col-start-1 max-w-32 min-w-0 truncate text-muted">{{ $t("usage.label.balance") }}</dt>
         <dd class="contents">
           <span class="col-start-4 text-right tabular-nums whitespace-nowrap text-default">{{ moneyText(props.group.balance) }}</span>
@@ -38,7 +38,7 @@
       </div>
 
       <!-- The request allowance read with the balance: what it covers, and how many are left of the day's ceiling. -->
-      <div v-if="props.group.balance?.requests" class="col-span-full grid grid-cols-subgrid items-center gap-y-1" data-usage-requests>
+      <div v-if="props.group.balance?.requests" class="col-span-full grid grid-cols-subgrid items-center gap-y-1">
         <dt class="col-start-1 row-start-1 max-w-32 min-w-0 truncate text-muted">{{ requestsLabel($t, props.group.balance.requests) }}</dt>
         <dd class="contents">
           <UProgress

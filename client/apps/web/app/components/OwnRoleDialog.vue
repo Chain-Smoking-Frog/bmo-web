@@ -3,14 +3,14 @@
        the own-roles section). A supplied role's field shows the value above until the reader takes it as their own. -->
   <SettingsDialog v-model:open="open" wide :title="role?.label ?? $t('own_roles.title.add')" :dirty="changes">
     <form :id="formId" class="flex flex-col gap-4" @submit.prevent="void save()">
-      <p v-if="closedLine !== null" class="text-sm text-muted" data-own-role-closed>{{ closedLine }}</p>
+      <p v-if="closedLine !== null" class="text-sm text-muted">{{ closedLine }}</p>
 
       <DialogTabs v-model="tab" :tabs="tabs" :refused="refused" :aria-label="$t('common.aria.dialog_tabs')">
         <template v-for="group in FIELD_TABS" :key="group.value" #[group.value]>
-          <div class="flex min-w-0 flex-col gap-4" :data-dialog-tab="group.value">
+          <div class="flex min-w-0 flex-col gap-4">
             <template v-if="group.value === 'basic' && supplied === null">
               <UFormField required v-if="role === null" :label="$t('common.label.name')" name="name" :description="$t('own_roles.label.name_shape', { most: view.nameMost })" :error="errorAt('name')">
-                <UInput v-model="form.name" class="w-full font-mono sm:w-64" :maxlength="view.nameMost" :disabled="busy" :aria-label="$t('common.label.name')" data-own-role-name />
+                <UInput v-model="form.name" class="w-full font-mono sm:w-64" :maxlength="view.nameMost" :disabled="busy" :aria-label="$t('common.label.name')" />
               </UFormField>
 
               <UFormField required :label="$t('agents.label.run_line')" name="line" :error="errorAt('line')">
@@ -34,7 +34,6 @@
               :switch-label="supplied === null ? undefined : $t('own_roles.label.written')"
               :disabled="closed || held(field)"
               :fixed="held(field) ? $t('own_roles.label.fixed') : undefined"
-              :data-own-role-field="field"
             >
               <UInput v-if="field === 'description'" :model-value="shown.description" class="w-full" :disabled="locks(field)" :aria-label="$t(LAID_FIELD_WORDS[field])" @update:model-value="(text: string | number) => (form.description = String(text))" />
               <RoleFieldControl v-else-if="field === 'prompt'" :text="shown.prompt" :label="$t(LAID_FIELD_WORDS[field])" :disabled="locks(field)" @update:text="(text: string) => (form.prompt = text)" />
@@ -56,7 +55,7 @@
 
     <template #footer="{ close }">
       <UButton :label="$t('common.action.cancel')" color="neutral" variant="ghost" :disabled="busy" @click="close()" />
-      <UButton type="submit" :form="formId" :label="role === null ? $t('common.action.add') : $t('common.action.save')" :loading="busy" :disabled="closed || !changes.dirty.value || !complete" data-own-role-save />
+      <UButton type="submit" :form="formId" :label="role === null ? $t('common.action.add') : $t('common.action.save')" :loading="busy" :disabled="closed || !changes.dirty.value || !complete" />
     </template>
   </SettingsDialog>
 </template>

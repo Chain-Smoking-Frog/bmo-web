@@ -5,11 +5,11 @@
        its hairline running the region from edge to edge; the head, the row's tabs and the tab open stand in one reading
        column. Each tab is loaded and read as it is first opened and kept while the person stays open. Every change but
        the sections of the permissions tab is an act of the menu, opening the dialog it opens on its own tab. -->
-  <article ref="article" class="flex w-full min-w-0 flex-col" :data-roster-person="props.user">
+  <article ref="article" class="flex w-full min-w-0 flex-col">
     <div class="p-4">
       <header class="mx-auto flex w-full min-w-0 max-w-3xl flex-col gap-2">
         <div class="flex min-h-10 min-w-0 items-center gap-3">
-          <IconButton v-if="props.back" icon="i-material-symbols-arrow-back" :label="$t('common.action.back')" data-roster-back @click="emit('back')" />
+          <IconButton v-if="props.back" icon="i-material-symbols-arrow-back" :label="$t('common.action.back')" @click="emit('back')" />
           <template v-if="person !== null">
             <UAvatar v-bind="face" size="xl" class="shrink-0" />
             <div class="flex min-w-0 flex-col">
@@ -26,9 +26,9 @@
           </SkeletonStatus>
         </div>
 
-        <div v-if="person !== null" class="flex min-h-8 flex-wrap items-center gap-2" data-roster-person-marks>
+        <div v-if="person !== null" class="flex min-h-8 flex-wrap items-center gap-2">
           <UBadge v-if="person.administrator" color="primary" variant="subtle" :label="$t('roster.label.administrator')" />
-          <UBadge :color="stateFace.color" variant="subtle" :icon="stateFace.icon" :label="$t(stateFace.label)" data-roster-person-state />
+          <UBadge :color="stateFace.color" variant="subtle" :icon="stateFace.icon" :label="$t(stateFace.label)" />
           <UDropdownMenu v-if="menu.length > 0" :items="menu" :content="{ align: 'end', onCloseAutoFocus: keepDialogFocus }">
             <UButton
               class="ms-auto"
@@ -51,7 +51,7 @@
 
     <!-- The tabs' words start on the column's edge, as the head's and the tab's content do: the row is pulled out by
          a tab's own inner padding. -->
-    <div ref="paneRow" :class="['sticky top-0 z-10 h-12 shrink-0 bg-default px-4', TAB_ROW_LINE]" data-person-tabs>
+    <div ref="paneRow" :class="['sticky top-0 z-10 h-12 shrink-0 bg-default px-4', TAB_ROW_LINE]">
       <div class="mx-auto flex h-full w-full min-w-0 max-w-3xl">
         <UTabs
           :model-value="pane.value"
@@ -69,7 +69,7 @@
     </div>
 
     <div class="p-4">
-      <div class="mx-auto flex w-full min-w-0 max-w-3xl flex-col" :data-person-pane="pane.value">
+      <div class="mx-auto flex w-full min-w-0 max-w-3xl flex-col">
         <KeepAlive>
           <component :is="paneComponent" :key="pane.value" :user="props.user" :person="person" :failure="personFailure" :reading="personReading" :administrator="targetAdministrator" @retry="readPerson" />
         </KeepAlive>
@@ -94,11 +94,11 @@
         <p v-if="resetMade.mailed" class="text-sm text-default" data-reset-mailed>{{ $t("security.message.reset_mailed", { address: resetMade.address ?? "" }) }}</p>
         <template v-else>
           <p class="whitespace-pre-line text-sm text-default">{{ $t("security.message.reset_handed") }}</p>
-          <code class="break-all rounded-md bg-elevated p-3 font-mono text-sm text-highlighted" data-reset-link>{{ resetMade.link }}</code>
+          <code class="break-all rounded-md bg-elevated p-3 font-mono text-sm text-highlighted">{{ resetMade.link }}</code>
         </template>
       </template>
       <template #footer>
-        <UButton v-if="resetMade?.link" color="neutral" variant="outline" icon="i-material-symbols-content-copy-outline" :label="copied ? $t('security.message.copied') : $t('security.action.copy')" data-reset-copy @click="void copyLink()" />
+        <UButton v-if="resetMade?.link" color="neutral" variant="outline" icon="i-material-symbols-content-copy-outline" :label="copied ? $t('security.message.copied') : $t('security.action.copy')" @click="void copyLink()" />
         <UButton :label="$t('security.action.done')" @click="resetOpen = false" />
       </template>
     </SettingsDialog>

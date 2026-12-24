@@ -15,7 +15,7 @@
     <form v-else :id="formId" class="flex flex-col gap-4" @submit.prevent="void save()">
       <DialogTabs v-model="tab" :tabs="tabs" :refused="refused" :aria-label="$t('common.aria.dialog_tabs')">
         <template #basic>
-          <div class="flex min-w-0 flex-col gap-4" data-dialog-tab="basic">
+          <div class="flex min-w-0 flex-col gap-4">
             <div class="grid gap-4 sm:grid-cols-2">
               <UFormField required :label="$t('common.label.name')" name="name" :error="errorAt('name')">
                 <UInput v-model="form.name" class="w-full font-mono" :disabled="!adding || busy" :aria-label="$t('common.label.name')" />
@@ -31,7 +31,7 @@
 
             <!-- An umbrella takes no node checkouts: while it stands on, no node checkout is added, and the agency's refusal
                  of one left standing is said under the switch. -->
-            <UFormField data-repository-umbrella name="umbrella" :error="errorAt('umbrella')">
+            <UFormField name="umbrella" :error="errorAt('umbrella')">
               <SettingsRow class="py-0!" :label="$t('agents.label.umbrella')" :description="$t('agents.message.umbrella_means')">
                 <USwitch :aria-label="$t('agents.label.umbrella')" v-model="form.umbrella" :disabled="busy" />
               </SettingsRow>
@@ -39,18 +39,17 @@
           </div>
         </template>
         <template #nodes>
-          <div class="flex min-w-0 flex-col gap-4" data-dialog-tab="nodes">
+          <div class="flex min-w-0 flex-col gap-4">
             <!-- Named apart from the refusal's field: a control named `nodeName` would stand as the form's own `nodeName`,
                  which the select's list reads to place itself. -->
             <UFormField :label="$t('agents.label.exec_node')" name="node" :error="errorAt('nodeName')">
-              <ChoiceSelect v-model="form.node" :items="nodeItems" value-key="value" class="w-full" data-repository-node :disabled="busy" :aria-label="$t('agents.label.exec_node')" />
+              <ChoiceSelect v-model="form.node" :items="nodeItems" value-key="value" class="w-full" :disabled="busy" :aria-label="$t('agents.label.exec_node')" />
             </UFormField>
 
             <!-- The checkouts kept on the work nodes, the list sent whole with the save: one standing keeps its own path, a
                  new one names its path or leaves it to the agency's place beside the base. -->
             <UFormField
               v-if="!adding"
-              data-repository-node-checkouts
               :label="$t('agents.label.node_checkouts')"
               name="nodeCheckouts"
               :error="errorAt('nodeCheckouts')"
@@ -113,7 +112,7 @@
           </div>
         </template>
         <template #documents>
-          <div class="flex min-w-0 flex-col gap-4" data-dialog-tab="documents">
+          <div class="flex min-w-0 flex-col gap-4">
             <!-- The documents a run's prefix carries in this repository, in order, sent whole. -->
             <UFormField :hint="$t('common.label.optional')" :label="$t('agents.label.prefix_documents')" name="prefixDocuments" :error="errorAt('prefixDocuments')">
               <!-- The documents stand in the layer's sortable list: a document is carried by its handle, lifted and
@@ -133,7 +132,7 @@
                   @move="(from: number, to: number) => movePrefix(from, to)"
                 >
                   <template #row="{ item: one, index: at }">
-                    <div data-prefix-document class="flex min-w-0 items-center gap-1">
+                    <div class="flex min-w-0 items-center gap-1">
                       <SortableHandle :index="at" />
                       <span class="min-w-0 flex-1 truncate font-mono text-sm">{{ one.path }}</span>
                       <UTooltip :text="$t('agents.aria.prefix_document_remove', { path: one.path })">
@@ -161,7 +160,7 @@
           </div>
         </template>
         <template #model>
-          <div class="flex min-w-0 flex-col gap-4" data-dialog-tab="model">
+          <div class="flex min-w-0 flex-col gap-4">
             <!-- The model every job here runs on instead of its role's order, or the role's order. -->
             <UFormField :label="$t('agents.label.pinned_model')" name="pin" :error="errorAt('pin')" :help="form.pinProvider === ROLE_ORDER ? $t('agents.message.pin_choose_provider') : $t('agents.message.pin_waits')">
               <div class="grid gap-2 sm:grid-cols-2">

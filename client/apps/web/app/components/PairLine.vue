@@ -6,7 +6,7 @@
   <dl class="flex min-w-0 flex-wrap items-center gap-x-6 gap-y-1 text-sm">
     <div v-for="row in props.rows" :key="row.key" class="flex min-w-0 items-center gap-2">
       <dt class="shrink-0 text-muted">{{ row.label }}</dt>
-      <HintTip as="dd" :text="row.under" :disabled="row.under === undefined" :press="row.acts === true" class="min-w-0 break-words" :data-pair="row.key">
+      <HintTip as="dd" :text="row.under" :disabled="row.under === undefined" :press="row.acts === true" class="min-w-0 break-words">
         <slot :name="row.key">
           <span class="text-highlighted">{{ row.value }}</span>
         </slot>

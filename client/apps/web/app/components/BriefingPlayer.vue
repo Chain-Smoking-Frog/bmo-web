@@ -29,7 +29,7 @@
 
       <!-- The library's square icon button, the visualiser drawn at the library's icon size in the play mark's place. -->
       <HintTip :text="pressLabel" press class="shrink-0">
-        <UButton color="neutral" variant="ghost" square data-briefing-press :aria-label="pressLabel" @click="press">
+        <UButton color="neutral" variant="ghost" square :aria-label="pressLabel" @click="press">
           <UIcon v-if="waitsForPress" name="i-material-symbols-play-arrow-rounded" class="size-5" />
           <span v-else aria-hidden="true" class="flex size-5 items-center justify-center gap-0.5">
             <span v-for="(bar, index) in bars" :key="index" class="w-0.5 rounded-full bg-inverted" :style="{ height: `${barHeight(bar)}px` }" />
@@ -39,13 +39,12 @@
 
       <span class="flex min-w-0 flex-1 flex-col gap-1.5">
         <HintTip :text="$t('briefing.action.open')" press class="min-w-0">
-          <button type="button" data-briefing-title class="block w-full cursor-pointer truncate rounded-sm text-start text-sm text-highlighted hover:underline focus-inset" @click="go">
+          <button type="button" class="block w-full cursor-pointer truncate rounded-sm text-start text-sm text-highlighted hover:underline focus-inset" @click="go">
             {{ title }}
           </button>
         </HintTip>
         <span
           role="progressbar"
-          data-briefing-progress
           aria-valuemin="0"
           aria-valuemax="100"
           :aria-valuenow="Math.round(played * 100)"
@@ -64,7 +63,6 @@
           :icon="muted ? 'i-material-symbols-volume-off-rounded' : 'i-material-symbols-volume-up-rounded'"
           color="neutral"
           variant="ghost"
-          data-briefing-mute
           :aria-label="muteLabel"
           @click="keepMute(!muted)"
         />
@@ -75,7 +73,6 @@
           icon="i-material-symbols-close"
           color="neutral"
           variant="ghost"
-          data-briefing-stop
           :aria-label="$t('briefing.action.stop')"
           @click="shown.stop()"
         />

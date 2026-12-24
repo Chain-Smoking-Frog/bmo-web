@@ -3,10 +3,10 @@
        at the head of the platform's operations page saying until when and of what kind, and, for the platform
        administrator, the end, asked first, which ends it by hand. An end the agency answers with a rest still standing
        is said in a notice. -->
-  <div v-if="props.rest !== null && props.rest.resting" class="flex min-h-12 flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-2" data-rest-band>
+  <div v-if="props.rest !== null && props.rest.resting" class="flex min-h-12 flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-2">
     <span class="flex min-w-0 items-center gap-2">
       <UIcon name="i-material-symbols-battery-charging-20-outline" class="size-5 shrink-0 text-warning" />
-      <span class="min-w-0 break-words text-sm font-medium text-highlighted" data-rest-mark>{{ restMarkText($t, props.rest.until, props.now) }}</span>
+      <span class="min-w-0 break-words text-sm font-medium text-highlighted">{{ restMarkText($t, props.rest.until, props.now) }}</span>
       <span v-if="kindWord !== null" class="shrink-0 text-sm text-muted">{{ kindWord }}</span>
     </span>
     <UButton
@@ -18,7 +18,6 @@
       :label="$t('agents.action.rest_end')"
       :loading="ending"
       :disabled="ending"
-      data-rest-end
       @click="void end()"
     />
   </div>

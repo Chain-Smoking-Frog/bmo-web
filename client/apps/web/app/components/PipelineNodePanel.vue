@@ -2,7 +2,7 @@
      agent its send runs on, and for a tool node the tool and its input. A field is applied as it is written, and every
      change is told to the screen, which holds the draft. Where the pipeline is an old version nothing can be changed. -->
 <template>
-  <div class="flex min-w-0 flex-col gap-4" data-pipeline-node-panel>
+  <div class="flex min-w-0 flex-col gap-4">
     <UFormField :label="$t('common.label.name')" name="name">
       <UInput :model-value="node.name" class="w-full" :disabled="!props.editable" :aria-label="$t('common.label.name')" data-node-name @update:model-value="(value: string) => emit('change', { name: value })" />
     </UFormField>

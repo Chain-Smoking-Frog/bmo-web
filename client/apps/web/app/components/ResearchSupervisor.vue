@@ -19,7 +19,7 @@
 
     <DataTableSkeleton v-else-if="!held" :headers="tableHeaders(columns)" :rows="1" :label="$t('research.status.supervisor_loading')" />
 
-    <DataTable v-else data-settings-table data-research-supervisor :data="[held]" :columns="columns">
+    <DataTable v-else :data="[held]" :columns="columns">
       <template #supervisor-cell="{ row }">
         <SettingsChoiceCell :value="row.original.supervisor ?? NONE" :items="items" :label="$t('research.label.supervisor')" :save="choose">
           <SearchText class="ps-2 font-medium text-highlighted" :text="chosen.label" :query="props.query" />

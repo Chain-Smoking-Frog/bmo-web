@@ -4,7 +4,7 @@
        names, else the model its labels name; an item that names neither stands no chip. It is read here and chosen
        through the item's assignment. -->
   <HintTip v-if="itemModel(props.item) !== null" :text="tip ?? undefined" :disabled="tip === null" :press="props.press">
-    <UBadge color="neutral" variant="outline" size="sm" data-item-model><SearchText :text="itemModel(props.item)!" :query="props.query" /></UBadge>
+    <UBadge color="neutral" variant="outline" size="sm"><SearchText :text="itemModel(props.item)!" :query="props.query" /></UBadge>
   </HintTip>
 </template>
 

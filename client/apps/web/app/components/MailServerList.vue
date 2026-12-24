@@ -3,12 +3,12 @@
        unit's, bmo-mail's records, the incoming and the outgoing in one list told apart by their kind, each changed in the
        server form or removed, asked first; over it what the units below may do with them, saved as it is chosen; and the
        tab row's add opening the form on a new server. Where bmo-mail is not installed, one muted line and nothing else. -->
-  <div class="flex flex-col gap-4" :data-mail-servers="props.link">
-    <p v-if="view?.installed === false" class="text-sm text-muted" data-mail-not-installed>{{ $t("org_mail.message.not_installed") }}</p>
+  <div class="flex flex-col gap-4">
+    <p v-if="view?.installed === false" class="text-sm text-muted">{{ $t("org_mail.message.not_installed") }}</p>
 
     <template v-else>
       <SettingsGroup>
-        <SettingsRow :label="$t('org_agents.label.below')" :description="lockLine" data-mail-below>
+        <SettingsRow :label="$t('org_agents.label.below')" :description="lockLine">
           <ContentSkeleton v-if="loaded === null" :rows="1" :label="$t('org_mail.status.loading')">
             <SkeletonBar class="h-8 w-40 rounded-md" />
           </ContentSkeleton>
@@ -18,7 +18,6 @@
             :loading="delegating"
             :disabled="busy || delegating || !loaded.writable"
             :aria-label="$t('org_agents.aria.delegation', { name: $t('org_mail.label.tab') })"
-            data-mail-delegation
             @update:model-value="(value: unknown) => void delegate(value)"
           />
         </SettingsRow>
@@ -33,24 +32,23 @@
         :loading-label="$t('org_mail.status.loading')"
         :failure="view === null ? failure : ''"
         :reading="reading"
-        data-mail-list
         @retry="read"
       >
-        <template #title="{ row }"><span :data-mail-server="row.server.name">{{ row.server.name }}</span></template>
+        <template #title="{ row }"><span>{{ row.server.name }}</span></template>
         <template #sub="{ row }"><span class="[overflow-wrap:anywhere]">{{ row.kind }} · {{ serverLine($t, row.server, countText) }}</span></template>
         <template #kind-cell="{ row }">{{ row.original.kind }}</template>
-        <template #name-cell="{ row, query }"><SearchText :data-mail-server="row.original.server.name" :text="row.original.server.name" :query="query" /></template>
+        <template #name-cell="{ row, query }"><SearchText :text="row.original.server.name" :query="query" /></template>
         <template #protocol-cell="{ row }">{{ protocolWord($t, row.original.server.protocol) }}</template>
         <template #address-cell="{ row, query }"><SearchText class="[overflow-wrap:anywhere]" :text="addressOf(row.original.server)" :query="query" /></template>
         <template #security-cell="{ row }">{{ securityWord($t, row.original.server.security) }}</template>
         <template #accounts-cell="{ row }"><span class="tabular-nums">{{ countText(row.original.server.accountCount) }}</span></template>
         <template #actions="{ row }">
-          <IconButton icon="i-material-symbols-edit-outline" :label="$t('org_mail.action.edit')" :disabled="busy || !changeable(row.server)" data-mail-edit @click="openForm(row.server)" />
-          <IconButton color="error" icon="i-material-symbols-delete-outline" :label="$t('common.action.delete')" :disabled="busy || !changeable(row.server)" data-mail-delete @click="remove(row.server)" />
+          <IconButton icon="i-material-symbols-edit-outline" :label="$t('org_mail.action.edit')" :disabled="busy || !changeable(row.server)" @click="openForm(row.server)" />
+          <IconButton color="error" icon="i-material-symbols-delete-outline" :label="$t('common.action.delete')" :disabled="busy || !changeable(row.server)" @click="remove(row.server)" />
         </template>
       </SettingsList>
 
-      <p v-if="view !== null && failure !== ''" role="alert" class="break-words text-sm text-error" data-mail-failure>{{ failure }}</p>
+      <p v-if="view !== null && failure !== ''" role="alert" class="break-words text-sm text-error">{{ failure }}</p>
     </template>
 
     <MailServerDialog v-model:open="editing" :link="props.link" :server="chosen" @saved="read()" />

@@ -2,7 +2,7 @@
      taken on, and for a `fail` wire the most times it is taken. Where it leads is changed here as well as by dragging its
      end. Where the pipeline is an old version nothing can be changed. -->
 <template>
-  <div class="flex min-w-0 flex-col gap-4" data-pipeline-edge-panel>
+  <div class="flex min-w-0 flex-col gap-4">
     <p class="break-words text-sm text-highlighted" data-edge-ends>{{ $t("pipelines.label.edge_ends", { from: nameOf(props.edge.source), to: nameOf(props.edge.target) }) }}</p>
 
     <UFormField :label="$t('pipelines.label.edge_condition')" name="when">

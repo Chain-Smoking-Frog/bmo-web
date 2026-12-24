@@ -49,7 +49,7 @@
       </section>
 
       <!-- The order the rules keep among the cards' occupants, read here and changed only in the rules file. -->
-      <section v-if="state.tiers.length > 0 || state.services.length > 0" class="flex flex-col gap-3" data-cards-priority>
+      <section v-if="state.tiers.length > 0 || state.services.length > 0" class="flex flex-col gap-3">
         <div class="flex flex-col gap-1">
           <h2 class="text-lg font-medium">{{ $t("cards.label.priority") }}</h2>
           <p class="text-sm text-muted wrap-anywhere">{{ $t("cards.label.priority_rule", { file: state.master.rulesFile }) }}</p>

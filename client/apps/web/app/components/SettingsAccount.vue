@@ -6,16 +6,16 @@
        opened again. The account's authentication, its sign-in record and what one's organisation may know of one stand in
        sections of their own. -->
   <div class="flex flex-col gap-6">
-    <SettingsGroup v-if="ownSender !== null" :title="$t('picture.label.own')" data-own-picture>
+    <SettingsGroup v-if="ownSender !== null" :title="$t('picture.label.own')">
       <PictureSetting class="py-3" kind="own" :subject="ownSender" :avatar="ownPicture" />
     </SettingsGroup>
 
-    <SettingsGroup data-account-group>
+    <SettingsGroup>
       <SettingsRow :label="$t('account.title.login')" :description="user?.name">
         <UButton color="neutral" variant="outline" :label="$t('account.action.change')" @click="editing = true" />
       </SettingsRow>
 
-      <SettingsRow v-if="account !== undefined" data-profile-row :label="$t('account.label.profile')">
+      <SettingsRow v-if="account !== undefined" :label="$t('account.label.profile')">
         <template #description>
           <SkeletonStatus v-if="profileReading" :label="$t('account.status.profile_loading')">
             <SkeletonBar class="block h-4 w-32" />
@@ -30,10 +30,10 @@
       <SettingsLanguageRow />
 
       <SettingsRow :label="$t('app.label.auto_translate')" :description="$t('app.label.auto_translate_description')">
-        <USwitch v-model="autoTranslate" :aria-label="$t('app.label.auto_translate')" data-auto-translate />
+        <USwitch v-model="autoTranslate" :aria-label="$t('app.label.auto_translate')" />
       </SettingsRow>
 
-      <SettingsRow v-if="account !== undefined" data-presence-row :label="$t('account.label.presence_shown')">
+      <SettingsRow v-if="account !== undefined" :label="$t('account.label.presence_shown')">
         <template #description>
           <span v-if="presenceFailed !== ''" class="text-sm text-error">{{ presenceFailed }}</span>
           <span v-else class="text-sm text-muted">{{ $t("account.label.presence_shown_description") }}</span>
@@ -54,7 +54,7 @@
     </SettingsGroup>
 
     <!-- What the login form or the profile form saved, said under the group they are opened from. -->
-    <UAlert v-if="done" color="success" variant="subtle" :description="$t('account.message.saved')" data-account-saved />
+    <UAlert v-if="done" color="success" variant="subtle" :description="$t('account.message.saved')" />
 
     <SettingsGuideRow v-if="account !== undefined" />
 

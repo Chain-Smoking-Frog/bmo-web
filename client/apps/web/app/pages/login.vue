@@ -54,10 +54,10 @@
             />
           </UFormField>
 
-          <UCheckbox v-model="codeForm.rememberDevice" :label="$t('security.label.remember_device')" data-login-remember-device />
+          <UCheckbox v-model="codeForm.rememberDevice" :label="$t('security.label.remember_device')" />
 
           <div>
-            <UButton color="neutral" variant="link" class="px-0" :label="recovering ? $t('security.action.use_code') : $t('security.action.use_recovery')" data-login-recovery @click="toggleRecovery()" />
+            <UButton color="neutral" variant="link" class="px-0" :label="recovering ? $t('security.action.use_code') : $t('security.action.use_recovery')" @click="toggleRecovery()" />
           </div>
 
           <UAlert v-if="failure" color="error" variant="subtle" :description="failure" :ui="{ description: 'whitespace-pre-line' }" />
@@ -69,7 +69,7 @@
            footer's right end, at its own width. -->
       <template #footer>
         <div class="flex justify-end gap-2">
-          <UButton v-if="ticket !== null" color="neutral" variant="ghost" :label="$t('security.action.back')" data-login-back @click="back()" />
+          <UButton v-if="ticket !== null" color="neutral" variant="ghost" :label="$t('security.action.back')" @click="back()" />
           <UButton type="submit" :form="ticket === null ? 'login-form' : 'code-form'" :label="$t('app.action.login')" :loading="pending" />
         </div>
       </template>

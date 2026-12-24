@@ -2,7 +2,7 @@
   <!-- The hearing corrections (docs/web.md, 「Settings」, the hearing section): each word the transcriber mishears with
        what was said instead and how many hearings the row has corrected, deleted once asked; the add at the group's
        head writes one. -->
-  <div class="flex flex-col gap-6" data-hearing>
+  <div class="flex flex-col gap-6">
     <ContentSkeleton v-if="rows === null && failure === ''" :rows="2" listClass="flex flex-col divide-y divide-default" :label="$t('hearing.status.loading')">
       <div class="flex items-center gap-4 py-3">
         <div class="flex min-w-0 flex-1 flex-col gap-1">
@@ -18,30 +18,30 @@
     <template v-else>
       <SettingsGroup>
         <template #aside>
-          <IconButton size="sm" icon="i-material-symbols-add" :label="$t('hearing.action.add')" data-hearing-add @click="add" />
+          <IconButton size="sm" icon="i-material-symbols-add" :label="$t('hearing.action.add')" @click="add" />
         </template>
 
-        <EmptyState v-if="rows.length === 0" class="py-3" data-hearing-none :text="$t('hearing.message.none')" />
+        <EmptyState v-if="rows.length === 0" class="py-3" :text="$t('hearing.message.none')" />
 
         <SettingsList v-if="rows.length > 0" :rows="rows" :columns="columns" :row-key="(one: HearingCorrection) => one.heard" :fields="fields" :empty="$t('hearing.message.none')" :loading-label="$t('hearing.status.loading')">
           <template #title="{ row }">
-            <span class="flex min-w-0 flex-wrap items-center gap-x-2" data-hearing-row>
-              <span class="min-w-0 break-words [overflow-wrap:anywhere]" data-hearing-heard>{{ row.heard }}</span>
+            <span class="flex min-w-0 flex-wrap items-center gap-x-2">
+              <span class="min-w-0 break-words [overflow-wrap:anywhere]">{{ row.heard }}</span>
               <UIcon name="i-material-symbols-arrow-forward" class="size-4 shrink-0 text-muted" />
-              <span class="min-w-0 break-words [overflow-wrap:anywhere]" data-hearing-meant>{{ row.meant }}</span>
+              <span class="min-w-0 break-words [overflow-wrap:anywhere]">{{ row.meant }}</span>
             </span>
           </template>
-          <template #sub="{ row }"><span class="tabular-nums" data-hearing-hits>{{ $t("hearing.label.hits", { count: row.hitCount.toLocaleString(locale) }) }}</span></template>
-          <template #heard-cell="{ row }"><span data-hearing-row><span data-hearing-heard>{{ row.original.heard }}</span></span></template>
-          <template #meant-cell="{ row }"><span data-hearing-meant>{{ row.original.meant }}</span></template>
-          <template #hits-cell="{ row }"><span class="tabular-nums" data-hearing-hits>{{ $t("hearing.label.hits", { count: row.original.hitCount.toLocaleString(locale) }) }}</span></template>
+          <template #sub="{ row }"><span class="tabular-nums">{{ $t("hearing.label.hits", { count: row.hitCount.toLocaleString(locale) }) }}</span></template>
+          <template #heard-cell="{ row }"><span><span>{{ row.original.heard }}</span></span></template>
+          <template #meant-cell="{ row }"><span>{{ row.original.meant }}</span></template>
+          <template #hits-cell="{ row }"><span class="tabular-nums">{{ $t("hearing.label.hits", { count: row.original.hitCount.toLocaleString(locale) }) }}</span></template>
           <template #actions="{ row }">
             <IconButton size="sm" icon="i-material-symbols-delete-outline" color="error" :label="$t('common.action.delete')" :loading="dropping === row.heard" :disabled="dropping !== ''" data-hearing-delete @click="void remove(row)" />
           </template>
         </SettingsList>
       </SettingsGroup>
 
-      <p v-if="failure !== ''" role="alert" class="break-words text-sm text-error" data-hearing-failure>{{ failure }}</p>
+      <p v-if="failure !== ''" role="alert" class="break-words text-sm text-error">{{ failure }}</p>
     </template>
 
     <SettingsDialog v-model:open="adding" :title="$t('hearing.action.add')" :dirty="changes">
@@ -54,12 +54,12 @@
           <UInput v-model="form.meant" class="w-full" :maxlength="MOST" autocomplete="off" data-hearing-input="meant" />
         </UFormField>
 
-        <UAlert v-if="refusal !== ''" color="error" variant="subtle" :description="refusal" data-hearing-refusal />
+        <UAlert v-if="refusal !== ''" color="error" variant="subtle" :description="refusal" />
       </UForm>
 
       <template #footer="{ close }">
         <UButton color="neutral" variant="ghost" :label="$t('common.action.cancel')" @click="close()" />
-        <UButton type="submit" form="hearing-form" :label="$t('common.action.save')" :loading="busy" :disabled="busy || !ready" data-hearing-save />
+        <UButton type="submit" form="hearing-form" :label="$t('common.action.save')" :loading="busy" :disabled="busy || !ready" />
       </template>
     </SettingsDialog>
   </div>

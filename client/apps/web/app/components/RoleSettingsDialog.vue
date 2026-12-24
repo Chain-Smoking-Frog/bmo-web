@@ -15,7 +15,7 @@
       <form :id="formId" class="flex flex-col gap-4" @submit.prevent="void save()">
         <DialogTabs v-model="tab" :tabs="tabs" :refused="refused" :aria-label="$t('common.aria.dialog_tabs')">
           <template #basic>
-            <div class="flex min-w-0 flex-col gap-4" data-dialog-tab="basic">
+            <div class="flex min-w-0 flex-col gap-4">
               <UFormField required :label="$t('common.label.name')" name="name" :error="errorAt('name')">
                 <UInput v-model="form.name" class="w-full font-mono sm:w-64" :disabled="!adding || busy" :aria-label="$t('common.label.name')" />
               </UFormField>
@@ -31,15 +31,15 @@
               <!-- Whether its agents follow the supervisor that asks a run of them, each agent's own road its fallback. -->
               <UFormField name="followsAsker" :error="errorAt('followsAsker')">
                 <SettingsRow class="py-0!" :label="$t('agents.label.agent_follows')">
-                  <USwitch :aria-label="$t('agents.label.agent_follows')" v-model="form.followsAsker" :disabled="busy" data-role-follows />
+                  <USwitch :aria-label="$t('agents.label.agent_follows')" v-model="form.followsAsker" :disabled="busy" />
                 </SettingsRow>
               </UFormField>
             </div>
           </template>
           <template #abilities>
-            <div class="flex min-w-0 flex-col gap-4" data-dialog-tab="abilities">
+            <div class="flex min-w-0 flex-col gap-4">
               <UFormField :label="$t('agents.label.column_bundles')" name="bundles" :error="errorAt('bundles')">
-                <RoleFieldControl v-model:chosen="form.bundles" :items="bundleChoices" :label="$t('agents.label.column_bundles')" :disabled="busy" data-role-bundles />
+                <RoleFieldControl v-model:chosen="form.bundles" :items="bundleChoices" :label="$t('agents.label.column_bundles')" :disabled="busy" />
               </UFormField>
 
               <!-- The skills the role's runs carry: none named leaves them the whole plugin the release places for the
@@ -47,15 +47,15 @@
               <UFormField :hint="$t('common.label.optional')" :label="$t('agents.label.agent_skills')" name="skills" :error="errorAt('skills')">
                 <div class="flex flex-col gap-3">
                   <SettingsRow class="py-0!" :label="$t('agents.label.role_skills_own')" :description="$t('agents.label.role_skills_hint')">
-                    <USwitch :aria-label="$t('agents.label.role_skills_own')" :model-value="form.skills !== null" :disabled="busy" data-role-skills-own @update:model-value="(on: boolean) => (form.skills = on ? [] : null)" />
+                    <USwitch :aria-label="$t('agents.label.role_skills_own')" :model-value="form.skills !== null" :disabled="busy" @update:model-value="(on: boolean) => (form.skills = on ? [] : null)" />
                   </SettingsRow>
-                  <RoleFieldControl :chosen="form.skills ?? []" :items="skillItems" :label="$t('agents.label.agent_skills')" :disabled="busy || form.skills === null" data-role-skills @update:chosen="chooseSkills" />
+                  <RoleFieldControl :chosen="form.skills ?? []" :items="skillItems" :label="$t('agents.label.agent_skills')" :disabled="busy || form.skills === null" @update:chosen="chooseSkills" />
                 </div>
               </UFormField>
             </div>
           </template>
           <template #prompt>
-            <div class="flex min-w-0 flex-col gap-4" data-dialog-tab="prompt">
+            <div class="flex min-w-0 flex-col gap-4">
               <!-- The prompt every run of the role opens with grows with what it holds, and the dialog's body scrolls. -->
               <UFormField :hint="$t('common.label.optional')" :label="$t('agents.label.role_prompt')" name="prompt" :error="errorAt('prompt')">
                 <div class="flex flex-col gap-2">
@@ -68,7 +68,6 @@
                     put-back
                     :busy="puttingBack === PROMPT_SLOT"
                     :disabled="busy || puttingBack !== null"
-                    data-role-prompt-release
                     @put-back="void putBack(null)"
                   />
                 </div>
@@ -77,14 +76,13 @@
               <!-- What a run of the role carries after the prompt, by the provider its program stands on: a box for every
                    provider whose program carries the role's line, and for any other the role still holds a text for. -->
               <UFormField :hint="$t('common.label.optional')" v-if="promptProviders.length > 0" :label="$t('agents.label.provider_prompts')" name="providerPrompts" :error="errorAt('providerPrompts')">
-                <div class="flex flex-col gap-3" data-provider-prompts>
+                <div class="flex flex-col gap-3">
                   <UFormField v-for="provider in promptProviders" :key="provider" :label="providerWord(providers, provider)" :name="`providerPrompts.${provider}`">
                     <RoleFieldControl
                       :text="form.providerPrompts[provider] ?? ''"
                       :rows="2"
                       :disabled="busy"
                       :label="$t('agents.aria.provider_prompt_of', { provider: providerWord(providers, provider) })"
-                      :data-provider-prompt="provider"
                       @update:text="(text: string) => (form.providerPrompts = { ...form.providerPrompts, [provider]: text })"
                     />
                     <ReleaseStanding
@@ -95,7 +93,6 @@
                       put-back
                       :busy="puttingBack === provider"
                       :disabled="busy || puttingBack !== null"
-                      :data-provider-prompt-release="provider"
                       @put-back="void putBack(provider)"
                     />
                   </UFormField>

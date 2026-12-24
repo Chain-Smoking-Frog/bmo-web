@@ -16,31 +16,29 @@
         :href="card.url"
         target="_blank"
         rel="noopener noreferrer"
-        data-link-preview
         class="group flex h-26 w-80 max-w-full min-w-0 grow overflow-hidden [contain:inline-size] rounded-lg border-s-2 border-primary bg-default/60 transition-colors hover:bg-default active:bg-accented"
         @click.stop
       >
         <span class="flex min-w-0 flex-1 flex-col gap-2 px-3 py-2">
-          <span data-link-site class="truncate text-sm text-muted">{{ card.siteName ?? card.host }}</span>
+          <span class="truncate text-sm text-muted">{{ card.siteName ?? card.host }}</span>
           <SkeletonStatus v-if="reading" as="span" class="flex flex-col" :label="$t('common.status.link_preview_loading')">
             <SkeletonLine width="w-3/4" />
             <SkeletonLine />
             <SkeletonLine width="w-1/2" />
           </SkeletonStatus>
           <span v-else-if="card.title !== null" class="line-clamp-3 text-sm break-words">
-            <span data-link-title class="font-medium text-highlighted group-hover:underline">{{ card.title }}</span>
+            <span class="font-medium text-highlighted group-hover:underline">{{ card.title }}</span>
             <template v-if="card.description !== null">
               <!-- The space keeps the two apart where the words are read as one line, as the tooltip of a clamped
                    box reads them. -->
               {{ " " }}<br>
-              <span data-link-description class="text-toned">{{ card.description }}</span>
+              <span class="text-toned">{{ card.description }}</span>
             </template>
           </span>
           <span v-else class="line-clamp-3 text-sm break-all text-toned group-hover:underline">{{ card.url }}</span>
         </span>
         <img
           v-if="card.image && !broken.has(card.index)"
-          data-link-picture
           :src="imagePath(card.index)"
           alt=""
           loading="lazy"

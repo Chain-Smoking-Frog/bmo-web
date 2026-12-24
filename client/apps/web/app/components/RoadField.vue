@@ -8,7 +8,7 @@
        standing road holds its provider fixed. -->
   <div class="flex min-w-0 flex-col gap-2">
     <div class="grid min-w-0 items-start gap-2 sm:grid-cols-2">
-      <UFormField :label="$t('agents.label.agent_provider')" name="provider" :error="errorAt('provider')" :help="providerNote" class="min-w-0" data-road-provider>
+      <UFormField :label="$t('agents.label.agent_provider')" name="provider" :error="errorAt('provider')" :help="providerNote" class="min-w-0">
         <ChoiceSelect
           :model-value="providerShown"
           :items="providerItems"
@@ -29,7 +29,6 @@
         :error="errorAt('advisor')"
         :help="road.advisor === null ? undefined : $t('agents.label.advisor_tokens')"
         class="min-w-0"
-        data-road-advisor
       >
         <ChoiceSelect
           :model-value="advisorShown(road.advisor)"
@@ -45,7 +44,7 @@
 
       <!-- The model the road's subagents run on, on an agent's road whose provider declares it takes one: none, the
            provider's family words or one of its models. -->
-      <UFormField v-if="subagentStands" :label="$t('agents.label.subagent_model')" name="subagentModel" :error="errorAt('subagentModel')" class="min-w-0" data-road-subagent-model>
+      <UFormField v-if="subagentStands" :label="$t('agents.label.subagent_model')" name="subagentModel" :error="errorAt('subagentModel')" class="min-w-0">
         <ChoiceSelect
           :model-value="subagentModelShown(road.subagentModel)"
           :items="subagentModelItems"

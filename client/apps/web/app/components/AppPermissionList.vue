@@ -2,12 +2,12 @@
   <!-- What a personal app may reach beyond its own data, line by line (docs/web.md, 「App catalogue」 and 「Settings」, the
        personal apps section): the addresses and secrets it names in the monospace face, a line saying what each means,
        and in the warning colour what the reader's secret space lacks and what their organisation does not allow. -->
-  <ul class="flex min-w-0 flex-col gap-1 text-sm" data-app-permissions>
-    <li v-for="line in lines" :key="line.key" class="break-keep break-words" :class="TONES[line.tone]" :data-app-permission="line.key">
+  <ul class="flex min-w-0 flex-col gap-1 text-sm">
+    <li v-for="line in lines" :key="line.key" class="break-keep break-words" :class="TONES[line.tone]">
       <span>{{ line.text }}</span>
       <template v-for="(value, at) in line.values" :key="value">
         <span v-if="at > 0">,</span>
-        <span class="ms-1 break-words font-mono" data-app-permission-value>{{ value }}</span>
+        <span class="ms-1 break-words font-mono">{{ value }}</span>
       </template>
     </li>
   </ul>

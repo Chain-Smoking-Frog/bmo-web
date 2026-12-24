@@ -6,7 +6,7 @@
        tooltip; spread, the tooltip says only what the press does. -->
   <UTooltip v-if="version">
     <template #content>
-      <span class="sm:hidden" data-desktop-update-folded>{{ label }}: </span>{{ $t("desktop.message.update_install", { version }) }}
+      <span class="sm:hidden">{{ label }}: </span>{{ $t("desktop.message.update_install", { version }) }}
     </template>
     <UButton
       class="shrink-0"
@@ -18,7 +18,6 @@
       :disabled="installing"
       :label="label"
       :ui="{ label: 'max-sm:sr-only' }"
-      data-desktop-update
       @click="void install()"
     />
   </UTooltip>

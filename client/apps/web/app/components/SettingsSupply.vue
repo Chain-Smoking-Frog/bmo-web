@@ -22,11 +22,11 @@
 
     <template v-else>
       <!-- The reader's own local AIs: servers their own PC reaches, each tried from that PC before it is kept. -->
-      <div v-if="part === 'local-ai'" class="flex flex-col gap-2" data-supply-local-ai>
+      <div v-if="part === 'local-ai'" class="flex flex-col gap-2">
         <SettingsGroup :title="$t('supply.title.local_ai')">
           <template #aside>
             <UTooltip :text="$t('supply.action.local_ai_add')">
-              <UButton size="sm" color="neutral" variant="ghost" icon="i-material-symbols-add" :aria-label="$t('supply.action.local_ai_add')" :disabled="busy !== '' || !localView?.allowed" data-supply-local-ai-add @click="openLocalAdd" />
+              <UButton size="sm" color="neutral" variant="ghost" icon="i-material-symbols-add" :aria-label="$t('supply.action.local_ai_add')" :disabled="busy !== '' || !localView?.allowed" @click="openLocalAdd" />
             </UTooltip>
           </template>
 
@@ -39,13 +39,11 @@
             :loading-label="$t('supply.status.loading')"
             :failure="localView === null ? localReadFailure : ''"
             :reading="localReading"
-            data-supply-local-ai-list
-            :data-supply-local-ai-read-failure="localView === null && localReadFailure !== '' ? '' : undefined"
             @retry="loadLocal"
           >
-            <template #title="{ row }"><span :data-supply-local-ai-row="row.name">{{ row.name }}</span></template>
+            <template #title="{ row }"><span>{{ row.name }}</span></template>
             <template #sub="{ row }"><span class="block truncate font-mono">{{ row.url }}</span><span class="block truncate">{{ row.modelName }}</span></template>
-            <template #name-cell="{ row, query }"><SearchText :data-supply-local-ai-row="row.original.name" :text="row.original.name" :query="query" /></template>
+            <template #name-cell="{ row, query }"><SearchText :text="row.original.name" :query="query" /></template>
             <template #url-cell="{ row, query }"><SearchText class="font-mono [overflow-wrap:anywhere]" :text="row.original.url" :query="query" /></template>
             <template #model-cell="{ row, query }"><SearchText :text="row.original.modelName" :query="query" /></template>
             <template #actions="{ row }">
@@ -54,7 +52,7 @@
             </template>
           </SettingsList>
         </SettingsGroup>
-        <p v-if="localView !== null && !localView.allowed" class="text-sm text-muted" data-supply-local-ai-withheld>{{ $t("supply.label.local_ai_withheld") }}</p>
+        <p v-if="localView !== null && !localView.allowed" class="text-sm text-muted">{{ $t("supply.label.local_ai_withheld") }}</p>
       </div>
 
       <!-- The sources a run of the reader's goes out on, in the order it walks them: their own first, then their
@@ -63,7 +61,7 @@
            supply stand on the delegation chain. -->
       <SettingsGroup v-if="part === 'sources'" :title="$t('supply.title.sources')">
         <EmptyState v-if="rows.length === 0" :text="$t('supply.label.sources_none')" />
-        <SettingsRow v-for="row in rows" v-else :key="row.source" :label="sourceLabel(t, row.source)" :class="row.open ? '' : 'opacity-60'" :data-supply-source="row.source">
+        <SettingsRow v-for="row in rows" v-else :key="row.source" :label="sourceLabel(t, row.source)" :class="row.open ? '' : 'opacity-60'">
           <template #description>
             <span v-if="row.reason !== null" class="text-sm text-muted">{{ sourceReasonText(t, row.reason) }}</span>
           </template>
@@ -80,14 +78,14 @@
           :loading-label="$t('supply.status.loading')"
         >
           <template #title="{ row }">{{ sourceLabel(t, row.source) }}</template>
-          <template #sub="{ row }"><span class="tabular-nums" data-supply-usage>{{ creditsText(t, row.credits) }} · {{ costText(row.costMicros) }}</span></template>
+          <template #sub="{ row }"><span class="tabular-nums">{{ creditsText(t, row.credits) }} · {{ costText(row.costMicros) }}</span></template>
           <template #source-cell="{ row }">{{ sourceLabel(t, row.original.source) }}</template>
-          <template #credits-cell="{ row }"><span class="tabular-nums" data-supply-usage>{{ creditsText(t, row.original.credits) }}</span></template>
+          <template #credits-cell="{ row }"><span class="tabular-nums">{{ creditsText(t, row.original.credits) }}</span></template>
           <template #cost-cell="{ row }"><span class="tabular-nums">{{ costText(row.original.costMicros) }}</span></template>
         </SettingsList>
       </SettingsGroup>
 
-      <p v-if="failure !== ''" role="alert" class="break-words text-sm text-error" data-supply-failure>{{ failure }}</p>
+      <p v-if="failure !== ''" role="alert" class="break-words text-sm text-error">{{ failure }}</p>
     </template>
 
     <!-- A local AI added: its name, the address as the reader's own PC reaches it, its model and one of the reader's own
@@ -95,24 +93,24 @@
     <SettingsDialog v-model:open="addingLocal" :title="$t('supply.title.local_ai_add')" :dirty="localChanges">
       <form id="supply-local-ai-form" class="flex flex-col gap-4" @submit.prevent="void addLocal()">
         <UFormField required :label="$t('guide.label.name')" name="name" :error="localField === 'name' ? localFailed : undefined">
-          <UInput v-model="localForm.name" class="w-full font-mono" autocomplete="off" spellcheck="false" placeholder="ollama" data-supply-local-ai-name />
+          <UInput v-model="localForm.name" class="w-full font-mono" autocomplete="off" spellcheck="false" placeholder="ollama" />
         </UFormField>
         <UFormField required :label="$t('guide.label.address')" name="url" :help="$t('supply.label.local_ai_address_note')" :error="localField === 'url' ? localFailed : undefined">
-          <UInput v-model="localForm.url" class="w-full font-mono" type="url" autocomplete="off" spellcheck="false" placeholder="http://localhost:11434/v1" data-supply-local-ai-url />
+          <UInput v-model="localForm.url" class="w-full font-mono" type="url" autocomplete="off" spellcheck="false" placeholder="http://localhost:11434/v1" />
         </UFormField>
         <UFormField required :label="$t('guide.label.model')" name="modelName" :error="localField === 'modelName' ? localFailed : undefined">
-          <UInput v-model="localForm.modelName" class="w-full font-mono" autocomplete="off" spellcheck="false" placeholder="qwen3" data-supply-local-ai-model />
+          <UInput v-model="localForm.modelName" class="w-full font-mono" autocomplete="off" spellcheck="false" placeholder="qwen3" />
         </UFormField>
         <UFormField :label="$t('guide.label.key')" :hint="$t('common.label.optional')" name="keyName">
-          <ChoiceSelect v-model="localForm.keyName" :items="localKeyChoices" value-key="value" class="w-full" :aria-label="$t('guide.label.key')" data-supply-local-ai-key />
+          <ChoiceSelect v-model="localForm.keyName" :items="localKeyChoices" value-key="value" class="w-full" :aria-label="$t('guide.label.key')" />
           <SecretListFailure v-if="secretsFailure !== ''" class="mt-2" :reason="secretsFailure" :reading="secretsReading" @retry="void loadSecrets()" />
         </UFormField>
-        <p v-if="localFailed !== '' && localField === null" role="alert" class="break-words text-sm text-error" data-supply-local-ai-failure>{{ localFailed }}</p>
+        <p v-if="localFailed !== '' && localField === null" role="alert" class="break-words text-sm text-error">{{ localFailed }}</p>
       </form>
 
       <template #footer="{ close }">
         <UButton :label="$t('common.action.cancel')" color="neutral" variant="ghost" @click="close()" />
-        <UButton type="submit" form="supply-local-ai-form" :label="$t('supply.action.local_ai_save')" :loading="busy === 'local-add'" :disabled="busy !== '' || !localReady" data-supply-local-ai-save />
+        <UButton type="submit" form="supply-local-ai-form" :label="$t('supply.action.local_ai_save')" :loading="busy === 'local-add'" :disabled="busy !== '' || !localReady" />
       </template>
     </SettingsDialog>
 

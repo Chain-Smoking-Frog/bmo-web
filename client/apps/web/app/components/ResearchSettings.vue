@@ -19,7 +19,7 @@
 
       <DataTableSkeleton v-if="!settings && !error" :headers="tableHeaders(limitColumns)" :rows="4" :label="$t('research.status.settings_loading')" />
 
-      <DataTable v-if="settings" data-settings-table :data="settings.keys" :columns="limitColumns">
+      <DataTable v-if="settings" :data="settings.keys" :columns="limitColumns">
         <template #key-cell="{ row }">
           <span :class="CELL_TEXT" class="ps-4 font-medium text-highlighted">
             <SearchText :text="profileLabel($t, row.original.key)" :query="props.query" />
@@ -59,7 +59,7 @@
 
       <DataTableSkeleton v-if="!settings && !error" :headers="tableHeaders(fetchColumns)" :rows="1" :label="$t('research.status.settings_loading')" />
 
-      <DataTable v-if="settings" data-settings-table :data="[settings]" :columns="fetchColumns">
+      <DataTable v-if="settings" :data="[settings]" :columns="fetchColumns">
         <template #branchRole-cell="{ row }">
           <SettingsChoiceCell
             :value="row.original.branchRole"
@@ -125,7 +125,7 @@
 
       <EmptyState v-else-if="settings && settings.engines !== null && settings.engines.length === 0" class="px-4 py-4" :text="$t('research.status.no_engines')" />
 
-      <DataTable v-else-if="settings && settings.engines !== null" data-settings-table :data="settings.engines" :columns="engineColumns">
+      <DataTable v-else-if="settings && settings.engines !== null" :data="settings.engines" :columns="engineColumns">
         <template #name-cell="{ row }">
           <span :class="CELL_TEXT" class="ps-4 font-medium text-highlighted">
             <SearchText :text="row.original.name" :query="props.query" />

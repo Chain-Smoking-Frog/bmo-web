@@ -11,9 +11,9 @@
     <li class="ps-1 marker:font-medium marker:text-highlighted" data-join-step-download><div class="flex flex-col gap-2">
       <span class="flex flex-wrap items-center gap-2 font-medium text-highlighted">
         {{ $t("join.label.step_download") }}
-        <UBadge v-if="installers.length > 0 && release?.channel === 'preview'" color="warning" variant="subtle" size="sm" :label="`${$t('desktop.label.preview')} ${release.version}`" data-join-preview />
+        <UBadge v-if="installers.length > 0 && release?.channel === 'preview'" color="warning" variant="subtle" size="sm" :label="`${$t('desktop.label.preview')} ${release.version}`" />
       </span>
-      <p v-if="installers.length === 0" class="whitespace-pre-line break-keep text-sm text-toned" data-join-desktop-unavailable>{{ unavailable ?? $t("join.message.desktop_unavailable") }}</p>
+      <p v-if="installers.length === 0" class="whitespace-pre-line break-keep text-sm text-toned">{{ unavailable ?? $t("join.message.desktop_unavailable") }}</p>
       <p v-else class="break-keep text-sm text-toned">{{ $t("join.message.desktop_download") }}</p>
       <div v-if="installers.length > 0" class="flex flex-wrap gap-2">
         <UButton
@@ -26,7 +26,6 @@
           :color="file.platform === platform ? 'primary' : 'neutral'"
           :variant="file.platform === platform ? 'solid' : 'subtle'"
           :label="$t('join.label.installer', { platform: platformName(file.platform), format: formatName(file) })"
-          :data-join-download="file.platform"
         />
       </div>
     </div></li>
@@ -34,16 +33,15 @@
       <span class="font-medium text-highlighted">{{ $t("join.label.step_open") }}</span>
       <p class="break-keep text-sm text-toned">{{ $t("join.message.desktop_open") }}</p>
       <div class="flex items-start gap-2">
-        <code class="min-w-0 flex-1 break-all rounded-md bg-elevated p-2 text-sm" data-join-server>{{ serverAddress }}</code>
+        <code class="min-w-0 flex-1 break-all rounded-md bg-elevated p-2 text-sm">{{ serverAddress }}</code>
         <IconButton
           :icon="copied ? 'i-material-symbols-check' : 'i-material-symbols-content-copy-outline'"
           :label="copied ? $t('invites.status.copied') : $t('join.action.copy')"
-          data-server-copy
           @click="void copy()"
         />
       </div>
     </div></li>
-    <li class="ps-1 marker:font-medium marker:text-highlighted" data-join-step-sign-in><div class="flex flex-col gap-2">
+    <li class="ps-1 marker:font-medium marker:text-highlighted"><div class="flex flex-col gap-2">
       <span class="font-medium text-highlighted">{{ $t("join.label.step_sign_in") }}</span>
       <p class="break-keep text-sm text-toned">{{ $t("join.message.desktop_sign_in") }}</p>
     </div></li>

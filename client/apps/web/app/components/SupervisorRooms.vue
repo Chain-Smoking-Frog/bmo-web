@@ -7,7 +7,6 @@
     class="flex min-w-0 items-center gap-2"
     role="group"
     :aria-label="$t('agents.aria.supervisor_rooms', { name: props.label })"
-    data-supervisor-rooms
   >
     <UDropdownMenu v-if="rooms.length > 0" :items="items" :content="{ align: 'start' }" :ui="{ content: 'max-w-80' }">
       <UTooltip :text="$t('agents.aria.supervisor_rooms', { name: props.label })">
@@ -21,13 +20,12 @@
           :ui="{ label: 'truncate' }"
           :label="current === null ? $t('common.label.room') : titleOf(current.chatId)"
           :aria-label="$t('agents.aria.supervisor_rooms', { name: props.label })"
-          data-supervisor-room-menu
         />
       </UTooltip>
     </UDropdownMenu>
 
     <HintTip v-if="closed" :text="roadState?.reason ?? undefined" :disabled="roadState?.reason == null" class="flex min-w-0">
-      <UBadge class="min-w-0" color="warning" variant="subtle" :label="$t('agents.status.road_closed')" :ui="{ label: 'truncate' }" data-road-closed />
+      <UBadge class="min-w-0" color="warning" variant="subtle" :label="$t('agents.status.road_closed')" :ui="{ label: 'truncate' }" />
     </HintTip>
   </div>
 </template>

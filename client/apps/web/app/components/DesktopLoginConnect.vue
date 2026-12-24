@@ -1,21 +1,21 @@
 <template>
   <!-- In the desktop app's window alone (docs/web.md, 「Access」, the login screen): the ways on from a sign-in the PC's
        person cannot pass — another server. Signing in here connects the PC itself. -->
-  <div v-if="app !== null" class="flex flex-col gap-3 border-t border-default pt-4" data-login-desktop>
-    <form v-if="changing" class="flex flex-col gap-2" data-login-server-form @submit.prevent="void changeServer()">
+  <div v-if="app !== null" class="flex flex-col gap-3 border-t border-default pt-4">
+    <form v-if="changing" class="flex flex-col gap-2" @submit.prevent="void changeServer()">
       <UFormField required :label="$t('desktop.label.server_address')" name="server" :help="$t('desktop.message.server_change')">
-        <UInput v-model="address" class="w-full font-mono" autocomplete="url" spellcheck="false" data-login-server-address />
+        <UInput v-model="address" class="w-full font-mono" autocomplete="url" spellcheck="false" />
       </UFormField>
       <div class="flex justify-end gap-2">
         <UButton color="neutral" variant="ghost" :label="$t('common.action.cancel')" @click="changing = false" />
-        <UButton type="submit" :label="$t('desktop.action.change_server')" :loading="busy" :disabled="busy || address.trim() === ''" data-login-server-change />
+        <UButton type="submit" :label="$t('desktop.action.change_server')" :loading="busy" :disabled="busy || address.trim() === ''" />
       </div>
     </form>
     <div v-else class="flex flex-wrap justify-end gap-2">
-      <UButton color="neutral" variant="ghost" :label="$t('desktop.title.server')" data-login-server @click="void openServer()" />
+      <UButton color="neutral" variant="ghost" :label="$t('desktop.title.server')" @click="void openServer()" />
     </div>
 
-    <p v-if="failure !== ''" role="alert" class="break-words text-sm text-error" data-login-desktop-failure>{{ failure }}</p>
+    <p v-if="failure !== ''" role="alert" class="break-words text-sm text-error">{{ failure }}</p>
   </div>
 </template>
 

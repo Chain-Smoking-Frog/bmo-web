@@ -7,7 +7,7 @@
        before is removed. While the first read goes the group keeps its rows' place with a skeleton, and a first read
        that failed says so there; a reader answered no service is shown nothing. -->
   <EmptyState v-if="services !== null && services.length === 0" class="py-3" :text="$t('messengers.message.keeping_none')" />
-  <div v-else class="flex flex-col gap-2" data-messenger-keeping>
+  <div v-else class="flex flex-col gap-2">
     <SettingsGroup>
       <p class="pb-2 text-sm whitespace-pre-line text-toned">{{ $t("messengers.message.keeping_intro") }}</p>
       <ContentSkeleton
@@ -15,7 +15,6 @@
         :rows="1"
         list-class="flex flex-col divide-y divide-default"
         :label="$t('messengers.status.keeping_services_loading')"
-        data-keeping-loading
       >
         <div class="flex items-center gap-4 py-3">
           <div class="flex min-w-0 flex-1 flex-col gap-1">
@@ -25,13 +24,12 @@
           <SkeletonBar class="h-5 w-9 shrink-0 rounded-full" />
         </div>
       </ContentSkeleton>
-      <FailedRead v-else-if="services === null" class="py-3" :message="failed" :reading="reading" data-keeping-failed @retry="void read()" />
+      <FailedRead v-else-if="services === null" class="py-3" :message="failed" :reading="reading" @retry="void read()" />
       <SettingsRow
         v-for="service in services ?? []"
         :key="service.service"
         :label="service.label"
         :description="service.keep ? $t('messengers.label.keeping_on') : $t('messengers.label.keeping_off')"
-        :data-keeping-service="service.service"
       >
         <UTooltip v-if="service.listsRooms" :text="$t('messengers.action.keeping_rooms')">
           <UButton
@@ -39,7 +37,6 @@
             variant="ghost"
             icon="i-material-symbols-settings-outline"
             :aria-label="$t('messengers.action.keeping_rooms')"
-            data-keeping-rooms
             @click="openRooms(service)"
           />
         </UTooltip>
@@ -48,7 +45,6 @@
           :model-value="service.keep"
           :aria-label="$t('messengers.label.keeping_switch', { service: service.label })"
           :disabled="busy === service.service"
-          data-keeping-switch
           @update:model-value="(keep: boolean) => setService(service, keep)"
         />
       </SettingsRow>
@@ -57,15 +53,15 @@
     <p v-if="services !== null && failed !== ''" role="alert" class="break-words text-sm text-error">{{ failed }}</p>
 
     <SettingsDialog v-model:open="roomsOpen" :title="roomsOf?.label ?? ''" :description="$t('messengers.label.keeping_title')">
-      <div class="flex flex-col" data-keeping-room-list :aria-busy="loading">
+      <div class="flex flex-col" :aria-busy="loading">
         <ContentSkeleton v-if="rooms === null && roomsFailed === ''" :rows="3" :label="$t('messengers.status.keeping_loading')">
           <SkeletonLine width="w-1/2" />
         </ContentSkeleton>
 
-        <EmptyState v-else-if="rooms !== null && rooms.length === 0" data-keeping-rooms-empty :text="$t('messengers.message.keeping_rooms_empty')" />
+        <EmptyState v-else-if="rooms !== null && rooms.length === 0" :text="$t('messengers.message.keeping_rooms_empty')" />
 
         <SettingsGroup v-else-if="rooms !== null">
-          <SettingsRow v-for="room in rooms" :key="room.id" :label="titleOf(room)" :data-keeping-room="room.id">
+          <SettingsRow v-for="room in rooms" :key="room.id" :label="titleOf(room)">
             <ChoiceSelect
               :model-value="choiceOf(room)"
               :items="choices"
@@ -73,7 +69,6 @@
               :aria-label="$t('messengers.label.room_keep', { room: titleOf(room) })"
               :disabled="roomBusy === room.id"
               class="w-44"
-              data-keeping-room-choice
               @update:model-value="(value: string) => setRoom(room, value)"
             />
           </SettingsRow>
@@ -86,7 +81,6 @@
           class="self-center"
           :label="$t('messengers.action.keeping_more')"
           :loading="loading"
-          data-keeping-more
           @click="readRooms()"
         />
 

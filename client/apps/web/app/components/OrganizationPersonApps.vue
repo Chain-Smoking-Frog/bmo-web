@@ -6,7 +6,7 @@
        line naming the link that decided it. -->
   <PlatformItemList path="/api/account/platform-items" :switches="rows" :failure="failure" :reading="reading" :state-words="stateWords" :app-icon="iconOf" @retry="read()">
     <template #state="{ row, query }">
-      <SearchText class="text-sm text-muted" :text="ownAppLine(t, row)" :query="query" data-app-state />
+      <SearchText class="text-sm text-muted" :text="ownAppLine(t, row)" :query="query" />
     </template>
 
     <template #controls="{ row }">
@@ -15,7 +15,6 @@
         icon="i-material-symbols-restart-alt"
         :label="$t('apps.action.follow')"
         :disabled="saving !== null || row.own === null || row.decided !== null"
-        data-app-follow
         @click="change(row, null)"
       />
       <USwitch
@@ -23,7 +22,6 @@
         :aria-label="appTitle(row)"
         :loading="saving === row.app"
         :disabled="saving !== null || row.decided !== null"
-        data-app-switch
         @update:model-value="(on: boolean) => change(row, on)"
       />
     </template>

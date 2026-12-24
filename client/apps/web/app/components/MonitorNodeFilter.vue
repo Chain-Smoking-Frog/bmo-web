@@ -11,7 +11,6 @@
     color="neutral"
     variant="subtle"
     :aria-label="$t('hardware.aria.ownership_filter')"
-    data-ownership-filter
     @update:model-value="(value: unknown) => change(ownershipFilterOf(value))"
   />
 </template>

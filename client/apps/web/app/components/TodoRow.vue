@@ -20,7 +20,6 @@
         v-if="waitReasonLine($t, item) !== null"
         key="wait-reason"
         class="flex items-start gap-1 pt-1 text-sm break-words text-muted"
-        data-item-wait-reason
       >
         <UIcon name="i-material-symbols-hourglass-top" class="mt-0.5 size-4 shrink-0" />
         <SearchText class="min-w-0" :text="waitReasonLine($t, item) ?? ''" :query="query" />
@@ -36,7 +35,7 @@
       <!-- The job's own command in the testbed's queue, holding a seat or waiting its place: one line of the row, cut
            with an ellipsis, the whole command in its tooltip where cut. The place turns as the line moves up, and the
            command is machine text. -->
-      <p v-if="testbedTurn !== null" key="testbed" class="flex items-start gap-1 pt-1 text-sm text-muted tabular-nums" data-item-testbed>
+      <p v-if="testbedTurn !== null" key="testbed" class="flex items-start gap-1 pt-1 text-sm text-muted tabular-nums">
         <UIcon name="i-material-symbols-science-outline" class="mt-0.5 size-4 shrink-0" />
         <HintTip :text="testbedTurn.command" cut tabindex="0" class="block min-w-0 truncate">
           <i18n-t :keypath="testbedLineKey(testbedTurn)" tag="span" scope="global">
@@ -49,15 +48,15 @@
       <!-- A held row says since when, as which kind and why, the same line the opened item stands beside its release, so
            the reason stands beside the item wherever it is listed (docs/web.md, the TODO panel's section). A hold that
            kept no time would say its kind alone, which the state chip already says. -->
-      <p v-if="droppedLine($t, item) !== null" key="dropped" class="pt-1 text-sm break-words text-muted" data-item-dropped>
+      <p v-if="droppedLine($t, item) !== null" key="dropped" class="pt-1 text-sm break-words text-muted">
         <SearchText :text="droppedLine($t, item) ?? ''" :query="query" />
       </p>
-      <p v-if="item.heldAt !== null && heldLine($t, item, formatStamp) !== null" key="held" class="pt-1 text-sm break-words text-muted" data-item-held>
+      <p v-if="item.heldAt !== null && heldLine($t, item, formatStamp) !== null" key="held" class="pt-1 text-sm break-words text-muted">
         <SearchText :text="heldLine($t, item, formatStamp) ?? ''" :query="query" />
       </p>
 
       <!-- A row whose job notices are switched off says so, with the reason they were switched off for. -->
-      <p v-if="noticesOffLine($t, item) !== null" key="notices-off" class="flex items-start gap-1 pt-1 text-sm break-words text-muted" data-item-notices-off>
+      <p v-if="noticesOffLine($t, item) !== null" key="notices-off" class="flex items-start gap-1 pt-1 text-sm break-words text-muted">
         <UIcon name="i-material-symbols-notifications-off-outline" class="mt-0.5 size-4 shrink-0" />
         <SearchText class="min-w-0" :text="noticesOffLine($t, item) ?? ''" :query="query" />
       </p>
@@ -82,12 +81,11 @@
           variant="subtle"
           size="sm"
           icon="i-material-symbols-rocket-launch-outline"
-          data-item-deploy
         ><SearchText :text="itemWayLiveLabel($t, way)" :query="query" /></UBadge>
       </template>
       <!-- The state chip: its word, and where the job works a plan of more than one stage, the stage it stands in, in
            figures of one width so a stage turning moves nothing beside it. -->
-      <UBadge v-if="!deployStands" :color="stateColour(item)" variant="subtle" size="sm" :icon="stateIcon(item)" :ui="{ leadingIcon: stateIconClass(item) }" class="tabular-nums" data-item-state-chip><SearchText :text="stateLabel($t, item)" :query="query" /></UBadge>
+      <UBadge v-if="!deployStands" :color="stateColour(item)" variant="subtle" size="sm" :icon="stateIcon(item)" :ui="{ leadingIcon: stateIconClass(item) }" class="tabular-nums"><SearchText :text="stateLabel($t, item)" :query="query" /></UBadge>
 
       <!-- A job standing still behind a question put to the owner, pressed for the card it is answered on. -->
       <TodoQuestionBadge v-if="questions !== null" :questions="questions" @press="emit('question', item.id)" />
@@ -95,22 +93,22 @@
       <!-- Another item at work changing the same files: in error where git could not merge the branches, the items
            named on hover (docs/web.md, 「An item's workspace」). -->
       <HintTip v-if="overlap !== null" :text="$t('todo.label.workspace_overlap_tip', { items: overlap.items.map((other) => `#${other}`).join(', ') })" press>
-        <UBadge :color="overlap.clash ? 'error' : 'warning'" variant="subtle" size="sm" icon="i-material-symbols-warning-outline" data-item-overlap>{{ $t("todo.label.workspace_overlap_badge") }}</UBadge>
+        <UBadge :color="overlap.clash ? 'error' : 'warning'" variant="subtle" size="sm" icon="i-material-symbols-warning-outline">{{ $t("todo.label.workspace_overlap_badge") }}</UBadge>
       </HintTip>
 
       <!-- The chat agent's recommendation stands apart from approval: the row still waits on the owner. -->
-      <UBadge v-if="item.recommended && item.awaitingApproval" color="info" variant="subtle" size="sm" icon="i-material-symbols-thumb-up-outline" data-recommended>{{ $t("todo.label.approval_recommended") }}</UBadge>
+      <UBadge v-if="item.recommended && item.awaitingApproval" color="info" variant="subtle" size="sm" icon="i-material-symbols-thumb-up-outline">{{ $t("todo.label.approval_recommended") }}</UBadge>
 
       <!-- The model this item's work will go out on, short, with its whole name on hover, and whom its work runs on:
            the running job's own agent while one is under way, else the agent the item names, else the role whose
            free agent on its model takes it at the launch (docs/web.md, the TODO panel's section). -->
       <ItemModelChip :item="item" :query="query" press />
-      <UBadge v-if="itemAgent(item) !== null" color="neutral" variant="subtle" size="sm" icon="i-material-symbols-smart-toy-outline" data-item-agent-named>{{ itemAgent(item) }}</UBadge>
+      <UBadge v-if="itemAgent(item) !== null" color="neutral" variant="subtle" size="sm" icon="i-material-symbols-smart-toy-outline">{{ itemAgent(item) }}</UBadge>
       <HintTip v-else-if="itemFreeAgent(item) !== null" :text="freeAgentWords($t, itemFreeAgent(item)!).tip" press>
-        <UBadge color="neutral" variant="subtle" size="sm" icon="i-material-symbols-groups-outline" data-item-agent-free>{{ freeAgentWords($t, itemFreeAgent(item)!).label }}</UBadge>
+        <UBadge color="neutral" variant="subtle" size="sm" icon="i-material-symbols-groups-outline">{{ freeAgentWords($t, itemFreeAgent(item)!).label }}</UBadge>
       </HintTip>
       <!-- How many times the item's review sent its work back, while it was sent back at all. -->
-      <UBadge v-if="item.rejections > 0" color="warning" variant="subtle" size="sm" icon="i-material-symbols-undo" data-item-rejections>{{ $t("todo.label.rejections", { n: countText(item.rejections) }) }}</UBadge>
+      <UBadge v-if="item.rejections > 0" color="warning" variant="subtle" size="sm" icon="i-material-symbols-undo">{{ $t("todo.label.rejections", { n: countText(item.rejections) }) }}</UBadge>
 
       <!-- Which worker is to do it. Only an assignment of his own stands here: a row that names none is host work in an
            empty work folder, and saying so on every row would be a badge on nearly all of them. -->
@@ -123,7 +121,7 @@
       <!-- An item says at a glance that it left an account of itself — how many, where more than one — and that it
            left something undone; the accounts themselves are read by opening the row. -->
       <UTooltip v-if="item.reports.length > 0" :text="reportsTip($t, item.reports)">
-        <span class="flex items-center gap-0.5 text-sm text-success tabular-nums" :aria-label="reportsTip($t, item.reports)" data-report-mark>
+        <span class="flex items-center gap-0.5 text-sm text-success tabular-nums" :aria-label="reportsTip($t, item.reports)">
           <UIcon name="i-material-symbols-description-outline" class="size-4" />
           <template v-if="item.reports.length > 1">{{ countText(item.reports.length) }}</template>
         </span>

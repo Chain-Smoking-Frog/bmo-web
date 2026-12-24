@@ -18,11 +18,11 @@
 
     <SettingsTable v-if="models !== undefined && rows.length > 0" layout="fill" :data="rows" fit :columns="columns" :row-key="(row: RegistryRow) => row.name">
       <template #name-cell="{ row }">
-        <span :id="settingsAnchor(`registry-${row.original.name}`)" :class="CELL_TEXT" class="ps-4" :data-registration="row.original.name">
+        <span :id="settingsAnchor(`registry-${row.original.name}`)" :class="CELL_TEXT" class="ps-4">
           <!-- Its label, its name where it keeps none, with the name beside a label in muted type, on one line. -->
           <span class="flex min-w-0 items-baseline gap-2">
             <SearchText class="truncate text-sm font-medium text-highlighted" :text="row.original.shown" :query="props.query" />
-            <SearchText v-if="row.original.shown !== row.original.name" class="shrink-0 font-mono text-sm text-muted" :text="row.original.name" :query="props.query" data-registration-key />
+            <SearchText v-if="row.original.shown !== row.original.name" class="shrink-0 font-mono text-sm text-muted" :text="row.original.name" :query="props.query" />
           </span>
         </span>
       </template>
@@ -34,7 +34,7 @@
       </template>
 
       <template #health-cell="{ row }">
-        <span :class="CELL_TEXT" class="text-sm" data-registration-health>
+        <span :class="CELL_TEXT" class="text-sm">
           <span v-if="row.original.health === null" class="text-muted">{{ $t("common.label.not_applicable") }}</span>
           <span v-else class="flex min-w-0 items-center gap-1 whitespace-nowrap text-toned">
             <UIcon :name="row.original.health.icon" class="size-4 shrink-0" :class="row.original.health.tone" aria-hidden="true" />
@@ -44,7 +44,7 @@
       </template>
 
       <template #addresses-cell="{ row }">
-        <span :class="CELL_TEXT" class="w-full text-sm" data-registration-addresses>
+        <span :class="CELL_TEXT" class="w-full text-sm">
           <span v-if="row.original.addresses.length === 0" class="text-muted">{{ $t("common.label.none") }}</span>
           <span v-else class="truncate text-toned">
             <template v-for="(one, at) in row.original.addresses" :key="one.node">
@@ -76,7 +76,7 @@
 
       <template v-if="!props.readonly" #actions-cell="{ row }">
         <span class="flex h-full min-h-12 items-center justify-end gap-1 pe-2">
-          <IconButton size="sm" icon="i-material-symbols-settings-outline" :label="$t('agents.aria.settings_of', { name: row.original.shown })" data-row-settings @click="openEdit(row.original.model)" />
+          <IconButton size="sm" icon="i-material-symbols-settings-outline" :label="$t('agents.aria.settings_of', { name: row.original.shown })" @click="openEdit(row.original.model)" />
           <UDropdownMenu :items="menuOf(row.original)" :content="{ align: 'end' }">
             <UTooltip :text="$t('common.aria.menu_of', { name: row.original.shown })">
               <UButton color="neutral" variant="ghost" size="sm" icon="i-material-symbols-more-vert" :aria-label="$t('common.aria.menu_of', { name: row.original.shown })" />
@@ -95,7 +95,7 @@
         </UFormField>
 
         <UFormField :hint="$t('common.label.optional')" :label="$t('agents.label.display_name')" name="label" :error="errorAt('label')">
-          <UInput v-model="form.label" class="w-full" :placeholder="form.name.trim() === '' ? undefined : form.name.trim()" :aria-label="$t('agents.label.display_name')" data-registration-label />
+          <UInput v-model="form.label" class="w-full" :placeholder="form.name.trim() === '' ? undefined : form.name.trim()" :aria-label="$t('agents.label.display_name')" />
         </UFormField>
 
         <UFormField :label="$t('common.label.model')" name="model" :error="errorAt('model')">

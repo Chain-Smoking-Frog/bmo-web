@@ -3,7 +3,7 @@
        machine shared at an invitation's ask」): one muted line and the button that opens the ask in place; the machine's
        name the install's refusal gave, filled with the machine of the account the browser is signed in to where it holds
        one; and what the ask came to — bound at once, waiting for the administrator or a head, or refused. -->
-  <div class="flex flex-col gap-3 border-t border-default pt-4" data-join-share>
+  <div class="flex flex-col gap-3 border-t border-default pt-4">
     <p class="break-keep text-sm text-muted">{{ $t("join.message.share_line") }}</p>
     <UButton
       v-if="!opened"
@@ -13,20 +13,19 @@
       class="self-start"
       :label="$t('join.action.share_open')"
       :ui="{ label: 'whitespace-normal break-keep text-start' }"
-      data-join-share-open
       @click="opened = true"
     />
     <template v-else>
-      <UAlert v-if="ask?.state === 'bound'" color="success" variant="subtle" :description="$t('join.message.share_bound', { machine: ask.machine })" data-join-share-bound />
+      <UAlert v-if="ask?.state === 'bound'" color="success" variant="subtle" :description="$t('join.message.share_bound', { machine: ask.machine })" />
       <template v-else>
-        <UAlert v-if="ask?.state === 'asked'" color="neutral" variant="subtle" icon="i-material-symbols-hourglass-outline" :description="$t('join.message.share_asked', { machine: ask.machine })" :ui="{ description: 'whitespace-pre-line break-keep' }" data-join-share-asked />
-        <UAlert v-else-if="ask?.state === 'refused'" color="warning" variant="subtle" :description="$t('join.message.share_refused', { machine: ask.machine })" :ui="{ description: 'whitespace-pre-line break-keep' }" data-join-share-refused />
+        <UAlert v-if="ask?.state === 'asked'" color="neutral" variant="subtle" icon="i-material-symbols-hourglass-outline" :description="$t('join.message.share_asked', { machine: ask.machine })" :ui="{ description: 'whitespace-pre-line break-keep' }" />
+        <UAlert v-else-if="ask?.state === 'refused'" color="warning" variant="subtle" :description="$t('join.message.share_refused', { machine: ask.machine })" :ui="{ description: 'whitespace-pre-line break-keep' }" />
         <p class="whitespace-pre-line break-keep text-sm text-toned">{{ $t("join.message.share_help") }}</p>
         <UForm id="join-share" :state="form" class="flex items-start gap-2" @submit="send">
           <UFormField :label="$t('join.label.share_machine')" name="machine" :error="failure || undefined" class="min-w-0 flex-1">
-            <UInput v-model="form.machine" class="w-full" autocomplete="off" autocapitalize="none" spellcheck="false" :ui="{ base: 'font-mono' }" data-join-share-machine />
+            <UInput v-model="form.machine" class="w-full" autocomplete="off" autocapitalize="none" spellcheck="false" :ui="{ base: 'font-mono' }" />
           </UFormField>
-          <UButton type="submit" class="mt-6 shrink-0" :label="$t('join.action.share_send')" :loading="sending" data-join-share-send />
+          <UButton type="submit" class="mt-6 shrink-0" :label="$t('join.action.share_send')" :loading="sending" />
         </UForm>
       </template>
     </template>

@@ -3,7 +3,7 @@
        glance, a search, over a settings table fitted to its box, or two-line rows on a narrow screen. A text is cut at
        three lines until its row is pressed, unless the screen takes the press. Its reading, its failed read, its being
        empty and its search finding nothing are each said here. -->
-  <div class="flex min-w-0 flex-col gap-2" data-settings-list>
+  <div class="flex min-w-0 flex-col gap-2">
     <FailedRead v-if="props.failure !== ''" :message="props.failure" :reading="props.reading" @retry="emit('retry')" />
 
     <template v-if="props.rows === null">

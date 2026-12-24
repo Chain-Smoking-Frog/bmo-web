@@ -41,7 +41,7 @@
     <template #model>
       <span class="flex items-center">
         <ItemModelChip v-if="itemModel(props.ranItem ?? props.item) !== null" :item="props.ranItem ?? props.item" />
-        <span v-else class="text-muted" data-item-model-unnamed>{{ $t("todo.label.model_unnamed") }}</span>
+        <span v-else class="text-muted">{{ $t("todo.label.model_unnamed") }}</span>
       </span>
     </template>
   </component>

@@ -19,7 +19,7 @@
       />
     </UFormField>
 
-    <UFormField v-if="props.callNames" :label="$t('bmo_profile.label.call_names')" name="aliases" :error="errorAt('aliases')" data-supervisor-call-names-field>
+    <UFormField v-if="props.callNames" :label="$t('bmo_profile.label.call_names')" name="aliases" :error="errorAt('aliases')">
       <CallNamesField v-model="draft.callNames" />
     </UFormField>
 
@@ -37,7 +37,7 @@
 
     <!-- The road the researches it asks go out on: the research agents' own, its own roads, or one chosen here, whose
          provider and model open under the choice. -->
-    <div class="flex min-w-0 flex-col gap-2" data-research-road>
+    <div class="flex min-w-0 flex-col gap-2">
       <UFormField :label="$t('agents.label.research_road')" name="researchRoad" :error="errorAt('researchRoad')">
         <ChoiceSelect
           :model-value="draft.researchRoad.kind"

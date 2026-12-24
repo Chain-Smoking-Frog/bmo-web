@@ -5,7 +5,7 @@
        with it. A unit's choices are only those that narrow what the links above leave, and it may follow them. Each
        change is written as it is chosen and answered with the rule as it now stands. A reader refused the link sees
        nothing here; a read that fails says so and is tried again on asking. -->
-  <SettingsGroup v-if="!hidden" :title="$t('supply.title.accounts_rule')" data-supply-accounts-rule>
+  <SettingsGroup v-if="!hidden" :title="$t('supply.title.accounts_rule')">
     <ContentSkeleton v-if="view === null && readFailure === ''" :rows="1" list-class="flex flex-col" :label="$t('supply.status.loading')">
       <div class="flex items-center gap-4 py-3">
         <SkeletonLine width="w-1/3" />
@@ -15,14 +15,13 @@
 
     <FailedRead v-else-if="view === null" class="py-3" :message="readFailure" :reading="reading" @retry="read" />
 
-    <SettingsRow v-else :label="$t('supply.label.accounts_rule')" :description="line" data-supply-accounts-row>
+    <SettingsRow v-else :label="$t('supply.label.accounts_rule')" :description="line">
       <!-- The two choices stand one above the other: side by side they run past the narrow column the group shares. -->
       <div class="flex flex-col items-end gap-2">
         <DelegationSelect :top="props.top"
           :model-value="view.delegation"
           :disabled="busy || !view.writable || view.lockedBy !== null"
           :aria-label="$t('org_agents.aria.delegation', { name: $t('supply.label.accounts_rule') })"
-          data-supply-accounts-delegation
           @update:model-value="(value: unknown) => void delegate(value)"
         />
         <ChoiceSelect
@@ -33,12 +32,11 @@
           :loading="busy"
           :disabled="busy || !view.writable || view.lockedBy !== null"
           :aria-label="$t('supply.label.accounts_rule')"
-          data-supply-accounts-choice
           @update:model-value="(value: unknown) => void choose(value)"
         />
       </div>
     </SettingsRow>
-    <p v-if="failure !== ''" role="alert" class="break-words py-3 text-sm text-error" data-supply-accounts-failure>{{ failure }}</p>
+    <p v-if="failure !== ''" role="alert" class="break-words py-3 text-sm text-error">{{ failure }}</p>
   </SettingsGroup>
 </template>
 

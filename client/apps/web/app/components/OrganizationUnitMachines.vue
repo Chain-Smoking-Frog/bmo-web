@@ -3,15 +3,15 @@
        「System and organisation」, its chart's organisation nodes): each row one the reader holds `admin` on. It stands for
        the head of the unit, whom the account service lets read its people; anyone else is told they may not read
        them. -->
-  <SettingsGroup data-unit-machines>
-    <EmptyState v-if="absent" :text="$t('organization.label.unit_machines_forbidden')" data-unit-machines-forbidden />
-    <FailedRead v-else-if="machines.failure.value !== ''" :message="machines.failure.value" :reading="machines.reading.value" data-unit-machines-failed @retry="machines.read" />
+  <SettingsGroup>
+    <EmptyState v-if="absent" :text="$t('organization.label.unit_machines_forbidden')" />
+    <FailedRead v-else-if="machines.failure.value !== ''" :message="machines.failure.value" :reading="machines.reading.value" @retry="machines.read" />
     <ContentSkeleton v-else-if="machines.data.value === null" :rows="2" list-class="flex flex-col divide-y divide-default" :label="$t('organization.status.unit_machines_loading')">
       <div class="flex items-center gap-3 py-3">
         <SkeletonLine width="w-1/3" />
       </div>
     </ContentSkeleton>
-    <EmptyState v-else-if="machines.data.value.length === 0" :text="$t('organization.label.unit_machines_none')" data-unit-machines-none />
+    <EmptyState v-else-if="machines.data.value.length === 0" :text="$t('organization.label.unit_machines_none')" />
     <MachineTable v-else :rows="machines.data.value" with-person />
   </SettingsGroup>
 </template>

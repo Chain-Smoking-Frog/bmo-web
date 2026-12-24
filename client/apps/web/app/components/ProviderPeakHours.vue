@@ -2,11 +2,11 @@
   <!-- The platform's peak hours that apply to a provider, in its settings (docs/web.md, 「System and organisation」, the
        providers tab; the agency's docs/peak-hours.md): each with the providers it is for, added, changed, and removed
        after asking, each taking effect by itself. -->
-  <div class="flex min-w-0 flex-col gap-2" :data-peak-hours="props.provider.name">
+  <div class="flex min-w-0 flex-col gap-2">
     <span class="text-sm font-medium text-highlighted">{{ $t("agents.label.peak_hours") }}</span>
     <RestWindowList :windows="props.provider.peakHours" :providers="props.providers" :remove="remove" @edit="(window: HeldRestWindow) => dialog?.openEdit(window)" />
     <div class="flex justify-end">
-      <UButton color="neutral" variant="outline" icon="i-material-symbols-add" :label="$t('agents.action.peak_add')" data-peak-add @click="dialog?.openAdd([props.provider.name])" />
+      <UButton color="neutral" variant="outline" icon="i-material-symbols-add" :label="$t('agents.action.peak_add')" @click="dialog?.openAdd([props.provider.name])" />
     </div>
 
     <PeakHoursDialog ref="dialog" :providers="props.providers" :save="save" />

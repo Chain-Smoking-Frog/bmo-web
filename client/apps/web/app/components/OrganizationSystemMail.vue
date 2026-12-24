@@ -2,12 +2,12 @@
   <!-- The system mail tab at the platform node (docs/web.md, 「System and organisation」, the mail tab): the system mail the platform sends its own mail
        through — one of bmo-mail's outgoing servers kept for the platform, the sender and the name of the secret it signs
        in with, summed up on a row whose button opens the form in a dialog with its one save — and a test mail sent through it once it is set up. -->
-  <div class="flex flex-col gap-4" data-admin-mail>
+  <div class="flex flex-col gap-4">
     <FailedRead v-if="view === null && failure !== ''" class="py-3" :message="failure" :reading="reading" @retry="void read()" />
 
     <SettingsGroup v-else :title="$t('security.label.system_mail')">
       <template #aside>
-        <UBadge v-if="view !== null" :color="view.configured ? 'success' : 'neutral'" variant="subtle" size="sm" :label="view.configured ? $t('security.label.mail_on') : $t('security.label.mail_off')" data-mail-state />
+        <UBadge v-if="view !== null" :color="view.configured ? 'success' : 'neutral'" variant="subtle" size="sm" :label="view.configured ? $t('security.label.mail_on') : $t('security.label.mail_off')" />
       </template>
 
       <ContentSkeleton v-if="view === null" :rows="4" list-class="flex flex-col divide-y divide-default" :label="$t('security.message.loading')">
@@ -17,47 +17,47 @@
         </div>
       </ContentSkeleton>
 
-      <div v-else class="flex items-center gap-4 py-3" data-mail-summary>
+      <div v-else class="flex items-center gap-4 py-3">
         <div class="flex min-w-0 flex-1 flex-col">
           <p class="truncate text-sm text-highlighted">{{ serverLine }}</p>
           <p v-if="senderLine !== ''" class="truncate text-sm text-muted">{{ senderLine }}</p>
           <p v-if="secretGone" class="text-sm text-error">{{ $t("security.message.secret_missing") }}</p>
         </div>
-        <UButton color="neutral" variant="outline" :label="$t('security.action.change')" data-mail-change @click="edit()" />
+        <UButton color="neutral" variant="outline" :label="$t('security.action.change')" @click="edit()" />
       </div>
     </SettingsGroup>
 
     <SettingsGroup v-if="view !== null && view.configured" :title="$t('security.label.test_mail')">
       <UForm id="mail-test-form" :state="test" class="flex flex-wrap items-end gap-2 py-3" @submit="void sendTest()">
         <UFormField required :label="$t('security.label.test_to')" name="to" class="min-w-0 grow basis-48">
-          <UInput v-model="test.to" class="w-full" type="email" data-mail-test-to />
+          <UInput v-model="test.to" class="w-full" type="email" />
         </UFormField>
-        <UButton type="submit" form="mail-test-form" color="neutral" variant="outline" :label="$t('security.action.send')" :loading="testing" :disabled="testing || test.to.trim() === ''" data-mail-test-send />
+        <UButton type="submit" form="mail-test-form" color="neutral" variant="outline" :label="$t('security.action.send')" :loading="testing" :disabled="testing || test.to.trim() === ''" />
       </UForm>
-      <p v-if="testLine !== ''" :role="testFailed ? 'alert' : undefined" class="break-words pb-3 text-sm" :class="testFailed ? 'text-error' : 'text-muted'" data-mail-test-line>{{ testLine }}</p>
+      <p v-if="testLine !== ''" :role="testFailed ? 'alert' : undefined" class="break-words pb-3 text-sm" :class="testFailed ? 'text-error' : 'text-muted'">{{ testLine }}</p>
     </SettingsGroup>
 
     <SettingsDialog v-model:open="editing" :title="$t('security.label.system_mail')" :dirty="changes">
       <UForm v-if="view !== null" id="mail-form" :state="form" class="flex flex-col gap-4" @submit="void save()">
-        <p v-if="!view.mailService" class="text-sm text-muted" data-mail-no-service>{{ $t("security.message.mail_no_service") }}</p>
+        <p v-if="!view.mailService" class="text-sm text-muted">{{ $t("security.message.mail_no_service") }}</p>
         <UFormField :hint="$t('common.label.optional')" :label="$t('security.label.mail_server')" name="server">
-          <ChoiceSelect v-model="form.server" :items="serverItems" value-key="value" class="w-full" data-mail-server />
+          <ChoiceSelect v-model="form.server" :items="serverItems" value-key="value" class="w-full" />
         </UFormField>
         <UFormField :label="$t('security.label.from')" name="from">
-          <UInput v-model="form.from" class="w-full" type="email" autocomplete="off" data-mail-from />
+          <UInput v-model="form.from" class="w-full" type="email" autocomplete="off" />
         </UFormField>
         <UFormField :label="$t('security.label.from_name')" name="fromName">
           <UInput v-model="form.fromName" class="w-full" autocomplete="off" />
         </UFormField>
         <UFormField :hint="$t('common.label.optional')" :label="$t('security.label.login_secret')" name="secret" :error="secretMissing ? $t('security.message.secret_missing') : undefined">
-          <ChoiceSelect v-model="form.secret" :items="secretItems" value-key="value" class="w-full" data-mail-secret />
+          <ChoiceSelect v-model="form.secret" :items="secretItems" value-key="value" class="w-full" />
         </UFormField>
         <p v-if="saveFailure !== ''" role="alert" class="text-sm text-error">{{ saveFailure }}</p>
       </UForm>
 
       <template #footer="{ close }">
         <UButton color="neutral" variant="ghost" :label="$t('common.action.cancel')" :disabled="saving" @click="close()" />
-        <UButton type="submit" form="mail-form" :label="$t('common.action.save')" :loading="saving" :disabled="saving || !changes.dirty.value" data-mail-save />
+        <UButton type="submit" form="mail-form" :label="$t('common.action.save')" :loading="saving" :disabled="saving || !changes.dirty.value" />
       </template>
     </SettingsDialog>
   </div>

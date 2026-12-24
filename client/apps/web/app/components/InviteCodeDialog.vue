@@ -19,7 +19,6 @@
         :label="$t('common.action.copy')"
         :icon="copied ? 'i-material-symbols-check' : 'i-material-symbols-content-copy-outline'"
         :disabled="issued === null"
-        data-invite-code-copy
         @click="void copy()"
       />
     </template>

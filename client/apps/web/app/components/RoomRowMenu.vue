@@ -4,7 +4,7 @@
        registration, each only where the reader may. One menu serves every row the surface holds, drawn apart from the
        list; which room it was asked over is read off the press, from the row's `data-room-row`. -->
   <PointMenu ref="menu" @update:open="onMenu" />
-  <div ref="surface" data-room-row-menu @pointerdown.capture="notePointer" @contextmenu="ask" @click.capture="swallowLift">
+  <div ref="surface" @pointerdown.capture="notePointer" @contextmenu="ask" @click.capture="swallowLift">
     <slot />
   </div>
   <AgentSessionDialog v-model:open="sessionOpen" :ask="sessionAsk" />

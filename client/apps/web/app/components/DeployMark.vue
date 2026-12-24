@@ -3,7 +3,7 @@
        of what there is to do about it. It is the bar's own icon button at every width, its words in
        its tooltip. -->
   <UTooltip v-if="mark !== null && mark.kind === 'newer'" :text="markWords">
-    <UButton class="shrink-0" :icon="mark.icon" :color="mark.tone" variant="ghost" :aria-label="markWords" data-deploy-mark @click="reload" />
+    <UButton class="shrink-0" :icon="mark.icon" :color="mark.tone" variant="ghost" :aria-label="markWords" @click="reload" />
   </UTooltip>
 
   <!-- While a deployment runs, holds the queue, or has just ended (docs/web.md, 「Deployment in
@@ -20,7 +20,6 @@
         class="badge-ink min-w-0 shrink-0 tabular-nums @3xl/title-bar:shrink"
         :square="short"
         :aria-label="markWords"
-        data-deploy-mark
       >
         <UIcon :name="mark.icon" class="size-5 shrink-0" :class="mark.spin ? 'animate-spin' : ''" />
         <span class="hidden min-w-0 truncate @3xl/title-bar:inline">{{ mark.label }}<template v-if="mark.detail !== ''"> · {{ mark.detail }}</template></span>
@@ -30,7 +29,7 @@
     <template #content>
       <div ref="body" class="flex flex-col gap-3 text-sm">
         <!-- The mark's own words, on a short bar alone: otherwise the bar already says them beside the mark. -->
-        <p v-if="short" class="badge-ink flex items-center gap-2 font-medium" :class="toneClass(mark.tone)" data-deploy-status>
+        <p v-if="short" class="badge-ink flex items-center gap-2 font-medium" :class="toneClass(mark.tone)">
           <UIcon :name="mark.icon" class="size-5 shrink-0" :class="mark.spin ? 'animate-spin' : ''" />
           <span class="tabular-nums">{{ mark.label }}<template v-if="mark.detail !== ''"> · {{ mark.detail }}</template></span>
         </p>
@@ -41,7 +40,7 @@
                to come an empty circle in muted words. Under each stage its heavy steps the same three ways, a part of the stage
                by the part alone, a failed one in the error colour with its exit code, in from the mark
                so they line up with its words. -->
-          <div v-if="rows.length > 0" class="flex flex-col gap-1" data-deploy-stages>
+          <div v-if="rows.length > 0" class="flex flex-col gap-1">
             <p class="text-muted">{{ $t("deploy.label.stages") }}</p>
             <!-- The lists move their items only once the popover stands where it opens (docs/web.md, 「Floating
                  things」); until then they are plain lists, so nothing slides in from where it was drawn first. -->
@@ -78,10 +77,10 @@
 
           <!-- The deployments under way beside the one the popover is of, built at the same time on the other machine
                the testbed's deployment line has a seat for: each by its unit, the stage it stands in and its time. -->
-          <div v-if="others.length > 0" class="flex flex-col gap-1" data-deploy-others>
+          <div v-if="others.length > 0" class="flex flex-col gap-1">
             <p class="text-muted">{{ $t("deploy.label.also_running") }}</p>
             <ul class="flex flex-col gap-1">
-              <li v-for="one in others" :key="`${one.unitName}-${one.startedAt}`" class="flex min-w-0 items-center gap-2" data-deploy-other>
+              <li v-for="one in others" :key="`${one.unitName}-${one.startedAt}`" class="flex min-w-0 items-center gap-2">
                 <UIcon :name="STATE_ICONS.current" class="size-4 shrink-0 animate-spin" :class="STATE_TONES.current" aria-hidden="true" />
                 <span class="min-w-0 flex-1 truncate">{{ one.unitName }}</span>
                 <span class="shrink-0 text-muted">{{ stageLabel($t, currentStage(one)) }}</span>
@@ -105,12 +104,11 @@
                 :tabindex="foldable ? 0 : undefined"
                 :aria-expanded="foldable ? unfolded : undefined"
                 :aria-label="foldable ? $t(unfolded ? 'deploy.action.collapse_items' : 'deploy.action.expand_items') : undefined"
-                data-deploy-items
                 @click="pressFold"
                 @keydown.enter.space.self.prevent="toggleFold"
               >
                 <component :is="settled ? MovingList : 'ul'" class="flex flex-col gap-1">
-                  <li v-for="entry in shownEntries" :key="entry.key" class="flex min-w-0" data-deploy-entry>
+                  <li v-for="entry in shownEntries" :key="entry.key" class="flex min-w-0">
                     <ItemTip v-if="entry.kind === 'item'" v-slot="{ item: read, settled: known }" :id="entry.id" eager press class="flex min-w-0">
                       <ULink :to="{ query: { ...route.query, todo: entry.id } }" class="flex min-w-0 items-start gap-2 text-primary" @click="open = false">
                         <span class="shrink-0 tabular-nums">#{{ entry.id }}</span>
@@ -128,7 +126,7 @@
                     </span>
                   </li>
                   <!-- How many more, a row of the list itself, so it folds away as the rest unfold in its place. -->
-                  <li v-if="foldable && !unfolded" key="rest" class="tabular-nums text-muted" data-deploy-rest>{{ $t("deploy.label.rest", { n: (entries.length - FOLDED_ENTRIES).toLocaleString() }) }}</li>
+                  <li v-if="foldable && !unfolded" key="rest" class="tabular-nums text-muted">{{ $t("deploy.label.rest", { n: (entries.length - FOLDED_ENTRIES).toLocaleString() }) }}</li>
                 </component>
                 <UIcon v-if="foldable" :name="unfolded ? 'i-material-symbols-expand-less-rounded' : 'i-material-symbols-expand-more-rounded'" class="deploy-fold-mark size-4" aria-hidden="true" />
               </div>
@@ -171,11 +169,11 @@
 
           <!-- The deployments waiting their turn in the testbed's deployment line, the one begun first first: each by
                its unit, its commit's short hash and how long it has waited. -->
-          <div v-if="line.length > 0" class="flex flex-col gap-1" data-deploy-line>
+          <div v-if="line.length > 0" class="flex flex-col gap-1">
             <p class="text-muted">{{ $t("deploy.label.line") }}</p>
             <ol class="flex flex-col gap-1">
-              <li v-for="(one, index) in line" :key="one.unit" class="flex min-w-0 items-center gap-2" data-deploy-waiting>
-                <span class="w-4 shrink-0 text-end tabular-nums text-info" data-deploy-place>{{ index + 1 }}</span>
+              <li v-for="(one, index) in line" :key="one.unit" class="flex min-w-0 items-center gap-2">
+                <span class="w-4 shrink-0 text-end tabular-nums text-info">{{ index + 1 }}</span>
                 <span class="min-w-0 flex-1 truncate">{{ one.unitName }}</span>
                 <span v-if="one.commit !== null" class="shrink-0 font-mono text-muted">{{ one.commit.slice(0, 12) }}</span>
                 <span class="shrink-0 tabular-nums text-muted">{{ spanClock($t, Math.max(0, (now - one.since) / 1000)) }}</span>

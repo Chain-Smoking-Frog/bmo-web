@@ -16,14 +16,14 @@
       </div>
     </ContentSkeleton>
 
-    <DialogTabs v-else v-model="tab" :tabs="tabs" :refused="refused" :aria-label="$t('agents.aria.supervisor_tabs')" data-supervisor-tabs>
+    <DialogTabs v-else v-model="tab" :tabs="tabs" :refused="refused" :aria-label="$t('agents.aria.supervisor_tabs')">
       <template #general>
-        <div class="flex flex-col gap-8" data-supervisor-tab="general">
+        <div class="flex flex-col gap-8">
           <!-- Its profile: for the reader's own BMO the name, the call names, the persona and the picture their
                organisation handed down at sign-up, each changed as far as its permissions allow; for any other supervisor
                the picture set for it here, but another account's own BMO, whose picture is that person's profile's. -->
-          <SettingsBmo v-if="ownBmo" data-supervisor-profile />
-          <SettingsGroup v-else-if="numbered && !profiledBmo(props.name)" :title="$t('bmo_profile.label.picture')" data-supervisor-profile>
+          <SettingsBmo v-if="ownBmo" />
+          <SettingsGroup v-else-if="numbered && !profiledBmo(props.name)" :title="$t('bmo_profile.label.picture')">
             <div class="flex flex-col gap-1 py-3">
               <PictureSetting kind="agent" :subject="supervisor.name" :avatar="agentPicture(supervisor, faces)" />
             </div>
@@ -48,7 +48,7 @@
       </template>
 
       <template #prompt>
-        <div class="flex flex-col gap-8" data-supervisor-tab="prompt">
+        <div class="flex flex-col gap-8">
           <template v-if="supervisor.promptShape === 'pieces'">
             <p v-if="piecesFailed" role="alert" class="text-sm text-error">{{ $t("agents.error.supervisors_read_failed") }}</p>
             <ContentSkeleton v-else-if="pieces === null" :rows="1" :label="$t('agents.status.supervisors_loading')">

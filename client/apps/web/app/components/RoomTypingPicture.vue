@@ -8,7 +8,7 @@
   <div data-typing-band data-screen-foot class="pointer-events-none">
     <UContainer class="flex h-full items-center">
       <!-- What a screen reader hears, standing whether or not anybody writes, so each change is announced. -->
-      <p role="status" class="sr-only" data-typing-said>{{ said ?? "" }}</p>
+      <p role="status" class="sr-only">{{ said ?? "" }}</p>
 
       <!-- The writers' faces as one series, then the typing words; every writer named in the tooltip and the picture's
            name. It fades in and out, having no press behind it, and stands and goes at once for a reader who asked for
@@ -22,14 +22,14 @@
         @after-leave="emit('standing', false)"
       >
         <!-- The faces stand 4px inside its rounded ends, so their curves are concentric with the picture's. -->
-        <PipFrame v-show="writing" data-typing-picture role="img" :aria-label="shownSaid" class="pointer-events-auto relative h-7 ps-1 pe-3">
+        <PipFrame v-show="writing" role="img" :aria-label="shownSaid" class="pointer-events-auto relative h-7 ps-1 pe-3">
           <!-- What the picture holds stands in a box held to its size, so the surface follows a face unfolding
                frame by frame and moves at the unfold token when the words or the cap change at once. -->
-          <UnfoldingBox data-typing-box>
-            <HintTip :text="shownSaid" class="flex min-w-0 items-center gap-2" aria-hidden="true" data-typing-tip>
+          <UnfoldingBox>
+            <HintTip :text="shownSaid" class="flex min-w-0 items-center gap-2" aria-hidden="true">
               <!-- The layer's group: faces moving by place alone, each ringed in the picture's own ground, and the
                    cap with the count of the rest in the count's separators and tabular figures. -->
-              <AvatarGroup :faces="faces" :max="TYPING_FACES_MOST" size="2xs" :ui="{ ground: 'bg-neutral-950' }" data-typing-faces />
+              <AvatarGroup :faces="faces" :max="TYPING_FACES_MOST" size="2xs" :ui="{ ground: 'bg-neutral-950' }" />
               <span class="shrink-0 text-sm text-highlighted">{{ $t("room.label.typing") }}</span>
             </HintTip>
           </UnfoldingBox>

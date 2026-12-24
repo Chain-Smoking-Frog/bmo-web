@@ -3,7 +3,7 @@
        one row each with a number box in the setting's own unit, saved once it is left or Enter is pressed, emptied to
        return to the agency's default. A refusal is said in the refused row's description, its box keeping what was
        written. -->
-  <SettingsGroup data-notice-settings>
+  <SettingsGroup>
     <ContentSkeleton v-if="held === null && failure === ''" :rows="3" list-class="flex flex-col divide-y divide-default" :label="$t('agents.status.notice_settings_loading')">
       <div class="flex items-center gap-4 py-3">
         <div class="flex min-w-0 flex-1 flex-col gap-1">
@@ -17,9 +17,9 @@
     <FailedRead v-else-if="held === null" class="py-3" :message="failure" :reading="reading" @retry="void read()" />
 
     <template v-else>
-      <SettingsRow v-for="setting in NOTICE_SETTINGS.filter((one) => one.part === part)" :key="setting.field" :label="$t(setting.label)" :data-notice-setting="setting.field">
+      <SettingsRow v-for="setting in NOTICE_SETTINGS.filter((one) => one.part === part)" :key="setting.field" :label="$t(setting.label)">
         <template #description>
-          <span v-if="boxes[setting.field].refusal !== ''" class="text-sm text-error" data-notice-setting-refusal>{{ boxes[setting.field].refusal }}</span>
+          <span v-if="boxes[setting.field].refusal !== ''" class="text-sm text-error">{{ boxes[setting.field].refusal }}</span>
           <span v-else class="text-sm text-muted">{{ [setting.note === null ? "" : $t(setting.note), spanOf(setting.unit, held[setting.field])].filter((part) => part !== "").join(" · ") }}</span>
         </template>
         <UInput
@@ -30,12 +30,11 @@
           :placeholder="setting.field === 'standingMostItems' ? $t('agents.label.notice_no_limit') : $t('agents.label.default_only')"
           :loading="boxes[setting.field].saving"
           :aria-label="$t(setting.label)"
-          data-notice-setting-box
           @keyup.enter="save(setting.field)"
           @blur="save(setting.field)"
         >
           <template #trailing>
-            <span class="text-sm text-muted" data-notice-setting-unit>{{ $t(NOTICE_UNITS[setting.unit]) }}</span>
+            <span class="text-sm text-muted">{{ $t(NOTICE_UNITS[setting.unit]) }}</span>
           </template>
         </UInput>
       </SettingsRow>

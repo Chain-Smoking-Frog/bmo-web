@@ -4,10 +4,10 @@
   <SettingsDialog :key="openings" v-model:open="open" :title="$t(joining ? 'room.title.room_join' : 'room.title.room_share')" :dirty="changes">
     <form id="shared-room-form" class="flex min-w-0 flex-col gap-3" @submit.prevent="void send()">
       <UFormField required v-if="joining" :label="$t('room.label.invite_code')" name="code">
-        <UTextarea v-model="text" class="w-full" :rows="4" autofocus data-shared-room-code />
+        <UTextarea v-model="text" class="w-full" :rows="4" autofocus />
       </UFormField>
       <UFormField required v-else :label="$t('room.label.room_open_title')" name="title">
-        <UInput v-model="text" class="w-full" :maxlength="ROOM_TITLE_LIMIT" autofocus data-shared-room-title />
+        <UInput v-model="text" class="w-full" :maxlength="ROOM_TITLE_LIMIT" autofocus />
       </UFormField>
       <p v-if="failure !== ''" role="alert" class="text-sm text-error" data-shared-room-failure>{{ failure }}</p>
     </form>

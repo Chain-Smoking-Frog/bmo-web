@@ -1,14 +1,14 @@
 <template>
   <!-- One person's BMO tab (docs/web.md, 「System and organisation」, the people tab): their own BMO as its profile stands for
        them, read as the tab first opens, a tab of one group with no heading of its own. -->
-  <div data-person-bmo>
+  <div>
     <SettingsGroup>
       <FailedRead v-if="bmo.failure.value !== ''" class="py-3" :message="bmo.failure.value" :reading="bmo.reading.value" @retry="bmo.read" />
       <EmptyState v-else-if="bmo.data.value !== null && !bmo.data.value.hasBmo" class="py-3" :text="$t('roster.label.no_bmo')" />
       <PairRows v-else :rows="rows" :skeleton="labels" :label="$t('roster.status.bmo_loading')">
         <template #picture>
           <span class="flex items-center gap-2">
-            <ProfilePhoto v-if="picture !== null" :face="{ src: picture, alt: $t('bmo_profile.label.picture') }" :name="bmoName" size="md" data-bmo-picture />
+            <ProfilePhoto v-if="picture !== null" :face="{ src: picture, alt: $t('bmo_profile.label.picture') }" :name="bmoName" size="md" />
             <BmoMark v-else class="size-8" />
             <span v-if="picture === null" class="text-highlighted">{{ $t("bmo_profile.label.default_value", { value: $t("account.label.bmo_name") }) }}</span>
           </span>

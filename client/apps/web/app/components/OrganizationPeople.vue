@@ -5,7 +5,7 @@
        Where the body cannot hold both regions the list fills it and a person chosen opens over it, filling the body,
        or the whole screen on a narrow one, where the filters stand in a bottom drawer; the back arrow and the back
        gesture return to the list as it was left, which never goes away beneath. -->
-  <div ref="body" class="relative flex min-h-0 min-w-0 flex-1 flex-col" data-roster-body>
+  <div ref="body" class="relative flex min-h-0 min-w-0 flex-1 flex-col">
     <USplitter
       id="organization-people-splitter"
       auto-save-id="bmo-organization-people-splitter"
@@ -15,10 +15,10 @@
       class="min-h-0 flex-1"
     >
       <template #list>
-        <section ref="listRegion" class="flex min-h-0 min-w-0 flex-1 flex-col" :aria-label="$t('roster.label.tab')" data-roster-list>
+        <section ref="listRegion" class="flex min-h-0 min-w-0 flex-1 flex-col" :aria-label="$t('roster.label.tab')">
           <!-- The list's head: the search box, how many people match, and the filters, their button last on a narrow
                screen so the count changing never moves it. -->
-          <div class="flex shrink-0 flex-col gap-2 border-b border-default p-4" data-roster-head>
+          <div class="flex shrink-0 flex-col gap-2 border-b border-default p-4">
             <div class="flex min-w-0 items-center gap-2">
               <!-- The search shares the head's row with the filters; where the row leaves it
                    less than a box needs it stands as the layer's search button, which drops the field at a
@@ -29,7 +29,6 @@
                   v-model="words"
                   :label="$t('roster.label.tab')"
                   :loading="typing"
-                  data-roster-search
                 />
                 <UInput
                   v-else
@@ -39,15 +38,14 @@
                   :aria-label="$t('roster.placeholder.search')"
                   :loading="typing"
                   class="w-full"
-                  data-roster-search
                 >
                   <template v-if="total !== null" #trailing>
-                    <span class="text-sm text-muted tabular-nums" role="status" :aria-label="$t('roster.aria.count', { count: countText(total) })" data-roster-count>{{ countText(total) }}</span>
+                    <span class="text-sm text-muted tabular-nums" role="status" :aria-label="$t('roster.aria.count', { count: countText(total) })">{{ countText(total) }}</span>
                   </template>
                 </UInput>
-                <span v-if="searchFolded && total !== null" class="text-sm text-muted tabular-nums" role="status" :aria-label="$t('roster.aria.count', { count: countText(total) })" data-roster-count>{{ countText(total) }}</span>
+                <span v-if="searchFolded && total !== null" class="text-sm text-muted tabular-nums" role="status" :aria-label="$t('roster.aria.count', { count: countText(total) })">{{ countText(total) }}</span>
               </div>
-              <UButton v-if="narrow" color="neutral" variant="outline" icon="i-material-symbols-filter-list" :label="$t('roster.action.filter')" class="shrink-0" data-roster-filter-open @click="filtersOpen = true">
+              <UButton v-if="narrow" color="neutral" variant="outline" icon="i-material-symbols-filter-list" :label="$t('roster.action.filter')" class="shrink-0" @click="filtersOpen = true">
                 <template v-if="filtersSet > 0" #trailing>
                   <UBadge v-bind="COUNT_BADGE" color="neutral" :label="countText(filtersSet)" />
                 </template>
@@ -73,7 +71,7 @@
             </ContentSkeleton>
           </template>
           <div v-else-if="people.length === 0" class="flex min-h-0 flex-1 items-center justify-center p-4">
-            <EmptyState data-roster-empty :text="$t(view.q === '' && filtersSet === 0 ? 'roster.status.none' : 'roster.status.no_results')" />
+            <EmptyState :text="$t(view.q === '' && filtersSet === 0 ? 'roster.status.none' : 'roster.status.no_results')" />
           </div>
 
           <SettingsTable
@@ -93,7 +91,7 @@
                 <span class="flex min-w-0 flex-col">
                   <SearchText class="truncate text-sm font-medium text-highlighted" :text="shownName(row.original)" :query="view.q" />
                   <!-- A hit only in a field the row does not show, said under the name. -->
-                  <span v-if="hiddenHit(row.original, true) !== null" class="truncate text-sm text-muted" data-roster-hidden-hit>
+                  <span v-if="hiddenHit(row.original, true) !== null" class="truncate text-sm text-muted">
                     {{ hiddenHit(row.original, true)!.label }} · <SearchText :text="hiddenHit(row.original, true)!.snippet" :query="view.q" />
                   </span>
                 </span>
@@ -105,7 +103,7 @@
             <template #unit-cell="{ row }">
               <span :class="CELL_TEXT_LINE">
                 <SearchText class="truncate text-sm text-toned" :text="(row.original.post ?? row.original.unit).name" :query="view.q" />
-                <UBadge v-if="row.original.post" :label="$t('organization.label.post_mark')" color="neutral" variant="subtle" size="sm" class="shrink-0" data-roster-post />
+                <UBadge v-if="row.original.post" :label="$t('organization.label.post_mark')" color="neutral" variant="subtle" size="sm" class="shrink-0" />
               </span>
             </template>
             <template #position-cell="{ row }">
@@ -114,13 +112,13 @@
             <template #role-cell="{ row }">
               <span :class="CELL_TEXT_LINE" class="text-sm text-toned">
                 {{ $t(ROSTER_ROLE_LABELS[rosterRoleOf(row.original)]) }}
-                <UBadge v-if="row.original.acting" :label="$t('organization.label.acting_mark')" color="neutral" variant="subtle" size="sm" class="shrink-0" data-roster-acting />
+                <UBadge v-if="row.original.acting" :label="$t('organization.label.acting_mark')" color="neutral" variant="subtle" size="sm" class="shrink-0" />
               </span>
             </template>
             <template #state-cell="{ row }">
               <span :class="CELL_TEXT_LINE">
                 <HintTip :text="$t(ROSTER_STATE_FACES[row.original.state].label)" press class="inline-flex">
-                  <span role="img" class="inline-flex" :aria-label="$t(ROSTER_STATE_FACES[row.original.state].label)" data-roster-state>
+                  <span role="img" class="inline-flex" :aria-label="$t(ROSTER_STATE_FACES[row.original.state].label)">
                     <UIcon :name="ROSTER_STATE_FACES[row.original.state].icon" class="size-5" :class="['badge-ink', ROSTER_STATE_FACES[row.original.state].tone]" />
                   </span>
                 </HintTip>
@@ -130,7 +128,7 @@
               <span :class="[CELL_TEXT, row.original.machine === null ? 'text-muted' : 'font-mono text-toned']" class="truncate text-sm">{{ row.original.machine ?? "—" }}</span>
             </template>
             <template #usage-cell="{ row }">
-              <span :class="CELL_TEXT_LINE" data-roster-usage>
+              <span :class="CELL_TEXT_LINE">
                 <SkeletonStatus v-if="usageRead?.initial.value" :label="$t('usage.status.loading')" class="w-full"><SkeletonLine width="w-24" /></SkeletonStatus>
                 <HintTip v-else-if="usageOf(row.original) !== null" press :label="usageLabel(usageOf(row.original)!)" class="inline-flex gap-2 whitespace-nowrap text-sm tabular-nums">
                   <template v-for="(figure, at) in figuresOf(usageOf(row.original)!.lowest)" :key="figure.name">
@@ -140,7 +138,7 @@
 
                   <template #content>
                     <span class="flex min-w-0 flex-col gap-1 py-1 text-sm tabular-nums">
-                      <span v-for="login in usageOf(row.original)!.logins" :key="login.id" class="flex min-w-0 flex-col" data-roster-usage-login>
+                      <span v-for="login in usageOf(row.original)!.logins" :key="login.id" class="flex min-w-0 flex-col">
                         <span class="break-words font-medium text-highlighted">{{ login.name }}</span>
                         <span class="text-toned">{{ figuresText(login.windows) }}</span>
                       </span>
@@ -171,7 +169,7 @@
               </tr>
               <tr v-else-if="ended">
                 <td :colspan="columns.length" class="overflow-visible! p-0">
-                  <p class="sticky start-0 py-3 text-center text-sm text-muted" :style="{ width: `${listWidth}px` }" data-roster-end>{{ $t("roster.status.end") }}</p>
+                  <p class="sticky start-0 py-3 text-center text-sm text-muted" :style="{ width: `${listWidth}px` }">{{ $t("roster.status.end") }}</p>
                 </td>
               </tr>
               <tr ref="foot" aria-hidden="true"><td :colspan="columns.length" class="h-px p-0" /></tr>
@@ -179,7 +177,7 @@
           </SettingsTable>
 
           <div v-else class="min-h-0 flex-1 overflow-y-auto [scrollbar-width:thin]">
-            <ul class="flex flex-col divide-y divide-default" data-roster-rows>
+            <ul class="flex flex-col divide-y divide-default">
               <li v-for="one in people" :key="one.user">
                 <button
                   type="button"
@@ -192,7 +190,7 @@
                     <UAvatar v-bind="faceOf(one)" size="2xs" class="shrink-0" />
                     <SearchText class="min-w-0 flex-1 truncate text-sm font-medium text-highlighted" :text="shownName(one)" :query="view.q" />
                     <HintTip :text="$t(ROSTER_STATE_FACES[one.state].label)" press class="inline-flex shrink-0">
-                      <span role="img" class="inline-flex" :aria-label="$t(ROSTER_STATE_FACES[one.state].label)" data-roster-state>
+                      <span role="img" class="inline-flex" :aria-label="$t(ROSTER_STATE_FACES[one.state].label)">
                         <UIcon :name="ROSTER_STATE_FACES[one.state].icon" class="size-5" :class="['badge-ink', ROSTER_STATE_FACES[one.state].tone]" />
                       </span>
                     </HintTip>
@@ -208,7 +206,7 @@
                       <SearchText class="min-w-0 truncate" :text="one.role.name" :query="view.q" />
                     </template>
                   </span>
-                  <span v-if="hiddenHit(one, false) !== null" class="truncate text-sm text-muted" data-roster-hidden-hit>
+                  <span v-if="hiddenHit(one, false) !== null" class="truncate text-sm text-muted">
                     {{ hiddenHit(one, false)!.label }} · <SearchText :text="hiddenHit(one, false)!.snippet" :query="view.q" />
                   </span>
                 </button>
@@ -224,7 +222,7 @@
               </div>
             </ContentSkeleton>
             <div v-else-if="moreFailure !== ''" class="p-4"><FailedRead :message="moreFailure" :reading="reading" @retry="retryMore" /></div>
-            <p v-else-if="ended" class="border-t border-default px-4 py-3 text-center text-sm text-muted" data-roster-end>{{ $t("roster.status.end") }}</p>
+            <p v-else-if="ended" class="border-t border-default px-4 py-3 text-center text-sm text-muted">{{ $t("roster.status.end") }}</p>
             <div ref="foot" aria-hidden="true" class="h-px" />
           </div>
         </section>
@@ -232,7 +230,7 @@
 
       <!-- The person chosen, the whole of its region, which scrolls; or one line asking for one. -->
       <template #person>
-        <div class="min-h-0 min-w-0 flex-1 overflow-y-auto [scrollbar-width:thin]" data-roster-person-region>
+        <div class="min-h-0 min-w-0 flex-1 overflow-y-auto [scrollbar-width:thin]">
           <OrganizationPerson v-if="user !== null" :key="user" :user="user" :listed="listedPerson" @changed="personChanged" @removed="personRemoved" />
           <div v-else class="flex h-full items-center justify-center p-4">
             <p class="text-sm text-muted">{{ $t("roster.label.choose") }}</p>
@@ -249,7 +247,6 @@
       tabindex="-1"
       :class="['flex flex-col bg-default outline-none', narrow ? 'fixed inset-x-0 z-40' : 'absolute inset-0 z-20']"
       :style="narrow ? SCREEN_FRAME : undefined"
-      data-roster-person-sheet
     >
       <div class="min-h-0 flex-1 overflow-y-auto">
         <OrganizationPerson :key="user" :user="user" :listed="listedPerson" back @back="closePerson" @changed="personChanged" @removed="personRemoved" />

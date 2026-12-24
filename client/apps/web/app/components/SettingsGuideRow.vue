@@ -2,7 +2,7 @@
   <!-- The start guide opened again (docs/web.md, 「Settings」, the account section): one row while the reader has a flow of the start guide,
        opening it at the step kept, or from its start where it was finished; the dialog is left behind as it opens. -->
   <SettingsGroup v-if="guide !== null && guide.flow !== null">
-    <SettingsRow :label="$t('guide.label.again')" data-guide-again>
+    <SettingsRow :label="$t('guide.label.again')">
       <UButton color="neutral" variant="outline" trailing-icon="i-material-symbols-arrow-forward" :label="$t('common.action.open')" :loading="opening" @click="void open()" />
     </SettingsRow>
   </SettingsGroup>

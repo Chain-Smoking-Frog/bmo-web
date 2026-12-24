@@ -38,7 +38,6 @@
                 v-if="typingPeople(present.typing.get(room.chatId), present.me).length > 0"
                 name="i-material-symbols-more-horiz"
                 class="size-5 shrink-0 text-muted"
-                data-room-typing
                 role="img"
                 :aria-label="$t('screens.aria.room_typing')"
               />

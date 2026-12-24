@@ -6,46 +6,46 @@
     <UForm id="mail-server-form" :state="draft" class="flex flex-col gap-4" @submit="save">
       <DialogTabs v-model="tab" :tabs="tabs" :aria-label="$t('common.aria.dialog_tabs')">
         <template #server>
-          <div class="flex min-w-0 flex-col gap-4" data-dialog-tab="server">
+          <div class="flex min-w-0 flex-col gap-4">
             <UFormField :label="$t('org_mail.label.protocol')" name="protocol" required>
-              <ChoiceSelect :model-value="draft.protocol" :items="protocolItems" value-key="value" class="w-full" :disabled="props.server !== null" data-mail-protocol @update:model-value="chooseProtocol" />
+              <ChoiceSelect :model-value="draft.protocol" :items="protocolItems" value-key="value" class="w-full" :disabled="props.server !== null" @update:model-value="chooseProtocol" />
             </UFormField>
             <UFormField :label="$t('common.label.name')" name="name" :hint="$t('common.label.optional')">
-              <UInput v-model="draft.name" :placeholder="draft.host.trim() || undefined" class="w-full" data-mail-input="name" />
+              <UInput v-model="draft.name" :placeholder="draft.host.trim() || undefined" class="w-full" />
             </UFormField>
             <UFormField :label="$t('org_mail.label.host')" name="host" required>
-              <UInput v-model="draft.host" autocomplete="off" spellcheck="false" class="w-full" data-mail-input="host" />
+              <UInput v-model="draft.host" autocomplete="off" spellcheck="false" class="w-full" />
             </UFormField>
             <UFormField :label="$t('org_mail.label.port')" name="port">
-              <UInput v-model="draft.port" type="number" inputmode="numeric" :placeholder="$t('org_mail.placeholder.port', { port: usual })" class="w-full" data-mail-input="port" />
+              <UInput v-model="draft.port" type="number" inputmode="numeric" :placeholder="$t('org_mail.placeholder.port', { port: usual })" class="w-full" />
             </UFormField>
           </div>
         </template>
         <template #security>
-          <div class="flex min-w-0 flex-col gap-4" data-dialog-tab="security">
+          <div class="flex min-w-0 flex-col gap-4">
             <UFormField :label="$t('org_mail.label.security')" name="security" required>
-              <ChoiceSelect v-model="draft.security" :items="securityItems" value-key="value" class="w-full" data-mail-security />
+              <ChoiceSelect v-model="draft.security" :items="securityItems" value-key="value" class="w-full" />
             </UFormField>
             <UFormField :label="$t('org_mail.label.tls_name')" name="tlsName" :hint="$t('common.label.optional')" :help="$t('org_mail.message.tls_name_used')">
-              <UInput v-model="draft.tlsName" autocomplete="off" spellcheck="false" :placeholder="draft.host.trim() || undefined" :disabled="draft.security === 'none'" class="w-full" data-mail-input="tls-name" />
+              <UInput v-model="draft.tlsName" autocomplete="off" spellcheck="false" :placeholder="draft.host.trim() || undefined" :disabled="draft.security === 'none'" class="w-full" />
             </UFormField>
             <UFormField :label="$t('org_mail.label.auth')" name="auth" :help="$t('org_mail.message.auth_sending_only')" required>
-              <ChoiceSelect :model-value="draft.protocol === 'smtp' ? draft.auth : 'password'" :items="authItems" value-key="value" class="w-full" :disabled="draft.protocol !== 'smtp'" data-mail-auth @update:model-value="(value: MailAuth) => (draft.auth = value)" />
+              <ChoiceSelect :model-value="draft.protocol === 'smtp' ? draft.auth : 'password'" :items="authItems" value-key="value" class="w-full" :disabled="draft.protocol !== 'smtp'" @update:model-value="(value: MailAuth) => (draft.auth = value)" />
             </UFormField>
           </div>
         </template>
       </DialogTabs>
 
-      <p v-if="tested !== null" :class="['text-sm', tested ? 'text-success' : 'text-error']" role="status" data-mail-tested>
+      <p v-if="tested !== null" :class="['text-sm', tested ? 'text-success' : 'text-error']" role="status">
         {{ tested ? $t("org_mail.label.test_reached") : $t("org_mail.label.test_unreached") }}
       </p>
-      <UAlert v-if="failure !== ''" color="error" variant="subtle" :description="failure" class="whitespace-pre-line" data-mail-refused />
+      <UAlert v-if="failure !== ''" color="error" variant="subtle" :description="failure" class="whitespace-pre-line" />
     </UForm>
 
     <template #footer="{ close }">
-      <UButton color="neutral" variant="outline" :label="$t('org_mail.action.test')" :loading="testing" :disabled="testing || draft.host.trim() === ''" data-mail-test @click="test" />
+      <UButton color="neutral" variant="outline" :label="$t('org_mail.action.test')" :loading="testing" :disabled="testing || draft.host.trim() === ''" @click="test" />
       <UButton color="neutral" variant="ghost" :label="$t('common.action.cancel')" @click="close()" />
-      <UButton type="submit" form="mail-server-form" :label="$t('common.action.save')" :loading="busy" :disabled="busy || !changes.dirty.value || draft.host.trim() === ''" data-mail-save />
+      <UButton type="submit" form="mail-server-form" :label="$t('common.action.save')" :loading="busy" :disabled="busy || !changes.dirty.value || draft.host.trim() === ''" />
     </template>
   </SettingsDialog>
 </template>

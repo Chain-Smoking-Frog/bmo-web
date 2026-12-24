@@ -2,7 +2,7 @@
   <!-- The people tab's filters (docs/web.md, 「System and organisation」, the people tab): the kind, where the organisation keeps
        any; the role and the state. The unit is the node chosen in the organisation tree, never a filter here. A filter set nowhere shows its own name, and the choice of every value sets it back. In the list's head they stand side by side, and in the
        narrow screen's drawer one under another, each under its name. -->
-  <div :class="props.stacked ? 'flex flex-col gap-4' : 'flex flex-wrap items-center gap-2'" data-roster-filters>
+  <div :class="props.stacked ? 'flex flex-col gap-4' : 'flex flex-wrap items-center gap-2'">
     <component :is="props.stacked ? UFormField : 'div'" v-if="kinds.length > 0" v-bind="props.stacked ? { label: $t('roster.label.kind') } : {}">
       <ChoiceSelect
         :model-value="props.view.kind ?? undefined"
@@ -11,7 +11,6 @@
         :placeholder="$t('roster.label.kind')"
         :aria-label="$t('roster.label.kind')"
         :class="props.stacked ? 'w-full' : 'w-28'"
-        data-roster-filter="kind"
         @update:model-value="(value: string) => change('kind', value === ALL ? null : value)"
       />
     </component>
@@ -24,7 +23,6 @@
         :placeholder="$t('organization.label.role')"
         :aria-label="$t('organization.label.role')"
         :class="props.stacked ? 'w-full' : 'w-28'"
-        data-roster-filter="role"
         @update:model-value="(value: string) => change('role', ROSTER_ROLES.find((one) => one === value) ?? null)"
       />
     </component>
@@ -37,7 +35,6 @@
         :placeholder="$t('roster.label.state')"
         :aria-label="$t('roster.label.state')"
         :class="props.stacked ? 'w-full' : 'w-36'"
-        data-roster-filter="state"
         @update:model-value="(value: string) => change('state', ROSTER_STATES.find((one) => one === value) ?? null)"
       />
     </component>

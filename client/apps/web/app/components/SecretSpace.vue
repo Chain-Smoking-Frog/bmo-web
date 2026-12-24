@@ -4,9 +4,9 @@
        each replaced through the secret form or deleted, asked first; the tab row's add opens the form on no name. A
        space the account service does not let the reader hold says so in one line. -->
   <div class="flex flex-col gap-4" :data-secret-space="props.unit ?? 'own'">
-    <p class="whitespace-pre-line text-sm text-muted" data-secret-space-note>{{ props.note }}</p>
+    <p class="whitespace-pre-line text-sm text-muted">{{ props.note }}</p>
 
-    <p v-if="forbidden" class="text-sm text-muted" data-secret-space-forbidden>{{ $t("secrets.label.unit_forbidden") }}</p>
+    <p v-if="forbidden" class="text-sm text-muted">{{ $t("secrets.label.unit_forbidden") }}</p>
 
     <template v-else>
       <SettingsList
@@ -19,7 +19,6 @@
         :loading-label="$t('secrets.status.loading')"
         :failure="list === null ? failure : ''"
         :reading="reading"
-        data-secrets
         @retry="load"
       >
         <template #title="{ row, query }"><SearchText class="break-words" :data-secret="row.name" :text="row.name" :query="query" /></template>
@@ -28,8 +27,8 @@
         <template #size-cell="{ row }"><span class="tabular-nums">{{ sizeOf(row.original) }}</span></template>
         <template #changed-cell="{ row }"><span class="tabular-nums">{{ timeOf(row.original) }}</span></template>
         <template #actions="{ row }">
-          <IconButton icon="i-material-symbols-published-with-changes" :label="$t('secrets.action.replace')" :disabled="busy" data-secret-replace @click="openForm(row.name)" />
-          <IconButton color="error" icon="i-material-symbols-delete-outline" :label="$t('common.action.delete')" :disabled="busy" data-secret-delete @click="remove(row.name)" />
+          <IconButton icon="i-material-symbols-published-with-changes" :label="$t('secrets.action.replace')" :disabled="busy" @click="openForm(row.name)" />
+          <IconButton color="error" icon="i-material-symbols-delete-outline" :label="$t('common.action.delete')" :disabled="busy" @click="remove(row.name)" />
         </template>
       </SettingsList>
 

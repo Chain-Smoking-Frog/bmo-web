@@ -18,7 +18,7 @@
       <slot name="trailing" />
     </template>
     <template #right>
-      <span ref="place" class="contents" data-title-bar-place />
+      <span ref="place" class="contents" />
     </template>
   </UDashboardNavbar>
 </template>

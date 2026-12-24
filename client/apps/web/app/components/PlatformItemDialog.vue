@@ -9,23 +9,23 @@
     </template>
 
     <template #body>
-      <dl v-if="shown !== null" class="pair-list gap-x-4 gap-y-1 text-sm" data-item-detail>
+      <dl v-if="shown !== null" class="pair-list gap-x-4 gap-y-1 text-sm">
         <dt class="text-muted">{{ $t("common.label.kind") }}</dt>
-        <dd data-item-detail-kind>{{ shown.item.kinds.map((kind) => $t(ITEM_KIND_WORDS[kind])).join(" · ") }}</dd>
+        <dd>{{ shown.item.kinds.map((kind) => $t(ITEM_KIND_WORDS[kind])).join(" · ") }}</dd>
 
         <dt class="text-muted">{{ $t("common.label.description") }}</dt>
-        <dd class="min-w-0 break-words" data-item-detail-description>
+        <dd class="min-w-0 break-words">
           <template v-if="description === null">{{ $t("apps.label.no_description") }}</template>
           <MarkdownText v-else-if="description.own" :text="description.text" kind="words" class="text-sm text-highlighted" />
           <TranslatedText v-else :key="shown.key" :text="description.text" />
         </dd>
 
         <dt class="text-muted">{{ $t("apps.label.field_maker") }}</dt>
-        <dd class="min-w-0 break-words" data-item-detail-maker>{{ makerLine(t, shown.item) }}</dd>
+        <dd class="min-w-0 break-words">{{ makerLine(t, shown.item) }}</dd>
 
         <template v-if="belongsTo(shown.item) !== null">
           <dt class="text-muted">{{ $t("apps.label.field_app") }}</dt>
-          <dd class="min-w-0 break-words" data-item-detail-app>
+          <dd class="min-w-0 break-words">
             <ULink v-if="appRow !== null" as="button" type="button" class="text-start text-primary hover:underline focus-inset" @click="emit('show', appRow.key)">{{ belongsTo(shown.item) }}</ULink>
             <template v-else>{{ belongsTo(shown.item) }}</template>
           </dd>
@@ -37,12 +37,12 @@
         </template>
 
         <dt class="text-muted">{{ $t("apps.label.field_used") }}</dt>
-        <dd class="flex min-w-0 flex-col break-words" data-item-detail-used>
+        <dd class="flex min-w-0 flex-col break-words">
           <span v-for="line in usedLines(t, shown.item)" :key="line">{{ line }}</span>
         </dd>
       </dl>
 
-      <ULink v-if="shown !== null && pluginAddress(shown.item) !== null" :to="pluginAddress(shown.item)!" class="self-start text-sm text-primary hover:underline" data-item-detail-plugin>
+      <ULink v-if="shown !== null && pluginAddress(shown.item) !== null" :to="pluginAddress(shown.item)!" class="self-start text-sm text-primary hover:underline">
         {{ $t("apps.action.open_marketplace") }}
       </ULink>
 
@@ -50,13 +50,13 @@
         <p class="text-sm text-muted">{{ $t("apps.label.field_contents") }}</p>
         <ul class="flex flex-col divide-y divide-default">
           <li v-for="one in held" :key="one.key">
-            <button type="button" class="-mx-2 flex w-[calc(100%+1rem)] min-w-0 items-center gap-2 rounded-md px-2 py-2 text-start text-sm transition-colors hover:bg-elevated active:bg-accented focus-inset" data-item-detail-held @click="emit('show', one.key)">
+            <button type="button" class="-mx-2 flex w-[calc(100%+1rem)] min-w-0 items-center gap-2 rounded-md px-2 py-2 text-start text-sm transition-colors hover:bg-elevated active:bg-accented focus-inset" @click="emit('show', one.key)">
               <UIcon :name="ITEM_KIND_ICONS[one.item.kind]" class="size-4 shrink-0 text-muted" />
               <span class="min-w-0 flex-1 truncate text-highlighted">{{ itemTexts(one.item, locale, props.readings).title }}</span>
               <span class="shrink-0 text-muted">{{ $t(ITEM_KIND_WORDS[one.item.kind]) }}</span>
             </button>
           </li>
-          <li v-for="part in parts" :key="`${part.kind}:${part.name}`" class="flex min-w-0 items-center gap-2 py-2 text-sm" data-item-detail-part>
+          <li v-for="part in parts" :key="`${part.kind}:${part.name}`" class="flex min-w-0 items-center gap-2 py-2 text-sm">
             <span class="min-w-0 flex-1 truncate text-highlighted">{{ partName(part, locale) }}</span>
             <span class="shrink-0 text-muted">{{ $t(PART_KIND_WORDS[part.kind]) }}</span>
           </li>

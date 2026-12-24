@@ -13,9 +13,9 @@
            one. -->
       <div v-if="!collapsed && ways.length > 0" class="me-1 flex">
         <UDropdownMenu v-if="ways.length > 1" :items="chooser" :content="chooserMenu">
-          <IconButton size="xs" icon="i-material-symbols-add-comment-outline" :label="newChat" data-new-chat />
+          <IconButton size="xs" icon="i-material-symbols-add-comment-outline" :label="newChat" />
         </UDropdownMenu>
-        <IconButton v-else size="xs" icon="i-material-symbols-add-comment-outline" :label="newChat" data-new-chat @click="ways[0]!.act()" />
+        <IconButton v-else size="xs" icon="i-material-symbols-add-comment-outline" :label="newChat" @click="ways[0]!.act()" />
       </div>
     </div>
     <!-- Each row carries its room's number, which a right press or a held finger on it asks the room's menu for. -->

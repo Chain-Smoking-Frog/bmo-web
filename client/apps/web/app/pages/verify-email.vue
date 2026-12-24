@@ -4,8 +4,8 @@
     <SkeletonStatus v-if="address === null && failure === ''" :label="$t('security.message.verifying')">
       <SkeletonBar class="block h-4 w-48" />
     </SkeletonStatus>
-    <p v-else-if="address !== null" class="break-all text-sm text-default" data-verified>{{ $t("security.message.email_verified", { address }) }}</p>
-    <p v-else class="whitespace-pre-line text-sm text-default" data-verify-failed>{{ failure }}</p>
+    <p v-else-if="address !== null" class="break-all text-sm text-default">{{ $t("security.message.email_verified", { address }) }}</p>
+    <p v-else class="whitespace-pre-line text-sm text-default">{{ failure }}</p>
   </SignInCard>
 </template>
 

@@ -2,10 +2,10 @@
   <!-- The shared information section (docs/web.md, 「Settings」): what the reader's organisation may know of them, the
        shared memories about them in their home unit's org memory, one row each with its delete, and the form one add
        opens. A reader who stands in no unit is told so. -->
-  <p v-if="view !== null && view.unit === null" class="text-sm text-muted" data-shared-info-none>{{ $t("org_memory.label.shared_mine_no_unit") }}</p>
-  <SettingsGroup v-else data-shared-info>
+  <p v-if="view !== null && view.unit === null" class="text-sm text-muted">{{ $t("org_memory.label.shared_mine_no_unit") }}</p>
+  <SettingsGroup v-else>
     <template #aside>
-      <UButton color="neutral" variant="outline" icon="i-material-symbols-add" :label="$t('org_memory.action.add_info')" :disabled="view === null || working !== ''" data-shared-info-add @click="adding = true" />
+      <UButton color="neutral" variant="outline" icon="i-material-symbols-add" :label="$t('org_memory.action.add_info')" :disabled="view === null || working !== ''" @click="adding = true" />
     </template>
     <ContentSkeleton v-if="view === null && failure === ''" :rows="2" list-class="flex flex-col divide-y divide-default" :label="$t('org_memory.status.loading')">
       <div class="flex items-center gap-4 py-3">
@@ -19,13 +19,13 @@
     </div>
     <template v-else>
       <SettingsList :rows="view.memories" :columns="columns" :row-key="(one: Memory) => String(one.id)" :fields="fields" :empty="$t('org_memory.label.no_shared_mine')" :loading-label="$t('org_memory.status.loading')">
-        <template #title="{ row }"><span data-shared-info-row>{{ row.text }}</span></template>
+        <template #title="{ row }"><span>{{ row.text }}</span></template>
         <template #sub="{ row }">{{ written(row) }}</template>
-        <template #text-cell="{ row, query }"><SearchText data-shared-info-row class="wrap-anywhere" :text="row.original.text" :query="query" /></template>
+        <template #text-cell="{ row, query }"><SearchText class="wrap-anywhere" :text="row.original.text" :query="query" /></template>
         <template #actions="{ row }">
           <!-- One a writer forbade overwriting stays until a writer allows it again. -->
-          <UBadge v-if="row.fixed" :label="$t('org_memory.label.fixed')" color="neutral" variant="subtle" size="sm" data-shared-info-fixed />
-          <IconButton v-else size="sm" icon="i-material-symbols-delete-outline" color="error" :label="$t('org_memory.action.delete_info')" :loading="working === `drop:${row.id}`" :disabled="working !== ''" data-shared-info-delete @click="drop(row)" />
+          <UBadge v-if="row.fixed" :label="$t('org_memory.label.fixed')" color="neutral" variant="subtle" size="sm" />
+          <IconButton v-else size="sm" icon="i-material-symbols-delete-outline" color="error" :label="$t('org_memory.action.delete_info')" :loading="working === `drop:${row.id}`" :disabled="working !== ''" @click="drop(row)" />
         </template>
       </SettingsList>
       <p v-if="failure !== ''" role="alert" class="break-words py-3 text-sm text-error">{{ failure }}</p>
@@ -34,14 +34,14 @@
     <SettingsDialog v-model:open="adding" :title="$t('org_memory.action.add_info')" :dirty="changes">
       <UForm id="shared-info-form" :state="draft" class="flex flex-col gap-4" @submit="save">
         <UFormField :label="$t('org_memory.label.text')" :help="$t('org_memory.label.shared_mine_help')" name="text" required>
-          <UTextarea v-model="draft.text" class="w-full" :rows="3" autoresize :maxlength="TEXT_LIMIT" data-shared-info-text />
+          <UTextarea v-model="draft.text" class="w-full" :rows="3" autoresize :maxlength="TEXT_LIMIT" />
         </UFormField>
         <UAlert v-if="saveFailure !== ''" color="error" variant="subtle" :description="saveFailure" class="whitespace-pre-line" />
       </UForm>
 
       <template #footer="{ close }">
         <UButton color="neutral" variant="ghost" :label="$t('common.action.cancel')" @click="close()" />
-        <UButton type="submit" form="shared-info-form" :label="$t('common.action.save')" :loading="working === 'add'" :disabled="working !== '' || draft.text.trim() === ''" data-shared-info-save />
+        <UButton type="submit" form="shared-info-form" :label="$t('common.action.save')" :loading="working === 'add'" :disabled="working !== '' || draft.text.trim() === ''" />
       </template>
     </SettingsDialog>
   </SettingsGroup>

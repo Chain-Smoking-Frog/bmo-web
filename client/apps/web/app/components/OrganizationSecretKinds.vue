@@ -15,14 +15,14 @@
       :reading="reading"
       @retry="load"
     >
-      <template #title="{ row }"><span :data-secret-kind-row="row.key">{{ row.name }}</span></template>
+      <template #title="{ row }"><span>{{ row.name }}</span></template>
       <template #sub="{ row }">{{ kindRow(row) }}</template>
-      <template #name-cell="{ row, query }"><SearchText :data-secret-kind-row="row.original.key" :text="row.original.name" :query="query" /></template>
+      <template #name-cell="{ row, query }"><SearchText :text="row.original.name" :query="query" /></template>
       <template #fields-cell="{ row, query }"><SearchText class="[overflow-wrap:anywhere]" :text="keysOf(row.original)" :query="query" /></template>
       <template #description-cell="{ row, query }"><SearchText :text="row.original.description" :query="query" /></template>
       <template #actions="{ row }">
-        <IconButton icon="i-material-symbols-edit-outline" :label="$t('common.action.edit')" :disabled="busy" data-secret-kind-edit @click="openKind(row)" />
-        <IconButton color="error" icon="i-material-symbols-delete-outline" :label="$t('common.action.delete')" :disabled="busy" data-secret-kind-delete @click="removeKind(row)" />
+        <IconButton icon="i-material-symbols-edit-outline" :label="$t('common.action.edit')" :disabled="busy" @click="openKind(row)" />
+        <IconButton color="error" icon="i-material-symbols-delete-outline" :label="$t('common.action.delete')" :disabled="busy" @click="removeKind(row)" />
       </template>
     </SettingsList>
 

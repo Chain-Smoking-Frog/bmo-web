@@ -11,7 +11,7 @@
 
       <template v-if="shown">
         <span class="min-w-0 flex-1 break-words">{{ reading.kind === "read" && !reading.whole ? $t("common.label.translated_in_part_from", { language: languageName($t, source) }) : $t("common.label.translated_from", { language: languageName($t, source) }) }}</span>
-        <UButton size="sm" color="neutral" variant="link" class="shrink-0 p-0" :label="$t('common.action.show_original')" :aria-pressed="false" data-reading-original @click="translated = false" />
+        <UButton size="sm" color="neutral" variant="link" class="shrink-0 p-0" :label="$t('common.action.show_original')" :aria-pressed="false" @click="translated = false" />
       </template>
 
       <span v-else-if="reading.kind === 'asking'" role="status">{{ $t("common.status.translating") }}</span>
@@ -34,7 +34,6 @@
             class="p-0"
             :label="$t('common.action.show_translation')"
             :disabled="blockedText !== ''"
-            data-reading-translate
             @click="show"
           />
         </span>

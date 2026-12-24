@@ -13,17 +13,17 @@
     </template>
 
     <template #body>
-      <div class="flex min-w-0 flex-col gap-4" data-catalogue-ask>
+      <div class="flex min-w-0 flex-col gap-4">
         <p class="whitespace-pre-line break-keep text-sm text-toned">{{ $t(effect) }}</p>
 
         <!-- With the reader's version no longer listed nothing can be compared, and what it holds is all shown below. -->
-        <p v-if="props.update && changes === null && props.grown" class="whitespace-pre-line break-keep text-sm text-warning" data-catalogue-ask-grown>{{ $t("app_catalogue.message.update_grown") }}</p>
+        <p v-if="props.update && changes === null && props.grown" class="whitespace-pre-line break-keep text-sm text-warning">{{ $t("app_catalogue.message.update_grown") }}</p>
 
-        <div v-if="changes !== null" class="flex min-w-0 flex-col gap-2 text-sm" data-catalogue-ask-changes>
+        <div v-if="changes !== null" class="flex min-w-0 flex-col gap-2 text-sm">
           <p v-if="changes.added.length === 0 && changes.removed.length === 0 && changes.grown.length === 0" class="text-muted">
             {{ $t(props.grown ? "app_catalogue.message.update_grown" : "app_catalogue.message.no_changes") }}
           </p>
-          <div v-for="list in changed" :key="list.key" class="flex min-w-0 flex-col gap-1" :data-catalogue-ask-change="list.key">
+          <div v-for="list in changed" :key="list.key" class="flex min-w-0 flex-col gap-1">
             <span class="font-medium text-highlighted">{{ $t(list.word) }}</span>
             <ul class="flex min-w-0 flex-col gap-1">
               <li v-for="line in list.lines" :key="line" class="min-w-0 break-words">{{ line }}</li>
@@ -43,7 +43,7 @@
     <template #footer>
       <div class="flex w-full flex-wrap items-center justify-end gap-2">
         <UButton :label="$t('common.action.cancel')" color="neutral" variant="ghost" @click="emit('close', false)" />
-        <UButton :label="$t(props.update ? 'app_catalogue.action.update' : 'app_catalogue.action.install')" color="error" data-catalogue-ask-confirm @click="emit('close', true)" />
+        <UButton :label="$t(props.update ? 'app_catalogue.action.update' : 'app_catalogue.action.install')" color="error" @click="emit('close', true)" />
       </div>
     </template>
   </UModal>

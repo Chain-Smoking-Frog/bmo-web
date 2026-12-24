@@ -2,11 +2,9 @@
   <!-- What the next message quotes, one chip each over the box (docs/web.md, the room screen's sections on reply
        quotes and quoting passages): the whole message a reply answers, or a passage chosen from one, the two scopes
        standing in one row. A chip is pressed to go to the message it came from and taken out by its x. -->
-  <ul v-if="reply !== null || quotes.length > 0" data-quote-chips class="flex flex-wrap gap-2" :aria-label="$t('room.aria.quote_chips')">
+  <ul v-if="reply !== null || quotes.length > 0" class="flex flex-wrap gap-2" :aria-label="$t('room.aria.quote_chips')">
     <li
       v-if="reply !== null"
-      data-quote-chip
-      data-reply-bar
       class="flex max-w-full min-w-0 items-center gap-1 rounded-sm border-s-2 border-primary bg-elevated/60 ps-2 pe-1"
     >
       <button
@@ -33,7 +31,6 @@
     <li
       v-for="quote in quotes"
       :key="quote.key"
-      data-quote-chip
       class="flex max-w-full min-w-0 items-center gap-1 rounded-sm border border-default ps-2"
     >
       <button

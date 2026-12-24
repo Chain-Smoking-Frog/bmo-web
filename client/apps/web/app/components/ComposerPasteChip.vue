@@ -1,7 +1,7 @@
 <template>
   <!-- A long paste standing in the words as one piece: dragged to another place in the words by its body, taken out
        by its button, Backspace or Delete (docs/web.md, the room screen's input box). -->
-  <NodeViewWrapper as="span" data-paste-chip data-drag-handle class="mx-0.5 inline-flex max-w-full cursor-grab align-middle">
+  <NodeViewWrapper as="span" data-drag-handle class="mx-0.5 inline-flex max-w-full cursor-grab align-middle">
     <UChatAttachment
       v-if="label !== null"
       as="span"

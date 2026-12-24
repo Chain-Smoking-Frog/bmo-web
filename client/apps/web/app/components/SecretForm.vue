@@ -5,7 +5,7 @@
        closes, however it closes. -->
   <SettingsDialog v-model:open="open" :title="props.ask.replace ? $t('secrets.title.replace') : $t('secrets.title.add')" :dirty="changes">
     <UForm id="secret-form" :state="form" class="flex flex-col gap-4" autocomplete="off" data-secret-form @submit="submit">
-      <p v-if="props.ask.purpose !== ''" class="text-sm text-muted" data-secret-purpose>{{ $t("secrets.label.purpose", { purpose: props.ask.purpose }) }}</p>
+      <p v-if="props.ask.purpose !== ''" class="text-sm text-muted">{{ $t("secrets.label.purpose", { purpose: props.ask.purpose }) }}</p>
 
       <UFormField :label="$t('secrets.label.kind')" name="kind" :description="chosenKind?.description || undefined">
         <ChoiceSelect v-model="form.kind" :items="kindItems" value-key="value" class="w-full" :placeholder="$t('secrets.label.kind')" data-secret-kind @update:model-value="kindChosen = true" />
@@ -16,16 +16,16 @@
       </UFormField>
 
       <SettingsRow v-if="standing" class="py-0!" :label="$t('secrets.label.replace')" :description="$t('secrets.label.replace_note', { name: form.name })">
-        <USwitch :aria-label="$t('secrets.label.replace')" v-model="form.replace" data-secret-replace />
+        <USwitch :aria-label="$t('secrets.label.replace')" v-model="form.replace" />
       </SettingsRow>
 
       <template v-if="composing">
-        <div v-for="(field, at) in composed" :key="field.id" class="flex flex-col gap-2" data-secret-composed>
+        <div v-for="(field, at) in composed" :key="field.id" class="flex flex-col gap-2">
           <!-- The two fields start their boxes on one line, the key's error standing under its own box; the
                removal stands beside the last box. -->
           <div class="flex min-w-0 items-start gap-2">
             <UFormField :label="$t('secrets.label.field_key')" class="min-w-0 flex-1" :error="composedErrors[at]">
-              <UInput v-model="field.key" class="w-full" autocomplete="off" autocapitalize="off" spellcheck="false" data-secret-field-key />
+              <UInput v-model="field.key" class="w-full" autocomplete="off" autocapitalize="off" spellcheck="false" />
             </UFormField>
             <UFormField :label="$t('secrets.label.field_input')" class="shrink-0">
               <div class="flex gap-2">
@@ -41,7 +41,7 @@
           </SettingsRow>
         </div>
         <div class="flex justify-end">
-          <UButton color="neutral" variant="subtle" icon="i-material-symbols-add" :label="$t('secrets.action.field_add')" data-secret-field-add @click="addComposed" />
+          <UButton color="neutral" variant="subtle" icon="i-material-symbols-add" :label="$t('secrets.action.field_add')" @click="addComposed" />
         </div>
       </template>
 
@@ -57,14 +57,14 @@
       <!-- The kinds are the deployment's, so keeping fields as one is the administrator's alone. -->
       <template v-if="composing && administrator">
         <SettingsRow class="py-0!" :label="$t('secrets.label.save_as_kind')">
-          <USwitch :aria-label="$t('secrets.label.save_as_kind')" v-model="form.saveAsKind" data-secret-save-kind />
+          <USwitch :aria-label="$t('secrets.label.save_as_kind')" v-model="form.saveAsKind" />
         </SettingsRow>
         <div class="flex min-w-0 gap-2">
           <UFormField :label="$t('secrets.label.kind_key')" :help="$t('secrets.label.kind_key_hint')" class="min-w-0 flex-1" :error="form.saveAsKind ? newKindErrors.key : undefined">
-            <UInput v-model="form.kindKey" class="w-full" autocomplete="off" autocapitalize="off" spellcheck="false" :disabled="!form.saveAsKind" data-secret-kind-key />
+            <UInput v-model="form.kindKey" class="w-full" autocomplete="off" autocapitalize="off" spellcheck="false" :disabled="!form.saveAsKind" />
           </UFormField>
           <UFormField :label="$t('secrets.label.new_kind_name')" class="min-w-0 flex-1" :error="form.saveAsKind ? newKindErrors.name : undefined">
-            <UInput v-model="form.kindName" class="w-full" autocomplete="off" :disabled="!form.saveAsKind" data-secret-kind-name />
+            <UInput v-model="form.kindName" class="w-full" autocomplete="off" :disabled="!form.saveAsKind" />
           </UFormField>
         </div>
       </template>

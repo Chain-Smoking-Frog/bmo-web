@@ -5,7 +5,7 @@
      the middle of what is in view, and on a wide screen a drag puts it where it is dropped. Where a refusal named a
      node or a wire it is marked. The canvas holds nothing: every change is told to the screen, which holds the draft. -->
 <template>
-  <div class="pipeline-editor flex h-full min-h-96 w-full min-w-0 gap-2" data-pipeline-canvas>
+  <div class="pipeline-editor flex h-full min-h-96 w-full min-w-0 gap-2">
     <aside v-if="props.editable && !narrow" class="w-40 shrink-0 overflow-y-auto rounded-lg border border-default p-2" :aria-label="$t('pipelines.action.node_add')">
       <PipelinePalette @add="addAtMiddle" />
     </aside>
@@ -47,7 +47,6 @@
               :connectable-start="false"
               class="pipe-port"
               :aria-label="$t('pipelines.aria.port_in', { name: data.name })"
-              data-pipeline-port-in
             />
 
             <button
@@ -82,7 +81,6 @@
                 :style="{ top: portTop(index, portsOf(kind).length) }"
                 class="pipe-port"
                 :aria-label="$t('pipelines.aria.port_out', { name: data.name, port: $t(conditionKey(kind, port)) })"
-                :data-pipeline-port-out="port"
               />
             </template>
           </div>

@@ -7,9 +7,9 @@
        machine, it is declared co-owned or no longer at once in agency, which judges that and the default in the
        reader's name. A person connects their machine through the desktop app, or adds a node to their account by one
        install line from Add node; connecting an account to another machine is the administrator's. -->
-  <SettingsGroup data-machines>
+  <SettingsGroup>
     <FailedRead v-if="failure !== ''" class="py-3" :message="failure" :reading="reading" @retry="void read()" />
-    <SettingsRow v-else-if="node !== null && items.length === 0" data-machines-none :label="$t('machines.label.none')" :description="$t('machines.message.none')">
+    <SettingsRow v-else-if="node !== null && items.length === 0" :label="$t('machines.label.none')" :description="$t('machines.message.none')">
       <UButton to="/desktop" color="neutral" variant="outline" icon="i-material-symbols-download" :label="$t('machines.action.desktop')" />
     </SettingsRow>
     <SkeletonStatus v-else-if="node === null" as="div" :label="$t('machines.status.loading')">
@@ -18,39 +18,39 @@
         <SkeletonBar class="h-3 w-2/3" />
       </div>
     </SkeletonStatus>
-    <div v-else data-machine-list>
+    <div v-else>
       <SettingsList :rows="items" :columns="columns" :row-key="(item: MachineItem) => item.key" :fields="fields" :empty="$t('machines.label.none')" :loading-label="$t('machines.status.loading')">
         <template #title="{ row }"><MachineName :item="row" /></template>
-        <template #sub="{ row }"><span v-if="row.line !== ''" class="break-words" data-machine-facts>{{ row.line }}</span></template>
+        <template #sub="{ row }"><span v-if="row.line !== ''" class="break-words">{{ row.line }}</span></template>
         <template #name-cell="{ row }"><MachineName :item="row.original" /></template>
-        <template #facts-cell="{ row }"><span v-if="row.original.line !== ''" class="break-words" data-machine-facts>{{ row.original.line }}</span></template>
+        <template #facts-cell="{ row }"><span v-if="row.original.line !== ''" class="break-words">{{ row.original.line }}</span></template>
         <template #actions="{ row }">
-          <IconButton v-if="row.node !== null && !row.default" size="sm" icon="i-material-symbols-star-outline" :label="$t('organization.action.make_default')" :loading="changing === `default:${row.node}`" :disabled="changing !== null" data-machine-make-default @click="void markDefault(row.node)" />
-          <IconButton v-if="row.node !== null && row.mine" size="sm" icon="i-material-symbols-edit-outline" :label="$t('organization.action.rename')" :disabled="changing !== null" data-machine-rename @click="startRenaming(row)" />
-          <IconButton size="sm" icon="i-material-symbols-link-off" :label="row.mine || row.bound ? $t('machines.action.unbind_confirm') : $t('organization.action.undesignate')" :disabled="changing !== null || unbinding" :loading="unbinding && leaving === row.key" data-machine-disconnect @click="void disconnect(row)" />
+          <IconButton v-if="row.node !== null && !row.default" size="sm" icon="i-material-symbols-star-outline" :label="$t('organization.action.make_default')" :loading="changing === `default:${row.node}`" :disabled="changing !== null" @click="void markDefault(row.node)" />
+          <IconButton v-if="row.node !== null && row.mine" size="sm" icon="i-material-symbols-edit-outline" :label="$t('organization.action.rename')" :disabled="changing !== null" @click="startRenaming(row)" />
+          <IconButton size="sm" icon="i-material-symbols-link-off" :label="row.mine || row.bound ? $t('machines.action.unbind_confirm') : $t('organization.action.undesignate')" :disabled="changing !== null || unbinding" :loading="unbinding && leaving === row.key" @click="void disconnect(row)" />
         </template>
       </SettingsList>
     </div>
     <template v-if="node !== null && failure === ''">
-      <SettingsRow v-if="node.nodeSettled === true" :label="$t('machines.label.co_owned_switch')" :description="$t('organization.label.machine_co_owned_help')" data-machine-co-owned>
+      <SettingsRow v-if="node.nodeSettled === true" :label="$t('machines.label.co_owned_switch')" :description="$t('organization.label.machine_co_owned_help')">
         <USwitch :model-value="node.coOwned === true" :loading="changing === 'coOwned'" :disabled="changing !== null" :aria-label="$t('machines.label.co_owned_switch')" @update:model-value="(on: boolean) => void coOwn(on)" />
       </SettingsRow>
-      <p v-if="changeFailure !== ''" role="alert" class="pb-3 text-sm text-error" data-machine-change-failure>{{ changeFailure }}</p>
+      <p v-if="changeFailure !== ''" role="alert" class="pb-3 text-sm text-error">{{ changeFailure }}</p>
     </template>
-    <SettingsRow v-if="node !== null && failure === ''" :label="$t('machines.action.add_node')" :description="$t('machines.message.add_node_row')" data-machine-add-node>
+    <SettingsRow v-if="node !== null && failure === ''" :label="$t('machines.action.add_node')" :description="$t('machines.message.add_node_row')">
       <UButton color="neutral" variant="outline" icon="i-material-symbols-add" :label="$t('machines.action.add_node')" @click="adding = true" />
     </SettingsRow>
     <NodeInstallDialog v-model:open="adding" @settled="void read()" />
     <SettingsDialog v-model:open="renameOpen" :title="$t('organization.action.rename')" :dirty="renameChanges">
-      <form id="machine-rename-form" class="flex flex-col gap-4" data-machine-rename-form @submit.prevent="void rename()">
+      <form id="machine-rename-form" class="flex flex-col gap-4" @submit.prevent="void rename()">
         <UFormField :label="$t('machines.label.node_name')" name="name">
-          <UInput v-model="renameDraft" :maxlength="NODE_NAME_MOST" class="w-full" data-machine-rename-input />
+          <UInput v-model="renameDraft" :maxlength="NODE_NAME_MOST" class="w-full" />
         </UFormField>
-        <p v-if="renameFailure !== ''" role="alert" class="text-sm text-error" data-machine-rename-failure>{{ renameFailure }}</p>
+        <p v-if="renameFailure !== ''" role="alert" class="text-sm text-error">{{ renameFailure }}</p>
       </form>
       <template #footer="{ close }">
         <UButton color="neutral" variant="ghost" :label="$t('common.action.cancel')" @click="close()" />
-        <UButton type="submit" form="machine-rename-form" :label="$t('common.action.save')" :loading="changing === 'rename'" :disabled="changing !== null || !renameChanges.dirty.value || !nodeNameFits(renameDraft)" data-machine-rename-save />
+        <UButton type="submit" form="machine-rename-form" :label="$t('common.action.save')" :loading="changing === 'rename'" :disabled="changing !== null || !renameChanges.dirty.value || !nodeNameFits(renameDraft)" />
       </template>
     </SettingsDialog>
   </SettingsGroup>

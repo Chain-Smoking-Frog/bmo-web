@@ -3,9 +3,9 @@
        tab, and 「Settings」): the providers it is for, its weekdays, its start and end, and the time zone they are read on,
        saved together. A field the agency refuses keeps the box open with the reason under that field. -->
   <SettingsDialog v-model:open="open" :title="editing === null ? $t('agents.title.peak_add') : $t('agents.title.peak_edit')" :dirty="changes">
-    <form id="peak-hours-form" class="flex flex-col gap-4" data-peak-form @submit.prevent="submit">
+    <form id="peak-hours-form" class="flex flex-col gap-4" @submit.prevent="submit">
       <UFormField :label="$t('agents.label.peak_providers')" name="providers" :error="errorAt('providers')">
-        <ChoiceSelect :model-value="providerSelection(form.providers)" :items="providerItems" value-key="value" multiple class="w-full" :aria-label="$t('agents.label.peak_providers')" data-peak-providers @update:model-value="chooseProviders" />
+        <ChoiceSelect :model-value="providerSelection(form.providers)" :items="providerItems" value-key="value" multiple class="w-full" :aria-label="$t('agents.label.peak_providers')" @update:model-value="chooseProviders" />
       </UFormField>
 
       <UFormField :label="$t('agents.label.peak_days')" name="days" :error="errorAt('days')">

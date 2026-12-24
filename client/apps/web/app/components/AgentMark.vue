@@ -9,7 +9,6 @@
     :enlarge="props.enlarge"
     :size="props.size"
     class="shrink-0"
-    data-agent-face
   />
   <UIcon v-else :name="props.agent.icon" class="shrink-0" :class="props.iconClass" />
 </template>

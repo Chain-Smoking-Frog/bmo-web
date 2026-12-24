@@ -3,7 +3,7 @@
        a user menu item: each is a link with no room for the line that puts the original back, so the shared tooltip
        carries the reading whole and the maker's original under it, brought by a pointer, the keyboard's focus or a
        held finger, a tap still following the link. -->
-  <HintTip as="span" class="block truncate" press :label="said" data-sidebar-read-name>
+  <HintTip as="span" class="block truncate" press :label="said">
     <template #default>
       <!-- The search's marks over a name it escaped itself. -->
       <span v-if="props.marked !== undefined" v-html="props.marked" />
@@ -13,7 +13,7 @@
     <template #content>
       <span class="flex min-w-0 flex-col gap-1 py-1 text-sm">
         <span class="break-words text-highlighted">{{ props.name }}</span>
-        <span class="break-words text-toned" data-sidebar-read-name-original>{{ original }}</span>
+        <span class="break-words text-toned">{{ original }}</span>
       </span>
     </template>
   </HintTip>

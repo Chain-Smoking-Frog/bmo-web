@@ -10,7 +10,7 @@
 
     <FailedRead v-else-if="failure !== ''" :message="failure" :reading="loading" @retry="void load()" />
 
-    <UForm v-else id="skill-form" :state="form" class="flex flex-col gap-4" autocomplete="off" data-skill-form @submit="void submit()">
+    <UForm v-else id="skill-form" :state="form" class="flex flex-col gap-4" autocomplete="off" @submit="void submit()">
       <UFormField :label="$t('skills.label.name')" name="name" required :help="props.name === null ? $t('skills.label.name_hint') : undefined" :error="nameFault">
         <UInput
           v-model="form.name"
@@ -19,30 +19,29 @@
           autocapitalize="off"
           spellcheck="false"
           :disabled="props.name !== null"
-          data-skill-name
         />
       </UFormField>
 
       <UFormField :label="$t('skills.label.description')" name="description" required :help="$t('skills.label.description_hint')">
-        <GrowingTextarea v-model="form.description" class="w-full" :rows="2" autocomplete="off" data-skill-description />
+        <GrowingTextarea v-model="form.description" class="w-full" :rows="2" autocomplete="off" />
       </UFormField>
 
       <UFormField :hint="$t('common.label.optional')" :label="$t('skills.label.body')" name="body">
-        <GrowingTextarea v-model="form.body" class="w-full font-mono" :rows="8" autocomplete="off" spellcheck="false" data-skill-body />
+        <GrowingTextarea v-model="form.body" class="w-full font-mono" :rows="8" autocomplete="off" spellcheck="false" />
       </UFormField>
 
       <UFormField v-if="references.length > 0" :label="$t('skills.label.references')">
-        <ul class="flex flex-col gap-1 text-sm" data-skill-references>
-          <li v-for="reference in references" :key="reference.path" class="break-all font-mono text-default" :data-skill-reference="reference.path">{{ reference.path }}</li>
+        <ul class="flex flex-col gap-1 text-sm">
+          <li v-for="reference in references" :key="reference.path" class="break-all font-mono text-default">{{ reference.path }}</li>
         </ul>
       </UFormField>
 
-      <UAlert v-if="refusal !== ''" color="error" variant="subtle" :description="refusal" data-skill-refusal />
+      <UAlert v-if="refusal !== ''" color="error" variant="subtle" :description="refusal" />
     </UForm>
 
     <template #footer="{ close }">
       <UButton color="neutral" variant="ghost" :label="$t('common.action.cancel')" @click="close()" />
-      <UButton type="submit" form="skill-form" :label="$t('common.action.save')" :loading="busy" :disabled="busy || !ready || !changes.dirty.value" data-skill-save />
+      <UButton type="submit" form="skill-form" :label="$t('common.action.save')" :loading="busy" :disabled="busy || !ready || !changes.dirty.value" />
     </template>
   </SettingsDialog>
 </template>

@@ -12,7 +12,7 @@
     </ContentSkeleton>
 
     <template v-else>
-      <div v-for="document in documents" :key="document.name" data-chat-document :data-document="document.name" class="flex flex-col gap-2">
+      <div v-for="document in documents" :key="document.name" :data-document="document.name" class="flex flex-col gap-2">
         <div class="flex min-h-8 items-center gap-2">
           <span class="min-w-0 flex-1 break-words text-sm font-medium text-highlighted">{{ documentLabel(document.name) }}</span>
           <UButton

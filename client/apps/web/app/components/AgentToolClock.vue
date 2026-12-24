@@ -2,7 +2,7 @@
   <!-- A call's clock (docs/web.md, 「A call's clock lines are no line of the log either」): one line that says whether it
        runs and for how long, or how it ended and how long it took, its process named in a tooltip; and under it, one
        short line for each thing the supervisor's side said of it while it ran. -->
-  <div class="flex min-w-0 flex-col gap-1 text-sm" data-tool-clock :data-state="props.clock.state">
+  <div class="flex min-w-0 flex-col gap-1 text-sm" :data-state="props.clock.state">
     <p class="flex min-w-0 flex-wrap items-center gap-x-2 tabular-nums text-muted">
       <!-- The clock's own mark, where it stands on a row of its own: spinning while the call runs, still where the
            reader asked for less movement. -->
@@ -14,7 +14,7 @@
         :aria-label="look.word"
         role="img"
       />
-      <HintTip :text="pidText ?? undefined" :disabled="pidText === null" class="flex min-w-0 items-center gap-x-2" data-tool-clock-state>
+      <HintTip :text="pidText ?? undefined" :disabled="pidText === null" class="flex min-w-0 items-center gap-x-2">
         <ToolClockElapsed v-if="running" :started-at="props.clock.startedAt" />
         <template v-else>
           <span :class="look.tone">{{ look.word }}</span>
@@ -24,16 +24,16 @@
           </template>
           <template v-if="props.clock.tookMs !== null">
             <span aria-hidden="true">·</span>
-            <span data-tool-clock-took>{{ spanClock($t, props.clock.tookMs / 1000) }}</span>
+            <span>{{ spanClock($t, props.clock.tookMs / 1000) }}</span>
           </template>
         </template>
       </HintTip>
     </p>
 
     <!-- The supervisor's reason for a cut, as it was given. -->
-    <p v-if="props.clock.state === 'cut' && props.clock.why" class="break-words text-muted" data-tool-clock-why>{{ props.clock.why }}</p>
+    <p v-if="props.clock.state === 'cut' && props.clock.why" class="break-words text-muted">{{ props.clock.why }}</p>
 
-    <ul v-if="moments.length > 0" class="flex min-w-0 flex-col gap-1" data-tool-clock-moments>
+    <ul v-if="moments.length > 0" class="flex min-w-0 flex-col gap-1">
       <li v-for="(moment, index) in moments" :key="index" class="flex min-w-0 items-start gap-2 text-muted">
         <time class="shrink-0 tabular-nums text-dimmed">{{ formatTime(moment.at) }}</time>
         <HintTip :text="moment.why ?? undefined" :disabled="moment.why === null" class="min-w-0 break-words">{{ moment.words }}</HintTip>

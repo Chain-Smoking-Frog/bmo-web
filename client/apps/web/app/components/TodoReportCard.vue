@@ -1,5 +1,5 @@
 <template>
-  <article class="rounded-md border p-3" :class="report.kind === 'final' ? 'border-success/30 bg-success/5' : 'border-default bg-elevated/40'" data-report :data-report-kind="report.kind">
+  <article class="rounded-md border p-3" :class="report.kind === 'final' ? 'border-success/30 bg-success/5' : 'border-default bg-elevated/40'">
     <p class="flex flex-wrap items-center gap-x-2 text-sm">
       <span class="font-medium" :class="report.kind === 'final' ? 'text-success' : 'text-highlighted'">{{ receivedWord($t, REPORT_KIND_LABELS, report.kind) }}</span>
       <span class="text-muted tabular-nums">{{ formatStamp(report.at) }}</span>

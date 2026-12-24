@@ -2,22 +2,22 @@
   <!-- A table of machines, read-only (docs/web.md, 「System and organisation」, the people tab): the machine's name with
        the marks it carries, whether it is connected and how, and, where the rows are of several people, the person each
        is of in front. -->
-  <SettingsTable :data="rows" :columns="columns" :row-key="(row: MachineRow) => `${row.person?.user ?? ''}:${row.name}`" fit data-person-machines-table>
+  <SettingsTable :data="rows" :columns="columns" :row-key="(row: MachineRow) => `${row.person?.user ?? ''}:${row.name}`" fit>
     <template #person-cell="{ row }">
-      <span :class="CELL_TEXT" class="justify-start ps-4"><span class="min-w-0 truncate text-sm text-highlighted" data-unit-machine-person>{{ row.original.person?.name }}</span></span>
+      <span :class="CELL_TEXT" class="justify-start ps-4"><span class="min-w-0 truncate text-sm text-highlighted">{{ row.original.person?.name }}</span></span>
     </template>
     <template #machine-cell="{ row }">
-      <span :class="CELL_TEXT" class="flex-row flex-wrap items-center justify-start gap-2 ps-4" :data-person-machine="row.original.name">
+      <span :class="CELL_TEXT" class="flex-row flex-wrap items-center justify-start gap-2 ps-4">
         <span v-if="row.original.label !== null" class="min-w-0 truncate text-sm font-medium text-highlighted" :title="row.original.name">{{ row.original.label }}</span>
         <code v-else class="min-w-0 truncate text-sm">{{ row.original.name }}</code>
-        <UBadge v-if="row.original.own" color="neutral" variant="subtle" :label="$t('organization.status.own_node')" data-person-machine-own />
-        <UBadge v-if="row.original.coOwned" color="neutral" variant="subtle" :label="$t('machines.label.co_owned')" data-person-machine-co-owned />
-        <UBadge v-if="row.original.default" color="primary" variant="subtle" :label="$t('machines.label.default_node')" data-person-machine-default />
+        <UBadge v-if="row.original.own" color="neutral" variant="subtle" :label="$t('organization.status.own_node')" />
+        <UBadge v-if="row.original.coOwned" color="neutral" variant="subtle" :label="$t('machines.label.co_owned')" />
+        <UBadge v-if="row.original.default" color="primary" variant="subtle" :label="$t('machines.label.default_node')" />
       </span>
     </template>
     <template #state-cell="{ row }">
       <span :class="CELL_TEXT">
-        <UBadge :color="row.original.attached ? 'success' : 'warning'" variant="subtle" :label="stateOf(row.original)" data-person-machine-state />
+        <UBadge :color="row.original.attached ? 'success' : 'warning'" variant="subtle" :label="stateOf(row.original)" />
       </span>
     </template>
     <template #kind-cell="{ row }">

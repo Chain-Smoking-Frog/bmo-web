@@ -25,11 +25,11 @@
       </SettingsRow>
 
       <SettingsRow :label="$t('account.label.own_photo')" :description="$t('account.label.own_photo_description')">
-        <USwitch :model-value="ownPhoto" :aria-label="$t('account.label.own_photo')" data-own-photo-switch @update:model-value="showOwnPhoto" />
+        <USwitch :model-value="ownPhoto" :aria-label="$t('account.label.own_photo')" @update:model-value="showOwnPhoto" />
       </SettingsRow>
 
       <SettingsRow :label="$t('account.label.room_thinking')" :description="$t('account.label.room_thinking_description')">
-        <USwitch :model-value="roomThinking" :aria-label="$t('account.label.room_thinking')" data-room-thinking-switch @update:model-value="showRoomThinking" />
+        <USwitch :model-value="roomThinking" :aria-label="$t('account.label.room_thinking')" @update:model-value="showRoomThinking" />
       </SettingsRow>
     </SettingsGroup>
 

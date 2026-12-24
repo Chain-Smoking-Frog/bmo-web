@@ -2,7 +2,7 @@
   <!-- A supervisor's nightly sleep as a block of its settings form (docs/web.md, 「Agent management screen」, the
        supervisors tab; the agency's docs/sleep.md, 「Its setting」): whether it sleeps and at what hour, the agency's
        hour marked as the default, and the night it last slept. Every change waits for the form's one save. -->
-  <section class="flex min-w-0 flex-col gap-3" data-sleep-fields>
+  <section class="flex min-w-0 flex-col gap-3">
     <h3 class="text-sm font-medium text-highlighted">{{ $t("agents.title.sleep") }}</h3>
     <p v-if="failed" role="alert" class="text-sm text-error">{{ $t("agents.error.sleep_read_failed") }}</p>
     <ContentSkeleton v-else-if="draft === null || held === null" :rows="1" :label="$t('agents.status.sleep_loading')">

@@ -10,17 +10,16 @@
     :title="props.title"
     :description="$t('room_info.title.sheet')"
     :ui="narrow ? DRAWER_UI : SHEET_UI"
-    data-room-info
     @update:open="(standing: boolean) => (open = standing)"
   >
     <template #title>
       <span class="flex min-w-0 items-center gap-3">
         <!-- The room's picture, and the press that opens it whole, stand in the one profile-photo component. -->
-        <ProfilePhoto :face="props.avatar" :name="props.title" size="md" data-room-info-picture />
+        <ProfilePhoto :face="props.avatar" :name="props.title" size="md" />
         <span class="min-w-0 truncate">{{ props.title }}</span>
         <UBadge v-if="props.federated" :label="$t('room.label.shared_room')" color="neutral" variant="subtle" class="shrink-0" data-room-shared />
         <!-- The chat services carrying the room, for the owner, each one small label by the road's word. -->
-        <UBadge v-for="road in roads.filter((road) => road.key !== FEDERATION_ROAD)" :key="road.key" :label="road.label" color="neutral" variant="subtle" class="shrink-0" data-room-road-label />
+        <UBadge v-for="road in roads.filter((road) => road.key !== FEDERATION_ROAD)" :key="road.key" :label="road.label" color="neutral" variant="subtle" class="shrink-0" />
       </span>
     </template>
 
@@ -29,14 +28,12 @@
         v-if="props.federated"
         icon="i-material-symbols-key-outline"
         :label="$t('room_info.action.invite_code')"
-        data-room-info-invite-code
         @click="inviteOpen = true"
       />
       <IconButton
         v-if="props.pictureSettable"
         icon="i-material-symbols-add-photo-alternate-outline"
         :label="$t('room_info.action.picture')"
-        data-room-info-set-picture
         @click="pictureOpen = true"
       />
       <!-- The platform administrator's permanent delete of the room, in a room he governs (docs/web.md, the room screen's room information). -->
@@ -45,7 +42,6 @@
         icon="i-material-symbols-delete-forever-outline"
         color="error"
         :label="$t('removal.action.delete')"
-        data-room-info-delete
         @click="emit('remove')"
       />
     </template>
@@ -65,9 +61,8 @@
         :class="['h-10 shrink-0 px-2', TAB_ROW_LINE]"
         :ui="TAB_ROW_UI"
         :aria-label="$t('room_info.aria.tabs')"
-        data-room-info-tabs
       />
-      <div class="min-h-0 flex-1 overflow-y-auto p-4" data-room-info-body>
+      <div class="min-h-0 flex-1 overflow-y-auto p-4">
         <RoomAvatarModeSwitch
           v-if="props.governs && shown.has('members')"
           v-show="tab === 'members'"

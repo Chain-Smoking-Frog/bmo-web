@@ -6,17 +6,17 @@
        reaches nought. -->
   <template v-if="left > 0">
     <UTooltip :text="lines.state">
-      <span class="hidden shrink-0 items-center gap-1 text-sm text-muted tabular-nums @3xl/title-bar:flex" role="timer" :aria-label="lines.state" data-window-clock>
+      <span class="hidden shrink-0 items-center gap-1 text-sm text-muted tabular-nums @3xl/title-bar:flex" role="timer" :aria-label="lines.state">
         <UIcon name="i-material-symbols-hearing" class="size-4 shrink-0" />
         <RollingSentence tag="span" class="whitespace-nowrap" :keypath="lines.left.keypath" :figures="lines.left.figures" />
       </span>
     </UTooltip>
     <UPopover :content="{ align: 'end' }">
       <UTooltip :text="lines.state">
-        <UButton icon="i-material-symbols-hearing" color="neutral" variant="ghost" class="@3xl/title-bar:hidden" :aria-label="lines.state" data-window-clock-button />
+        <UButton icon="i-material-symbols-hearing" color="neutral" variant="ghost" class="@3xl/title-bar:hidden" :aria-label="lines.state" />
       </UTooltip>
       <template #content>
-        <div class="flex flex-col gap-1 p-3 text-sm" data-window-clock-popover>
+        <div class="flex flex-col gap-1 p-3 text-sm">
           <span class="text-highlighted">{{ lines.state }}</span>
           <span class="text-muted tabular-nums" role="timer">
             <RollingSentence tag="span" class="whitespace-nowrap" :keypath="lines.left.keypath" :figures="lines.left.figures" />

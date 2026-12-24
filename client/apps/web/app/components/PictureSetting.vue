@@ -3,7 +3,7 @@
        now, a file picked and shown in its place until it is saved or let go, and the way back: to the provider's for a
        room's, to none for an agent's and one's own, for a BMO profile's to the company's or to none, and for a
        unit's to its mark. -->
-  <div class="flex min-w-0 items-center gap-4" :data-picture-setting="props.kind">
+  <div class="flex min-w-0 items-center gap-4">
     <UAvatar v-bind="shown" size="3xl" class="shrink-0" />
 
     <div class="flex min-w-0 flex-1 flex-col gap-2">
@@ -17,7 +17,6 @@
             icon="i-material-symbols-add-photo-alternate-outline"
             :label="$t('picture.action.choose')"
             :disabled="busy !== null"
-            data-picture-choose
             @click="chooser?.click()"
           />
           <UButton
@@ -29,12 +28,11 @@
             :label="$t(words.clear)"
             :loading="busy === 'clear'"
             :disabled="busy !== null"
-            data-picture-clear
             @click="clear"
           />
         </template>
         <template v-else>
-          <UButton size="sm" icon="i-material-symbols-check" :label="$t('common.action.save')" :loading="busy === 'save'" :disabled="busy !== null" data-picture-save @click="save" />
+          <UButton size="sm" icon="i-material-symbols-check" :label="$t('common.action.save')" :loading="busy === 'save'" :disabled="busy !== null" @click="save" />
           <UButton size="sm" color="neutral" variant="ghost" :label="$t('common.action.cancel')" :disabled="busy !== null" @click="letGo" />
         </template>
       </div>

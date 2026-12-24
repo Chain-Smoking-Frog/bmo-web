@@ -26,15 +26,14 @@
       >
         <!-- An invitation whose account waits for its machine stays here, its link opening on the join page's
              connection, renewed in place of taken back (docs/web.md, the invitations tab). -->
-        <template #title="{ row }"><span :data-invite="row.token" :data-invite-waiting="row.state === 'waiting' ? '' : undefined">{{ inviteLine(row) }}</span></template>
+        <template #title="{ row }"><span>{{ inviteLine(row) }}</span></template>
         <template #sub="{ row }">{{ untilLine(row) }}</template>
-        <template #invite-cell="{ row, query }"><SearchText :data-invite="row.original.token" :data-invite-waiting="row.original.state === 'waiting' ? '' : undefined" :text="inviteLine(row.original)" :query="query" /></template>
+        <template #invite-cell="{ row, query }"><SearchText :text="inviteLine(row.original)" :query="query" /></template>
         <template #until-cell="{ row }">{{ untilLine(row.original) }}</template>
         <template #actions="{ row }">
           <IconButton
             :icon="copied === row.token ? 'i-material-symbols-check' : 'i-material-symbols-content-copy-outline'"
             :label="copied === row.token ? $t('invites.status.copied') : $t('invites.action.copy')"
-            data-invite-copy
             @click="copy(row)"
           />
           <IconButton
@@ -43,10 +42,9 @@
             :label="$t('invites.action.renew')"
             :loading="renewing === row.token"
             :disabled="renewing !== ''"
-            data-invite-renew
             @click="void renew(row)"
           />
-          <IconButton v-else color="error" icon="i-material-symbols-link-off" :label="$t('invites.action.drop')" data-invite-drop @click="drop(row.token)" />
+          <IconButton v-else color="error" icon="i-material-symbols-link-off" :label="$t('invites.action.drop')" @click="drop(row.token)" />
         </template>
       </SettingsList>
     </SettingsGroup>
@@ -56,25 +54,25 @@
     <SettingsDialog v-model:open="making" :title="$t('invites.label.make')" :dirty="makeChanges">
       <!-- A link made whose copy the browser refused stands in the dialog with its own copy, which a fresh press
            puts on the clipboard. -->
-      <div v-if="made !== null" class="flex flex-col gap-3" data-invite-made>
+      <div v-if="made !== null" class="flex flex-col gap-3">
         <p class="whitespace-pre-line break-keep text-sm">{{ $t("invites.message.made_uncopied") }}</p>
-        <p class="whitespace-pre-line break-keep [overflow-wrap:anywhere] rounded-md bg-elevated p-2 text-sm" data-invite-made-text>{{ inviteText(made) }}</p>
+        <p class="whitespace-pre-line break-keep [overflow-wrap:anywhere] rounded-md bg-elevated p-2 text-sm">{{ inviteText(made) }}</p>
       </div>
       <form v-else id="invite-form" class="flex flex-col gap-4" @submit.prevent="make">
         <UFormField :label="$t('invites.label.full_name')" name="fullName" :hint="$t('common.label.optional')">
-          <UInput v-model="fullName" class="w-full" autocomplete="off" data-invite-name />
+          <UInput v-model="fullName" class="w-full" autocomplete="off" />
         </UFormField>
 
         <!-- The link's own unit, from the tree of the units the reader may invite into; the path down to the unit
              chosen reads under it. -->
         <UFormField required :label="$t('invites.label.unit')" :description="unit === null ? undefined : chosenPath" name="unit">
-          <div role="group" class="overflow-x-auto [scrollbar-width:thin]" :aria-label="$t('invites.label.unit')" data-invite-unit-tree>
+          <div role="group" class="overflow-x-auto [scrollbar-width:thin]" :aria-label="$t('invites.label.unit')">
             <OrganizationUnitTree v-model:expanded="expanded" class="w-max min-w-full" :units="treeUnits" :chosen="unit" @choose="(id: number) => (unit = id)" />
           </div>
         </UFormField>
 
         <UFormField :label="$t('invites.label.role')" name="role">
-          <ChoiceSelect v-model="role" :items="roleItems" value-key="value" class="w-full" :aria-label="$t('invites.label.role')" data-invite-role />
+          <ChoiceSelect v-model="role" :items="roleItems" value-key="value" class="w-full" :aria-label="$t('invites.label.role')" />
         </UFormField>
 
         <UFormField :label="$t('invites.label.hours')" name="hours">
@@ -90,7 +88,6 @@
           <UButton
             :icon="copied === made.token ? 'i-material-symbols-check' : 'i-material-symbols-content-copy-outline'"
             :label="copied === made.token ? $t('invites.status.copied') : $t('invites.action.copy')"
-            data-invite-made-copy
             @click="copy(made)"
           />
         </template>

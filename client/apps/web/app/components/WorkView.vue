@@ -9,9 +9,9 @@
     <!-- The head paints the one pixel above itself in its own background: a sticky box lands on a fraction of a pixel at
          some zooms, and without it the lines scrolling under the head show through a seam between the head and the
          bar above it. -->
-    <div v-if="hasHead" class="sticky top-0 z-10 flex flex-col gap-2 border-b border-default bg-default px-4 py-3 shadow-[0_-1px_0_0_var(--ui-bg)] sm:px-6" data-work-head>
+    <div v-if="hasHead" class="sticky top-0 z-10 flex flex-col gap-2 border-b border-default bg-default px-4 py-3 shadow-[0_-1px_0_0_var(--ui-bg)] sm:px-6">
       <!-- The job: its item, its state, how long, how many calls and the tokens, read off the log while it runs. -->
-      <p v-if="view !== null" class="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted tabular-nums" data-work-figures>
+      <p v-if="view !== null" class="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted tabular-nums">
         <UIcon
           :name="running ? 'i-material-symbols-progress-activity' : 'i-material-symbols-check-circle-outline'"
           class="size-4 shrink-0"
@@ -26,10 +26,10 @@
         <span v-else class="min-w-0 truncate text-default">{{ view.title }}</span>
         <span>{{ view.time }}</span>
         <span aria-hidden="true">·</span>
-        <span data-work-calls>{{ calls }}</span>
+        <span>{{ calls }}</span>
         <span aria-hidden="true">·</span>
         <UTooltip :text="$t(CHIP_LABELS.tokens)">
-          <span class="flex items-center gap-1" data-work-tokens>
+          <span class="flex items-center gap-1">
             <UIcon :name="CHIP_ICONS.tokens" class="size-4 shrink-0" />
             {{ tokens }}
           </span>
@@ -37,7 +37,7 @@
         <template v-if="contextShare !== null">
           <span aria-hidden="true">·</span>
           <UTooltip :text="$t(CHIP_LABELS.context)">
-            <span class="flex items-center gap-1" data-work-context>
+            <span class="flex items-center gap-1">
               <UIcon :name="CHIP_ICONS.context" class="size-4 shrink-0" />
               {{ contextShare }}
             </span>
@@ -46,19 +46,18 @@
       </p>
 
       <!-- What the session is doing now, while it runs: the current stage's own words, or the newest call it described. -->
-      <p v-if="running && now !== ''" class="flex min-w-0 items-center gap-2 text-sm" data-work-now>
+      <p v-if="running && now !== ''" class="flex min-w-0 items-center gap-2 text-sm">
         <span class="shrink-0 text-muted">{{ $t("agents.title.work_now") }}</span>
         <span class="min-w-0 truncate text-highlighted">{{ now }}</span>
       </p>
 
       <!-- The work order on one line, spread whole on a press with the English its worker was handed and every
            model's share. -->
-      <section v-if="$slots.order || job !== null" class="flex min-w-0 flex-col gap-1" data-work-order>
+      <section v-if="$slots.order || job !== null" class="flex min-w-0 flex-col gap-1">
         <button
           type="button"
           class="-mx-1 flex min-w-0 items-center gap-2 rounded-sm px-1 text-start text-sm hover:bg-elevated active:bg-accented"
           :aria-expanded="orderOpen"
-          data-work-order-toggle
           @click="orderOpen = !orderOpen"
         >
           <UIcon name="i-material-symbols-chevron-right" aria-hidden="true" class="size-4 shrink-0 text-dimmed transition-transform" :class="orderOpen ? 'rotate-90' : ''" />
@@ -87,7 +86,7 @@
             <li v-for="model in view.models" :key="model.model" class="flex flex-col gap-1">
               <span class="flex min-w-0 items-baseline gap-2">
                 <UTooltip :text="model.whole" :disabled="model.whole === model.model">
-                  <span class="min-w-0 truncate font-mono text-highlighted" data-job-model>{{ model.model }}</span>
+                  <span class="min-w-0 truncate font-mono text-highlighted">{{ model.model }}</span>
                 </UTooltip>
                 <span class="ms-auto whitespace-nowrap text-muted tabular-nums">{{ model.total }}</span>
               </span>
@@ -100,7 +99,7 @@
 
     <!-- The stages and what the job left, at the top of the body the log scrolls in. -->
     <div v-if="standsStages || $slots.result || selectedStage !== null" class="flex flex-col gap-4 px-4 pt-4 sm:px-6">
-      <section v-if="standsStages" class="flex min-w-0 flex-col gap-1" data-work-stages>
+      <section v-if="standsStages" class="flex min-w-0 flex-col gap-1">
         <div class="flex min-w-0 items-center gap-2">
           <h3 class="min-w-0 truncate text-sm font-medium text-muted">{{ $t("agents.title.work_stages") }}</h3>
           <div v-if="usingJobStages" class="ms-auto flex shrink-0 items-center gap-2">
@@ -110,7 +109,6 @@
               variant="ghost"
               icon="i-material-symbols-bar-chart"
               :label="$t('agents.action.stage_statistics')"
-              data-work-statistics
               @click="statisticsOpen = true"
             />
             <!-- The way back to the whole job's log while the reader stands within one stage's lines. -->
@@ -121,25 +119,24 @@
               variant="subtle"
               icon="i-material-symbols-format-list-bulleted"
               :label="$t('agents.action.full_log')"
-              data-work-full-log
               @click="chosen = null"
             />
           </div>
         </div>
         <LazyStageStatisticsDialog v-if="statisticsAsked" v-model:open="statisticsOpen" />
-        <p v-if="stagesFailed" class="text-sm text-error" data-work-stages-failed>{{ $t("agents.error.job_stages_failed") }}</p>
-        <div v-if="stages.length === 0 && !stagesFailed" class="flex flex-col gap-1" data-stage-skeleton>
+        <p v-if="stagesFailed" class="text-sm text-error">{{ $t("agents.error.job_stages_failed") }}</p>
+        <div v-if="stages.length === 0 && !stagesFailed" class="flex flex-col gap-1">
           <ProgressStepSkeleton v-for="one in 3" :key="one" detail />
         </div>
         <StageStepper v-else-if="stages.length > 0" :stages="stages" :selected="selectedStage === null ? null : `job-${selectedStage.n}`" :label="$t('agents.title.work_stages')" @open="openStage" />
       </section>
 
-      <section v-if="$slots.result || selectedStage !== null" class="flex min-w-0 flex-col gap-1" data-work-result>
+      <section v-if="$slots.result || selectedStage !== null" class="flex min-w-0 flex-col gap-1">
         <h3 class="text-sm font-medium text-muted">{{ $t("agents.title.work_result") }}</h3>
         <slot name="result">
           <!-- The held-open stage's own account: what its send last reported, or that the work has not come to it
                or it has reported nothing yet. -->
-          <article v-if="selectedStage !== null" class="rounded-md border border-default bg-elevated/40 p-3" data-stage-report>
+          <article v-if="selectedStage !== null" class="rounded-md border border-default bg-elevated/40 p-3">
             <template v-if="selectedStage.report !== null">
               <p class="flex flex-wrap items-center gap-x-2 text-sm">
                 <span v-if="selectedStage.report.actor !== ''" class="break-all text-muted">{{ selectedStage.report.actor }}</span>
@@ -148,7 +145,7 @@
               <!-- A report whose body holds no letter and no figure — the dash a unit writes in place of nothing —
                    has said nothing, and the place says so rather than drawing the mark as the account. -->
               <TranslatedText v-if="isWritten(selectedStage.report.body)" :text="selectedStage.report.body" class="mt-1" />
-              <p v-else class="mt-1 text-sm text-muted" data-stage-report-empty>{{ $t("agents.message.stage_report_empty") }}</p>
+              <p v-else class="mt-1 text-sm text-muted">{{ $t("agents.message.stage_report_empty") }}</p>
             </template>
             <p v-else class="text-sm text-muted">{{ selectedStage.state === "waiting" ? $t("agents.message.stage_not_started") : $t("agents.message.stage_no_report") }}</p>
           </article>

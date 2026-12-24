@@ -23,7 +23,6 @@
         class="shrink-0 tabular-nums @3xl/title-bar:shrink"
         :square="short"
         :aria-label="$t('usage.title.remaining')"
-        data-usage-mark
       >
         <UIcon name="i-material-symbols-speed" class="size-5 shrink-0 @3xl/title-bar:hidden" :class="toneClass(loudest)" />
 

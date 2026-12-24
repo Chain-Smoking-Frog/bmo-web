@@ -16,7 +16,7 @@
   >
     <template #default="{ ui }">
       <span v-if="props.chosen.length === 0" data-slot="placeholder" :class="ui.placeholder()">{{ props.placeholder }}</span>
-      <span v-else class="flex min-w-0 flex-wrap gap-1 py-0.5" data-room-chosen>
+      <span v-else class="flex min-w-0 flex-wrap gap-1 py-0.5">
         <UBadge
           v-for="one in props.chosen"
           :key="one.value"

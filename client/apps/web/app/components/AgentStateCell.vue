@@ -20,7 +20,6 @@
     press
     :class="[CELL_BUTTON_LINE, 'flex-wrap']"
     :aria-label="ariaLines.join(', ')"
-    :data-agent-state="stateOf(single)"
     @click="emit('open', 0)"
   >
     <AgentStateLine :doing="single" :elapsed="elapsedOf(single)" :count="0" :stopping="props.stopping" />
@@ -38,7 +37,7 @@
 
   <!-- Several runs: a press offers the log of each, every one named whole with what it works on and how long. -->
   <UDropdownMenu v-else-if="props.doings.length > 1" :items="runItems" :content="{ align: 'start' }">
-    <HintTip as="button" type="button" press :label="ariaLines.join(', ')" :class="[CELL_BUTTON_LINE, 'flex-wrap']" :aria-label="ariaLines.join(', ')" :data-agent-state="stateOf(props.doings[0]!)">
+    <HintTip as="button" type="button" press :label="ariaLines.join(', ')" :class="[CELL_BUTTON_LINE, 'flex-wrap']" :aria-label="ariaLines.join(', ')">
       <AgentStateLine :doing="props.doings[0]!" :elapsed="elapsedOf(props.doings[0]!)" :count="props.doings.length" :stopping="props.stopping" />
 
       <template #content>
@@ -54,15 +53,15 @@
 
   <!-- Resting: the deployment's rest closes this agent's road, or its provider is at peak hours, so it takes nothing
        until the rest ends or is ended; its own mark in the warning tone, apart from the idle one. -->
-  <span v-else-if="props.rest !== null" :class="CELL_TEXT_LINE" data-agent-state="resting">
+  <span v-else-if="props.rest !== null" :class="CELL_TEXT_LINE">
     <UIcon name="i-material-symbols-battery-charging-20-outline" class="size-4 shrink-0 text-warning" />
-    <span class="min-w-0 whitespace-normal text-sm text-toned" data-rest-words>{{ props.rest }}</span>
-    <IconButton v-if="props.workable" class="ms-auto shrink-0" size="sm" icon="i-material-symbols-play-arrow-outline" :label="$t('own_agents.action.work_now')" :loading="props.working" :disabled="props.working" data-work-now @click="emit('work')" />
+    <span class="min-w-0 whitespace-normal text-sm text-toned">{{ props.rest }}</span>
+    <IconButton v-if="props.workable" class="ms-auto shrink-0" size="sm" icon="i-material-symbols-play-arrow-outline" :label="$t('own_agents.action.work_now')" :loading="props.working" :disabled="props.working" @click="emit('work')" />
   </span>
 
-  <span v-else-if="!props.known" :class="CELL_TEXT" class="text-sm text-muted" data-agent-state="unknown">—</span>
+  <span v-else-if="!props.known" :class="CELL_TEXT" class="text-sm text-muted">—</span>
 
-  <span v-else :class="CELL_TEXT_LINE" data-agent-state="idle">
+  <span v-else :class="CELL_TEXT_LINE">
     <UIcon name="i-material-symbols-bedtime-outline" class="size-4 shrink-0 text-muted" />
     <span class="text-sm text-muted">{{ $t("live.label.agent_idle") }}</span>
   </span>
@@ -94,13 +93,6 @@ const single = computed(() => (props.doings.length === 1 ? props.doings[0]! : nu
 
 function elapsedOf(doing: AgentDoing): string | null {
   return doing.since === null ? null : doingFor(t, doing.since, props.now);
-}
-
-// The state the cell stands is that of the run it shows — its only one, or the earliest of several — so a run waiting
-// on something is told from one at work, and never read as an agent with nothing going (docs/web.md, 「What each agent
-// is doing now」).
-function stateOf(doing: AgentDoing): "working" | "waiting" {
-  return doing.waiting === null ? "working" : "waiting";
 }
 
 // One run as a line of its own: what it works on, what it waits on where it waits, and how long.

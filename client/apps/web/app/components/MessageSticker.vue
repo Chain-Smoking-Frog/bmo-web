@@ -4,7 +4,7 @@
        nothing of it is kept, the emoji it was sent for, large in the box. A moving one plays over and over for as long
        as it stands, and stands still on its first frame where the reader asked for less movement; one that cannot be
        read stands as its words (docs/web.md, the room screen's wordless messages). -->
-  <div data-sticker :class="failed ? '' : 'size-(--chat-sticker) shrink-0'">
+  <div :class="failed ? '' : 'size-(--chat-sticker) shrink-0'">
     <TelegramAsset
       v-if="props.attachment !== null"
       class="size-full"
@@ -15,7 +15,6 @@
     />
     <span
       v-else-if="props.src === null && props.emoji !== null"
-      data-sticker-emoji
       role="img"
       :aria-label="props.emoji"
       class="flex size-full items-center justify-center text-(length:--chat-sticker-emoji) leading-none select-none"

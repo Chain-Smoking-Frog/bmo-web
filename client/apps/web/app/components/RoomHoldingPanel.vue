@@ -3,7 +3,7 @@
        room screen's room information): the pictures and videos as squares, every other kind as lines. Each opens as it
        opens in the conversation, and a line carries the way to the message it came in. The next page is read as the
        reader nears the end. -->
-  <div class="flex min-w-0 flex-col gap-2" :data-room-holding="props.holding">
+  <div class="flex min-w-0 flex-col gap-2">
     <ContentSkeleton v-if="!loaded && pending" :rows="props.holding === 'media' ? 1 : 2" :list-class="props.holding === 'media' ? GRID : LIST" :label="$t(words.loading)">
       <template v-if="props.holding === 'media'">
         <USkeleton v-for="tile in 3" :key="tile" class="aspect-square w-full rounded-lg" />
@@ -19,9 +19,9 @@
 
     <ReadFailure :failure="failure" :message="failed ? $t(words.failed) : ''" :reading="pending" @retry="read()" />
 
-    <EmptyState v-if="loaded && rows.length === 0 && !more" data-room-holding-none :text="$t(words.none)" />
+    <EmptyState v-if="loaded && rows.length === 0 && !more" :text="$t(words.none)" />
 
-    <MovingList v-else-if="props.holding === 'media'" tag="div" :class="GRID" data-room-holding-rows>
+    <MovingList v-else-if="props.holding === 'media'" tag="div" :class="GRID">
       <!-- Each square is cut by its own corners; a video's and an animation's stand on black where their shape leaves
            room, as in a bubble, and a video the room cannot play stands as its file's mark and name, taken by a press. -->
       <div v-for="row in rows" :key="row.key" class="relative aspect-square min-w-0 overflow-hidden rounded-lg" :class="row.kind === 'video' || row.kind === 'animation' ? 'bg-black' : 'bg-elevated'" :data-held="row.kind">
@@ -59,7 +59,7 @@
       </div>
     </MovingList>
 
-    <MovingList v-else :class="LIST" data-room-holding-rows>
+    <MovingList v-else :class="LIST">
       <li v-for="row in rows" :key="row.key" class="flex min-w-0 items-start gap-1" :data-held="row.kind">
         <a
           v-if="row.kind === 'link'"
@@ -75,7 +75,7 @@
           </span>
         </a>
 
-        <div v-else-if="row.kind === 'file'" :class="[ROW, 'min-w-0 flex-1']" :data-unreceivable="row.attachment.available ? undefined : ''">
+        <div v-else-if="row.kind === 'file'" :class="[ROW, 'min-w-0 flex-1']">
           <UIcon name="i-material-symbols-draft-outline" class="size-8 shrink-0 text-dimmed" />
           <div class="flex min-w-0 flex-1 flex-col" :class="row.attachment.available ? '' : 'text-muted'">
             <span class="text-sm break-all text-highlighted">{{ row.attachment.name }}</span>
@@ -113,14 +113,13 @@
           icon="i-material-symbols-chat-outline"
           class="mt-2"
           :label="$t('room.action.show_in_message')"
-          data-held-show
           @click="emit('show', row.messageId)"
         />
       </li>
     </MovingList>
 
     <!-- What the reader nears as the list ends: the next page is read once it comes into view. -->
-    <div v-if="more" ref="end" class="flex min-h-8 items-center justify-center" data-room-holding-more>
+    <div v-if="more" ref="end" class="flex min-h-8 items-center justify-center">
       <UIcon v-if="pending" name="i-material-symbols-progress-activity" class="size-5 animate-spin text-dimmed motion-reduce:animate-none" />
     </div>
   </div>

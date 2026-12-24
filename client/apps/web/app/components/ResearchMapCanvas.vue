@@ -4,7 +4,7 @@
      is drawn from the mark under a card to another card, by dragging or by pressing one and then the other, and a
      link is chosen by its label. -->
 <template>
-  <div class="research-map h-112 w-full overflow-hidden rounded-md border border-default bg-default" :class="{ linking }" data-research-map>
+  <div class="research-map h-112 w-full overflow-hidden rounded-md border border-default bg-default" :class="{ linking }">
     <VueFlow
       :id="flowId"
       :nodes="flowNodes"
@@ -27,7 +27,7 @@
       @pane-click="choosePane()"
     >
       <template #node-subject="{ data }">
-        <div class="flex w-30 min-h-14 items-center justify-center rounded-lg bg-primary px-2 py-1 text-center text-sm font-semibold break-words text-inverted" data-map-subject>
+        <div class="flex w-30 min-h-14 items-center justify-center rounded-lg bg-primary px-2 py-1 text-center text-sm font-semibold break-words text-inverted">
           {{ data.title }}
           <Handle type="source" :position="Position.Bottom" :connectable="false" class="map-anchor" />
         </div>
@@ -43,7 +43,6 @@
             class="flex min-h-14 w-full flex-col items-center justify-center rounded-lg border bg-elevated px-2 py-1 text-center text-sm break-words"
             :class="[CARD_TONES[data.tone as MapNode['tone']], props.editable && 'cursor-pointer hover:bg-accented active:bg-accented', props.selected === id && 'ring-2 ring-primary']"
             :aria-pressed="props.editable ? props.selected === id : undefined"
-            data-map-node
             @click="emit('select', id)"
           >
             <span :class="data.title === '' ? 'text-muted' : 'text-highlighted'">{{ data.title || "—" }}</span>

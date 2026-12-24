@@ -3,12 +3,12 @@
        is searched, a skill is read and shown with the version, the source hash and the registry's verdict it would
        be pinned to, and only then installed, in the reader's own name and aimed at them alone. -->
   <SettingsDialog v-model:open="open" :title="$t('app_catalogue.title.install_from_registry')" :dirty="pick !== null">
-    <div class="flex flex-col gap-4" data-catalogue-registry-form>
+    <div class="flex flex-col gap-4">
       <FailedRead v-if="registries === null && failure !== ''" :message="failure" :reading="reading" @retry="void start()" />
       <ContentSkeleton v-else-if="registries === null" :rows="3" listClass="flex flex-col gap-3" :label="$t('app_catalogue.status.registry_loading')">
         <SkeletonLine width="w-2/3" />
       </ContentSkeleton>
-      <EmptyState v-else-if="registries.length === 0" :text="$t('app_catalogue.label.registries_none')" data-catalogue-registry-none />
+      <EmptyState v-else-if="registries.length === 0" :text="$t('app_catalogue.label.registries_none')" />
 
       <template v-else-if="pick === null">
         <form class="flex flex-col gap-2 sm:flex-row" @submit.prevent="void search()">
@@ -18,7 +18,6 @@
             value-key="value"
             class="min-w-0 sm:w-40"
             :aria-label="$t('app_catalogue.label.registry')"
-            data-catalogue-registry-choice
             @update:model-value="void search()"
           />
           <UInput
@@ -28,9 +27,8 @@
             class="min-w-0 sm:flex-1"
             :placeholder="$t('app_catalogue.placeholder.registry_search')"
             :aria-label="$t('app_catalogue.placeholder.registry_search')"
-            data-catalogue-registry-query
           />
-          <UButton type="submit" color="neutral" variant="outline" class="justify-center" :label="$t('app_catalogue.action.search')" :loading="reading && hits === null" data-catalogue-registry-search />
+          <UButton type="submit" color="neutral" variant="outline" class="justify-center" :label="$t('app_catalogue.action.search')" :loading="reading && hits === null" />
         </form>
 
         <ContentSkeleton v-if="hits === null && failure === ''" :rows="3" listClass="flex flex-col divide-y divide-default" :label="$t('app_catalogue.status.registry_loading')">
@@ -40,14 +38,13 @@
           </div>
         </ContentSkeleton>
         <FailedRead v-else-if="hits === null" :message="failure" :reading="reading" @retry="void search()" />
-        <EmptyState v-else-if="hits.length === 0" :text="$t('app_catalogue.label.hits_none')" data-catalogue-registry-empty />
+        <EmptyState v-else-if="hits.length === 0" :text="$t('app_catalogue.label.hits_none')" />
 
         <ul v-else class="flex flex-col divide-y divide-default">
           <li v-for="hit in hits" :key="`${hit.publisher}/${hit.slug}`" class="flex min-w-0 items-center gap-2">
             <button
               type="button"
               class="flex min-w-0 flex-1 flex-col rounded-md px-2 py-3 text-start hover:bg-elevated/50 active:bg-elevated focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-primary"
-              :data-catalogue-registry-hit="`${hit.publisher}/${hit.slug}`"
               @click="void read(hit)"
             >
               <span class="truncate text-sm text-highlighted">{{ hit.title }}</span>
@@ -62,7 +59,6 @@
               variant="ghost"
               icon="i-material-symbols-open-in-new"
               :aria-label="$t('app_catalogue.action.registry_page')"
-              data-catalogue-registry-hit-page
             />
           </li>
         </ul>
@@ -76,7 +72,6 @@
           :label="$t('app_catalogue.action.more')"
           :loading="reading"
           :disabled="reading"
-          data-catalogue-registry-more
           @click="void more()"
         />
       </template>
@@ -90,7 +85,6 @@
           icon="i-material-symbols-arrow-back"
           :label="$t('app_catalogue.action.back_to_list')"
           :disabled="installing"
-          data-catalogue-registry-back
           @click="back"
         />
 
@@ -99,28 +93,27 @@
         </ContentSkeleton>
         <FailedRead v-else-if="preview === null" :message="failure" :reading="reading" @retry="void read(pick)" />
 
-        <CataloguePreviewItem v-else :preview="preview" data-catalogue-registry-preview>
+        <CataloguePreviewItem v-else :preview="preview">
           <dt class="text-muted">{{ $t("app_catalogue.label.registry") }}</dt>
           <dd class="min-w-0 break-all">
-            <ULink :to="preview.page" target="_blank" rel="noopener noreferrer" class="underline" data-catalogue-registry-page>
+            <ULink :to="preview.page" target="_blank" rel="noopener noreferrer" class="underline">
               {{ titleOf(preview.registry) }} · {{ preview.publisher }}/{{ preview.slug }}
             </ULink>
           </dd>
           <dt class="text-muted">{{ $t("app_catalogue.label.version") }}</dt>
           <dd class="min-w-0 break-all font-mono">{{ preview.version }}</dd>
           <dt class="text-muted">{{ $t("app_catalogue.label.source_hash") }}</dt>
-          <dd class="font-mono" data-catalogue-registry-hash>{{ preview.sourceHash.slice(0, 12) }}</dd>
+          <dd class="font-mono">{{ preview.sourceHash.slice(0, 12) }}</dd>
           <dt class="text-muted">{{ $t("app_catalogue.label.files") }}</dt>
           <dd class="tabular-nums">{{ preview.fileCount.toLocaleString() }}</dd>
           <dt class="text-muted">{{ $t("app_catalogue.label.verdict") }}</dt>
           <dd class="flex min-w-0 flex-col items-start gap-1">
-            <ULink :to="preview.verdict.page" target="_blank" rel="noopener noreferrer" data-catalogue-registry-verdict-page>
+            <ULink :to="preview.verdict.page" target="_blank" rel="noopener noreferrer">
               <UBadge
                 :color="VERDICT_COLOURS[preview.verdict.state]"
                 variant="subtle"
                 size="sm"
                 :label="$t(VERDICT_WORDS[preview.verdict.state])"
-                data-catalogue-registry-verdict
               />
             </ULink>
             <span v-if="preview.verdict.summary !== ''" class="break-words text-muted">{{ preview.verdict.summary }}</span>
@@ -129,7 +122,7 @@
       </template>
 
       <p v-if="installing" role="status" class="text-sm text-muted">{{ $t("app_catalogue.label.review_pending") }}</p>
-      <p v-if="refusal !== ''" role="alert" class="text-sm text-error" data-catalogue-registry-refusal>{{ refusal }}</p>
+      <p v-if="refusal !== ''" role="alert" class="text-sm text-error">{{ refusal }}</p>
     </div>
 
     <template #footer="{ close }">
@@ -138,7 +131,6 @@
         :label="$t('app_catalogue.action.install')"
         :loading="installing"
         :disabled="preview === null || preview.verdict.state === 'malicious' || installing"
-        data-catalogue-registry-install
         @click="void install()"
       />
     </template>

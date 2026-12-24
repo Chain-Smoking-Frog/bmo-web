@@ -2,7 +2,7 @@
   <!-- The account's language (docs/web.md, 「Settings」, the account section): one row of the account's group, each
        language named in its own script so a reader finds theirs whatever the console speaks now. A choice is taken at
        once and kept as it is chosen; a refusal puts back what was read and says why in place of the row's line. -->
-  <SettingsRow :label="$t('app.label.language')" data-language-row>
+  <SettingsRow :label="$t('app.label.language')">
     <template #description>
       <span v-if="failure !== ''" role="alert" class="text-sm text-error">{{ failure }}</span>
       <span v-else class="whitespace-pre-line text-sm text-muted">{{ $t("app.label.language_description") }}</span>

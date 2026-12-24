@@ -3,7 +3,7 @@
        (docs/web.md, the room screen's members entry): where it is on, supervisors may answer the room in a person's own
        messenger account, and where it is off only in a bot account. It stands only in a room a chat service carries,
        and is sent as it is pressed; one the receiver refused springs back, its refusal under it. -->
-  <div v-if="held !== null && held.chatService" class="mb-2 flex flex-col" data-room-avatar-mode>
+  <div v-if="held !== null && held.chatService" class="mb-2 flex flex-col">
     <SettingsRow :label="$t('room_info.label.avatar_mode')">
       <template #description>
         <span class="whitespace-pre-line text-sm text-muted">{{ $t("room_info.label.avatar_mode_hint") }}</span>
@@ -13,7 +13,6 @@
         :loading="busy"
         :disabled="busy"
         :aria-label="$t('room_info.label.avatar_mode')"
-        data-room-avatar-mode-switch
         @update:model-value="(on: boolean) => void set(on)"
       />
     </SettingsRow>

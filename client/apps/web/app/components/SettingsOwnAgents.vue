@@ -7,7 +7,7 @@
        changed. A change a unit above withholds stands disabled with who decided it. Each
        supervisor and each agent opens what it is given of the reader's skills and MCP servers through its skills and
        MCP button. The add stands on the page's tab row. -->
-  <div class="flex flex-col gap-6" data-own-agents>
+  <div class="flex flex-col gap-6">
     <ContentSkeleton v-if="view === null && failure === ''" :rows="3" list-class="flex flex-col divide-y divide-default" :label="$t('own_agents.status.loading')">
       <div class="flex items-center gap-4 py-3">
         <div class="flex min-w-0 flex-1 flex-col gap-1">
@@ -26,15 +26,15 @@
     <template v-else>
       <!-- The reader's agents as one table, the supervisors' table above it standing their own supervisors: a row an
            agent, its role and name, where it came from, its road, whether it is on and its presses. -->
-      <section class="flex min-w-0 flex-col" :aria-label="$t('own_agents.title.agents')" data-own-agents-list>
-        <p v-if="addLine !== null" class="px-4 py-2 text-sm text-muted" data-own-add-decided>{{ addLine }}</p>
-        <p v-if="roadLocked !== null" class="px-4 py-2 text-sm text-muted" data-own-road-decided>{{ roadLocked }}</p>
-        <EmptyState v-if="rows.length === 0" class="px-4 py-3" data-own-agents-empty :text="$t('own_agents.label.no_agents')" />
+      <section class="flex min-w-0 flex-col" :aria-label="$t('own_agents.title.agents')">
+        <p v-if="addLine !== null" class="px-4 py-2 text-sm text-muted">{{ addLine }}</p>
+        <p v-if="roadLocked !== null" class="px-4 py-2 text-sm text-muted">{{ roadLocked }}</p>
+        <EmptyState v-if="rows.length === 0" class="px-4 py-3" :text="$t('own_agents.label.no_agents')" />
 
-        <SettingsTable v-else :data="rows" :columns="columns" :row-key="rowKey" fit data-own-agents-table>
+        <SettingsTable v-else :data="rows" :columns="columns" :row-key="rowKey" fit>
           <template #agent-cell="{ row }">
-            <span :class="CELL_TEXT" class="flex-row items-center justify-start gap-2 ps-4" :data-own-agent="row.original.kind === 'agent' ? row.original.agent.name : undefined" :data-own-supervisor="row.original.kind === 'supervisor' ? row.original.supervisor.name : undefined">
-              <ProfilePhoto v-if="row.original.kind === 'supervisor'" :face="agentAvatar(avatars, row.original.supervisor.name, row.original.supervisor.label)" :name="row.original.supervisor.label" size="sm" class="shrink-0" data-supervisor-picture />
+            <span :class="CELL_TEXT" class="flex-row items-center justify-start gap-2 ps-4">
+              <ProfilePhoto v-if="row.original.kind === 'supervisor'" :face="agentAvatar(avatars, row.original.supervisor.name, row.original.supervisor.label)" :name="row.original.supervisor.label" size="sm" class="shrink-0" />
               <span class="truncate text-sm font-medium" :class="rowOn(row.original) ? 'text-highlighted' : 'text-dimmed'">{{ rowName(row.original) }}</span>
             </span>
           </template>
@@ -46,19 +46,19 @@
             <AgentStateCell :doings="doings.doingsOf(rowAgentName(row.original))" :known="doings.known.value" :now="doings.now.value * 1000" :rest="doings.restOf(rowAgentName(row.original))" :workable="row.original.kind === 'agent' && doings.peakResting(row.original.agent.name)" :working="busy === rowAgentName(row.original)" @work="row.original.kind === 'agent' && void workNow(row.original.agent)" @open="(at: number) => doings.openLog(rowAgentName(row.original), at)" />
           </template>
           <template #origin-cell="{ row }">
-            <span :class="CELL_TEXT"><span class="truncate text-sm text-muted" data-own-agent-origin>{{ row.original.kind === "supervisor" ? callNamesOf(row.original.supervisor) : originLine(row.original.agent) }}</span></span>
+            <span :class="CELL_TEXT"><span class="truncate text-sm text-muted">{{ row.original.kind === "supervisor" ? callNamesOf(row.original.supervisor) : originLine(row.original.agent) }}</span></span>
           </template>
           <template #road-cell="{ row }">
             <span v-if="row.original.kind === 'supervisor'" :class="CELL_TEXT" class="w-full">
-              <span class="truncate text-sm" :class="row.original.supervisor.road === null ? 'text-muted' : 'text-default'" data-own-supervisor-road>{{ (row.original.supervisor.road === null ? null : roadText(providers, row.original.supervisor.road)) ?? "—" }}</span>
+              <span class="truncate text-sm" :class="row.original.supervisor.road === null ? 'text-muted' : 'text-default'">{{ (row.original.supervisor.road === null ? null : roadText(providers, row.original.supervisor.road)) ?? "—" }}</span>
             </span>
             <span v-else :class="CELL_TEXT" class="w-full">
-              <span class="truncate text-sm" :class="row.original.agent.held ? 'text-default' : 'text-muted'" data-own-agent-road>{{ roadLine(row.original.agent.road, view.providers, $t("agents.label.agent_follows")) }}</span>
+              <span class="truncate text-sm" :class="row.original.agent.held ? 'text-default' : 'text-muted'">{{ roadLine(row.original.agent.road, view.providers, $t("agents.label.agent_follows")) }}</span>
             </span>
           </template>
           <template #enabled-cell="{ row }">
             <span :class="CELL_TEXT">
-              <span v-if="row.original.kind === 'agent' && row.original.agent.held" class="whitespace-nowrap text-sm" :class="row.original.agent.enabled ? 'text-highlighted' : 'text-muted'" data-own-agent-enabled>{{ row.original.agent.enabled ? $t("agents.label.switch_on") : $t("agents.label.switch_off") }}</span>
+              <span v-if="row.original.kind === 'agent' && row.original.agent.held" class="whitespace-nowrap text-sm" :class="row.original.agent.enabled ? 'text-highlighted' : 'text-muted'">{{ row.original.agent.enabled ? $t("agents.label.switch_on") : $t("agents.label.switch_off") }}</span>
             </span>
           </template>
           <!-- Whether the reader's own BMO keeps its persona, as a word with where it comes from (docs/web.md, the own agents
@@ -71,17 +71,17 @@
           </template>
           <!-- The reader's own instruction to this agent. -->
           <template #instruction-cell="{ row }">
-            <span :class="CELL_TEXT" class="w-full" :data-own-instruction="rowAgentName(row.original)">
+            <span :class="CELL_TEXT" class="w-full">
               <span class="truncate text-sm" :class="instructionOf(row.original) === null ? 'text-muted' : 'text-default'">{{ instructionOf(row.original) ?? $t("org_agents.label.instructions_none") }}</span>
             </span>
           </template>
           <!-- The row's settings button first, then its own presses. -->
           <template #actions-cell="{ row }">
             <span :class="CELL_TEXT" class="flex-row items-center justify-end gap-1 pe-2">
-              <IconButton size="sm" icon="i-material-symbols-settings-outline" :label="$t('agents.aria.settings_of', { name: rowName(row.original) })" :disabled="busy !== ''" data-row-settings @click="openSettings(row.original)" />
+              <IconButton size="sm" icon="i-material-symbols-settings-outline" :label="$t('agents.aria.settings_of', { name: rowName(row.original) })" :disabled="busy !== ''" @click="openSettings(row.original)" />
               <template v-if="row.original.kind === 'supervisor'">
                 <UDropdownMenu :items="supervisorItems(row.original.supervisor)" :content="{ align: 'end' }">
-                  <UButton color="neutral" variant="ghost" size="sm" icon="i-material-symbols-more-vert" :aria-label="$t('common.aria.menu_of', { name: row.original.supervisor.label })" data-own-supervisor-menu />
+                  <UButton color="neutral" variant="ghost" size="sm" icon="i-material-symbols-more-vert" :aria-label="$t('common.aria.menu_of', { name: row.original.supervisor.label })" />
                 </UDropdownMenu>
               </template>
               <template v-else>
@@ -93,7 +93,6 @@
                   :label="$t('attachments.action.open')"
                   :aria-label="$t('attachments.aria.open', { name: ownAgentText(row.original.agent.name) })"
                   :disabled="busy !== ''"
-                  data-own-attachments
                   @click="row.original.kind === 'agent' && openAttachments('agent', row.original.agent.name, ownAgentText(row.original.agent.name))"
                 />
                 <IconButton
@@ -102,7 +101,6 @@
                   icon="i-material-symbols-restart-alt"
                   :label="$t('own_agents.action.back')"
                   :disabled="busy !== ''"
-                  data-own-agent-back
                   @click="row.original.kind === 'agent' && void back(row.original.agent)"
                 />
                 <IconButton
@@ -112,7 +110,6 @@
                   icon="i-material-symbols-delete-outline"
                   :label="$t('own_agents.aria.remove', { name: ownAgentText(row.original.agent.name) })"
                   :disabled="busy !== '' || row.original.agent.carries"
-                  data-own-agent-remove
                   @click="row.original.kind === 'agent' && void remove(row.original.agent)"
                 />
               </template>
@@ -120,8 +117,8 @@
           </template>
         </SettingsTable>
 
-        <p v-for="role in offRoles" :key="`off:${role.role}`" class="px-4 py-2 text-sm text-muted" :data-own-role-off="role.role">{{ role.label }} · {{ offLine(role) }}</p>
-        <p v-if="actionFailure !== ''" role="alert" class="break-words px-4 py-2 text-sm text-error" data-own-agents-failure>{{ actionFailure }}</p>
+        <p v-for="role in offRoles" :key="`off:${role.role}`" class="px-4 py-2 text-sm text-muted">{{ role.label }} · {{ offLine(role) }}</p>
+        <p v-if="actionFailure !== ''" role="alert" class="break-words px-4 py-2 text-sm text-error">{{ actionFailure }}</p>
         <p v-if="instructionsFailure !== ''" role="alert" class="break-words px-4 py-2 text-sm text-error">{{ instructionsFailure }}</p>
       </section>
 

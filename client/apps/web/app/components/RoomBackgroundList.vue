@@ -4,18 +4,18 @@
        done to it. -->
   <!-- A line that comes or goes while the list is open, as background work begins or ends, unfolds or folds where it
        stands, the others closing up (docs/web.md, 「Motion」). -->
-  <MovingList tag="ol" class="flex max-w-96 flex-col gap-2 p-3" data-room-background-list>
-    <li v-for="call in props.calls" :key="call.id" class="flex min-w-0 items-start gap-2" :data-background-kind="call.kind">
-      <div class="flex min-w-0 flex-1 flex-col gap-1" data-background-body>
+  <MovingList tag="ol" class="flex max-w-96 flex-col gap-2 p-3">
+    <li v-for="call in props.calls" :key="call.id" class="flex min-w-0 items-start gap-2">
+      <div class="flex min-w-0 flex-1 flex-col gap-1">
         <!-- Its mark, turning while it runs; what it is and whose; and at the line's right end, after the free room,
              how long it has run, in tabular figures. -->
         <div class="flex min-w-0 items-center gap-2">
           <UIcon name="i-material-symbols-progress-activity" class="size-4 shrink-0 animate-spin text-muted" aria-hidden="true" />
-          <span class="flex min-w-0 flex-1 items-center gap-x-2 text-sm" data-background-head>
+          <span class="flex min-w-0 flex-1 items-center gap-x-2 text-sm">
             <span class="min-w-0 truncate text-highlighted">{{ kindWord(call, t) }}</span>
             <span v-if="call.agent !== null && agentWords(call.agent) !== null" class="min-w-0 truncate text-muted">{{ agentWords(call.agent) }}</span>
           </span>
-          <span class="shrink-0 text-sm whitespace-nowrap text-muted tabular-nums" data-background-state>
+          <span class="shrink-0 text-sm whitespace-nowrap text-muted tabular-nums">
             <RollingSentence :keypath="'room.message.background_running'" :figures="{ time: { value: elapsed(call), text: elapsedText($t, elapsed(call)) } }" />
           </span>
         </div>
@@ -23,20 +23,19 @@
              (docs/web.md, 「The original, and its translation in its place」). -->
         <TranslatedText v-if="call.note !== null" :text="call.note">
           <template #default="{ text }">
-            <span class="text-sm whitespace-pre-wrap wrap-anywhere text-toned" data-background-note>{{ text }}</span>
+            <span class="text-sm whitespace-pre-wrap wrap-anywhere text-toned">{{ text }}</span>
           </template>
         </TranslatedText>
-        <span v-if="detail(call) !== null" class="text-sm text-muted tabular-nums" data-background-detail>{{ detail(call) }}</span>
+        <span v-if="detail(call) !== null" class="text-sm text-muted tabular-nums">{{ detail(call) }}</span>
       </div>
 
       <!-- What may be done to the line, each named in its tooltip; the times beside them tick without moving them. -->
-      <div class="flex shrink-0 items-center gap-1" data-background-acts>
+      <div class="flex shrink-0 items-center gap-1">
         <IconButton
           v-if="call.output"
           size="sm"
           icon="i-material-symbols-terminal"
           :label="$t('room.action.background_output')"
-          data-background-output
           @click="emit('output', call)"
         />
         <IconButton
@@ -46,7 +45,6 @@
           :label="$t(stopWords(call).action)"
           :loading="props.stopping === call.id"
           :disabled="props.stopping !== null"
-          data-background-stop
           @click="emit('stop', call)"
         />
       </div>

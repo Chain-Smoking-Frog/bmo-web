@@ -4,7 +4,7 @@
        call names, whether it keeps its persona and what the units below may do with that. The row's settings button
        opens one form of them, saved at its foot; a default lends no picture, so the row shows its letter. A node that sets none of a row's
        values shows it as it stands above. -->
-  <section class="flex min-w-0 flex-col" :aria-label="$t('bmo_profile.title.signup_supervisors')" data-signup-supervisors>
+  <section class="flex min-w-0 flex-col" :aria-label="$t('bmo_profile.title.signup_supervisors')">
     <div class="flex h-12 shrink-0 items-center justify-between gap-2 px-4">
       <h2 class="text-sm font-medium text-highlighted">{{ $t("bmo_profile.title.signup_supervisors") }}</h2>
       <!-- A table that stands empty takes its supervisor back: a person here is given one as they sign up again. -->
@@ -16,7 +16,6 @@
         icon="i-material-symbols-add"
         :label="$t('bmo_profile.action.signup_supervisor_add')"
         :disabled="props.busy || !props.given.writable"
-        data-signup-supervisor-add
         @click="emit('given', true)"
       />
     </div>
@@ -26,11 +25,11 @@
     <p v-if="props.failure !== ''" role="alert" class="px-4 py-2 text-sm text-error">{{ props.failure }}</p>
     <DataTableSkeleton v-if="props.failure === '' && props.editable && props.defaults === null" :headers="tableHeaders(columns)" :rows="1" :label="$t('bmo_profile.status.loading')" />
 
-    <p v-else-if="!given" class="px-4 py-3 text-sm text-muted" data-signup-supervisors-empty>{{ $t("bmo_profile.status.signup_supervisors_none") }}</p>
+    <p v-else-if="!given" class="px-4 py-3 text-sm text-muted">{{ $t("bmo_profile.status.signup_supervisors_none") }}</p>
 
-    <SettingsTable v-else :data="rows" fit :columns="columns" :row-key="() => 'default'" data-signup-supervisors-table>
+    <SettingsTable v-else :data="rows" fit :columns="columns" :row-key="() => 'default'">
       <template #supervisor-cell>
-        <span :class="CELL_TEXT" class="ps-4" data-signup-supervisor-name>
+        <span :class="CELL_TEXT" class="ps-4">
           <span class="flex min-w-0 items-center gap-2">
             <UAvatar :alt="shownName" size="sm" class="shrink-0" />
             <span class="truncate text-sm font-medium" :class="props.defaults === null ? 'text-muted' : 'text-highlighted'">{{ shownName }}</span>
@@ -40,13 +39,13 @@
 
       <template #call-names-cell>
         <span :class="CELL_TEXT">
-          <span class="truncate text-sm" :class="callNames === '' ? 'text-muted' : 'text-default'" data-signup-supervisor-call-names>{{ callNames === "" ? $t("common.label.none") : callNames }}</span>
+          <span class="truncate text-sm" :class="callNames === '' ? 'text-muted' : 'text-default'">{{ callNames === "" ? $t("common.label.none") : callNames }}</span>
         </span>
       </template>
 
       <template #persona-cell>
         <span :class="CELL_TEXT" class="flex-col items-start justify-center gap-0.5 py-1">
-          <span v-if="props.persona !== null" class="truncate text-sm text-highlighted" data-org-persona-choice>{{ wordOf(props.personaItems, props.persona.own ?? "inherit") }}</span>
+          <span v-if="props.persona !== null" class="truncate text-sm text-highlighted">{{ wordOf(props.personaItems, props.persona.own ?? "inherit") }}</span>
           <span v-else class="text-sm text-muted">{{ $t("common.label.not_applicable") }}</span>
           <span v-if="props.personaLine !== ''" class="text-xs text-muted">{{ props.personaLine }}</span>
         </span>
@@ -54,7 +53,7 @@
 
       <template #below-cell>
         <span :class="CELL_TEXT">
-          <span v-if="props.persona !== null" class="truncate text-sm text-highlighted" data-org-delegation="persona">{{ wordOf(props.delegationItems, props.persona.delegation) }}</span>
+          <span v-if="props.persona !== null" class="truncate text-sm text-highlighted">{{ wordOf(props.delegationItems, props.persona.delegation) }}</span>
           <span v-else class="text-sm text-muted">{{ $t("common.label.not_applicable") }}</span>
         </span>
       </template>
@@ -62,7 +61,7 @@
       <!-- The row's settings button, then the row taken out. -->
       <template #actions-cell>
         <span :class="CELL_TEXT" class="flex-row items-center justify-end gap-1 pe-2">
-          <IconButton v-if="settable" size="sm" icon="i-material-symbols-settings-outline" :label="$t('agents.aria.settings_of', { name: shownName })" :disabled="props.busy" data-row-settings @click="openSettings()" />
+          <IconButton v-if="settable" size="sm" icon="i-material-symbols-settings-outline" :label="$t('agents.aria.settings_of', { name: shownName })" :disabled="props.busy" @click="openSettings()" />
           <!-- The row taken out: a person here is given no supervisor as they sign up, the table standing empty. -->
           <IconButton
             v-if="props.given !== null"
@@ -71,7 +70,6 @@
             icon="i-material-symbols-delete-outline"
             :label="$t('bmo_profile.action.signup_supervisor_remove')"
             :disabled="props.busy || !props.given.writable"
-            data-signup-supervisor-remove
             @click="emit('given', false)"
           />
         </span>
@@ -80,11 +78,11 @@
 
     <!-- The row's settings in one form: the name and the call names where the node keeps its own, the persona's choice and
          what the units below may do with it, saved at the foot. -->
-    <SettingsDialog v-model:open="settingsOpen" :title="shownName" :description="props.whose" :dirty="changes" data-signup-supervisor-settings>
+    <SettingsDialog v-model:open="settingsOpen" :title="shownName" :description="props.whose" :dirty="changes">
       <form :id="formId" class="flex flex-col gap-4" @submit.prevent="void save()">
         <template v-if="profileSettable">
           <UFormField :label="$t('bmo_profile.label.name')" name="name">
-            <UInput v-model="draft.name" class="w-full" :placeholder="nameShown(t, null)" :maxlength="PROFILE_LIMITS.name" autocomplete="off" data-bmo-name />
+            <UInput v-model="draft.name" class="w-full" :placeholder="nameShown(t, null)" :maxlength="PROFILE_LIMITS.name" autocomplete="off" />
           </UFormField>
           <UFormField :label="$t('bmo_profile.label.call_names')" name="callNames">
             <CallNamesField v-model="draft.callNames" />
@@ -92,17 +90,17 @@
         </template>
         <div v-if="personaSettable" class="grid gap-4 md:grid-cols-2">
           <UFormField :label="$t('org_agents.title.persona')" name="persona" :description="props.personaLine === '' ? undefined : props.personaLine">
-            <ChoiceSelect v-model="draft.persona" :items="props.personaItems" value-key="value" class="w-full" :aria-label="$t('org_agents.title.persona')" data-org-persona-field />
+            <ChoiceSelect v-model="draft.persona" :items="props.personaItems" value-key="value" class="w-full" :aria-label="$t('org_agents.title.persona')" />
           </UFormField>
           <UFormField :label="$t('org_agents.label.below')" name="below">
-            <DelegationSelect :top="props.top" v-model="draft.below" class="w-full" :aria-label="$t('org_agents.aria.delegation', { name: $t('org_agents.title.persona') })" data-org-delegation-field />
+            <DelegationSelect :top="props.top" v-model="draft.below" class="w-full" :aria-label="$t('org_agents.aria.delegation', { name: $t('org_agents.title.persona') })" />
           </UFormField>
         </div>
         <p v-if="failure !== ''" role="alert" class="break-words text-sm text-error">{{ failure }}</p>
       </form>
       <template #footer="{ close }">
         <UButton :label="$t('common.action.cancel')" color="neutral" variant="ghost" :disabled="saving" @click="close()" />
-        <UButton type="submit" :form="formId" :label="$t('common.action.save')" :loading="saving" :disabled="saving || !changes.dirty.value" data-signup-supervisor-save />
+        <UButton type="submit" :form="formId" :label="$t('common.action.save')" :loading="saving" :disabled="saving || !changes.dirty.value" />
       </template>
     </SettingsDialog>
   </section>

@@ -1,11 +1,11 @@
 <template>
   <!-- The start guide's machine step (docs/web.md, 「The start guide」): the join page's desktop way, the PC connected by
        the reader signing in on the app, and the machine asked after every few seconds until it attaches. -->
-  <div class="flex flex-col gap-4" data-guide-machine>
-    <UAlert v-if="done" color="success" variant="subtle" icon="i-material-symbols-check-circle-outline" :description="$t('guide.status.machine_attached')" data-guide-machine-attached />
+  <div class="flex flex-col gap-4">
+    <UAlert v-if="done" color="success" variant="subtle" icon="i-material-symbols-check-circle-outline" :description="$t('guide.status.machine_attached')" />
     <template v-else>
       <DesktopAppSteps :unavailable="$t('guide.message.desktop_unavailable')" />
-      <p class="text-sm text-muted" data-guide-machine-waiting>{{ $t("guide.status.waiting_machine") }}</p>
+      <p class="text-sm text-muted">{{ $t("guide.status.waiting_machine") }}</p>
     </template>
   </div>
 </template>

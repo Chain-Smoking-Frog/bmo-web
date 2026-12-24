@@ -52,15 +52,14 @@
               <!-- An embedded room asked for a way back hands the press to the window framing it (docs/web.md,
                    「A room embedded」). -->
               <UTooltip v-if="backAsked" :text="$t('common.action.back')">
-                <UButton icon="i-material-symbols-arrow-back" color="neutral" variant="ghost" :aria-label="$t('common.action.back')" data-room-back @click="handBack" />
+                <UButton icon="i-material-symbols-arrow-back" color="neutral" variant="ghost" :aria-label="$t('common.action.back')" @click="handBack" />
               </UTooltip>
-              <span class="relative me-2 flex shrink-0" data-room-mark>
+              <span class="relative me-2 flex shrink-0">
                 <!-- The room's picture, and the press that opens it whole, stand in the one profile-photo component. -->
                 <ProfilePhoto :face="roomAvatar" :name="title" size="2xs" />
                 <UTooltip v-if="presenceHere.best !== null" :text="presenceLine ?? undefined" :disabled="presenceLine === null">
                   <button
                     type="button"
-                    data-room-presence
                     class="absolute -end-0.5 -bottom-0.5 size-2 rounded-full ring ring-bg transition-colors before:absolute before:-inset-2 before:content-['']"
                     :class="presenceDot"
                     :aria-label="$t('room.aria.presence_open', { state: presenceLine ?? '' })"
@@ -78,7 +77,6 @@
                 <button
                   type="button"
                   class="-mx-1 min-w-0 truncate rounded-md px-1 text-start transition-colors hover:bg-elevated active:bg-accented"
-                  data-room-name
                   @click="openInfo(infoTab)"
                 >
                   {{ title }}
@@ -112,7 +110,6 @@
                   variant="ghost"
                   class="hidden min-w-0 @3xl/title-bar:inline-flex"
                   :aria-label="$t('room.aria.pinned_open', { n: countText(pins.length) })"
-                  data-pinned-button
                   @click="stepPinned"
                 >
                   <span class="max-w-48 truncate text-sm">{{ pinnedLine }}</span>
@@ -169,7 +166,7 @@
              everything in it stands on one centre line. The bar grows as the rows' choosing column
              opens and folds as it closes, one movement on the one choosing motion, so neither is
              seen waiting for the other (docs/web.md, 「Motion」). -->
-        <div ref="chooseRow" class="relative" data-choose-row>
+        <div ref="chooseRow" class="relative">
           <!-- The bar's ground, edge and fade, reaching up behind the navbar to the bar's top. The
                box moving it is the row's own height, so it rests folded at the navbar's foot by that
                height from the first frame drawn, measured by nothing. -->
@@ -193,7 +190,7 @@
             >
               <!-- The find row stands where the choosing row does, the bar growing by it the same way (docs/web.md,
                    the room screen's find). -->
-              <UContainer v-if="finding" class="flex min-w-0 items-center gap-2 py-2" data-find-row>
+              <UContainer v-if="finding" class="flex min-w-0 items-center gap-2 py-2">
                 <UInput
                   ref="findBox"
                   v-model="findQuery"
@@ -207,7 +204,7 @@
                   @keydown.esc.prevent="closeFind"
                 >
                   <template v-if="findCount !== ''" #trailing>
-                    <span class="text-sm text-muted tabular-nums" data-find-count :data-find-shown="foundAt === null ? undefined : ''">{{ findCount }}</span>
+                    <span class="text-sm text-muted tabular-nums">{{ findCount }}</span>
                   </template>
                 </UInput>
                 <UTooltip :text="$t('room.action.find_previous')">
@@ -251,7 +248,6 @@
           v-for="box in choiceBoxes"
           :key="box.key"
           aria-hidden="true"
-          data-choice-box
           class="pointer-events-none absolute -z-10 bg-primary/10"
           :style="{ top: `${box.top}px`, left: `${box.left}px`, width: `${box.width}px`, height: `${box.height}px` }"
         />
@@ -263,7 +259,7 @@
         <!-- Where the room's line begins: the conversation's start, or how far back the chat services its past
              comes over from have handed it over (docs/web.md, 「Where a room's line begins」). The line keeps its
              height while that is asked, so nothing under it moves when it is said. -->
-        <p v-else-if="lineBegins" data-line-begins class="min-h-5 text-center text-sm text-dimmed">
+        <p v-else-if="lineBegins" class="min-h-5 text-center text-sm text-dimmed">
           {{ lineBeginsText }}
         </p>
 
@@ -293,7 +289,6 @@
                  same room above and below it, so it stands centred between the bubbles on either side, a run's
                  own room round its rows counted in (docs/web.md, 「The conversation's measures」). -->
             <div
-              data-day-mark
               :class="[
                 'sticky z-10 my-7 self-center transition-[top]',
                 choosingMotion,
@@ -370,7 +365,7 @@
 
           <!-- A passing word about the round stands at the conversation's foot. The word is no
                message, so it keeps room of its own from the conversation above it. -->
-          <MovingList v-if="outcome !== null" tag="div" filling="unfolds" :class="['mt-4 flex flex-col items-center self-center text-center text-sm text-muted', wordsWrap]" data-passing>
+          <MovingList v-if="outcome !== null" tag="div" filling="unfolds" :class="['mt-4 flex flex-col items-center self-center text-center text-sm text-muted', wordsWrap]">
             <p key="said">{{ outcomeLine(t, outcome) }}</p>
           </MovingList>
         </UChatMessages>

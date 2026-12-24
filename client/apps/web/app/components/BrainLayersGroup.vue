@@ -3,8 +3,8 @@
        base and the org brains are read for the people under the node, each a switch that turns the layer off here or
        on again to follow above, beside what the units below may do with it. A layer off above stands off and
        disabled; a reader the chain answers no link of the node is told so. -->
-  <SettingsGroup data-brain-layers>
-    <EmptyState v-if="hidden" :text="$t('org_memory.label.layers_forbidden')" data-brain-layers-forbidden />
+  <SettingsGroup>
+    <EmptyState v-if="hidden" :text="$t('org_memory.label.layers_forbidden')" />
     <ContentSkeleton v-else-if="view === null && failure === ''" :rows="2" list-class="flex flex-col divide-y divide-default" :label="$t('org_memory.status.loading')">
       <div class="flex items-center gap-4 py-3">
         <SkeletonLine width="w-1/3" />
@@ -17,13 +17,12 @@
 
     <template v-else>
       <template v-for="layer in BRAIN_LAYERS" :key="layer">
-        <SettingsRow v-if="view[layer] !== null" :label="$t(LABELS[layer])" :description="lineOf(view[layer]!)" :data-brain-layer="layer">
+        <SettingsRow v-if="view[layer] !== null" :label="$t(LABELS[layer])" :description="lineOf(view[layer]!)">
           <div class="flex flex-wrap items-center justify-end gap-2">
             <DelegationSelect :top="props.unit === null"
               :model-value="view[layer]!.delegation"
               :disabled="busy !== '' || !view[layer]!.writable || view[layer]!.lockedBy !== null"
               :aria-label="$t('org_agents.aria.delegation', { name: $t(LABELS[layer]) })"
-              data-brain-layer-delegation
               @update:model-value="(value: unknown) => void change(layer, { delegation: value as ChainDelegation })"
             />
             <USwitch
@@ -31,7 +30,6 @@
               :loading="busy === layer"
               :disabled="busy !== '' || !view[layer]!.writable || view[layer]!.closedAbove || view[layer]!.lockedBy !== null"
               :aria-label="$t(LABELS[layer])"
-              data-brain-layer-switch
               @update:model-value="(on: boolean) => void change(layer, { value: on ? null : false })"
             />
           </div>

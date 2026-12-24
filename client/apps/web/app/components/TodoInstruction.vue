@@ -7,7 +7,7 @@
        sight. -->
   <div class="flex min-w-0 flex-col gap-2">
     <template v-if="texts !== null">
-      <div v-for="part in texts" :key="part.key" class="rounded-md border border-default bg-elevated/40 p-3" data-item-text :data-item-text-kind="part.key">
+      <div v-for="part in texts" :key="part.key" class="rounded-md border border-default bg-elevated/40 p-3">
         <p class="text-sm font-medium text-muted">{{ part.label }}</p>
 
         <div v-if="part.words !== null" class="mt-1 flex flex-col gap-2">

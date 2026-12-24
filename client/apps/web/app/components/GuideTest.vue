@@ -1,14 +1,14 @@
 <template>
   <!-- The start guide's connection test (docs/web.md, 「The start guide」): the source chosen tried now by the agency, saying
        that it answered or the pack's sentence for the agency's reason, with a way to try again. -->
-  <div class="flex flex-col gap-4" data-guide-test>
+  <div class="flex flex-col gap-4">
     <SkeletonStatus v-if="testing && result === null" :label="$t('guide.status.testing')">
       <SkeletonBar class="block h-12 w-full rounded-md" />
     </SkeletonStatus>
-    <UAlert v-else-if="result?.ok === true" color="success" variant="subtle" icon="i-material-symbols-check-circle-outline" :description="$t('guide.status.connected')" data-guide-test-ok />
-    <UAlert v-else-if="result !== null || failure !== ''" :color="waiting ? 'neutral' : 'error'" variant="subtle" :icon="waiting ? 'i-material-symbols-schedule-outline' : 'i-material-symbols-error-outline'" :description="failure !== '' ? failure : reasonText(result?.reasonCode ?? null)" :ui="{ description: 'whitespace-pre-line break-keep' }" data-guide-test-failed />
+    <UAlert v-else-if="result?.ok === true" color="success" variant="subtle" icon="i-material-symbols-check-circle-outline" :description="$t('guide.status.connected')" />
+    <UAlert v-else-if="result !== null || failure !== ''" :color="waiting ? 'neutral' : 'error'" variant="subtle" :icon="waiting ? 'i-material-symbols-schedule-outline' : 'i-material-symbols-error-outline'" :description="failure !== '' ? failure : reasonText(result?.reasonCode ?? null)" :ui="{ description: 'whitespace-pre-line break-keep' }" />
     <div v-if="result?.ok !== true" class="flex justify-end">
-      <UButton color="neutral" variant="subtle" icon="i-material-symbols-refresh" :label="$t('guide.action.test_again')" :loading="testing" :disabled="testing" data-guide-test-again @click="void run()" />
+      <UButton color="neutral" variant="subtle" icon="i-material-symbols-refresh" :label="$t('guide.action.test_again')" :loading="testing" :disabled="testing" @click="void run()" />
     </div>
   </div>
 </template>

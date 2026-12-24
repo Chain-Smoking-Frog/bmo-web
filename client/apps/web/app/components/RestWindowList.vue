@@ -2,30 +2,30 @@
   <!-- Windows of automatic rest hours as a settings screen lists them: each with the providers it is for, as its zone
        writes it and as Korea's clock reads it, changed, and removed after asking in its own row. A default one is
        only read. -->
-  <EmptyState v-if="props.windows.length === 0" data-peak-none :text="$t('agents.status.peak_none')" />
+  <EmptyState v-if="props.windows.length === 0" :text="$t('agents.status.peak_none')" />
   <ul v-else class="flex min-w-0 flex-col gap-2">
-    <li v-for="window in props.windows" :key="window.id" class="flex min-w-0 flex-col gap-2" :data-peak-window="window.id">
+    <li v-for="window in props.windows" :key="window.id" class="flex min-w-0 flex-col gap-2">
       <div class="flex min-w-0 items-start gap-2">
         <div class="flex min-w-0 flex-1 flex-col text-sm">
           <span class="break-words text-highlighted">
-            <span data-peak-providers>{{ providersLine(window) }}</span>
-            <span v-if="window.isDefault" class="ms-1 text-muted" data-rest-default>{{ $t("own_agents.label.rest_default") }}</span>
+            <span>{{ providersLine(window) }}</span>
+            <span v-if="window.isDefault" class="ms-1 text-muted">{{ $t("own_agents.label.rest_default") }}</span>
           </span>
-          <span class="break-words tabular-nums text-highlighted" data-peak-time>{{ line(window.days, window.starts, window.ends, endsNextDay(window)) }}</span>
-          <span class="break-all text-muted" data-peak-zone>{{ window.timezone }}</span>
-          <span v-if="korean(window) !== null" class="break-words tabular-nums text-muted" data-peak-korean>{{ korean(window) }}</span>
+          <span class="break-words tabular-nums text-highlighted">{{ line(window.days, window.starts, window.ends, endsNextDay(window)) }}</span>
+          <span class="break-all text-muted">{{ window.timezone }}</span>
+          <span v-if="korean(window) !== null" class="break-words tabular-nums text-muted">{{ korean(window) }}</span>
         </div>
         <div v-if="!window.isDefault" class="flex shrink-0 gap-1">
-          <IconButton size="sm" icon="i-material-symbols-edit-outline" :label="$t('agents.aria.peak_edit', { time: summary(window) })" :disabled="props.disabled" data-peak-edit @click="emit('edit', window)" />
-          <IconButton size="sm" icon="i-material-symbols-delete-outline" :label="$t('agents.aria.peak_delete', { time: summary(window) })" :disabled="props.disabled" data-peak-delete @click="ask(window.id)" />
+          <IconButton size="sm" icon="i-material-symbols-edit-outline" :label="$t('agents.aria.peak_edit', { time: summary(window) })" :disabled="props.disabled" @click="emit('edit', window)" />
+          <IconButton size="sm" icon="i-material-symbols-delete-outline" :label="$t('agents.aria.peak_delete', { time: summary(window) })" :disabled="props.disabled" @click="ask(window.id)" />
         </div>
       </div>
       <!-- A removal is asked again where the window stands, as a step its row grows. -->
-      <div v-if="asked === window.id" class="flex flex-wrap items-center gap-2 border-s-2 border-warning ps-3 text-sm text-toned" role="group" :aria-label="question(window)" data-peak-asking>
+      <div v-if="asked === window.id" class="flex flex-wrap items-center gap-2 border-s-2 border-warning ps-3 text-sm text-toned" role="group" :aria-label="question(window)">
         <span class="min-w-0 break-words">{{ question(window) }}</span>
         <div class="ms-auto flex shrink-0 items-center gap-2">
           <UButton :label="$t('common.action.cancel')" color="neutral" variant="ghost" :disabled="removing" @click="asked = null" />
-          <UButton :label="$t('common.action.delete')" color="error" variant="outline" :loading="removing" data-peak-delete-confirm @click="void confirmed(window)" />
+          <UButton :label="$t('common.action.delete')" color="error" variant="outline" :loading="removing" @click="void confirmed(window)" />
         </div>
         <p v-if="failed !== ''" role="alert" class="w-full break-words text-error">{{ failed }}</p>
       </div>

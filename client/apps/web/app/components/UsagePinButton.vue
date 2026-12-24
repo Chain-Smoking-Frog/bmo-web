@@ -10,7 +10,6 @@
       :icon="props.pinned ? 'i-material-symbols-keep' : 'i-material-symbols-keep-outline'"
       :aria-label="label"
       :aria-pressed="props.pinned"
-      data-usage-pin
       @click="emit('toggle')"
     />
   </UTooltip>

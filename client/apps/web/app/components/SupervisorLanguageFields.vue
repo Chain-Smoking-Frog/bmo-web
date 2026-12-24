@@ -1,7 +1,7 @@
 <template>
   <!-- The languages a supervisor's messages, voice messages and briefings are held to, as a block of its settings form
        (docs/web.md, 「Agent management screen」). The changes wait for the form's one save. -->
-  <section class="flex min-w-0 flex-col gap-3" data-language-fields>
+  <section class="flex min-w-0 flex-col gap-3">
     <h3 class="text-sm font-medium text-highlighted">{{ $t("agents.title.output_language") }}</h3>
     <p class="whitespace-pre-line break-keep text-sm text-muted">{{ $t("agents.message.output_language_precedence") }}</p>
     <p v-if="failed" role="alert" class="text-sm text-error">{{ $t("agents.error.output_language_read_failed") }}</p>

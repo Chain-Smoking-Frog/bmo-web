@@ -3,12 +3,12 @@
        ledger and the audit, one at a time by the switch at the group's head. They stand last on the tab, so the list
        shown runs on with the tab's own scroll and reads its next page as its end comes into view, with nothing under
        it; each keeps the pages it read while the other is shown. -->
-  <section class="flex flex-col" data-credit-records>
+  <section class="flex flex-col">
     <div class="flex min-h-8 items-center">
       <TabSwitch v-model="record" :items="records" :label="$t('supply.aria.records')" :compact="narrow" />
     </div>
 
-    <div v-show="record === 'ledger'" class="flex flex-col" data-credit-ledger>
+    <div v-show="record === 'ledger'" class="flex flex-col">
       <SettingsList
         paged
         :rows="ledger === null ? null : ledger.entries"
@@ -24,7 +24,7 @@
         <template #title="{ row }">{{ ownerText(row) }}</template>
         <template #sub="{ row }">
           <span class="flex min-w-0 flex-wrap items-center gap-x-2">
-            <span class="tabular-nums" data-credit-amount>{{ amountText(row) }}</span>
+            <span class="tabular-nums">{{ amountText(row) }}</span>
             <span>{{ kindText(t, row.kind) }}</span>
             <span class="tabular-nums">{{ timeOf(row.at) }}</span>
             <span v-if="row.words !== null && row.words !== ''">{{ row.words }}</span>
@@ -34,7 +34,7 @@
         <template #kind-cell="{ row }">{{ kindText(t, row.original.kind) }}</template>
         <template #at-cell="{ row }"><span class="tabular-nums">{{ timeOf(row.original.at) }}</span></template>
         <template #words-cell="{ row }">{{ row.original.words }}</template>
-        <template #amount-cell="{ row }"><span class="tabular-nums" :class="row.original.amount < 0 ? 'text-toned' : 'text-highlighted'" data-credit-amount>{{ amountText(row.original) }}</span></template>
+        <template #amount-cell="{ row }"><span class="tabular-nums" :class="row.original.amount < 0 ? 'text-toned' : 'text-highlighted'">{{ amountText(row.original) }}</span></template>
       </SettingsList>
       <NextPageFoot v-if="ledger !== null && ledger.entries.length > 0" inset="" :more="ledger.next !== null" :busy="ledgerReading" :next="moreLedger" :failed-words="$t('supply.error.ledger_failed')" :loading-label="$t('supply.status.ledger_loading')" list-class="flex flex-col">
         <div class="flex items-center gap-4 border-t border-default py-3">
@@ -47,7 +47,7 @@
       </NextPageFoot>
     </div>
 
-    <div v-show="record === 'audit'" class="flex flex-col" data-credit-audit>
+    <div v-show="record === 'audit'" class="flex flex-col">
       <SettingsList
         paged
         :rows="audit === null ? null : audit.entries"

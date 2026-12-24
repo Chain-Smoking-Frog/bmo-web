@@ -27,7 +27,7 @@
           </UTooltip>
         </template>
 
-        <SettingsRow :label="$t('supply.label.balance')" data-supply-balance>
+        <SettingsRow :label="$t('supply.label.balance')">
           <span class="text-sm tabular-nums text-highlighted">{{ view.wallet === null ? '—' : creditsText(t, view.wallet.balance) }}</span>
         </SettingsRow>
       </SettingsGroup>
@@ -36,7 +36,7 @@
         <EmptyState v-if="view.usage.length === 0" :text="$t('supply.label.usage_none')" />
         <template v-else>
           <SettingsRow v-for="one in view.usage" :key="`${one.user}:${one.source}`" :label="one.user" :description="sourceLabel(t, one.source)">
-            <span class="text-sm tabular-nums text-highlighted" data-supply-member-usage>{{ creditsText(t, one.credits) }}</span>
+            <span class="text-sm tabular-nums text-highlighted">{{ creditsText(t, one.credits) }}</span>
           </SettingsRow>
         </template>
       </SettingsGroup>

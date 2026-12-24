@@ -6,10 +6,10 @@
   <div class="flex flex-col gap-4">
     <div v-if="view === null && failure !== ''" class="flex flex-col items-end gap-3">
       <UAlert class="w-full" color="error" variant="subtle" :description="failure" />
-      <UButton color="neutral" variant="subtle" icon="i-material-symbols-refresh" :label="$t('common.action.refresh')" :loading="reading" data-storage-retry @click="read()" />
+      <UButton color="neutral" variant="subtle" icon="i-material-symbols-refresh" :label="$t('common.action.refresh')" :loading="reading" @click="read()" />
     </div>
 
-    <SettingsGroup v-else data-storage>
+    <SettingsGroup v-else>
       <ContentSkeleton v-if="view === null" :rows="2" list-class="flex flex-col divide-y divide-default" :label="$t('bmo_profile.status.loading')">
         <div class="flex items-center gap-4 py-3">
           <SkeletonLine width="w-1/3" />
@@ -18,10 +18,10 @@
       </ContentSkeleton>
 
       <template v-else>
-        <SettingsRow :label="$t('org_storage.label.place')" :description="placeLine" data-storage-place>
-          <UButton color="neutral" variant="outline" :label="$t('account.action.change')" :disabled="!view.writable" data-storage-change @click="editing = true" />
+        <SettingsRow :label="$t('org_storage.label.place')" :description="placeLine">
+          <UButton color="neutral" variant="outline" :label="$t('account.action.change')" :disabled="!view.writable" @click="editing = true" />
         </SettingsRow>
-        <SettingsRow v-for="row in fieldRows" :key="row.key" :label="row.label" :data-storage-field="row.key">
+        <SettingsRow v-for="row in fieldRows" :key="row.key" :label="row.label">
           <!-- An id runs on with no space in it, so it breaks anywhere rather than running off a phone's side. -->
           <template #description>
             <span class="break-all text-sm text-muted">{{ row.value }}</span>
@@ -33,11 +33,10 @@
             :loading="busy"
             :disabled="busy || !view.writable"
             :aria-label="$t('org_agents.aria.delegation', { name: $t('org_storage.title.storage') })"
-            data-storage-delegation
             @update:model-value="(value: unknown) => void delegate(value)"
           />
         </SettingsRow>
-        <p v-if="failure !== ''" role="alert" class="break-words py-3 text-sm text-error" data-storage-failure>{{ failure }}</p>
+        <p v-if="failure !== ''" role="alert" class="break-words py-3 text-sm text-error">{{ failure }}</p>
       </template>
     </SettingsGroup>
 

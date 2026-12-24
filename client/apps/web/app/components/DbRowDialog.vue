@@ -52,7 +52,7 @@
               </dd>
               <!-- A JSON value stands as its named fields, never as its text; one too long to have been read whole stands
                    its shape alone (docs/web.md, 「DB screen」). -->
-              <dd v-else-if="valueAt(at)?.shape !== undefined" class="text-sm" data-db-json>
+              <dd v-else-if="valueAt(at)?.shape !== undefined" class="text-sm">
                 <dl v-if="valueAt(at)?.json !== undefined && jsonFields($t, valueAt(at)?.json).length > 0" class="pair-list gap-x-4 gap-y-1">
                   <template v-for="field in jsonFields($t, valueAt(at)?.json)" :key="field.label">
                     <dt class="font-mono text-muted">{{ field.label }}</dt>

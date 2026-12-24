@@ -30,7 +30,7 @@
 
     <template #footer="{ close }">
       <UButton :label="$t('common.action.cancel')" color="neutral" variant="ghost" :disabled="busy" @click="close()" />
-      <UButton color="error" :label="$t('common.action.delete')" :loading="busy" :disabled="busy || removal === null" data-repository-removal-confirm @click="void remove()" />
+      <UButton color="error" :label="$t('common.action.delete')" :loading="busy" :disabled="busy || removal === null" @click="void remove()" />
     </template>
   </SettingsDialog>
 </template>

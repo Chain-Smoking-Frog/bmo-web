@@ -3,29 +3,29 @@
        its description and its fields, each a row of its key, label, input, hidden and required. A kind holds the
        fields' shapes and never a value, and the rules the server holds it to are said under the field they name. -->
   <SettingsDialog v-model:open="open" :title="props.kind === null ? $t('secrets.title.kind_add') : $t('secrets.title.kind_edit')" :dirty="changes" wide>
-    <UForm id="secret-kind-form" :state="form" class="flex flex-col gap-4" autocomplete="off" data-secret-kind-form @submit="submit">
+    <UForm id="secret-kind-form" :state="form" class="flex flex-col gap-4" autocomplete="off" @submit="submit">
       <UFormField v-if="props.kind === null" :label="$t('secrets.label.kind_key')" name="key" required :help="$t('secrets.label.kind_key_hint')" :error="faultOf('key')">
-        <UInput v-model="form.key" class="w-full" autocomplete="off" autocapitalize="off" spellcheck="false" data-kind-key />
+        <UInput v-model="form.key" class="w-full" autocomplete="off" autocapitalize="off" spellcheck="false" />
       </UFormField>
 
       <UFormField :label="$t('secrets.label.kind_name')" name="name" required :error="faultOf('name')">
-        <UInput v-model="form.name" class="w-full" autocomplete="off" data-kind-name />
+        <UInput v-model="form.name" class="w-full" autocomplete="off" />
       </UFormField>
 
       <UFormField :hint="$t('common.label.optional')" :label="$t('secrets.label.kind_description')" name="description" :error="faultOf('description')">
-        <GrowingTextarea v-model="form.description" class="w-full" :rows="2" autocomplete="off" data-kind-description />
+        <GrowingTextarea v-model="form.description" class="w-full" :rows="2" autocomplete="off" />
       </UFormField>
 
       <UFormField :label="$t('secrets.label.fields')" :error="listFault">
         <div class="flex flex-col gap-4">
-          <div v-for="(field, at) in form.fields" :key="field.id" class="flex flex-col gap-2" data-kind-field>
+          <div v-for="(field, at) in form.fields" :key="field.id" class="flex flex-col gap-2">
             <!-- On a narrow screen the key and the label each take the row, and the input stands under them. -->
             <div class="flex min-w-0 flex-wrap items-start gap-2 sm:flex-nowrap">
               <UFormField :label="$t('secrets.label.field_key')" class="min-w-0 basis-full sm:basis-0 sm:flex-1" :error="fieldFault(at, ['field_key', 'field_repeated'])">
-                <UInput v-model="field.key" class="w-full" autocomplete="off" autocapitalize="off" spellcheck="false" data-kind-field-key />
+                <UInput v-model="field.key" class="w-full" autocomplete="off" autocapitalize="off" spellcheck="false" />
               </UFormField>
               <UFormField :label="$t('secrets.label.field_label')" class="min-w-0 basis-full sm:basis-0 sm:flex-1" :error="fieldFault(at, ['field_label'])">
-                <UInput v-model="field.label" class="w-full" autocomplete="off" data-kind-field-label />
+                <UInput v-model="field.label" class="w-full" autocomplete="off" />
               </UFormField>
               <UFormField :label="$t('secrets.label.field_input')" class="shrink-0" :error="fieldFault(at, ['field_alone'])">
                 <ChoiceSelect v-model="field.input" :items="inputItems" value-key="value" class="w-28" />
@@ -45,7 +45,7 @@
           </div>
 
           <div class="flex justify-end">
-            <UButton color="neutral" variant="subtle" icon="i-material-symbols-add" :label="$t('secrets.action.field_add')" data-kind-field-add @click="addField" />
+            <UButton color="neutral" variant="subtle" icon="i-material-symbols-add" :label="$t('secrets.action.field_add')" @click="addField" />
           </div>
         </div>
       </UFormField>
@@ -55,7 +55,7 @@
 
     <template #footer="{ close }">
       <UButton color="neutral" variant="ghost" :label="$t('common.action.cancel')" @click="close()" />
-      <UButton type="submit" form="secret-kind-form" :label="$t('common.action.save')" :loading="busy" :disabled="busy || !ready || !changes.dirty.value" data-kind-save />
+      <UButton type="submit" form="secret-kind-form" :label="$t('common.action.save')" :loading="busy" :disabled="busy || !ready || !changes.dirty.value" />
     </template>
   </SettingsDialog>
 </template>

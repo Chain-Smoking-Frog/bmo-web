@@ -3,7 +3,7 @@
        their rooms, their agents' sessions and their latest runs, their agents themselves standing on the agents tab;
        each group read on its own as the tab first opens, with skeletons shaped like its rows and a failure said in its
        place. -->
-  <div class="flex flex-col gap-4" data-person-activity>
+  <div class="flex flex-col gap-4">
     <SettingsGroup :title="$t('common.label.room')">
       <FailedRead v-if="rooms.failure.value !== ''" class="py-3" :message="rooms.failure.value" :reading="rooms.reading.value" @retry="rooms.read" />
       <ContentSkeleton v-else-if="rooms.data.value === null" :rows="2" listClass="flex flex-col py-1" :label="$t('roster.status.rooms_loading')">
@@ -16,7 +16,7 @@
         </div>
       </ContentSkeleton>
       <EmptyState v-else-if="rooms.data.value.length === 0" class="py-3" :text="$t('roster.label.no_rooms')" />
-      <ul v-else class="flex flex-col py-1" data-roster-rooms>
+      <ul v-else class="flex flex-col py-1">
         <li v-for="room in rooms.data.value" :key="room.chatId">
           <NuxtLink :to="`/rooms/${room.chatId}`" :class="ROW_LINK">
             <ProfilePhoto :face="avatarFor(avatars, 'room', room.chatId, room.title)" :name="room.title" size="md" class="shrink-0" />
@@ -44,7 +44,7 @@
         </div>
       </ContentSkeleton>
       <EmptyState v-else-if="sessions.data.value.length === 0" class="py-3" :text="$t('roster.label.no_sessions')" />
-      <ul v-else class="flex flex-col py-1" data-roster-sessions>
+      <ul v-else class="flex flex-col py-1">
         <li v-for="session in sessions.data.value" :key="session.id" class="py-2" :class="ROW_LINES">
           <span :class="ROW_LINE">
             <HintTip :text="session.agent" cut class="min-w-0 flex-1 truncate text-highlighted">{{ session.agent }}</HintTip>
@@ -68,7 +68,7 @@
         </div>
       </ContentSkeleton>
       <EmptyState v-else-if="runs.data.value.length === 0" class="py-3" :text="$t('roster.label.no_runs')" />
-      <ul v-else class="flex flex-col py-1" data-roster-runs>
+      <ul v-else class="flex flex-col py-1">
         <li v-for="run in runs.data.value" :key="run.id">
           <NuxtLink :to="runLink(run)" :class="ROW_LINK">
             <span :class="ROW_LINES">

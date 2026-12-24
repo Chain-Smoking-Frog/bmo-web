@@ -22,30 +22,30 @@
     <template #content>
       <!-- Where the tabs stand as one row, the head, the row and the tab shown are one scroll whose row holds to its top,
            and the scroll is the size container the talk takes its height from (docs/web.md, the TODO modal). -->
-      <div class="flex h-full min-h-0 flex-col" :class="twoColumns ? '' : 'overflow-y-auto overscroll-contain [container-type:size]'" data-item-scroll>
+      <div class="flex h-full min-h-0 flex-col" :class="twoColumns ? '' : 'overflow-y-auto overscroll-contain [container-type:size]'">
         <!-- The document's head (docs/web.md, the TODO modal), in rows: the number and the title on one row at the top
              with the create button before the close; then the state chip and the question badge on a row of their own
              under the title; then what the item waits for; and last the item's facts, the run log's line over one
              wrapping line of the approval line's names and values and the assignment's. The narrow sheet, which has
              one column, stands the approval line alone there, and the assignment heads the manage tab. -->
-        <div class="flex shrink-0 flex-col gap-2 border-b border-default px-4 pt-2 pb-3" data-item-head>
+        <div class="flex shrink-0 flex-col gap-2 border-b border-default px-4 pt-2 pb-3">
           <!-- The title takes the row's width and wraps onto as many lines as it needs; the buttons hold to the row's
                top, so the close mark stays at the head's top right corner however tall the title grows. -->
-          <div class="flex min-w-0 items-start gap-2" data-item-top>
+          <div class="flex min-w-0 items-start gap-2">
             <!-- First in the source so the dialog opens with the focus on the close, which the row puts at its right end. -->
             <span class="order-last inline-flex shrink-0">
-              <ShellClose size="sm" data-item-close @close="void closeGuard.leave()" />
+              <ShellClose size="sm" @close="void closeGuard.leave()" />
             </span>
 
             <!-- The title a job filed in a worker's language is read in the reader's own, its line over the number and
                  the title putting the title as filed back (docs/web.md, 「The original, and its translation in its
                  place」). -->
-            <div class="min-w-0 grow basis-1/2 self-center" data-item-heading>
+            <div class="min-w-0 grow basis-1/2 self-center">
               <TranslatedText :text="openedItem?.title ?? ''">
                 <template #default="{ text }">
                   <div class="flex min-w-0 items-baseline gap-2">
                     <span class="shrink-0 text-sm tabular-nums text-muted">#{{ openedItem?.id }}</span>
-                    <h2 class="min-w-0 flex-1 text-xl font-semibold break-words text-highlighted" data-item-title>{{ text }}</h2>
+                    <h2 class="min-w-0 flex-1 text-xl font-semibold break-words text-highlighted">{{ text }}</h2>
                   </div>
                 </template>
               </TranslatedText>
@@ -61,7 +61,7 @@
           <!-- The item's state on a row of its own under the title, the chip first and the question badge beside it,
                left at the head's left edge at every width (docs/web.md, the TODO modal): the chip says what the item
                is now, and the rows under it say what holds it, so it stands above them. -->
-          <div v-if="openedItem !== null" class="flex min-w-0 flex-wrap items-center gap-2 text-sm" data-item-state>
+          <div v-if="openedItem !== null" class="flex min-w-0 flex-wrap items-center gap-2 text-sm">
             <!-- Where a job of the item stands to be read, its state is pressed for that job's log, as the line's job log
                  entry is (docs/web.md, the TODO panel): a chip like the state it stands for, among the chips beside
                  it. -->
@@ -97,18 +97,17 @@
                names pressed opening that item, and the note left beside them as it was written. Its words are the
                console's own, made from the parts the agency read off the labels (`#shared/queue-standing`), so the
                label is never split here. -->
-          <dl v-if="openedWait !== null" class="flex flex-col gap-1 text-sm" data-item-wait>
+          <dl v-if="openedWait !== null" class="flex flex-col gap-1 text-sm">
             <div v-if="openedWait.lines.length > 0" class="flex min-w-0 gap-2">
               <dt class="shrink-0 text-muted">{{ $t("todo.label.wait_condition") }}</dt>
               <dd class="flex min-w-0 flex-col gap-1">
-                <p v-for="(one, place) in openedWait.lines" :key="place" class="flex min-w-0 flex-wrap items-baseline gap-x-2" data-item-wait-line>
+                <p v-for="(one, place) in openedWait.lines" :key="place" class="flex min-w-0 flex-wrap items-baseline gap-x-2">
                   <UButton
                     v-if="one.item !== null"
                     size="sm"
                     variant="link"
                     class="min-w-0 p-0 text-left"
                     :label="one.said"
-                    data-item-wait-open
                     @click="void openWaited(one.item)"
                   />
                   <span v-else class="min-w-0 break-words text-highlighted">{{ one.said === "" ? one.form : one.said }}</span>
@@ -119,7 +118,7 @@
             </div>
             <div v-if="openedWait.note !== null" class="flex min-w-0 gap-2">
               <dt class="shrink-0 text-muted">{{ $t("todo.label.wait_note") }}</dt>
-              <dd class="min-w-0 break-words text-highlighted" data-item-wait-note>{{ openedWait.note }}</dd>
+              <dd class="min-w-0 break-words text-highlighted">{{ openedWait.note }}</dd>
             </div>
           </dl>
 
@@ -128,9 +127,9 @@
                going, or that none has — with its figures and stamps never parted at a dot and the time record under
                them; then one wrapping line of the approval line's pairs and, where the dialog has two columns, the
                assignment's. -->
-          <div v-if="openedItem !== null" class="flex min-w-0 flex-col gap-2" data-item-facts>
-            <div data-item-run-log>
-              <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm" data-item-run-line>
+          <div v-if="openedItem !== null" class="flex min-w-0 flex-col gap-2">
+            <div>
+              <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
                 <dl class="flex min-w-0 items-center gap-2">
                   <dt class="shrink-0 text-muted">{{ $t("todo.title.run_log") }}</dt>
                   <dd v-if="jobRecordLine($t, ranItem ?? openedItem) !== null" class="min-w-0 text-muted">{{ jobRecordLine($t, ranItem ?? openedItem) }}</dd>
@@ -159,7 +158,7 @@
         <div v-if="openedItem !== null" class="flex flex-1 flex-col lg:min-h-0 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(22rem,28rem)] lg:grid-rows-[minmax(0,1fr)]">
           <!-- The one row holds to the scroll's top once it reaches it. The tabs' own root is positioned for its
                indicator, so the row is held by a box of its own around it. -->
-          <div v-if="!twoColumns" class="sticky top-0 z-10 shrink-0 bg-default" data-item-tabs>
+          <div v-if="!twoColumns" class="sticky top-0 z-10 shrink-0 bg-default">
             <UTabs
               v-model="singleTab"
               @update:model-value="pressedTab"
@@ -189,7 +188,7 @@
               :aria-label="$t('todo.aria.item_body')"
             />
 
-            <div class="flex flex-1 flex-col gap-4 px-4 py-3" :class="twoColumns ? 'min-h-0 overflow-y-auto overscroll-contain' : ''" data-item-body>
+            <div class="flex flex-1 flex-col gap-4 px-4 py-3" :class="twoColumns ? 'min-h-0 overflow-y-auto overscroll-contain' : ''">
               <!-- How the item ended, standing behind its own words: every report kept of it but its hold reasons, the
                    closing one first, and what it left behind, each whole and never folded, so the item reads as the report of itself.
                    Each report stands in its original with its translation a press away. -->
@@ -272,7 +271,6 @@
                       :maxlength="RAISE_LIMIT"
                       :placeholder="$t('todo.placeholder.new_goal')"
                       :aria-label="$t('todo.aria.new_goal')"
-                      data-raise-goal
                     />
 
                     <GrowingTextarea
@@ -283,7 +281,6 @@
                       :maxlength="RAISE_LIMIT"
                       :placeholder="$t('todo.placeholder.new_background')"
                       :aria-label="$t('todo.aria.new_background')"
-                      data-raise-background
                     />
 
                     <!-- Which numbered strands of this note the row takes up, named by bmo-job's from-todo label so the
@@ -363,9 +360,9 @@
 
                   <section class="min-w-0 rounded-md border border-default p-3" :aria-label="$t('todo.title.coworkers')">
                     <p class="text-sm font-medium">{{ $t("todo.title.coworkers") }}</p>
-                    <p v-if="figuresLine !== ''" class="mt-1 text-sm text-muted tabular-nums" data-item-figures>{{ figuresLine }}</p>
+                    <p v-if="figuresLine !== ''" class="mt-1 text-sm text-muted tabular-nums">{{ figuresLine }}</p>
                     <!-- The plan the item's latest job laid out of its own, on the console's one stepper. -->
-                    <StageStepper v-if="plannedStages.length > 0" class="mt-2" :stages="plannedStages" :label="$t('todo.title.coworkers')" data-item-plan />
+                    <StageStepper v-if="plannedStages.length > 0" class="mt-2" :stages="plannedStages" :label="$t('todo.title.coworkers')" />
                     <EmptyState v-else class="mt-1" :text="$t('todo.status.no_coworkers')" />
                   </section>
 
@@ -377,7 +374,7 @@
                        here (docs/web.md, 「A job standing on a question says so where the owner looks」): the same card the
                        questions window stands, so there is one card to answer with. The chip that asks for it brings it
                        into view. -->
-                  <div v-if="waitingQuestions.length > 0" ref="questionPlace" :class="twoColumns ? 'scroll-mt-3' : 'scroll-mt-13'" data-item-question>
+                  <div v-if="waitingQuestions.length > 0" ref="questionPlace" :class="twoColumns ? 'scroll-mt-3' : 'scroll-mt-13'">
                     <QuestionAsk :only="openedItem.id" @chat="emit('chat')" />
                   </div>
 
@@ -434,8 +431,6 @@
                   :key="entry.id"
                   class="rounded-md border p-3"
                   :class="entry.kind === 'rejection' ? 'border-warning/30 bg-warning/5' : entry.kind === 'accepted' ? 'border-success/30 bg-success/5' : 'border-default bg-elevated/40'"
-                  data-review
-                  :data-review-kind="entry.kind"
                 >
                   <p class="flex flex-wrap items-center gap-x-2 text-sm">
                     <span class="font-medium" :class="entry.kind === 'rejection' ? 'text-warning' : entry.kind === 'accepted' ? 'text-success' : 'text-highlighted'">{{ receivedWord($t, REVIEW_KIND_LABELS, entry.kind) }}</span>
@@ -447,7 +442,7 @@
                   <!-- An entry whose body holds no letter and no figure — the dash a unit writes in place of
                        nothing — has said nothing, and the place says so rather than drawing the mark as the account. -->
                   <TranslatedText v-if="isWritten(entry.body)" :text="entry.body" class="mt-1" />
-                  <p v-else class="mt-1 text-sm text-muted" data-review-empty>{{ $t("todo.message.review_no_body") }}</p>
+                  <p v-else class="mt-1 text-sm text-muted">{{ $t("todo.message.review_no_body") }}</p>
                 </article>
               </section>
 
@@ -459,7 +454,7 @@
                   </div>
                 </ContentSkeleton>
 
-                <div v-else-if="itemFailed" class="flex flex-wrap items-center justify-between gap-2" data-item-read-failure>
+                <div v-else-if="itemFailed" class="flex flex-wrap items-center justify-between gap-2">
                   <p class="text-sm text-error">{{ $t("todo.error.item_read_failed", { id: openedItem.id }) }}</p>
                   <UButton size="sm" color="neutral" variant="subtle" :loading="itemReading" @click="void loadItem(openedItem.id)">{{ $t("common.action.refresh") }}</UButton>
                 </div>
@@ -571,7 +566,7 @@
                   </div>
                 </ContentSkeleton>
 
-                <div v-else-if="itemFailed" class="flex flex-wrap items-center justify-between gap-2" data-item-read-failure>
+                <div v-else-if="itemFailed" class="flex flex-wrap items-center justify-between gap-2">
                   <p class="text-sm text-error">{{ $t("todo.error.item_read_failed", { id: openedItem.id }) }}</p>
                   <UButton size="sm" color="neutral" variant="subtle" :loading="itemReading" @click="void loadItem(openedItem.id)">{{ $t("common.action.refresh") }}</UButton>
                 </div>
@@ -594,7 +589,7 @@
                      for each of its stages (docs/web.md, the TODO modal's section). The words are read off the job
                      service and the agency the first time the tab is opened; a read that cannot be made says so with
                      the press that asks for it again, and is never shown as no instruction. -->
-                <div class="flex flex-col gap-4 rounded-lg border border-default p-3" data-item-order-jobs>
+                <div class="flex flex-col gap-4 rounded-lg border border-default p-3">
                   <p class="text-sm font-medium text-muted">{{ $t("todo.title.job_instructions") }}</p>
 
                   <ContentSkeleton
@@ -609,28 +604,28 @@
                     </div>
                   </ContentSkeleton>
 
-                  <div v-else-if="orderFailed" class="flex flex-wrap items-center justify-between gap-2" data-order-failure>
+                  <div v-else-if="orderFailed" class="flex flex-wrap items-center justify-between gap-2">
                     <p class="text-sm text-error">{{ $t("todo.error.order_load_failed") }}</p>
                     <UButton size="sm" color="neutral" variant="subtle" :loading="orderReading" @click="void readOrder()">{{ $t("common.action.refresh") }}</UButton>
                   </div>
 
                   <EmptyState v-else-if="orderJobs.length === 0" :text="$t('todo.status.no_instructions')" />
 
-                  <article v-for="one in orderJobs" :key="one.job" class="rounded-md border border-default bg-elevated/40 p-3" data-order-job>
+                  <article v-for="one in orderJobs" :key="one.job" class="rounded-md border border-default bg-elevated/40 p-3">
                     <p class="flex flex-wrap items-center gap-x-2 text-sm">
                       <span class="font-medium tabular-nums">#{{ one.job }}</span>
                       <span v-if="one.agent !== ''" class="break-all text-muted">{{ one.agent }}</span>
                       <span class="text-muted tabular-nums">{{ formatStamp(one.startedAt) }}</span>
                     </p>
 
-                    <p v-if="one.prompt !== null" class="mt-1 text-sm break-words whitespace-pre-wrap text-highlighted" data-order-prompt>{{ one.prompt.text }}</p>
+                    <p v-if="one.prompt !== null" class="mt-1 text-sm break-words whitespace-pre-wrap text-highlighted">{{ one.prompt.text }}</p>
 
                     <template v-if="one.prompt !== null && one.prompt.english !== null && one.prompt.english !== ''">
                       <p class="mt-1 text-sm text-muted">{{ $t("todo.label.order_english") }}</p>
-                      <p class="font-mono text-sm break-words whitespace-pre-wrap text-highlighted" data-order-english>{{ one.prompt.english }}</p>
+                      <p class="font-mono text-sm break-words whitespace-pre-wrap text-highlighted">{{ one.prompt.english }}</p>
                     </template>
 
-                    <ul v-if="one.stages.length > 0" class="mt-2 flex flex-col gap-1" data-order-stages>
+                    <ul v-if="one.stages.length > 0" class="mt-2 flex flex-col gap-1">
                       <li v-for="stage in one.stages" :key="stage.n" class="flex min-w-0 gap-2">
                         <span class="shrink-0 pt-1 text-sm text-muted tabular-nums">{{ stage.n }}</span>
                         <TranslatedText :text="stage.label" class="min-w-0 flex-1" />
@@ -870,7 +865,7 @@
                 <!-- Stopped now: whatever of the item is in flight ends, what it finished stays, and
                      the item is held as his stop until the hold is taken back. The reason is what
                      the item carries meanwhile, so the button waits for one. -->
-                <div v-if="canStop(openedItem)" class="-mx-3 flex flex-wrap items-center gap-2 border-t border-default px-3 pt-2" data-item-stop>
+                <div v-if="canStop(openedItem)" class="-mx-3 flex flex-wrap items-center gap-2 border-t border-default px-3 pt-2">
                   <UInput
                     v-model="stopWhy"
                     class="min-w-0 flex-1"
@@ -937,7 +932,7 @@
 
                 <!-- The item's job notices, switched off with the reason it carries while they are off, or back on. A
                      finished or merged item sends none, so it stands neither. -->
-                <div v-if="canSwitchNotices(openedItem)" class="-mx-3 flex flex-wrap items-center gap-2 border-t border-default px-3 pt-2" data-item-notices>
+                <div v-if="canSwitchNotices(openedItem)" class="-mx-3 flex flex-wrap items-center gap-2 border-t border-default px-3 pt-2">
                   <template v-if="openedItem.noticesOff === null">
                     <UInput
                       v-model="noticesWhy"

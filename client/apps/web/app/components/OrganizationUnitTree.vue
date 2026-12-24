@@ -17,14 +17,14 @@
   >
     <!-- A unit leads with its picture where it keeps one, in the place and at the size of the mark it leads with otherwise. -->
     <template #item-leading="{ item, ui }">
-      <UAvatar v-if="item.face" v-bind="item.face" size="2xs" :class="ui.linkLeadingIcon()" data-unit-tree-picture />
-      <UIcon v-else :name="item.mark" :class="ui.linkLeadingIcon()" data-unit-tree-icon />
+      <UAvatar v-if="item.face" v-bind="item.face" size="2xs" :class="ui.linkLeadingIcon()" />
+      <UIcon v-else :name="item.mark" :class="ui.linkLeadingIcon()" />
     </template>
     <template #item-label="{ item }">
       <span class="flex flex-col items-start gap-1">
         <span>{{ item.label }}</span>
         <span v-if="item.kind" class="flex flex-wrap items-center gap-1">
-          <UBadge :label="item.kind" color="neutral" variant="subtle" size="sm" data-unit-tree-kind />
+          <UBadge :label="item.kind" color="neutral" variant="subtle" size="sm" />
         </span>
       </span>
     </template>
@@ -41,7 +41,6 @@
           :aria-label="$t(open ? 'organization.action.collapse' : 'organization.action.expand')"
           :aria-expanded="open"
           :ui="{ leadingIcon: ['transition-transform motion-reduce:transition-none', open ? 'rotate-90' : ''] }"
-          data-unit-branch-toggle
           @click.stop="handleToggle()"
         />
       </UTooltip>

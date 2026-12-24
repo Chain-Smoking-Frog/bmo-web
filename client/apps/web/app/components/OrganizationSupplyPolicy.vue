@@ -4,7 +4,7 @@
        them — each group read on its own and standing only for a reader who holds that part. The personal-account rule
        and the monthly credit allowance stand beside it, read from the chain on their own: a credit manager who heads
        none of the unit's sources reads them all the same. -->
-  <div class="flex flex-col gap-4" data-org-supply-policy>
+  <div class="flex flex-col gap-4">
     <OrganizationAgentSupply :company="company" :part="part" />
     <template v-if="part === 'rules'">
       <SupplyAccountsRule :path="`/api/organization/units/${unit}/supply/accounts`" />

@@ -9,7 +9,7 @@
        none on its own runs. -->
   <!-- A run keeps a quarter of the step round its rows, and each row a quarter round its box, so two rows of one run
        stand half a step apart and two runs a whole step (docs/web.md, 「The conversation's measures」). -->
-  <div ref="root" data-run class="relative flex flex-col py-[calc(var(--chat-message-gap)/4)]">
+  <div ref="root" class="relative flex flex-col py-[calc(var(--chat-message-gap)/4)]">
     <slot />
 
     <div

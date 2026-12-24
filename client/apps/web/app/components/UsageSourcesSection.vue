@@ -2,11 +2,11 @@
   <!-- The reader's own usage sources in the usage popover (docs/web.md, 「Usage in the title bar」): each a group of
        its own in the order they were added, the way to add one beside the heading, and each one's edit and delete in
        its menu. Whoever reads sees their own alone. -->
-  <div class="flex flex-col gap-2" data-usage-sources>
+  <div class="flex flex-col gap-2">
     <div class="flex items-center justify-between gap-2">
       <p class="text-sm font-medium text-muted">{{ $t("usage.title.sources") }}</p>
       <UTooltip :text="$t('usage.title.source_add')">
-        <UButton size="sm" color="neutral" variant="ghost" square icon="i-material-symbols-add" :aria-label="$t('usage.title.source_add')" data-usage-source-add @click="openDialog(null)" />
+        <UButton size="sm" color="neutral" variant="ghost" square icon="i-material-symbols-add" :aria-label="$t('usage.title.source_add')" @click="openDialog(null)" />
       </UTooltip>
     </div>
 

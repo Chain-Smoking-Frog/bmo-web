@@ -2,7 +2,7 @@
   <!-- One person's machines tab, read-only (docs/web.md, 「System and organisation」, the people tab): the machine their
        account is bound to once and agency's records of their other nodes, each row one the reader holds `admin` on. The
        machine dialog in the management menu stays where they are changed. -->
-  <section class="flex min-w-0 flex-col" :aria-label="$t('roster.label.machine')" data-person-machines>
+  <section class="flex min-w-0 flex-col" :aria-label="$t('roster.label.machine')">
     <FailedRead v-if="machines.failure.value !== ''" class="px-4 py-3" :message="machines.failure.value" :reading="machines.reading.value" @retry="machines.read" />
     <ContentSkeleton v-else-if="machines.data.value === null" :rows="2" list-class="flex flex-col divide-y divide-default" :label="$t('roster.status.machines_loading')">
       <div class="flex items-center gap-3 px-4 py-3">

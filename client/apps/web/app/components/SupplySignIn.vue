@@ -5,13 +5,13 @@
   <SettingsDialog v-model:open="open" :title="$t('agents.title.sign_in', { name })" :dirty="changes" @update:open="(standing: boolean) => { if (!standing) void giveUp(); }">
     <p class="text-sm text-toned">{{ $t("agents.message.sign_in_steps") }}</p>
     <!-- The reader's server space still being prepared: the start is asked again on its own, and goes on once it answers. -->
-    <p v-if="preparing" role="status" class="flex items-center gap-2 break-keep text-sm text-toned" data-sign-in-space-preparing>
+    <p v-if="preparing" role="status" class="flex items-center gap-2 break-keep text-sm text-toned">
       <UIcon name="i-material-symbols-progress-activity" class="size-4 shrink-0 animate-spin motion-reduce:animate-none" />
       <span>{{ $t("supply.status.space_preparing") }}</span>
     </p>
-    <UButton v-if="url !== ''" :to="url" target="_blank" rel="noopener noreferrer" external color="neutral" variant="outline" icon="i-material-symbols-open-in-new" class="self-start" :label="$t('agents.action.open_sign_in')" data-sign-in-open />
+    <UButton v-if="url !== ''" :to="url" target="_blank" rel="noopener noreferrer" external color="neutral" variant="outline" icon="i-material-symbols-open-in-new" class="self-start" :label="$t('agents.action.open_sign_in')" />
     <UFormField v-if="login !== ''" required :label="$t('agents.label.sign_in_code')" name="code">
-      <UInput v-model="code" class="w-full font-mono" autocomplete="off" spellcheck="false" :placeholder="$t('agents.placeholder.sign_in_code')" :aria-label="$t('agents.label.sign_in_code')" data-sign-in-code />
+      <UInput v-model="code" class="w-full font-mono" autocomplete="off" spellcheck="false" :placeholder="$t('agents.placeholder.sign_in_code')" :aria-label="$t('agents.label.sign_in_code')" />
     </UFormField>
     <p v-if="failed !== ''" role="alert" class="break-words text-sm text-error">{{ failed }}</p>
 

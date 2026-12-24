@@ -5,12 +5,12 @@
        add stands under the field it names; once the agent stands, what was made is said in a notice, and a part of
        it that could not be saved is said there with why. -->
   <SettingsDialog v-model:open="open" wide :title="$t('own_agents.title.add')" :dirty="addChanges">
-    <form id="agent-add-form" class="flex flex-col gap-4" data-agent-add-form @submit.prevent="void add()">
+    <form id="agent-add-form" class="flex flex-col gap-4" @submit.prevent="void add()">
       <DialogTabs v-model="tab" :tabs="tabs" :refused="refused" :aria-label="$t('common.aria.dialog_tabs')">
         <template #basic>
-          <div class="flex min-w-0 flex-col gap-4" data-dialog-tab="basic">
+          <div class="flex min-w-0 flex-col gap-4">
             <UFormField :label="$t('agents.label.column_role')" name="kind" :error="addErrorAt('kind')">
-              <ChoiceSelect v-model="draft.kind" :items="kindItems" value-key="value" class="w-full sm:w-1/2" :aria-label="$t('agents.label.column_role')" data-agent-add-kind />
+              <ChoiceSelect v-model="draft.kind" :items="kindItems" value-key="value" class="w-full sm:w-1/2" :aria-label="$t('agents.label.column_role')" />
             </UFormField>
 
             <template v-if="chosen?.kind === 'supervisor'">
@@ -42,8 +42,8 @@
         <template #attachments>
           <!-- The reader's skills and MCP servers the agent is given, each group disabled and saying so where the agent's
                line takes none of it. -->
-          <div class="flex min-w-0 flex-col gap-6" data-dialog-tab="attachments">
-            <section v-for="group in shownGroups" :key="group" class="flex flex-col gap-2" :data-agent-add-group="group">
+          <div class="flex min-w-0 flex-col gap-6">
+            <section v-for="group in shownGroups" :key="group" class="flex flex-col gap-2">
               <h3 class="text-sm font-semibold text-highlighted">{{ $t(GROUP_WORDS[group].title) }}</h3>
               <p v-if="!takes(group)" class="text-sm text-muted">{{ $t(GROUP_WORDS[group].takesNone) }}</p>
               <PickList v-else :model-value="draft[group]" :items="itemsOf(group)" :label="$t(GROUP_WORDS[group].title)" :disabled="addBusy" @update:model-value="(chosen) => (draft[group] = chosen)" />
@@ -52,7 +52,7 @@
         </template>
       </DialogTabs>
 
-      <p v-if="addRefusal !== null && !FIELDS.has(addRefusal.field ?? '')" role="alert" class="break-words text-sm text-error" data-agent-add-refusal>{{ addRefusal.text }}</p>
+      <p v-if="addRefusal !== null && !FIELDS.has(addRefusal.field ?? '')" role="alert" class="break-words text-sm text-error">{{ addRefusal.text }}</p>
     </form>
 
     <template #footer="{ close }">

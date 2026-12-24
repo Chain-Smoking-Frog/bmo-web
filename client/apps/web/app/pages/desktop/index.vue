@@ -11,14 +11,14 @@
            own in the sidebar (docs/web.md, 「Sidebar」). -->
       <div :class="['flex h-12 shrink-0 items-center gap-2 px-4', TAB_ROW_LINE]" data-screen-row>
         <UTooltip :text="$t('common.action.back')">
-          <UButton size="sm" square color="neutral" variant="ghost" icon="i-material-symbols-arrow-back" :aria-label="$t('common.action.back')" data-way-back @click="back" />
+          <UButton size="sm" square color="neutral" variant="ghost" icon="i-material-symbols-arrow-back" :aria-label="$t('common.action.back')" @click="back" />
         </UTooltip>
       </div>
     </template>
 
     <template #body>
       <!-- A line that is the whole body stands in its middle: no release published, or the read failed. -->
-      <div v-if="state === 'none' || state === 'failed'" class="flex min-h-full flex-col items-center justify-center gap-4 p-4 text-center" data-desktop-state>
+      <div v-if="state === 'none' || state === 'failed'" class="flex min-h-full flex-col items-center justify-center gap-4 p-4 text-center">
         <EmptyState v-if="state === 'none'" :text="$t('desktop.status.none')" />
         <p v-else class="text-sm text-muted">{{ failure }}</p>
         <UButton v-if="state === 'failed'" color="neutral" variant="subtle" icon="i-material-symbols-refresh" :loading="reading" :label="$t('common.action.refresh')" @click="read" />
@@ -53,20 +53,20 @@
         </ContentSkeleton>
 
         <template v-else>
-          <dl class="pair-list gap-x-4 gap-y-1 text-sm" data-desktop-release>
+          <dl class="pair-list gap-x-4 gap-y-1 text-sm">
             <dt class="text-muted">{{ $t("desktop.label.version") }}</dt>
-            <dd class="flex flex-wrap items-center gap-2 font-medium text-highlighted tabular-nums" data-desktop-version>
+            <dd class="flex flex-wrap items-center gap-2 font-medium text-highlighted tabular-nums">
               {{ release.version }}
-              <UBadge v-if="release.channel === 'preview'" color="warning" variant="subtle" size="sm" :label="$t('desktop.label.preview')" data-desktop-preview />
+              <UBadge v-if="release.channel === 'preview'" color="warning" variant="subtle" size="sm" :label="$t('desktop.label.preview')" />
             </dd>
             <dt class="text-muted">{{ $t("desktop.label.published") }}</dt>
             <dd class="text-highlighted tabular-nums">{{ published }}</dd>
           </dl>
 
-          <section v-for="group in platforms" :key="group.platform" class="flex flex-col gap-4" :data-desktop-platform="group.platform">
+          <section v-for="group in platforms" :key="group.platform" class="flex flex-col gap-4">
             <h2 class="text-lg font-semibold text-highlighted">{{ platformName(group.platform) }}</h2>
 
-            <div v-for="file in group.files" :key="file.file" class="flex flex-col gap-2" :data-desktop-file="file.format">
+            <div v-for="file in group.files" :key="file.file" class="flex flex-col gap-2">
               <div class="flex items-center justify-between gap-4">
                 <h3 class="min-w-0 break-words text-base font-medium text-highlighted">{{ formatName(file) }}</h3>
                 <UButton
@@ -77,7 +77,6 @@
                   :color="file === primary ? 'primary' : 'neutral'"
                   :variant="file === primary ? 'solid' : 'subtle'"
                   :label="$t('desktop.action.download')"
-                  data-desktop-download
                 />
               </div>
 
@@ -102,16 +101,16 @@
                     />
                   </UTooltip>
                 </dt>
-                <dd class="self-center whitespace-nowrap font-mono text-toned" data-desktop-sha256>{{ file.sha256 }}</dd>
+                <dd class="self-center whitespace-nowrap font-mono text-toned">{{ file.sha256 }}</dd>
               </dl>
 
-              <UAlert v-if="file.format === 'nsis'" color="warning" variant="subtle" icon="i-material-symbols-warning-outline" :description="$t('desktop.message.unsigned')" :ui="{ description: 'whitespace-pre-line' }" data-desktop-unsigned />
+              <UAlert v-if="file.format === 'nsis'" color="warning" variant="subtle" icon="i-material-symbols-warning-outline" :description="$t('desktop.message.unsigned')" :ui="{ description: 'whitespace-pre-line' }" />
             </div>
           </section>
 
           <section class="flex flex-col gap-4">
             <h2 class="text-lg font-semibold text-highlighted">{{ $t("desktop.label.steps") }}</h2>
-            <ol class="flex list-decimal flex-col gap-2 ps-6 text-base text-toned" data-desktop-steps>
+            <ol class="flex list-decimal flex-col gap-2 ps-6 text-base text-toned">
               <li>{{ $t("desktop.message.step_install") }}</li>
               <li>{{ $t("desktop.message.step_open") }}</li>
               <li>{{ $t("desktop.message.step_sign_in") }}</li>

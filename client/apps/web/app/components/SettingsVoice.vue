@@ -1,13 +1,13 @@
 <template>
   <!-- The voice section (docs/web.md, 「Settings」, the voice section): this browser's audio devices and the voices saved
        for the reader from their live talks, each deleted once asked. -->
-  <div class="flex flex-col gap-6" data-voice-print>
+  <div class="flex flex-col gap-6">
     <DialogTabs v-model="tab" :tabs="tabs" :aria-label="$t('common.aria.dialog_tabs')" reading flush>
       <template #audio>
         <SettingsAudioDevices />
       </template>
       <template #voices>
-    <SettingsGroup data-voice-list>
+    <SettingsGroup>
       <ContentSkeleton v-if="voices === null && failure === ''" :rows="1" list-class="flex flex-col" :label="$t('voiceprint.message.loading')">
         <div class="flex items-center gap-4 py-3">
           <div class="flex grow flex-col">
@@ -20,14 +20,14 @@
       <FailedRead v-else-if="voices === null" class="py-3" :message="failure" :reading="reading" @retry="void read()" />
       <template v-else>
         <SettingsList :rows="voices" :columns="columns" :row-key="(one: VoicePrint) => one.key" :fields="fields" :empty="$t('voiceprint.message.none')" :loading-label="$t('voiceprint.message.loading')">
-          <template #title="{ row }"><span data-voice-row>{{ row.name }}</span></template>
+          <template #title="{ row }"><span>{{ row.name }}</span></template>
           <template #sub="{ row }">{{ descriptionOf(row) }}</template>
-          <template #name-cell="{ row, query }"><SearchText data-voice-row :text="row.original.name" :query="query" /></template>
+          <template #name-cell="{ row, query }"><SearchText :text="row.original.name" :query="query" /></template>
           <template #actions="{ row }">
-            <IconButton size="sm" icon="i-material-symbols-delete-outline" color="error" :label="$t('voiceprint.action.delete')" :loading="dropping === row.key" :disabled="dropping !== ''" data-voice-delete @click="void drop(row)" />
+            <IconButton size="sm" icon="i-material-symbols-delete-outline" color="error" :label="$t('voiceprint.action.delete')" :loading="dropping === row.key" :disabled="dropping !== ''" @click="void drop(row)" />
           </template>
         </SettingsList>
-        <p v-if="failure !== ''" role="alert" class="break-words py-3 text-sm text-error" data-voice-failure>{{ failure }}</p>
+        <p v-if="failure !== ''" role="alert" class="break-words py-3 text-sm text-error">{{ failure }}</p>
       </template>
     </SettingsGroup>
       </template>

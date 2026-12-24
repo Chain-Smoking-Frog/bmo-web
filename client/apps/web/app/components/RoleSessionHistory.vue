@@ -13,7 +13,7 @@
     <EmptyState v-else-if="items.length === 0" :text="$t('agents.status.no_role_sessions')" />
 
     <ul v-else class="flex min-w-0 flex-col divide-y divide-default">
-      <li v-for="session in items" :key="session.id" class="flex min-w-0 flex-col gap-1 py-2" :data-role-session="session.id">
+      <li v-for="session in items" :key="session.id" class="flex min-w-0 flex-col gap-1 py-2">
         <div class="flex min-w-0 items-center gap-2">
           <UIcon :name="session.valid ? 'i-material-symbols-check-circle-outline' : 'i-material-symbols-history'" class="size-4 shrink-0" :class="session.valid ? 'text-success' : 'text-muted'" />
           <span class="min-w-0 flex-1 truncate font-mono text-sm text-highlighted">{{ session.path }}</span>

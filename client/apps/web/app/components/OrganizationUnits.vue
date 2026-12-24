@@ -33,22 +33,22 @@
       </div>
     </ContentSkeleton>
 
-    <section v-else class="flex w-full min-w-0 flex-col gap-4" :data-unit-chosen="chosen.id">
+    <section v-else class="flex w-full min-w-0 flex-col gap-4">
       <template v-if="part === 'info'">
         <!-- The unit's head: its path standing whole above its name, the name a row of its own, and the edit
              button on the row under it at its right end. -->
         <div class="flex flex-col gap-2">
           <div class="flex min-w-0 flex-col items-start">
-            <p v-if="pathOf(chosen.id).length > 1" class="max-w-full text-sm break-keep text-muted [overflow-wrap:anywhere]" data-unit-path>{{ pathText(chosen.id, false) }}</p>
+            <p v-if="pathOf(chosen.id).length > 1" class="max-w-full text-sm break-keep text-muted [overflow-wrap:anywhere]">{{ pathText(chosen.id, false) }}</p>
             <h2 class="max-w-full text-lg font-semibold break-keep text-highlighted [overflow-wrap:anywhere]">{{ chosen.name }}</h2>
-            <div v-if="chosen.kind || chosen.shortName || reportsToOf(chosen) !== null" class="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted" data-unit-attributes>
-              <UBadge v-if="chosen.kind" :label="chosen.kind.name" color="neutral" variant="subtle" size="sm" data-unit-kind />
-              <span v-if="chosen.shortName" data-unit-short-name>{{ $t("organization.label.short_name_line", { name: chosen.shortName }) }}</span>
-              <ULink v-if="reportsToOf(chosen) !== null" class="text-start text-sm break-keep [overflow-wrap:anywhere]" data-unit-reports-to @click="choose(reportsToOf(chosen)!)">{{ $t("organization.label.reports_to_line", { path: pathText(reportsToOf(chosen)!, true) }) }}</ULink>
+            <div v-if="chosen.kind || chosen.shortName || reportsToOf(chosen) !== null" class="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted">
+              <UBadge v-if="chosen.kind" :label="chosen.kind.name" color="neutral" variant="subtle" size="sm" />
+              <span v-if="chosen.shortName">{{ $t("organization.label.short_name_line", { name: chosen.shortName }) }}</span>
+              <ULink v-if="reportsToOf(chosen) !== null" class="text-start text-sm break-keep [overflow-wrap:anywhere]" @click="choose(reportsToOf(chosen)!)">{{ $t("organization.label.reports_to_line", { path: pathText(reportsToOf(chosen)!, true) }) }}</ULink>
             </div>
           </div>
           <div class="flex justify-end gap-2">
-            <UButton color="neutral" variant="subtle" icon="i-material-symbols-edit-outline" :label="$t('organization.action.edit')" data-unit-edit @click="openEdit" />
+            <UButton color="neutral" variant="subtle" icon="i-material-symbols-edit-outline" :label="$t('organization.action.edit')" @click="openEdit" />
           </div>
         </div>
 
@@ -65,16 +65,15 @@
               class="w-56 min-w-0 shrink"
               :ui="PICKER_UI"
               :loading="working === 'heads'"
-              data-unit-add-head
               @update:model-value="(user: unknown) => user && setHead(String(user), true)"
             />
           </template>
           <EmptyState v-if="chosen.heads.length === 0" :text="$t('organization.label.no_heads')" />
-          <SettingsRow v-for="head in chosen.heads" :key="head" :label="nameOf(head)" data-unit-head>
+          <SettingsRow v-for="head in chosen.heads" :key="head" :label="nameOf(head)">
             <template #description>
               <span v-if="actingUser === head || postHeads.has(head)" class="flex gap-1">
-                <UBadge v-if="actingUser === head" :label="$t('organization.label.acting_mark')" color="neutral" variant="subtle" size="sm" data-unit-head-acting />
-                <UBadge v-if="postHeads.has(head)" :label="$t('organization.label.post_mark')" color="neutral" variant="subtle" size="sm" data-unit-head-post />
+                <UBadge v-if="actingUser === head" :label="$t('organization.label.acting_mark')" color="neutral" variant="subtle" size="sm" />
+                <UBadge v-if="postHeads.has(head)" :label="$t('organization.label.post_mark')" color="neutral" variant="subtle" size="sm" />
               </span>
             </template>
             <UTooltip v-if="actingUser !== head" :text="$t('organization.action.remove_head', { name: nameOf(head) })">
@@ -84,13 +83,13 @@
         </SettingsGroup>
 
         <!-- The person acting for the unit's head while an appointment runs (docs/accounts.md, 「Acting」). -->
-        <SettingsGroup :title="$t('organization.label.acting')" data-unit-acting>
+        <SettingsGroup :title="$t('organization.label.acting')">
           <template #aside>
-            <UButton color="neutral" variant="subtle" size="sm" icon="i-material-symbols-person-add-outline" :label="$t('organization.action.appoint')" :disabled="busy || view === null" data-unit-appoint @click="actingOpen = true" />
+            <UButton color="neutral" variant="subtle" size="sm" icon="i-material-symbols-person-add-outline" :label="$t('organization.action.appoint')" :disabled="busy || view === null" @click="actingOpen = true" />
           </template>
           <div v-if="view === null" class="flex h-14 items-center"><SkeletonBar class="h-4 w-1/3" /></div>
-          <SettingsRow v-else-if="view.acting" :label="nameOf(view.acting.user)" :description="$t('organization.label.acting_until', { date: lastDay(view.acting.until) })" data-unit-acting-row>
-            <UButton color="neutral" variant="outline" :label="$t('organization.action.end_acting')" :aria-label="$t('organization.action.end_acting_of', { name: nameOf(view.acting.user) })" :loading="working === 'acting'" :disabled="busy" data-unit-end-acting @click="endActing" />
+          <SettingsRow v-else-if="view.acting" :label="nameOf(view.acting.user)" :description="$t('organization.label.acting_until', { date: lastDay(view.acting.until) })">
+            <UButton color="neutral" variant="outline" :label="$t('organization.action.end_acting')" :aria-label="$t('organization.action.end_acting_of', { name: nameOf(view.acting.user) })" :loading="working === 'acting'" :disabled="busy" @click="endActing" />
           </SettingsRow>
           <EmptyState v-else :text="$t('organization.label.acting_none')" />
         </SettingsGroup>
@@ -112,14 +111,13 @@
               class="w-56 min-w-0 shrink"
               :ui="PICKER_UI"
               :loading="working === 'members'"
-              data-unit-place
               @update:model-value="(user: unknown) => user && place(String(user))"
             />
           </template>
           <div v-if="choosable.length > 0" class="flex min-h-12 items-center gap-2" data-unit-choice>
             <ChooseAll :keys="choosable" :selected="new Set(chosenPeople)" @choose="chooseAll" />
-            <span v-if="chosenPeople.length > 0" class="text-sm whitespace-nowrap text-muted tabular-nums" data-unit-chosen-count>{{ $t("organization.label.chosen", { count: countText(chosenPeople.length) }) }}</span>
-            <UButton class="ms-auto shrink-0" color="neutral" variant="subtle" icon="i-material-symbols-move-item-outline" :label="$t('organization.action.move')" :disabled="chosenPeople.length === 0 || busy" data-unit-move @click="openMove" />
+            <span v-if="chosenPeople.length > 0" class="text-sm whitespace-nowrap text-muted tabular-nums">{{ $t("organization.label.chosen", { count: countText(chosenPeople.length) }) }}</span>
+            <UButton class="ms-auto shrink-0" color="neutral" variant="subtle" icon="i-material-symbols-move-item-outline" :label="$t('organization.action.move')" :disabled="chosenPeople.length === 0 || busy" @click="openMove" />
           </div>
           <SettingsList
             ref="members"
@@ -132,21 +130,21 @@
             :loading-label="$t('organization.status.loading')"
           >
             <template #leading="{ row }">
-              <div v-if="!gone(row)" :class="[CHOOSE_CELL, 'cursor-pointer hover:bg-elevated active:bg-elevated']" data-member-check @click.stop="pick(row, $event.shiftKey)">
+              <div v-if="!gone(row)" :class="[CHOOSE_CELL, 'cursor-pointer hover:bg-elevated active:bg-elevated']" @click.stop="pick(row, $event.shiftKey)">
                 <UCheckbox :model-value="selected.has(row)" :aria-label="$t('organization.action.choose_person', { name: nameOf(row) })" />
               </div>
               <div v-else :class="CHOOSE_CELL" />
             </template>
             <template #title="{ row }">
-              <span class="block break-words" data-unit-member :data-member-row="row" :data-member-choosable="gone(row) ? undefined : ''">{{ memberName(row) }}</span>
+              <span class="block break-words" :data-member-row="row" :data-member-choosable="gone(row) ? undefined : ''">{{ memberName(row) }}</span>
             </template>
             <template #sub="{ row }">
               <div v-if="!gone(row) && chosenRoles.length > 0 && view !== null" class="w-36" @click.stop @keydown.stop>
-                <ChoiceSelect :model-value="roleOfMember(row)" :items="roleItems" value-key="value" size="sm" class="w-full" :disabled="busy" :loading="working === `role:${row}`" :aria-label="$t('organization.label.position_of', { name: nameOf(row) })" data-member-position @update:model-value="(value: string) => setRole(row, value)" />
+                <ChoiceSelect :model-value="roleOfMember(row)" :items="roleItems" value-key="value" size="sm" class="w-full" :disabled="busy" :loading="working === `role:${row}`" :aria-label="$t('organization.label.position_of', { name: nameOf(row) })" @update:model-value="(value: string) => setRole(row, value)" />
               </div>
             </template>
             <template #name-cell="{ row, query }">
-              <div data-unit-member :data-member-row="row.original" :data-member-choosable="gone(row.original) ? undefined : ''" :draggable="!gone(row.original) && !busy" @dragstart="carryPeople($event, row.original)">
+              <div :data-member-row="row.original" :data-member-choosable="gone(row.original) ? undefined : ''" :draggable="!gone(row.original) && !busy" @dragstart="carryPeople($event, row.original)">
                 <SearchText :text="memberName(row.original)" :query="query" />
               </div>
             </template>
@@ -161,12 +159,11 @@
                 :disabled="busy"
                 :loading="working === `role:${row.original}`"
                 :aria-label="$t('organization.label.position_of', { name: nameOf(row.original) })"
-                data-member-position
                 @update:model-value="(value: string) => setRole(row.original, value)"
               />
             </template>
             <template #actions="{ row }">
-              <span class="flex items-center gap-1" data-member-marks>
+              <span class="flex items-center gap-1">
                 <IconButton v-if="!gone(row)" icon="i-material-symbols-computer-outline" :label="$t('organization.label.machine', { name: nameOf(row) })" @click="openMachine(row)" />
                 <IconButton v-if="!gone(row)" icon="i-material-symbols-person-off-outline" :label="$t('organization.action.mark_left', { name: nameOf(row) })" :loading="working === `left:${row}`" :disabled="busy" @click="markLeft(row)" />
                 <IconButton v-if="administrator" color="error" icon="i-material-symbols-delete-forever-outline" :label="$t('removal.action.delete_of', { name: nameOf(row) })" :disabled="busy" data-member-delete @click="openRemoval('account', row, nameOf(row))" />
@@ -178,9 +175,9 @@
 
       <!-- The people holding a post in the unit, beside the people whose home unit it is (docs/accounts.md,
            「Concurrent posts」). -->
-      <SettingsGroup v-if="part === 'posts'" :title="$t('organization.label.posts', { count: countText(view?.concurrent.length ?? 0) })" data-unit-posts>
+      <SettingsGroup v-if="part === 'posts'" :title="$t('organization.label.posts', { count: countText(view?.concurrent.length ?? 0) })">
         <template #aside>
-          <UButton color="neutral" variant="subtle" size="sm" icon="i-material-symbols-group-add-outline" :label="$t('organization.action.add_post')" :disabled="busy || view === null" data-unit-add-post @click="openPost(null)" />
+          <UButton color="neutral" variant="subtle" size="sm" icon="i-material-symbols-group-add-outline" :label="$t('organization.action.add_post')" :disabled="busy || view === null" @click="openPost(null)" />
         </template>
         <SettingsList
           :rows="view === null ? null : view.concurrent"
@@ -190,13 +187,13 @@
           :empty="$t('organization.label.no_posts')"
           :loading-label="$t('organization.status.loading')"
         >
-          <template #title="{ row }"><span data-unit-post>{{ nameOf(row.user) }}</span></template>
+          <template #title="{ row }"><span>{{ nameOf(row.user) }}</span></template>
           <template #sub="{ row }">{{ postLine(row) }}</template>
-          <template #name-cell="{ row, query }"><SearchText data-unit-post :text="nameOf(row.original.user)" :query="query" /></template>
+          <template #name-cell="{ row, query }"><SearchText :text="nameOf(row.original.user)" :query="query" /></template>
           <template #position-cell="{ row }">{{ postLine(row.original) }}</template>
           <template #actions="{ row }">
-            <IconButton icon="i-material-symbols-edit-outline" :label="$t('organization.action.edit_post', { name: nameOf(row.user) })" :disabled="busy" data-unit-edit-post @click="openPost(row.user)" />
-            <IconButton icon="i-material-symbols-person-remove-outline" :label="$t('organization.action.remove_post', { name: nameOf(row.user) })" :loading="working === `post:${row.user}`" :disabled="busy" data-unit-remove-post @click="removePost(row.user)" />
+            <IconButton icon="i-material-symbols-edit-outline" :label="$t('organization.action.edit_post', { name: nameOf(row.user) })" :disabled="busy" @click="openPost(row.user)" />
+            <IconButton icon="i-material-symbols-person-remove-outline" :label="$t('organization.action.remove_post', { name: nameOf(row.user) })" :loading="working === `post:${row.user}`" :disabled="busy" @click="removePost(row.user)" />
           </template>
         </SettingsList>
       </SettingsGroup>
@@ -212,13 +209,13 @@
           <PictureSetting v-model:holding="pictureHolding" kind="unit" :subject="editOf.id" :avatar="unitAvatar(editOf)" @changed="read" />
         </UFormField>
         <UFormField :label="$t('organization.label.kind')" name="kind">
-          <ChoiceSelect v-model="edit.kind" :items="editKindItems" value-key="value" class="w-full" data-unit-edit-kind />
+          <ChoiceSelect v-model="edit.kind" :items="editKindItems" value-key="value" class="w-full" />
         </UFormField>
         <UFormField :label="$t('organization.label.short_name')" :help="$t('organization.label.short_name_help')" name="shortName">
-          <UInput v-model="edit.shortName" class="w-full" :maxlength="20" data-unit-edit-short-name />
+          <UInput v-model="edit.shortName" class="w-full" :maxlength="20" />
         </UFormField>
         <UFormField v-if="editOf !== null && !isCompany(editOf)" :label="$t('organization.label.reports_to')" name="reportsTo">
-          <ChoiceSelect v-model="edit.reportsTo" :items="reportsToItems(editOf.id)" v-bind="chosenLead(reportsToItems(editOf.id), edit.reportsTo)" value-key="value" class="w-full" data-unit-edit-reports-to />
+          <ChoiceSelect v-model="edit.reportsTo" :items="reportsToItems(editOf.id)" v-bind="chosenLead(reportsToItems(editOf.id), edit.reportsTo)" value-key="value" class="w-full" />
         </UFormField>
         <UAlert v-if="formFailure !== ''" color="error" variant="subtle" :description="formFailure" />
       </UForm>

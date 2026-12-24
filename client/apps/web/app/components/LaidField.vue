@@ -5,17 +5,17 @@
   <UFormField :label="props.label" :name="props.name" :error="props.error" :help="props.help" :hint="props.revertLabel === undefined ? undefined : props.state">
     <div class="flex flex-col gap-2">
       <SettingsRow v-if="props.switchLabel !== undefined" class="py-0!" :label="props.switchLabel" :description="props.state">
-        <USwitch v-model="own" :aria-label="`${props.label} ${props.switchLabel}`" :disabled="props.disabled" data-laid-own />
+        <USwitch v-model="own" :aria-label="`${props.label} ${props.switchLabel}`" :disabled="props.disabled" />
       </SettingsRow>
       <div class="flex gap-2" :class="props.tall ? 'flex-col' : 'items-center'">
         <div class="min-w-0" :class="props.tall ? undefined : 'flex-1'">
           <slot />
         </div>
         <div v-if="props.revertLabel !== undefined" class="flex shrink-0 justify-end">
-          <IconButton size="sm" icon="i-material-symbols-restart-alt" :label="props.revertLabel" :disabled="props.disabled" data-laid-revert @click="emit('revert')" />
+          <IconButton size="sm" icon="i-material-symbols-restart-alt" :label="props.revertLabel" :disabled="props.disabled" @click="emit('revert')" />
         </div>
       </div>
-      <p v-if="props.fixed !== undefined" class="text-sm text-muted" data-laid-held>{{ props.fixed }}</p>
+      <p v-if="props.fixed !== undefined" class="text-sm text-muted">{{ props.fixed }}</p>
     </div>
   </UFormField>
 </template>

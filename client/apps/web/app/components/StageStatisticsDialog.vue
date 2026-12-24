@@ -9,11 +9,11 @@
     </ContentSkeleton>
     <EmptyState v-else-if="statistics.since === null" :text="$t('agents.status.no_statistics')" />
     <template v-else>
-      <p class="text-sm text-muted tabular-nums" data-statistics-scope>{{ $t("agents.label.statistics_scope", { n: countText(statistics.jobs), at: formatStamp(statistics.since) }) }}</p>
-      <section v-for="kind in kinds" :key="kind.key" class="flex min-w-0 flex-col gap-2" data-statistics-kind>
+      <p class="text-sm text-muted tabular-nums">{{ $t("agents.label.statistics_scope", { n: countText(statistics.jobs), at: formatStamp(statistics.since) }) }}</p>
+      <section v-for="kind in kinds" :key="kind.key" class="flex min-w-0 flex-col gap-2">
         <h3 class="text-sm font-medium text-muted">{{ kind.title }}</h3>
         <ul class="flex min-w-0 flex-col gap-2">
-          <li v-for="(row, at) in kind.rows" :key="row.name" class="flex min-w-0 flex-col text-sm sm:flex-row sm:items-baseline sm:gap-3" data-statistics-row>
+          <li v-for="(row, at) in kind.rows" :key="row.name" class="flex min-w-0 flex-col text-sm sm:flex-row sm:items-baseline sm:gap-3">
             <span class="min-w-0 break-words text-highlighted sm:flex-1" :class="at === 0 ? 'font-medium' : ''">{{ row.name }}</span>
             <span class="flex flex-wrap justify-end gap-x-1 text-muted tabular-nums sm:flex-nowrap sm:gap-x-3">
               <span class="sm:w-14 sm:text-end">{{ row.count }}</span>

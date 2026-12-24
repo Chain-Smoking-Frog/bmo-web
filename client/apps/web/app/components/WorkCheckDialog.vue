@@ -2,58 +2,58 @@
   <!-- A work check's dialog (docs/web.md, 「Pipeline screen」, the checks tab): one form with one save at its foot holding
        every field of a check. The checks tab opens it for a check that stands, or, with no name, for a new one. -->
   <SettingsDialog v-model:open="open" wide :title="adding ? $t('pipelines.title.check_add') : (props.name ?? '')" :dirty="changes">
-    <form :id="formId" class="flex flex-col gap-4" data-work-check-form @submit.prevent="void save()">
+    <form :id="formId" class="flex flex-col gap-4" @submit.prevent="void save()">
       <DialogTabs v-model="tab" :tabs="tabs" :refused="refused" :aria-label="$t('common.aria.dialog_tabs')">
         <template #basic>
-          <div class="flex min-w-0 flex-col gap-4" data-dialog-tab="basic">
+          <div class="flex min-w-0 flex-col gap-4">
             <UFormField required :label="$t('common.label.name')" name="name" :error="errorAt('name')">
-              <UInput v-model="form.name" class="w-full font-mono sm:w-64" :disabled="!adding || busy" :aria-label="$t('common.label.name')" data-work-check-name />
+              <UInput v-model="form.name" class="w-full font-mono sm:w-64" :disabled="!adding || busy" :aria-label="$t('common.label.name')" />
             </UFormField>
 
             <UFormField required :label="$t('pipelines.label.check_label')" name="label" :error="errorAt('label')">
-              <UInput v-model="form.label" class="w-full" :disabled="busy" :aria-label="$t('pipelines.label.check_label')" data-work-check-label-field />
+              <UInput v-model="form.label" class="w-full" :disabled="busy" :aria-label="$t('pipelines.label.check_label')" />
             </UFormField>
 
             <UFormField required :label="$t('pipelines.label.check_command')" name="command" :error="errorAt('command')">
-              <GrowingTextarea v-model="form.command" :rows="4" class="font-mono" :ui="{ base: 'text-sm' }" :disabled="busy" :aria-label="$t('pipelines.label.check_command')" data-work-check-command />
+              <GrowingTextarea v-model="form.command" :rows="4" class="font-mono" :ui="{ base: 'text-sm' }" :disabled="busy" :aria-label="$t('pipelines.label.check_command')" />
             </UFormField>
 
             <UFormField required :label="$t('pipelines.label.check_words')" name="words" :error="errorAt('words')">
-              <GrowingTextarea v-model="form.words" :rows="4" class="font-mono" :ui="{ base: 'text-sm' }" :disabled="busy" :aria-label="$t('pipelines.label.check_words')" data-work-check-words />
+              <GrowingTextarea v-model="form.words" :rows="4" class="font-mono" :ui="{ base: 'text-sm' }" :disabled="busy" :aria-label="$t('pipelines.label.check_words')" />
             </UFormField>
           </div>
         </template>
         <template #run>
-          <div class="flex min-w-0 flex-col gap-4" data-dialog-tab="run">
+          <div class="flex min-w-0 flex-col gap-4">
             <UFormField :hint="$t('common.label.optional')" :label="$t('pipelines.label.check_repositories')" name="repositories" :error="errorAt('repositories')">
-              <UInputTags v-model="form.repositories" class="w-full" :disabled="busy" :placeholder="$t('pipelines.label.check_every_repository')" :aria-label="$t('pipelines.label.check_repositories')" data-work-check-repositories />
+              <UInputTags v-model="form.repositories" class="w-full" :disabled="busy" :placeholder="$t('pipelines.label.check_every_repository')" :aria-label="$t('pipelines.label.check_repositories')" />
             </UFormField>
 
             <UFormField :label="$t('pipelines.label.check_timeout')" name="timeoutSeconds" :error="errorAt('timeoutSeconds')">
-              <UInputNumber v-model="form.timeoutSeconds" :min="1" :step="10" class="w-full sm:w-40" :disabled="busy" :aria-label="$t('pipelines.label.check_timeout')" data-work-check-timeout />
+              <UInputNumber v-model="form.timeoutSeconds" :min="1" :step="10" class="w-full sm:w-40" :disabled="busy" :aria-label="$t('pipelines.label.check_timeout')" />
             </UFormField>
 
             <UFormField name="once" :error="errorAt('once')">
               <SettingsRow class="py-0!" :label="$t('pipelines.label.check_once_switch')">
-                <USwitch :aria-label="$t('pipelines.label.check_once_switch')" v-model="form.once" :disabled="busy" data-work-check-once />
+                <USwitch :aria-label="$t('pipelines.label.check_once_switch')" v-model="form.once" :disabled="busy" />
               </SettingsRow>
             </UFormField>
 
             <UFormField name="enabled" :error="errorAt('enabled')">
               <SettingsRow class="py-0!" :label="$t('pipelines.label.check_enabled')">
-                <USwitch :aria-label="$t('pipelines.label.check_enabled')" v-model="form.enabled" :disabled="busy" data-work-check-enabled-field />
+                <USwitch :aria-label="$t('pipelines.label.check_enabled')" v-model="form.enabled" :disabled="busy" />
               </SettingsRow>
             </UFormField>
           </div>
         </template>
       </DialogTabs>
 
-      <p v-if="errorAt('form') !== undefined" role="alert" class="break-words text-sm text-error" data-work-check-refusal>{{ errorAt("form") }}</p>
+      <p v-if="errorAt('form') !== undefined" role="alert" class="break-words text-sm text-error">{{ errorAt("form") }}</p>
     </form>
 
     <template #footer="{ close }">
       <UButton :label="$t('common.action.cancel')" color="neutral" variant="ghost" :disabled="busy" @click="close()" />
-      <UButton type="submit" :form="formId" :label="adding ? $t('common.action.add') : $t('common.action.save')" :loading="busy" :disabled="busy || !changes.dirty.value || !complete" data-work-check-save />
+      <UButton type="submit" :form="formId" :label="adding ? $t('common.action.add') : $t('common.action.save')" :loading="busy" :disabled="busy || !changes.dirty.value || !complete" />
     </template>
   </SettingsDialog>
 </template>

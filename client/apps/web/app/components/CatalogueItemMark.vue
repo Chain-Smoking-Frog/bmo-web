@@ -3,10 +3,9 @@
        or not (docs/web.md, 「App catalogue」). Its SVG is shown as a picture, so nothing of it runs on the page. -->
   <span
     :class="['flex shrink-0 items-center justify-center overflow-hidden bg-elevated/60', props.large ? 'size-16 rounded-lg' : 'size-8 rounded-md']"
-    :data-catalogue-mark-box="app.kind"
   >
-    <img v-if="svg !== null" :src="source" alt="" :class="['object-contain', props.large ? 'size-16' : 'size-8']" :data-catalogue-mark-svg="app.kind" />
-    <UIcon v-else :name="name" :class="['text-muted', props.large ? 'size-9' : 'size-5']" :aria-label="label" role="img" :data-catalogue-mark-icon="app.kind" />
+    <img v-if="svg !== null" :src="source" alt="" :class="['object-contain', props.large ? 'size-16' : 'size-8']" />
+    <UIcon v-else :name="name" :class="['text-muted', props.large ? 'size-9' : 'size-5']" :aria-label="label" role="img" />
   </span>
 </template>
 

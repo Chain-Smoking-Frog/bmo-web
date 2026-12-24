@@ -8,7 +8,6 @@
     color="warning"
     icon="i-material-symbols-help-outline"
     :label="$t('todo.label.awaiting_question')"
-    data-awaiting-question
     @click.stop="emit('press')"
   />
 </template>

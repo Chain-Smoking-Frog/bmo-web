@@ -11,7 +11,6 @@
     :aria-pressed="notices.important(noticeKey)"
     :disabled="!notices.markable.value"
     :loading="saving"
-    data-notice-star
     @click="press"
   />
 </template>

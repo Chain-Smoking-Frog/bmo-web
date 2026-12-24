@@ -5,16 +5,16 @@
        that takes it, its workspace and the secrets its tools read; its peak hours; and for a custom provider its addresses
        and the models it lists, with the way to its own form. -->
   <SettingsDialog v-model:open="open" :title="props.provider?.label ?? ''">
-    <div v-if="props.provider !== null" class="flex min-w-0 flex-col gap-4" :data-provider-settings="props.provider.name">
+    <div v-if="props.provider !== null" class="flex min-w-0 flex-col gap-4">
       <DialogTabs v-model="tab" :tabs="tabs">
         <template #general>
           <div class="flex min-w-0 flex-col gap-4 pt-4">
             <SettingsRow class="py-0!" :label="$t('agents.label.column_enabled')" :description="props.provider.reason ?? undefined">
-              <USwitch :aria-label="$t('agents.label.column_enabled')" :model-value="props.provider.enabled" :loading="props.switching" :disabled="props.switching" data-provider-switch @update:model-value="(on: boolean) => emit('switch', on)" />
+              <USwitch :aria-label="$t('agents.label.column_enabled')" :model-value="props.provider.enabled" :loading="props.switching" :disabled="props.switching" @update:model-value="(on: boolean) => emit('switch', on)" />
             </SettingsRow>
 
-            <SettingsRow v-if="keyFile !== null" class="py-0!" :label="$t('agents.label.provider_key')" :description="keyWords" data-provider-key>
-              <UButton color="neutral" variant="outline" trailing-icon="i-material-symbols-arrow-forward" :label="$t('organization.label.supply_credentials')" :to="ACCOUNTS_ADDRESS" data-provider-key-table @click="open = false" />
+            <SettingsRow v-if="keyFile !== null" class="py-0!" :label="$t('agents.label.provider_key')" :description="keyWords">
+              <UButton color="neutral" variant="outline" trailing-icon="i-material-symbols-arrow-forward" :label="$t('organization.label.supply_credentials')" :to="ACCOUNTS_ADDRESS" @click="open = false" />
             </SettingsRow>
 
             <ProviderWorkspace v-if="props.provider.takesWorkspace" :provider="props.provider" @changed="(answered: ProviderView) => emit('changed', answered)" />
@@ -30,8 +30,8 @@
         </template>
 
         <template #addresses>
-          <div class="flex min-w-0 flex-col gap-2 pt-4" data-provider-custom>
-            <dl v-for="address in props.provider.addresses ?? []" :key="address.node" class="pair-list gap-x-4 gap-y-1 text-sm" data-provider-address>
+          <div class="flex min-w-0 flex-col gap-2 pt-4">
+            <dl v-for="address in props.provider.addresses ?? []" :key="address.node" class="pair-list gap-x-4 gap-y-1 text-sm">
               <dt class="text-muted">{{ $t("agents.label.address_node") }}</dt>
               <dd class="min-w-0 break-words font-mono text-toned">{{ address.node }}</dd>
               <dt class="text-muted">{{ $t("agents.label.address_url") }}</dt>
@@ -39,9 +39,9 @@
               <dt class="text-muted">{{ $t("agents.label.address_most_runs") }}</dt>
               <dd class="min-w-0">{{ mostRunsValue($t, address.mostRuns) }}</dd>
             </dl>
-            <span class="text-sm text-muted" data-provider-models>{{ props.modelsLine }}</span>
+            <span class="text-sm text-muted">{{ props.modelsLine }}</span>
             <div class="flex justify-end">
-              <UButton color="neutral" variant="outline" icon="i-material-symbols-edit-outline" :label="$t('common.action.edit')" data-provider-edit @click="emit('edit')" />
+              <UButton color="neutral" variant="outline" icon="i-material-symbols-edit-outline" :label="$t('common.action.edit')" @click="emit('edit')" />
             </div>
           </div>
         </template>

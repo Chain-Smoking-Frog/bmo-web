@@ -15,7 +15,6 @@
           color="neutral"
           variant="ghost"
           :aria-label="$t('room.aria.background_open', { n: countText(shown.length) })"
-          data-room-background
         >
           <RollingNumber :value="shown.length" :text="countText(shown.length)" class="text-sm tabular-nums" />
         </UButton>

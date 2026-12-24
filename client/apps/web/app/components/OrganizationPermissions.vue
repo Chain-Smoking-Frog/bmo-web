@@ -2,7 +2,7 @@
   <!-- The organisation screen's permissions tab (docs/web.md, 「System and organisation」, the permissions tab): the people standing
        in the node chosen or under it, narrowed by a search of their names, each a row that opens into the person's
        console sections, one person open at a time and named in the address. A head changes only what they hold. -->
-  <div class="flex flex-col gap-4" data-org-permissions>
+  <div class="flex flex-col gap-4">
     <UInput
       v-model="words"
       icon="i-material-symbols-search"
@@ -10,7 +10,6 @@
       :placeholder="$t('permissions.label.search')"
       :aria-label="$t('permissions.label.search')"
       autocomplete="off"
-      data-org-permissions-search
     />
 
     <ContentSkeleton v-if="people === null && failure === ''" :rows="4" list-class="flex flex-col divide-y divide-default" :label="$t('permissions.status.people_loading')">
@@ -25,9 +24,9 @@
 
     <FailedRead v-else-if="people === null" class="py-3" :message="failure" :reading="reading" @retry="read" />
 
-    <EmptyState v-else-if="people.length === 0" class="py-3" data-org-permissions-none :text="$t('permissions.label.people_none')" />
+    <EmptyState v-else-if="people.length === 0" class="py-3" :text="$t('permissions.label.people_none')" />
 
-    <EmptyState v-else-if="shown.length === 0" class="py-3" data-org-permissions-no-match :text="$t('permissions.label.people_no_match')" />
+    <EmptyState v-else-if="shown.length === 0" class="py-3" :text="$t('permissions.label.people_no_match')" />
 
     <ul v-else class="flex flex-col divide-y divide-default">
       <li v-for="person in shown" :key="person.user" class="flex flex-col" :data-org-permission-person="person.user">
@@ -44,7 +43,7 @@
           <UIcon :name="opened === person.user ? 'i-material-symbols-expand-less' : 'i-material-symbols-expand-more'" class="size-5 shrink-0 text-muted" />
         </button>
 
-        <div v-if="opened === person.user" class="pb-4 pt-2" data-org-permission-table>
+        <div v-if="opened === person.user" class="pb-4 pt-2">
           <PersonPermissions :user="person.user" :person="null" failure="" :reading="false" :administrator="person.administrator" :holds="holds" />
         </div>
       </li>

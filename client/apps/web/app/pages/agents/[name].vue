@@ -15,7 +15,7 @@
            group, a supervisor's rooms, the uptime, a stop under way — and what acts on it at its right. On a phone it
            stays one line: the uptime goes behind the chart mark and the actions fold into the shared menu. -->
       <div :class="['flex h-12 shrink-0 items-center gap-2 px-4', TAB_ROW_LINE]" data-screen-row>
-        <div class="flex min-w-0 flex-1 items-center gap-2" data-screen-row-status>
+        <div class="flex min-w-0 flex-1 items-center gap-2">
           <span class="hidden shrink-0 text-sm text-muted sm:inline">{{ groupLabel($t, meta.group) }}</span>
 
           <!-- A supervisor's rooms and whether its road can take a send now. -->
@@ -73,7 +73,7 @@
              as icon buttons, and on a phone they are one group behind the shared menu, whose button spins while a
              stop is under way. What a run is stopped by is the target the bot's picture gives it, so this screen
              decides none of it. -->
-        <ActionGroup :actions="rowActions" data-screen-row-actions />
+        <ActionGroup :actions="rowActions" />
       </div>
     </template>
 

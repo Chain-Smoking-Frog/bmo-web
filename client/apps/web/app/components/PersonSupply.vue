@@ -2,7 +2,7 @@
   <!-- One person's supply tab, for a reader who manages their unit (docs/web.md, 「System and organisation」, the people
        tab): the providers their own credentials serve — names alone, never a credential — and the order resolved for
        them. -->
-  <div class="flex flex-col gap-4" data-person-supply>
+  <div class="flex flex-col gap-4">
     <ContentSkeleton v-if="view === null && failure === '' && unknown === ''" :rows="2" list-class="flex flex-col divide-y divide-default" :label="$t('supply.status.loading')">
       <div class="flex items-center gap-4 py-3">
         <div class="flex min-w-0 flex-1 flex-col gap-1">
@@ -12,7 +12,7 @@
       </div>
     </ContentSkeleton>
 
-    <p v-else-if="unknown !== ''" class="text-sm text-muted" data-person-supply-unknown>{{ unknown }}</p>
+    <p v-else-if="unknown !== ''" class="text-sm text-muted">{{ unknown }}</p>
 
     <div v-else-if="view === null" class="flex flex-col items-end gap-3">
       <UAlert class="w-full" color="error" variant="subtle" :description="failure" />
@@ -22,13 +22,13 @@
     <template v-else>
       <SettingsGroup :title="$t('supply.label.personal')">
         <SettingsRow :label="$t('supply.label.providers')">
-          <span class="text-sm text-highlighted" data-person-supply-providers>{{ view.providers.length === 0 ? $t('supply.label.personal_none') : view.providers.map((one) => providerLabel(t, one)).join(", ") }}</span>
+          <span class="text-sm text-highlighted">{{ view.providers.length === 0 ? $t('supply.label.personal_none') : view.providers.map((one) => providerLabel(t, one)).join(", ") }}</span>
         </SettingsRow>
       </SettingsGroup>
 
       <SettingsGroup :title="$t('supply.title.sources')">
         <SettingsRow :label="$t('supply.label.resolved_order')">
-          <span class="text-sm text-highlighted" data-person-supply-order>{{ orderLine }}</span>
+          <span class="text-sm text-highlighted">{{ orderLine }}</span>
         </SettingsRow>
       </SettingsGroup>
 

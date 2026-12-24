@@ -13,7 +13,7 @@
        of the do-not-wake one, and beside a supervisor the room names, the take-out that names it no more. -->
   <div class="flex min-w-0 flex-col">
     <div v-if="loaded && addsSomething" class="mb-2 flex justify-end">
-      <UButton size="sm" icon="i-material-symbols-person-add-outline" :label="$t('members.action.let_in')" data-room-let-in @click="letInOpen = true" />
+      <UButton size="sm" icon="i-material-symbols-person-add-outline" :label="$t('members.action.let_in')" @click="letInOpen = true" />
     </div>
 
     <!-- One row while the first read runs: every room a chat service reads holds at least the account reading it,
@@ -31,28 +31,26 @@
     <ReadFailure :failure="failure" :message="failed" :reading="pending" @retry="read()" />
 
     <!-- No members at all, with one line on why where the room's chat service gave none. -->
-    <div v-if="loaded && members.length === 0 && supervisors.length === 0" class="flex flex-col gap-1 text-sm text-dimmed" data-room-members-none>
+    <div v-if="loaded && members.length === 0 && supervisors.length === 0" class="flex flex-col gap-1 text-sm text-dimmed">
       <EmptyState :text="$t('members.label.none')" />
       <p v-if="noneReason !== null">{{ noneReason }}</p>
     </div>
 
-    <ul v-else-if="loaded" :class="LIST" data-room-members>
+    <ul v-else-if="loaded" :class="LIST">
       <li
         v-for="member in members"
         :key="member.person ?? `account:${member.account ?? member.name}`"
         class="flex min-w-0 flex-col"
-        :data-room-member="member.person ?? ''"
       >
         <div class="flex min-w-0 items-start gap-1">
           <NuxtLink
             v-if="member.account !== null && mayOpenPeople"
             :to="`/people/${member.account}`"
             :class="[ROW, 'min-w-0 flex-1 transition-colors hover:bg-elevated active:bg-accented focus-inset']"
-            :data-console-user="member.account"
           >
             <RoomMemberLine :member="member" :avatars="props.avatars" :presence="presenceOf(member)" />
           </NuxtLink>
-          <div v-else :class="[ROW, 'min-w-0 flex-1']" :data-console-user="member.account ?? undefined">
+          <div v-else :class="[ROW, 'min-w-0 flex-1']">
             <RoomMemberLine :member="member" :avatars="props.avatars" :presence="presenceOf(member)" />
           </div>
           <IconButton
@@ -61,7 +59,6 @@
             class="mt-2"
             :label="$t('members.action.leave')"
             :loading="busy === member.account"
-            data-room-leave
             @click="void takeOut(member.account)"
           />
           <IconButton
@@ -70,7 +67,6 @@
             class="mt-2"
             :label="$t('members.action.take_out')"
             :loading="busy === member.account"
-            data-room-take-out
             @click="void takeOut(member.account)"
           />
         </div>
@@ -90,7 +86,6 @@
         <div
           v-else-if="member.supervisor === null && mayMute && member.muted !== null && !(member.account !== null && member.account === mine)"
           class="flex items-center gap-2 pb-2 pl-13"
-          data-member-no-wake
         >
           <span class="text-sm text-toned">{{ $t("members.label.no_wake") }}</span>
           <USwitch
@@ -98,7 +93,6 @@
             :aria-label="$t('members.aria.no_wake', { name: member.name })"
             :loading="muting === mutePath(member)"
             :disabled="muting !== ''"
-            data-member-mute
             @update:model-value="(on: boolean) => void setMute(member, on)"
           />
         </div>
@@ -107,10 +101,10 @@
            mark; for the owner in a room he may change, its switch that answers the room's messages, and the take-out
            of one the room names, since one whose bot is in the room leaves only as its bot leaves the messenger's
            room. -->
-      <li v-for="supervisor in supervisors" :key="`supervisor:${supervisor.name}`" class="flex min-w-0 flex-col" :data-room-supervisor="supervisor.name">
+      <li v-for="supervisor in supervisors" :key="`supervisor:${supervisor.name}`" class="flex min-w-0 flex-col">
         <div class="flex min-w-0 items-start gap-1">
           <div :class="[ROW, 'min-w-0 flex-1']">
-            <ProfilePhoto :face="agentAvatar(props.avatars, supervisor.name, supervisor.label)" :name="supervisor.label" size="md" class="shrink-0" data-member-picture />
+            <ProfilePhoto :face="agentAvatar(props.avatars, supervisor.name, supervisor.label)" :name="supervisor.label" size="md" class="shrink-0" />
             <div class="flex min-w-0 flex-1 flex-col">
               <span class="truncate text-sm text-highlighted">{{ supervisor.label }}</span>
               <div class="flex flex-wrap items-center gap-1 pt-1">
@@ -125,11 +119,10 @@
             :label="$t('members.action.take_out')"
             :loading="busy === supervisorBusy(supervisor.name)"
             :disabled="busy !== null"
-            data-room-supervisor-remove
             @click="void unname(supervisor.name)"
           />
         </div>
-        <p v-if="supervisor.voiceless === 'avatar-off'" class="pb-1 pl-12 text-xs text-dimmed" data-room-supervisor-voiceless>
+        <p v-if="supervisor.voiceless === 'avatar-off'" class="pb-1 pl-12 text-xs text-dimmed">
           {{ $t("members.label.avatar_off") }}
         </p>
         <RoomSupervisorAnswers

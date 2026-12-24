@@ -1,5 +1,5 @@
 <template>
-  <p v-if="lines.length > 0" :id="id" class="min-w-0 flex-1 basis-40 whitespace-pre-line text-sm text-muted" aria-live="polite" data-missing-line>{{ lines.join("\n") }}</p>
+  <p v-if="lines.length > 0" :id="id" class="min-w-0 flex-1 basis-40 whitespace-pre-line text-sm text-muted" aria-live="polite">{{ lines.join("\n") }}</p>
 </template>
 
 <script setup lang="ts">

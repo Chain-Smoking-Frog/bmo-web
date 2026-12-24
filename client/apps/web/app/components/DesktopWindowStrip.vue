@@ -6,9 +6,8 @@
   <div
     class="fixed inset-x-0 top-0 z-50 flex h-10 items-center gap-2 pe-1 ps-4 bmo-window-inset"
     data-tauri-drag-region="deep"
-    data-window-strip
   >
-    <span class="min-w-0 flex-1 truncate text-sm text-muted" data-window-title>{{ consoleName($t) }}</span>
+    <span class="min-w-0 flex-1 truncate text-sm text-muted">{{ consoleName($t) }}</span>
     <DesktopUpdateButton size="sm" />
     <DesktopWindowControls size="sm" />
   </div>

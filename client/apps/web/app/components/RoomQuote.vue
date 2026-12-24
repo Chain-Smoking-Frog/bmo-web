@@ -8,7 +8,6 @@
        on the card's button carries the whole original text, so hovering shows a single tooltip. -->
   <div
     data-quote
-    :data-passage-quote="passaged ? '' : undefined"
     class="flex max-w-full min-w-0 flex-col gap-1"
   >
     <button
@@ -57,8 +56,8 @@
            own words with the line breaks it was said with, and the words put on a passage after. -->
       <template v-for="(quote, at) in props.quotes" :key="at">
         <span v-if="quote.scope === 'passage'" class="line-clamp-4 whitespace-pre-wrap text-default">
-          <template v-if="snippets[at] !== null">{{ snippets[at]!.prefix }}<mark data-quote-mark class="rounded-sm bg-warning/25 text-default">{{ snippets[at]!.match }}</mark>{{ snippets[at]!.suffix }}</template>
-          <mark v-else data-quote-mark class="rounded-sm bg-warning/25 text-default">{{ quote.text }}</mark>
+          <template v-if="snippets[at] !== null">{{ snippets[at]!.prefix }}<mark class="rounded-sm bg-warning/25 text-default">{{ snippets[at]!.match }}</mark>{{ snippets[at]!.suffix }}</template>
+          <mark v-else class="rounded-sm bg-warning/25 text-default">{{ quote.text }}</mark>
         </span>
         <span v-else-if="phraseOf(quote) !== ''" class="line-clamp-4 whitespace-pre-wrap text-default">{{ phraseOf(quote) }}</span>
         <span v-if="(quote.note ?? '') !== ''" class="whitespace-pre-wrap text-default">{{ quote.note }}</span>

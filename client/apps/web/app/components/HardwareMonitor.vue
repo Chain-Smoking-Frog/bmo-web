@@ -8,7 +8,7 @@
      with what was met; a figure it did not answer is marked unreadable. It reads one machine for as long as
      it stands, so a screen that moves to another machine stands a new one. -->
 <template>
-  <div class="@container flex flex-col gap-4" data-machine-monitor>
+  <div class="@container flex flex-col gap-4">
     <!-- Half and half where the monitor has the room, one above the other where it has not; the
          system card alone takes the whole row. -->
     <div class="grid gap-4 @3xl:grid-cols-2">

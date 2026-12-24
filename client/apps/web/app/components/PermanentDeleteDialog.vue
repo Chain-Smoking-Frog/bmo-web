@@ -4,7 +4,7 @@
        first and listed unit by unit in the pack's words,
        the choices a removal asks for, and the name typed before it goes; once run, what each unit removed or where
        it stopped, with its retry carrying on from there. -->
-  <SettingsDialog v-model:open="shown" :title="title" wide :dirty="dirty" data-permanent-delete>
+  <SettingsDialog v-model:open="shown" :title="title" wide :dirty="dirty">
     <ContentSkeleton v-if="view === null && failed === ''" :rows="4" listClass="flex flex-col gap-2" :label="$t('removal.status.loading')">
       <div class="flex min-h-5 items-center"><SkeletonBar class="h-4 w-64 max-w-full" /></div>
     </ContentSkeleton>
@@ -18,7 +18,7 @@
       <p class="whitespace-pre-line text-sm text-toned">{{ $t("removal.label.irreversible") }}</p>
 
       <!-- An account not yet left is marked left by the removal itself, so the typed name is all it asks. -->
-      <p v-if="notLeft" class="whitespace-pre-line text-sm text-warning" data-removal-not-left>{{ $t("removal.label.not_left") }}</p>
+      <p v-if="notLeft" class="whitespace-pre-line text-sm text-warning">{{ $t("removal.label.not_left") }}</p>
 
       <div v-if="people.length > 0" class="flex flex-col gap-2 text-sm">
         <p class="text-muted">{{ $t("removal.label.people", { count: countText(people.length) }) }}</p>
@@ -43,10 +43,10 @@
       </section>
 
       <div class="flex flex-col gap-2">
-        <p class="break-all font-mono text-sm text-highlighted" data-removal-name>{{ view.name }}</p>
+        <p class="break-all font-mono text-sm text-highlighted">{{ view.name }}</p>
         <!-- A person's sign-in and the unit they stand in, so two people of one name are told apart. -->
-        <p v-if="identity !== ''" class="break-words text-sm text-muted" data-removal-identity>{{ identity }}</p>
-        <UFormField required :label="$t('removal.label.confirm')" :help="$t('removal.label.confirm_help')" name="confirm" data-removal-confirm-field>
+        <p v-if="identity !== ''" class="break-words text-sm text-muted">{{ identity }}</p>
+        <UFormField required :label="$t('removal.label.confirm')" :help="$t('removal.label.confirm_help')" name="confirm">
           <UInput v-model="typed" class="w-full" autocomplete="off" spellcheck="false" :disabled="busy" data-removal-confirm />
         </UFormField>
         <!-- Deleting the members takes other people's accounts too, so the choice stands with the name and the button
@@ -64,7 +64,7 @@
         <p :class="person.finished ? 'text-muted' : 'text-error'">{{ person.finished ? $t("removal.label.removed") : $t("removal.label.failed") }}</p>
       </section>
 
-      <section v-for="step in outcome.steps" :key="step.unit" class="flex flex-col gap-1 text-sm" :data-removal-step="step.unit">
+      <section v-for="step in outcome.steps" :key="step.unit" class="flex flex-col gap-1 text-sm">
         <h3 class="flex items-center gap-2 font-medium text-highlighted">
           <span>{{ unitLabel(step.unit, t) }}</span>
           <span class="font-normal" :class="stepTone(step.state)">{{ stepWord(step.state) }}</span>
@@ -83,7 +83,7 @@
 
     <template #footer="{ close }">
       <template v-if="outcome !== null">
-        <UButton v-if="!outcome.finished" :label="$t('removal.action.retry')" color="error" variant="soft" :loading="busy" :disabled="busy" data-removal-retry @click="void run()" />
+        <UButton v-if="!outcome.finished" :label="$t('removal.action.retry')" color="error" variant="soft" :loading="busy" :disabled="busy" @click="void run()" />
         <UButton :label="$t('removal.action.close')" color="neutral" variant="ghost" :disabled="busy" @click="close()" />
       </template>
       <UButton v-else-if="!offered" :label="$t('removal.action.close')" color="neutral" variant="ghost" @click="close()" />

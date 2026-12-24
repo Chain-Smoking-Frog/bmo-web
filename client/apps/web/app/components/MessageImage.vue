@@ -8,7 +8,7 @@
        own corners. In a room, the viewer is the room's own and walks every picture the room
        holds; a picture with no archived message behind it, or shown outside a room, opens alone. -->
   <button type="button" class="block max-w-full cursor-zoom-in transition-opacity hover:opacity-85 active:opacity-70" :class="props.flush ? (backed ? 'relative w-full overflow-hidden' : 'size-full') : 'rounded-lg'" :style="frame" :aria-label="$t('common.aria.enlarge_named', { name: props.title })" @click.stop="enlarge">
-    <span v-if="backed" aria-hidden="true" data-picture-backdrop class="pointer-events-none absolute inset-0 scale-125 bg-cover bg-center blur-xl" :style="{ backgroundImage: backdrop }" />
+    <span v-if="backed" aria-hidden="true" class="pointer-events-none absolute inset-0 scale-125 bg-cover bg-center blur-xl" :style="{ backgroundImage: backdrop }" />
     <LoadingImage
       :src="props.src"
       :alt="props.title"

@@ -3,7 +3,7 @@
        stands, its group with no heading of its own, and the account's security under it; a failure of a read stands in
        its place. -->
   <div class="flex flex-col gap-4">
-    <SettingsGroup data-person-account>
+    <SettingsGroup>
       <FailedRead v-if="props.person === null && props.failure !== ''" class="py-3" :message="props.failure" :reading="props.reading" @retry="emit('retry')" />
       <PairRows v-else :rows="rows" :skeleton="labels" :label="$t('roster.status.person_loading')" />
     </SettingsGroup>

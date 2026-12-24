@@ -1,14 +1,14 @@
 <template>
   <!-- The start guide's company step (docs/web.md, 「The start guide」): the first company unit's name, written as the next step is
        pressed, or a company made under it where none stands. -->
-  <div class="flex flex-col gap-4" data-guide-company>
+  <div class="flex flex-col gap-4">
     <ContentSkeleton v-if="reading" :rows="1" :label="$t('guide.status.loading')">
       <SkeletonLine width="w-1/2" />
     </ContentSkeleton>
     <UFormField v-else :label="$t('guide.label.company')" name="company">
-      <UInput v-model="name" class="w-full" autocomplete="organization" data-guide-company-name />
+      <UInput v-model="name" class="w-full" autocomplete="organization" />
     </UFormField>
-    <p v-if="failure !== ''" role="alert" class="break-words text-sm text-error" data-guide-failure>{{ failure }}</p>
+    <p v-if="failure !== ''" role="alert" class="break-words text-sm text-error">{{ failure }}</p>
   </div>
 </template>
 

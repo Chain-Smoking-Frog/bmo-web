@@ -26,7 +26,7 @@
       :loading="reading && text.trim() !== ''"
     >
       <template v-if="text !== '' || tally !== null" #trailing>
-        <span v-if="tally !== null" class="text-sm text-muted tabular-nums" data-todo-search-count>{{ countText(tally) }}</span>
+        <span v-if="tally !== null" class="text-sm text-muted tabular-nums">{{ countText(tally) }}</span>
         <UTooltip v-if="text !== ''" :text="$t('todo.action.clear_search')">
           <UButton
             icon="i-material-symbols-close"
@@ -39,7 +39,7 @@
         </UTooltip>
       </template>
     </UInput>
-    <span v-if="inline && folded && tally !== null" class="text-sm text-muted tabular-nums" data-todo-search-count>{{ countText(tally) }}</span>
+    <span v-if="inline && folded && tally !== null" class="text-sm text-muted tabular-nums">{{ countText(tally) }}</span>
   </div>
 </template>
 

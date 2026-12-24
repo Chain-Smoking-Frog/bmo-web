@@ -4,14 +4,13 @@
        it would be pinned to and its README — and only then installed, in the reader's own name and aimed at them
        alone. -->
   <SettingsDialog v-model:open="open" :title="$t('app_catalogue.title.install_from_github')" :dirty="dirty">
-    <div class="flex flex-col gap-4" data-catalogue-github-form>
+    <div class="flex flex-col gap-4">
       <UInput
         v-model="url"
         icon="i-logos-github-icon"
         :placeholder="$t('app_catalogue.placeholder.github_url')"
         :aria-label="$t('app_catalogue.placeholder.github_url')"
         :disabled="busy !== null"
-        data-catalogue-github-url
         @keydown.enter.prevent="void read()"
       />
 
@@ -25,13 +24,12 @@
         :label="$t('app_catalogue.action.read_github')"
         :loading="busy === 'read'"
         :disabled="trimmed === '' || busy !== null"
-        data-catalogue-github-read
         @click="void read()"
       />
 
       <FailedRead v-if="failure !== '' && preview === null" :message="failure" :reading="false" @retry="void read()" />
 
-      <CataloguePreviewItem v-if="preview !== null" :preview="preview" data-catalogue-github-preview>
+      <CataloguePreviewItem v-if="preview !== null" :preview="preview">
         <dt class="text-muted">{{ $t("app_catalogue.label.repository") }}</dt>
         <dd class="min-w-0 truncate font-mono text-sm">{{ preview.repository }}@{{ preview.commit.slice(0, 12) }}</dd>
         <dt class="text-muted">{{ $t("app_catalogue.label.files") }}</dt>
@@ -42,7 +40,7 @@
         </template>
       </CataloguePreviewItem>
 
-      <p v-if="refusal !== ''" role="alert" class="text-sm text-error" data-catalogue-github-refusal>{{ refusal }}</p>
+      <p v-if="refusal !== ''" role="alert" class="text-sm text-error">{{ refusal }}</p>
     </div>
 
     <template #footer="{ close }">
@@ -51,7 +49,6 @@
         :label="$t('app_catalogue.action.install_github')"
         :loading="busy === 'install'"
         :disabled="preview === null || busy !== null"
-        data-catalogue-github-install
         @click="void install()"
       />
     </template>

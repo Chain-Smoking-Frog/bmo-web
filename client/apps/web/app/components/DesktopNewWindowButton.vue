@@ -10,7 +10,6 @@
       icon="i-material-symbols-open-in-new"
       :label="$t('desktop.action.new_window')"
       :kbds="keys"
-      data-desktop-new-window
       @click="void open()"
     />
   </span>

@@ -17,7 +17,7 @@
     <!-- The mention an @ starts: the room's people and agents, the choice moved by the arrows and taken by Enter,
          standing over the box so the list never covers what is being written (docs/web.md, the room screen's section
          on mentions). -->
-    <div v-if="mentionOpen" data-mentions class="mb-2 flex min-h-0 flex-col overflow-hidden rounded-md border border-default bg-elevated shadow-sm">
+    <div v-if="mentionOpen" class="mb-2 flex min-h-0 flex-col overflow-hidden rounded-md border border-default bg-elevated shadow-sm">
       <ul role="listbox" :aria-label="$t('room.aria.mention_list')" class="max-h-56 overflow-y-auto py-1">
         <li v-for="(candidate, index) in mentionItems" :key="`${candidate.kind}:${candidate.person ?? ''}:${candidate.text}`">
           <button
@@ -32,7 +32,7 @@
           >
             <UAvatar v-if="candidate.avatar !== undefined" v-bind="candidate.avatar" size="2xs" class="shrink-0" />
             <UIcon v-else :name="candidate.kind === 'agent' ? 'i-material-symbols-smart-toy-outline' : 'i-material-symbols-person-outline'" class="size-4 shrink-0 text-dimmed" aria-hidden="true" />
-            <span data-mention-name class="truncate">{{ candidate.text }}</span>
+            <span class="truncate">{{ candidate.text }}</span>
           </button>
         </li>
       </ul>
@@ -141,8 +141,8 @@
 
     <!-- The pickers the clip opens, never drawn: the native attribute, which the console's own rule holds
          hidden against a unit bundle's styles (docs/web.md, 「Screens a unit brings」). -->
-    <input v-if="props.attachable" ref="picker" data-attach-picker type="file" multiple hidden @change="onPick" />
-    <input v-if="props.attachable" ref="mediaPicker" data-attach-media type="file" :accept="MEDIA_ACCEPT" multiple hidden @change="onPick" />
+    <input v-if="props.attachable" ref="picker" type="file" multiple hidden @change="onPick" />
+    <input v-if="props.attachable" ref="mediaPicker" type="file" :accept="MEDIA_ACCEPT" multiple hidden @change="onPick" />
   </div>
 </template>
 

@@ -3,7 +3,7 @@
        supervisors and role agents filed under their account in one table, each row with what it is doing now, its log a
        press of that cell away, and a menu that opens the agent's own screen and, for a supervisor the receiver lets go,
        removes it. -->
-  <section class="flex min-w-0 flex-col" :aria-label="$t('agents.label.column_agent')" data-person-agents>
+  <section class="flex min-w-0 flex-col" :aria-label="$t('agents.label.column_agent')">
     <FailedRead v-if="agents.failure.value !== ''" class="px-4 py-3" :message="agents.failure.value" :reading="agents.reading.value" @retry="agents.read" />
     <ContentSkeleton v-else-if="agents.data.value === null" :rows="2" list-class="flex flex-col divide-y divide-default" :label="$t('roster.status.agents_loading')">
       <div class="flex items-center gap-3 px-4 py-3">
@@ -46,7 +46,7 @@
       </template>
     </SettingsTable>
 
-    <p v-if="refusal !== ''" role="alert" class="break-words px-4 py-2 text-sm text-error" data-person-agents-failure>{{ refusal }}</p>
+    <p v-if="refusal !== ''" role="alert" class="break-words px-4 py-2 text-sm text-error">{{ refusal }}</p>
 
     <AgentLogDialog v-if="doings.log.value !== null" v-model:open="doings.logOpen.value" :name="doings.log.value.name" :place="doings.log.value.place" :run="doings.log.value.run" :rooms="doings.rooms.value ?? []" />
   </section>

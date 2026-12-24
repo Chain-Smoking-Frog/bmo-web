@@ -12,7 +12,7 @@
         <EmptyState v-else-if="overlay !== null && overlay.room === null" :text="$t('overlay.label.none')" />
 
         <template v-else-if="overlay !== null">
-          <div ref="feed" class="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto" data-overlay-feed>
+          <div ref="feed" class="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto">
             <EmptyState v-if="messages.length === 0" :text="$t('overlay.label.empty')" />
             <div v-for="message in messages" :key="message.messageId" class="flex min-w-0 flex-col" :class="message.agent === true ? 'items-start' : 'items-end'">
               <span class="text-xs text-muted">{{ message.senderName }}</span>

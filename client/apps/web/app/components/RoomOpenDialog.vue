@@ -21,7 +21,7 @@
           :placeholder="$t('members.label.find')"
         />
       </UFormField>
-      <p v-if="failure !== ''" role="alert" class="text-sm text-error" data-room-open-failure>{{ failure }}</p>
+      <p v-if="failure !== ''" role="alert" class="text-sm text-error">{{ failure }}</p>
     </form>
 
     <template #footer="{ close }">

@@ -7,7 +7,7 @@
     <form id="research-preset-form" class="flex min-w-0 flex-col gap-4" novalidate @submit.prevent="void save()">
       <DialogTabs v-model="tab" :tabs="tabs" :refused="refused" :aria-label="$t('common.aria.dialog_tabs')">
         <template #basic>
-          <div class="flex min-w-0 flex-col gap-4" data-dialog-tab="basic">
+          <div class="flex min-w-0 flex-col gap-4">
             <div class="grid gap-4 sm:grid-cols-2">
               <UFormField required :label="$t('common.label.name')" name="name" :error="nameError">
                 <UInput v-model="draft.name" class="w-full font-mono" :disabled="props.preset !== null || busy" :aria-label="$t('common.label.name')" data-preset-name />
@@ -20,7 +20,7 @@
           </div>
         </template>
         <template #structure>
-          <div class="flex min-w-0 flex-col gap-4" data-dialog-tab="structure">
+          <div class="flex min-w-0 flex-col gap-4">
             <div class="grid min-w-0 gap-4 sm:grid-cols-[minmax(0,1fr)_16rem]">
               <section class="flex min-w-0 flex-col gap-2" aria-labelledby="research-preset-map">
                 <div class="flex items-center gap-2">
@@ -40,7 +40,7 @@
                 />
               </section>
 
-              <div ref="panel" class="flex min-w-0 flex-col gap-4" data-preset-panel>
+              <div ref="panel" class="flex min-w-0 flex-col gap-4">
                 <template v-if="node !== null">
                   <UFormField required :label="$t('research.label.node_key')" name="key" :error="keyError" :help="$t('research.message.node_key_help')">
                     <UInput v-model="node.key" class="w-full font-mono" :disabled="busy" :aria-label="$t('research.label.node_key')" data-node-key />
@@ -84,7 +84,7 @@
                     <UInput v-model="link.label" class="w-full" :disabled="busy" :aria-label="$t('research.label.link_label')" data-link-label />
                   </UFormField>
                   <div class="flex justify-end">
-                    <UButton :label="$t('common.action.delete')" size="sm" color="error" variant="ghost" :disabled="busy" data-link-delete @click="removeLink(link.id)" />
+                    <UButton :label="$t('common.action.delete')" size="sm" color="error" variant="ghost" :disabled="busy" @click="removeLink(link.id)" />
                   </div>
                 </template>
 

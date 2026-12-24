@@ -19,7 +19,7 @@
   <dl v-else class="pair-list gap-x-4 gap-y-2 py-3 text-sm">
     <template v-for="row in props.rows" :key="row.key">
       <dt class="text-muted">{{ row.label }}</dt>
-      <dd class="flex min-w-0 flex-col break-words" :data-pair="row.key">
+      <dd class="flex min-w-0 flex-col break-words">
         <slot :name="row.key">
           <span class="text-highlighted">{{ row.value }}</span>
         </slot>

@@ -3,7 +3,7 @@
        BMOs at the node chosen — a company's, for the administrator and the company's own heads, its text parts changed in
        a form, or the platform's own; a default lends no picture, a BMO wearing its own or its letter — and, at a unit, who
        may personalise their BMO: the unit's own row and each person standing in it, each a choice saved as it is made. -->
-  <div class="flex flex-col gap-4" data-org-bmo>
+  <div class="flex flex-col gap-4">
     <template v-if="platform && part === 'supervisors'">
       <OrganizationSignupSupervisors
         :defaults="companyDefault"
@@ -67,11 +67,11 @@
             <SkeletonBar class="ms-auto h-8 w-32 shrink-0 rounded-md" />
           </div>
         </ContentSkeleton>
-        <ul v-else :aria-label="$t('bmo_profile.aria.tree')" class="flex flex-col divide-y divide-default" data-bmo-permissions>
-          <li v-for="row in rows" :key="row.key" class="flex flex-col gap-1 py-2" :data-bmo-permission="row.key">
+        <ul v-else :aria-label="$t('bmo_profile.aria.tree')" class="flex flex-col divide-y divide-default">
+          <li v-for="row in rows" :key="row.key" class="flex flex-col gap-1 py-2">
             <div class="flex min-w-0 items-center gap-2" :style="{ paddingInlineStart: `${row.depth * 16}px` }">
               <span class="flex size-8 shrink-0 items-center justify-center">
-                <UAvatar v-if="rowPicture(row)" v-bind="rowPicture(row)" size="2xs" data-bmo-permission-picture />
+                <UAvatar v-if="rowPicture(row)" v-bind="rowPicture(row)" size="2xs" />
                 <UIcon v-else :name="row.kind === 'person' ? 'i-material-symbols-person-outline' : 'i-material-symbols-account-tree-outline'" class="size-5 text-muted" />
               </span>
               <div class="flex min-w-0 flex-1 flex-col">

@@ -20,7 +20,7 @@
 
     <template v-else>
       <!-- The unit is the node chosen in the organisation tree; one whose memory the reader does not write says so. -->
-      <p v-if="unit === 0" class="text-sm text-muted" data-org-memory-not-writer>{{ $t("org_memory.label.choose_unit") }}</p>
+      <p v-if="unit === 0" class="text-sm text-muted">{{ $t("org_memory.label.choose_unit") }}</p>
 
       <BrainLayersGroup v-else-if="part === 'layers'" :unit="unit" />
 
@@ -35,20 +35,19 @@
           :loading-label="$t('org_memory.status.loading')"
           :failure="view === null ? failure : ''"
           :reading="reading"
-          data-org-memory-own
           @retry="read"
         >
-          <template #title="{ row }"><span class="whitespace-pre-wrap" data-org-memory-row>{{ row.text }}</span></template>
+          <template #title="{ row }"><span class="whitespace-pre-wrap">{{ row.text }}</span></template>
           <template #sub="{ row }"><OrganizationMemoryMarks :memory="row" /></template>
-          <template #content-cell="{ row, query }"><SearchText class="whitespace-pre-wrap" data-org-memory-row :text="row.original.text" :query="query" /></template>
+          <template #content-cell="{ row, query }"><SearchText class="whitespace-pre-wrap" :text="row.original.text" :query="query" /></template>
           <template #details-cell="{ row }"><OrganizationMemoryMarks :memory="row.original" /></template>
           <!-- One that may not be overwritten is neither edited nor deleted until it is allowed again. -->
           <template #actions="{ row }">
-            <IconButton v-if="row.fixed" icon="i-material-symbols-lock-open-outline" :label="$t('org_memory.action.unfix')" :loading="working === `fix:${row.id}`" :disabled="busy" data-org-memory-unfix @click="setFixed(row, false)" />
+            <IconButton v-if="row.fixed" icon="i-material-symbols-lock-open-outline" :label="$t('org_memory.action.unfix')" :loading="working === `fix:${row.id}`" :disabled="busy" @click="setFixed(row, false)" />
             <template v-else-if="row.source === null">
-              <IconButton icon="i-material-symbols-edit-outline" :label="$t('org_memory.action.edit')" :disabled="busy" data-org-memory-edit @click="openEdit(row)" />
-              <IconButton icon="i-material-symbols-shield-lock-outline" :label="$t('org_memory.action.fix')" :loading="working === `fix:${row.id}`" :disabled="busy" data-org-memory-fix @click="setFixed(row, true)" />
-              <IconButton icon="i-material-symbols-delete-outline" color="error" :label="$t('org_memory.action.delete')" :loading="working === `drop:${row.id}`" :disabled="busy" data-org-memory-delete @click="drop(row)" />
+              <IconButton icon="i-material-symbols-edit-outline" :label="$t('org_memory.action.edit')" :disabled="busy" @click="openEdit(row)" />
+              <IconButton icon="i-material-symbols-shield-lock-outline" :label="$t('org_memory.action.fix')" :loading="working === `fix:${row.id}`" :disabled="busy" @click="setFixed(row, true)" />
+              <IconButton icon="i-material-symbols-delete-outline" color="error" :label="$t('org_memory.action.delete')" :loading="working === `drop:${row.id}`" :disabled="busy" @click="drop(row)" />
             </template>
           </template>
         </SettingsList>
@@ -63,18 +62,17 @@
           :loading-label="$t('org_memory.status.loading')"
           :failure="view === null ? failure : ''"
           :reading="reading"
-          data-org-memory-proposals
           @retry="read"
         >
-          <template #title="{ row }"><span class="whitespace-pre-wrap" data-org-memory-proposal>{{ row.text }}</span></template>
+          <template #title="{ row }"><span class="whitespace-pre-wrap">{{ row.text }}</span></template>
           <template #sub="{ row }">{{ proposedLine(row) }}</template>
-          <template #content-cell="{ row, query }"><SearchText class="whitespace-pre-wrap" data-org-memory-proposal :text="row.original.text" :query="query" /></template>
+          <template #content-cell="{ row, query }"><SearchText class="whitespace-pre-wrap" :text="row.original.text" :query="query" /></template>
           <template #proposer-cell="{ row }">{{ proposedLine(row.original) }}</template>
           <template #actions="{ row }">
-            <IconButton v-if="row.fixed" icon="i-material-symbols-lock-open-outline" :label="$t('org_memory.action.unfix')" :loading="working === `fix:${row.id}`" :disabled="busy" data-org-memory-unfix @click="setFixed(row, false)" />
+            <IconButton v-if="row.fixed" icon="i-material-symbols-lock-open-outline" :label="$t('org_memory.action.unfix')" :loading="working === `fix:${row.id}`" :disabled="busy" @click="setFixed(row, false)" />
             <template v-else>
-              <IconButton icon="i-material-symbols-check" :label="$t('org_memory.action.accept')" :loading="working === `accept:${row.id}`" :disabled="busy" data-org-memory-accept @click="accept(row)" />
-              <IconButton icon="i-material-symbols-close" color="error" :label="$t('org_memory.action.decline')" :loading="working === `drop:${row.id}`" :disabled="busy" data-org-memory-decline @click="decline(row)" />
+              <IconButton icon="i-material-symbols-check" :label="$t('org_memory.action.accept')" :loading="working === `accept:${row.id}`" :disabled="busy" @click="accept(row)" />
+              <IconButton icon="i-material-symbols-close" color="error" :label="$t('org_memory.action.decline')" :loading="working === `drop:${row.id}`" :disabled="busy" @click="decline(row)" />
             </template>
           </template>
         </SettingsList>
@@ -89,12 +87,11 @@
           :loading-label="$t('org_memory.status.loading')"
           :failure="view === null ? failure : ''"
           :reading="reading"
-          data-org-memory-inherited
           @retry="read"
         >
-          <template #title="{ row }"><span class="whitespace-pre-wrap" data-org-memory-inherited-row>{{ row.memory.text }}</span></template>
+          <template #title="{ row }"><span class="whitespace-pre-wrap">{{ row.memory.text }}</span></template>
           <template #sub="{ row }"><OrganizationMemoryMarks :memory="row.memory" :unit="row.unit" /></template>
-          <template #content-cell="{ row, query }"><SearchText class="whitespace-pre-wrap" data-org-memory-inherited-row :text="row.original.memory.text" :query="query" /></template>
+          <template #content-cell="{ row, query }"><SearchText class="whitespace-pre-wrap" :text="row.original.memory.text" :query="query" /></template>
           <template #unit-cell="{ row }">{{ row.original.unit }}</template>
           <template #details-cell="{ row }"><OrganizationMemoryMarks :memory="row.original.memory" /></template>
         </SettingsList>

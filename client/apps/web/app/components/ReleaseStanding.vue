@@ -1,7 +1,7 @@
 <template>
   <!-- Where a prompt the release gives stands against it (app/domain/prompt-release.ts): a chip with its words, and for
        a person's own text that differs from the release's the button that puts it back. -->
-  <span class="flex min-w-0 flex-wrap items-center gap-2" :data-release-standing="props.standing">
+  <span class="flex min-w-0 flex-wrap items-center gap-2">
     <UBadge :color="props.standing === 'own-differs' ? 'warning' : 'neutral'" variant="subtle" size="sm">{{ $t(releaseStandingKey(props.standing)) }}</UBadge>
     <UButton
       v-if="props.putBack && offersPutBack(props.standing)"
@@ -13,7 +13,6 @@
       :aria-label="$t('agents.aria.follow_release_of', { name: props.name })"
       :loading="props.busy"
       :disabled="props.disabled"
-      data-release-put-back
       @click="emit('putBack')"
     />
   </span>

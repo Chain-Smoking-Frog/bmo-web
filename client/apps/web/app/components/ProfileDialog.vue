@@ -6,13 +6,13 @@
     <UForm id="profile-form" :state="form" class="flex flex-col gap-4" @submit="save">
       <DialogTabs v-model="tab" :tabs="tabs" :aria-label="$t('common.aria.dialog_tabs')">
         <template #profile>
-          <div class="flex min-w-0 flex-col gap-4" data-dialog-tab="profile">
+          <div class="flex min-w-0 flex-col gap-4">
             <UFormField :hint="$t('common.label.optional')" :label="$t('account.label.full_name')" name="fullName">
               <UInput v-model="form.fullName" class="w-full" autocomplete="name" />
             </UFormField>
 
             <UFormField :hint="$t('common.label.optional')" :label="$t('account.label.message')" name="message">
-              <UInput v-model="form.message" class="w-full" :maxlength="PROFILE_MESSAGE_LIMIT" data-profile-message />
+              <UInput v-model="form.message" class="w-full" :maxlength="PROFILE_MESSAGE_LIMIT" />
             </UFormField>
 
             <UFormField :hint="$t('common.label.optional')" :label="$t('account.label.job_title')" name="jobTitle">
@@ -20,16 +20,16 @@
             </UFormField>
 
             <UFormField :hint="$t('common.label.optional')" :label="$t('account.label.rank')" name="rank">
-              <UInput v-model="form.rank" class="w-full" data-profile-rank />
+              <UInput v-model="form.rank" class="w-full" />
             </UFormField>
 
             <UFormField :hint="$t('common.label.optional')" :label="$t('account.label.duty')" name="duty">
-              <UTextarea v-model="form.duty" :rows="2" autoresize class="w-full" data-profile-duty />
+              <UTextarea v-model="form.duty" :rows="2" autoresize class="w-full" />
             </UFormField>
           </div>
         </template>
         <template #contact>
-          <div class="flex min-w-0 flex-col gap-4" data-dialog-tab="contact">
+          <div class="flex min-w-0 flex-col gap-4">
             <UFormField :hint="$t('common.label.optional')" :label="$t('account.label.landline')" name="landline">
               <UInput v-model="form.landline" class="w-full" type="tel" autocomplete="tel" />
             </UFormField>

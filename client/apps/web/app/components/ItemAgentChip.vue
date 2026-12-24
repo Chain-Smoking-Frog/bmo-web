@@ -6,7 +6,7 @@
        item is not finished the pick is handed up to be saved at once. While a job of the item is under way it stands the
        agent that job runs on, read and not chosen: the job keeps what it was launched with until it is stopped. -->
   <HintTip v-if="running !== null" :text="$t('todo.label.agent_job_running')">
-    <UBadge color="neutral" variant="outline" size="sm" icon="i-material-symbols-lock-outline" data-item-agent data-item-agent-running>{{ running }}</UBadge>
+    <UBadge color="neutral" variant="outline" size="sm" icon="i-material-symbols-lock-outline">{{ running }}</UBadge>
   </HintTip>
   <ChoiceSelect
     v-else-if="props.editable"
@@ -21,11 +21,10 @@
     :aria-label="$t('todo.aria.item_agent')"
     :content="{ align: 'start', side: 'bottom' }"
     :ui="{ placeholder: 'truncate text-muted', value: 'whitespace-normal break-keep wrap-anywhere text-start' }"
-    data-item-agent
     @update:model-value="pick"
     @update:open="(open: boolean) => open && void read()"
   />
-  <UBadge v-else color="neutral" variant="outline" size="sm" data-item-agent>{{ shown }}</UBadge>
+  <UBadge v-else color="neutral" variant="outline" size="sm">{{ shown }}</UBadge>
 </template>
 
 <script setup lang="ts">

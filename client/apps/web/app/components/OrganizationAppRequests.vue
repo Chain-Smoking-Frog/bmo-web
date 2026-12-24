@@ -2,7 +2,7 @@
   <!-- The requests to make a shared personal app a platform app (docs/web.md, 「System and organisation」, the apps tab with the
        platform chosen): every company's, newest first, each a row of the app's title and who asked when, with the
        note under it. The app ships as a platform tool once the administrator puts it. -->
-  <SettingsGroup data-admin-promotions>
+  <SettingsGroup>
     <ContentSkeleton v-if="items === null && failure === ''" :rows="2" listClass="flex flex-col divide-y divide-default" :label="$t('app_catalogue.status.loading')">
       <div class="flex flex-col gap-1 py-3">
         <SkeletonLine width="w-1/3" />
@@ -12,9 +12,9 @@
 
     <FailedRead v-else-if="items === null" class="py-3" :message="failure" :reading="reading" @retry="void read()" />
 
-    <EmptyState v-else-if="items.length === 0" class="py-3" data-admin-promotions-none :text="$t('app_catalogue.label.no_promotions')" />
+    <EmptyState v-else-if="items.length === 0" class="py-3" :text="$t('app_catalogue.label.no_promotions')" />
 
-    <SettingsRow v-for="item in items ?? []" v-else :key="`${item.company}:${item.id}`" :label="item.title" :data-admin-promotion="item.id">
+    <SettingsRow v-for="item in items ?? []" v-else :key="`${item.company}:${item.id}`" :label="item.title">
       <template #description>
         <span class="text-sm text-muted">{{ $t("app_catalogue.label.promotion_line", { company: item.companyName, by: item.byName, time: formatStamp(Math.floor(item.at / 1000)) }) }}</span>
         <span v-if="item.note" class="break-keep break-words text-sm text-muted">{{ item.note }}</span>

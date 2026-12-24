@@ -20,7 +20,7 @@
     </div>
 
     <template v-else>
-      <SettingsGroup :title="$t('supply.title.platform_settings')" data-platform-settings>
+      <SettingsGroup :title="$t('supply.title.platform_settings')">
         <SettingsRow :label="$t('supply.label.rate')" :description="$t('supply.label.rate_note')">
           <UInput v-model="rateWords" class="w-28 text-end tabular-nums" inputmode="numeric" :aria-label="$t('supply.label.rate')" :disabled="busy" @keyup.enter="saveField('creditsPerDollar')" @blur="saveField('creditsPerDollar')" />
         </SettingsRow>

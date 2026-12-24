@@ -5,15 +5,15 @@
   <UModal v-model:open="open" :title="$t('organization.title.choose')" :description="$t('organization.label.choose_description')" :ui="{ body: 'flex min-h-0 flex-col gap-2 p-0 sm:p-0' }">
     <template #body>
       <div class="flex shrink-0 items-center gap-2 px-4 pt-3">
-        <UInput v-model="words" class="min-w-0 flex-1" icon="i-material-symbols-search" :placeholder="$t('common.placeholder.search')" :aria-label="$t('organization.label.list')" data-organization-picker-search />
-        <IconButton v-if="props.administrator" size="sm" :icon="TAB_ADD_ICON" :label="$t('organization.action.add_company')" data-organization-add @click="emit('add')" />
+        <UInput v-model="words" class="min-w-0 flex-1" icon="i-material-symbols-search" :placeholder="$t('common.placeholder.search')" :aria-label="$t('organization.label.list')" />
+        <IconButton v-if="props.administrator" size="sm" :icon="TAB_ADD_ICON" :label="$t('organization.action.add_company')" @click="emit('add')" />
       </div>
-      <div class="max-h-[60vh] min-h-0 overflow-y-auto p-1" data-organization-picker>
+      <div class="max-h-[60vh] min-h-0 overflow-y-auto p-1">
         <p v-if="props.nodes === null" class="px-3 py-4 text-sm text-muted">{{ $t("common.status.loading") }}</p>
-        <p v-else-if="shown.length === 0" class="px-3 py-4 text-sm text-muted" data-organization-picker-empty>{{ $t("organization.label.list_no_match") }}</p>
+        <p v-else-if="shown.length === 0" class="px-3 py-4 text-sm text-muted">{{ $t("organization.label.list_no_match") }}</p>
         <UTree v-else :items="shown" :get-key="(item: PickItem) => String(item.key)" :default-expanded="expanded" :model-value="chosenItem" :ui="{ listWithChildren: 'ms-5 border-s border-default ps-1' }" @update:model-value="picked">
           <template #item-label="{ item }">
-            <span class="flex min-w-0 items-center gap-2" :data-organization-picker-node="item.key" :data-choice-tree-row="`${typeof item.key}:${item.key}`">
+            <span class="flex min-w-0 items-center gap-2" :data-choice-tree-row="`${typeof item.key}:${item.key}`">
               <UAvatar v-if="item.face" v-bind="item.face" size="2xs" class="shrink-0" data-choice-tree-picture />
               <UIcon v-else-if="item.mark" :name="item.mark" class="size-5 shrink-0 text-muted" data-choice-tree-icon />
               <span class="truncate">{{ item.label }}</span>

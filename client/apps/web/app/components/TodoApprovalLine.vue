@@ -1,7 +1,7 @@
 <template>
   <!-- The item's approval line in the modal's head (docs/web.md, the TODO modal): who asked, the recommendation where
        the item carries one and the latest approval, each name beside who gave it and when. -->
-  <PairLine :rows="rows" :aria-label="$t('todo.aria.item_form')" data-item-approvals>
+  <PairLine :rows="rows" :aria-label="$t('todo.aria.item_form')">
     <template v-for="cell in props.cells" :key="cell.key" #[cell.key]>
       <SkeletonStatus v-if="cell.who === null" as="span" class="flex h-5 items-center" :label="$t('todo.status.approvals_loading')">
         <SkeletonBar class="h-4 w-32" />

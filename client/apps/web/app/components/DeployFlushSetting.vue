@@ -2,7 +2,7 @@
   <!-- The minutes between two of the agency's flushes of the deploy queue (docs/web.md, 「System and organisation」, the providers
        tab): one box in minutes, saved once it is left or Enter is pressed, emptied to return to the agency's own. A
        refusal is said under the row's label, the box keeping what was written. -->
-  <SettingsGroup data-deploy-flush>
+  <SettingsGroup>
     <ContentSkeleton v-if="held === null && failure === ''" :rows="1" list-class="flex flex-col divide-y divide-default" :label="$t('agents.status.deploy_flush_loading')">
       <div class="flex items-center gap-4 py-3">
         <div class="flex min-w-0 flex-1 flex-col gap-1">
@@ -17,7 +17,7 @@
 
     <SettingsRow v-else :label="$t('agents.label.deploy_flush')">
       <template #description>
-        <span v-if="refusal !== ''" class="text-sm text-error" data-deploy-flush-refusal>{{ refusal }}</span>
+        <span v-if="refusal !== ''" class="text-sm text-error">{{ refusal }}</span>
         <span v-else class="text-sm text-muted">{{ $t("agents.label.deploy_flush_note") }}</span>
       </template>
       <UInput
@@ -27,12 +27,11 @@
         inputmode="numeric"
         :loading="saving"
         :aria-label="$t('agents.label.deploy_flush')"
-        data-deploy-flush-minutes
         @keyup.enter="save"
         @blur="save"
       >
         <template #trailing>
-          <span class="text-sm text-muted" data-deploy-flush-unit>{{ $t("agents.label.deploy_flush_unit") }}</span>
+          <span class="text-sm text-muted">{{ $t("agents.label.deploy_flush_unit") }}</span>
         </template>
       </UInput>
     </SettingsRow>

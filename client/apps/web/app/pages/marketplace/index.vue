@@ -8,8 +8,8 @@
     </template>
 
     <template #body>
-      <div ref="body" class="flex min-h-0 min-w-0 flex-1 flex-col overflow-x-hidden overflow-y-auto p-4" data-catalogue-body @scroll.passive="keepScroll">
-        <div class="mx-auto flex w-full min-w-0 max-w-3xl flex-col gap-6 max-sm:pb-20" data-catalogue-column>
+      <div ref="body" class="flex min-h-0 min-w-0 flex-1 flex-col overflow-x-hidden overflow-y-auto p-4" @scroll.passive="keepScroll">
+        <div class="mx-auto flex w-full min-w-0 max-w-3xl flex-col gap-6 max-sm:pb-20">
           <div class="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
             <div class="flex min-w-0 items-center gap-2 sm:basis-full">
               <UInput
@@ -18,11 +18,10 @@
                 :placeholder="$t('app_catalogue.placeholder.search')"
                 :aria-label="$t('app_catalogue.placeholder.search')"
                 class="min-w-0 flex-1"
-                data-catalogue-search
               />
               <!-- A share is the screen's one new thing, beside the search at a desk and floating on a phone; an administrator
                    reading a company they named shares nothing into it. -->
-              <CreateButton v-if="ownCompany && catalogue !== null" :label="$t('app_catalogue.action.share_plugin')" data-catalogue-share-new @click="sharing = true" />
+              <CreateButton v-if="ownCompany && catalogue !== null" :label="$t('app_catalogue.action.share_plugin')" @click="sharing = true" />
             </div>
             <!-- The doors to an install from outside: one row under the search on a phone, a row of their own at a desk. -->
             <div class="grid grid-cols-2 gap-2 sm:order-last sm:flex sm:w-full">
@@ -32,7 +31,6 @@
                 icon="i-material-symbols-add-circle-outline"
                 :label="$t('app_catalogue.action.from_github')"
                 class="justify-center"
-                data-catalogue-github
                 @click="githubOpen = true"
               />
               <UButton
@@ -41,16 +39,15 @@
                 icon="i-material-symbols-travel-explore"
                 :label="$t('app_catalogue.action.from_registry')"
                 class="justify-center"
-                data-catalogue-registry
                 @click="registryOpen = true"
               />
             </div>
 
             <div class="grid grid-cols-2 gap-2 sm:order-last sm:flex sm:w-full">
-              <ChoiceSelect v-model="category" :items="categoryItems" value-key="value" class="min-w-0 sm:w-48" :aria-label="$t('app_catalogue.label.category')" data-catalogue-category />
-              <ChoiceSelect v-model="content" :items="contentItems" value-key="value" class="min-w-0 sm:w-40" :aria-label="$t('app_catalogue.label.contents')" data-catalogue-kind />
-              <ChoiceSelect v-model="filter" :items="filterItems" value-key="value" class="min-w-0 sm:w-40" :aria-label="$t('app_catalogue.label.scope')" data-catalogue-filter />
-              <ChoiceSelect v-model="sort" :items="sortItems" value-key="value" class="min-w-0 sm:w-36" :aria-label="$t('app_catalogue.label.sort')" data-catalogue-sort />
+              <ChoiceSelect v-model="category" :items="categoryItems" value-key="value" class="min-w-0 sm:w-48" :aria-label="$t('app_catalogue.label.category')" />
+              <ChoiceSelect v-model="content" :items="contentItems" value-key="value" class="min-w-0 sm:w-40" :aria-label="$t('app_catalogue.label.contents')" />
+              <ChoiceSelect v-model="filter" :items="filterItems" value-key="value" class="min-w-0 sm:w-40" :aria-label="$t('app_catalogue.label.scope')" />
+              <ChoiceSelect v-model="sort" :items="sortItems" value-key="value" class="min-w-0 sm:w-36" :aria-label="$t('app_catalogue.label.sort')" />
             </div>
           </div>
 
@@ -71,17 +68,17 @@
           <FailedRead v-else-if="catalogue === null" :message="failure" :reading="reading" @retry="void read()" />
 
           <template v-else>
-            <SettingsGroup v-if="catalogue.notices.length > 0" :title="$t('app_catalogue.label.notices')" data-catalogue-notices>
+            <SettingsGroup v-if="catalogue.notices.length > 0" :title="$t('app_catalogue.label.notices')">
               <template #aside>
-                <UButton size="sm" color="neutral" variant="ghost" :label="$t('app_catalogue.action.seen')" :loading="busy === 'seen'" :disabled="busy !== null" data-catalogue-seen @click="void seen()" />
+                <UButton size="sm" color="neutral" variant="ghost" :label="$t('app_catalogue.action.seen')" :loading="busy === 'seen'" :disabled="busy !== null" @click="void seen()" />
               </template>
-              <SettingsRow v-for="notice in catalogue.notices" :key="`${notice.kind}:${notice.app}`" :label="noticeLine(notice)" :data-catalogue-notice="notice.kind">
+              <SettingsRow v-for="notice in catalogue.notices" :key="`${notice.kind}:${notice.app}`" :label="noticeLine(notice)">
                 <UButton size="sm" color="neutral" variant="outline" :label="$t('app_catalogue.action.open')" :to="pageOf(notice.app)" />
               </SettingsRow>
             </SettingsGroup>
 
-            <EmptyState v-if="shown.length === 0" class="py-3" data-catalogue-none :text="$t('app_catalogue.label.none')" />
-            <div v-else class="grid grid-cols-1 gap-3 sm:grid-cols-2" data-catalogue-list>
+            <EmptyState v-if="shown.length === 0" class="py-3" :text="$t('app_catalogue.label.none')" />
+            <div v-else class="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <CatalogueCard v-for="app in shown" :key="app.id" :app="app" :catalogue="catalogue" :to="pageOf(app.id)" />
             </div>
           </template>

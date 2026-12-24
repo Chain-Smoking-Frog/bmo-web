@@ -3,8 +3,8 @@
        kinds」): the organisation chosen's roles, the highest first, and its unit kinds in its order, each a tab of its
        own and written whole in its form. -->
   <div class="flex flex-col gap-4">
-    <div v-for="list in LISTS.filter((one) => one.kind === part)" :key="list.kind" class="flex min-w-0 flex-col gap-2" :data-catalogue-list="list.kind">
-      <UButton class="self-end" color="neutral" variant="subtle" icon="i-material-symbols-edit-outline" :label="$t('catalogue.action.edit')" :disabled="read[list.kind] === null" data-catalogue-edit @click="editing = list.kind" />
+    <div v-for="list in LISTS.filter((one) => one.kind === part)" :key="list.kind" class="flex min-w-0 flex-col gap-2">
+      <UButton class="self-end" color="neutral" variant="subtle" icon="i-material-symbols-edit-outline" :label="$t('catalogue.action.edit')" :disabled="read[list.kind] === null" @click="editing = list.kind" />
       <SettingsList
         :rows="read[list.kind] === null ? null : shown(list.kind)"
         :columns="columns"
@@ -16,9 +16,9 @@
         :reading="reading"
         @retry="readLists"
       >
-        <template #title="{ row }"><span data-catalogue-entry>{{ row.name }}</span></template>
+        <template #title="{ row }"><span>{{ row.name }}</span></template>
         <template #sub="{ row }"><span class="font-mono">{{ row.key }}</span></template>
-        <template #name-cell="{ row, query }"><SearchText data-catalogue-entry :text="row.original.name" :query="query" /></template>
+        <template #name-cell="{ row, query }"><SearchText :text="row.original.name" :query="query" /></template>
         <template #key-cell="{ row, query }"><SearchText class="font-mono" :text="row.original.key" :query="query" /></template>
       </SettingsList>
     </div>

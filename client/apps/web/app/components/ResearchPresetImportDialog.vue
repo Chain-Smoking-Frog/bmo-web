@@ -10,7 +10,7 @@
 
       <form v-else-if="file !== null" id="research-preset-import-form" class="flex min-w-0 flex-col gap-4" novalidate @submit.prevent="void save()">
         <p v-if="file.purpose !== ''" class="break-words text-sm text-highlighted" data-import-purpose>{{ file.purpose }}</p>
-        <p class="text-sm tabular-nums text-muted" data-import-counts>{{ $t("research.label.preset_file_counts", { nodes: countText(file.map.nodes.length), links: countText(file.map.links.length) }) }}</p>
+        <p class="text-sm tabular-nums text-muted">{{ $t("research.label.preset_file_counts", { nodes: countText(file.map.nodes.length), links: countText(file.map.links.length) }) }}</p>
 
         <UFormField required :label="$t('common.label.name')" name="name" :error="nameError">
           <UInput v-model="name" class="w-full font-mono" :disabled="busy" :aria-label="$t('common.label.name')" data-import-name />

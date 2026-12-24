@@ -2,7 +2,7 @@
   <!-- The authentication section (docs/web.md, 「Settings」, the authentication section): the email's verification and
        the second factor, and the devices signed in with this one marked. The sign-ins tried are a record and stand in
        a section of their own. -->
-  <div class="flex flex-col gap-4" data-security>
+  <div class="flex flex-col gap-4">
     <DialogTabs v-model="tab" :tabs="tabs" :aria-label="$t('common.aria.dialog_tabs')" reading flush>
       <template #protection>
     <SettingsGroup>
@@ -15,14 +15,14 @@
       <FailedRead v-else-if="view === null" class="py-3" :message="failure" :reading="reading" @retry="void read()" />
 
       <template v-else>
-        <SettingsRow :label="$t('security.label.email_verification')" data-email-row>
+        <SettingsRow :label="$t('security.label.email_verification')">
           <template #description>
             <span v-if="view.security.email === ''" class="text-sm text-muted">{{ $t("security.label.no_email") }}</span>
             <span v-else class="flex min-w-0 flex-wrap items-center gap-2">
               <span class="break-all text-sm text-muted">{{ view.security.email }}</span>
-              <UBadge :color="view.security.emailVerified ? 'success' : 'neutral'" variant="subtle" size="sm" :label="view.security.emailVerified ? $t('security.label.verified') : $t('security.label.unverified')" data-email-state />
+              <UBadge :color="view.security.emailVerified ? 'success' : 'neutral'" variant="subtle" size="sm" :label="view.security.emailVerified ? $t('security.label.verified') : $t('security.label.unverified')" />
             </span>
-            <span v-if="emailNote !== ''" class="whitespace-pre-line text-sm text-muted" data-email-note>{{ emailNote }}</span>
+            <span v-if="emailNote !== ''" class="whitespace-pre-line text-sm text-muted">{{ emailNote }}</span>
           </template>
           <UButton
             v-if="view.security.email !== '' && !view.security.emailVerified && view.security.mail"
@@ -31,14 +31,13 @@
             :label="$t('security.action.send_verification')"
             :loading="sending"
             :disabled="sending"
-            data-email-send
             @click="void sendVerification()"
           />
         </SettingsRow>
 
-        <SettingsRow :label="$t('security.label.second_factor')" data-factor-row>
+        <SettingsRow :label="$t('security.label.second_factor')">
           <template #description>
-            <span class="text-sm text-muted" data-factor-state>{{ factorLine }}</span>
+            <span class="text-sm text-muted">{{ factorLine }}</span>
             <span v-if="view.security.secondFactorRequired" class="text-sm text-muted">{{ $t("security.label.required_by_org") }}</span>
           </template>
           <UButton v-if="!view.security.secondFactor" color="neutral" variant="outline" :label="$t('security.action.set_up')" data-factor-set-up @click="enrolling = true" />
@@ -48,22 +47,22 @@
         </SettingsRow>
       </template>
 
-      <p v-if="actFailure !== ''" role="alert" class="whitespace-pre-line break-words py-3 text-sm text-error" data-security-failure>{{ actFailure }}</p>
+      <p v-if="actFailure !== ''" role="alert" class="whitespace-pre-line break-words py-3 text-sm text-error">{{ actFailure }}</p>
     </SettingsGroup>
       </template>
       <template #devices>
-    <SettingsGroup v-if="view !== null" data-devices>
+    <SettingsGroup v-if="view !== null">
       <SettingsList :rows="view.devices" :columns="deviceColumns" :row-key="(one: DeviceView) => String(one.id)" :fields="deviceFields" :empty="$t('security.message.no_devices')" :loading-label="$t('security.message.loading')">
-        <template #title="{ row }"><span :data-device="row.id">{{ browserLine(row.userAgent) }}</span></template>
+        <template #title="{ row }"><span>{{ browserLine(row.userAgent) }}</span></template>
         <template #sub="{ row }"><span class="tabular-nums">{{ coarseAddress(row.address) }} · {{ $t("security.label.last_active", { time: stamp(row.seenAt) }) }}</span></template>
-        <template #browser-cell="{ row }"><span :data-device="row.original.id">{{ browserLine(row.original.userAgent) }}</span></template>
+        <template #browser-cell="{ row }"><span>{{ browserLine(row.original.userAgent) }}</span></template>
         <template #actions="{ row }">
-          <UBadge v-if="row.current" color="primary" variant="subtle" size="sm" :label="$t('security.label.this_device')" data-device-current />
-          <UButton v-else color="neutral" variant="outline" size="sm" :label="$t('security.action.sign_out')" :loading="ending === row.id" :disabled="ending !== null" data-device-end @click="void endDevice(row.id)" />
+          <UBadge v-if="row.current" color="primary" variant="subtle" size="sm" :label="$t('security.label.this_device')" />
+          <UButton v-else color="neutral" variant="outline" size="sm" :label="$t('security.action.sign_out')" :loading="ending === row.id" :disabled="ending !== null" @click="void endDevice(row.id)" />
         </template>
       </SettingsList>
       <div v-if="view.devices.some((one) => !one.current)" class="flex justify-end py-3">
-        <UButton color="error" variant="ghost" :label="$t('security.action.sign_out_others')" :loading="ending === 'others'" :disabled="ending !== null" data-devices-others @click="void endOthers()" />
+        <UButton color="error" variant="ghost" :label="$t('security.action.sign_out_others')" :loading="ending === 'others'" :disabled="ending !== null" @click="void endOthers()" />
       </div>
     </SettingsGroup>
       </template>

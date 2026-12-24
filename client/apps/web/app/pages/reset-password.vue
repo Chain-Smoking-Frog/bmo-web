@@ -23,7 +23,7 @@
     <UAlert v-if="failure !== ''" color="error" variant="subtle" :description="failure" :ui="{ description: 'whitespace-pre-line' }" />
 
     <template #actions>
-      <UButton v-if="gone" to="/forgot-password" :label="$t('security.action.ask_again')" data-reset-ask-again />
+      <UButton v-if="gone" to="/forgot-password" :label="$t('security.action.ask_again')" />
       <UButton
         v-else-if="!done && login !== null"
         type="submit"

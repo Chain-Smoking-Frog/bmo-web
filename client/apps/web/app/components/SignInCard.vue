@@ -13,7 +13,7 @@
 
       <template #footer>
         <div class="flex flex-wrap justify-end gap-2">
-          <UButton color="neutral" variant="ghost" to="/login" :label="$t('security.action.to_login')" data-to-login />
+          <UButton color="neutral" variant="ghost" to="/login" :label="$t('security.action.to_login')" />
           <slot name="actions" />
         </div>
       </template>

@@ -1,7 +1,7 @@
 <template>
   <!-- One's own profile message on one's page (docs/web.md, 「Person's page」), edited where it stands: saved alone,
        and a way out with a changed draft asks before it is thrown away. -->
-  <form v-if="editing" class="flex w-full flex-col gap-2" data-person-message-form @submit.prevent="void save()">
+  <form v-if="editing" class="flex w-full flex-col gap-2" @submit.prevent="void save()">
     <UInput
       v-model="draft"
       class="w-full"
@@ -18,7 +18,7 @@
   </form>
 
   <div v-else class="flex max-w-full items-center gap-1">
-    <p class="min-w-0 text-base break-words" :class="props.message === '' ? 'text-muted' : 'text-default'" data-person-message>
+    <p class="min-w-0 text-base break-words" :class="props.message === '' ? 'text-muted' : 'text-default'">
       {{ props.message === "" ? $t("people.label.message_empty") : props.message }}
     </p>
     <UTooltip :text="$t('people.action.change_message')">

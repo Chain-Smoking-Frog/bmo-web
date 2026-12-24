@@ -28,13 +28,13 @@
         :ui="{ trailing: 'pe-1' }"
       >
         <template v-if="query !== ''" #trailing>
-          <span v-if="matches !== null && searchFailure === ''" class="text-sm text-muted tabular-nums" data-document-found>{{ countText(matchedDocuments) }}</span>
+          <span v-if="matches !== null && searchFailure === ''" class="text-sm text-muted tabular-nums">{{ countText(matchedDocuments) }}</span>
           <UTooltip :text="$t('common.action.clear_search')">
             <UButton size="sm" color="neutral" variant="link" icon="i-material-symbols-close" :aria-label="$t('common.action.clear_search')" @click="query = ''" />
           </UTooltip>
         </template>
       </UInput>
-      <span v-if="folded && matches !== null && searchFailure === ''" class="text-sm text-muted tabular-nums" data-document-found>{{ countText(matchedDocuments) }}</span>
+      <span v-if="folded && matches !== null && searchFailure === ''" class="text-sm text-muted tabular-nums">{{ countText(matchedDocuments) }}</span>
     </div>
 
     <p v-if="searchFailure !== ''" class="text-sm text-error" role="alert">{{ searchFailure }}</p>

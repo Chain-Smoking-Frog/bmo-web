@@ -9,14 +9,14 @@
 
       <div :class="['flex h-12 shrink-0 items-center gap-2 px-4', TAB_ROW_LINE]" data-screen-row>
         <UTooltip :text="$t('common.action.back')">
-          <UButton :to="listAddress" size="sm" square color="neutral" variant="ghost" icon="i-material-symbols-arrow-back" :aria-label="$t('common.action.back')" data-way-back />
+          <UButton :to="listAddress" size="sm" square color="neutral" variant="ghost" icon="i-material-symbols-arrow-back" :aria-label="$t('common.action.back')" />
         </UTooltip>
-        <UTabs v-if="app !== null && tabs.length > 1" v-model="tab" :items="tabs" :content="false" color="neutral" variant="link" size="sm" class="min-w-0 flex-1 self-stretch" :ui="TAB_ROW_UI" :aria-label="$t('app_catalogue.aria.tabs')" data-catalogue-tabs />
+        <UTabs v-if="app !== null && tabs.length > 1" v-model="tab" :items="tabs" :content="false" color="neutral" variant="link" size="sm" class="min-w-0 flex-1 self-stretch" :ui="TAB_ROW_UI" :aria-label="$t('app_catalogue.aria.tabs')" />
       </div>
     </template>
 
     <template #body>
-      <div class="flex min-h-0 min-w-0 flex-1 flex-col overflow-x-hidden overflow-y-auto p-4" data-catalogue-body>
+      <div class="flex min-h-0 min-w-0 flex-1 flex-col overflow-x-hidden overflow-y-auto p-4">
         <ContentSkeleton v-if="catalogue === null && failure === ''" :rows="1" listClass="mx-auto w-full max-w-3xl" :label="$t('app_catalogue.status.loading')">
           <div class="flex min-w-0 items-start gap-4">
             <SkeletonBar class="size-16 shrink-0 rounded-lg" />
@@ -29,18 +29,18 @@
 
         <FailedRead v-else-if="catalogue === null" :message="failure" :reading="reading" @retry="void read()" />
 
-        <EmptyState v-else-if="app === null" class="my-auto" data-catalogue-missing :text="$t('app_catalogue.error.not_found')" />
+        <EmptyState v-else-if="app === null" class="my-auto" :text="$t('app_catalogue.error.not_found')" />
 
-        <div v-else class="mx-auto flex w-full min-w-0 max-w-3xl flex-col gap-6" :data-catalogue-page="app.id">
-          <div class="flex min-w-0 items-start gap-4" data-catalogue-head>
+        <div v-else class="mx-auto flex w-full min-w-0 max-w-3xl flex-col gap-6">
+          <div class="flex min-w-0 items-start gap-4">
             <CatalogueItemMark :app="app" :label="$t(KIND_WORDS[app.kind])" large />
             <div class="flex min-w-0 flex-1 flex-col gap-2">
-              <h1 class="min-w-0 break-words text-xl font-semibold text-highlighted" data-catalogue-name>{{ shownTitle }}</h1>
+              <h1 class="min-w-0 break-words text-xl font-semibold text-highlighted">{{ shownTitle }}</h1>
 
-              <div v-if="shown.description !== '' || shown.machine" class="flex min-w-0 flex-col gap-1" data-catalogue-description>
+              <div v-if="shown.description !== '' || shown.machine" class="flex min-w-0 flex-col gap-1">
                 <TranslatedText v-if="!shown.own && shown.description !== ''" :text="shown.description" text-class="break-keep text-sm text-default" @shown="described = $event" />
                 <p v-else-if="shown.description !== ''" class="break-keep break-words text-sm text-default">{{ shown.description }}</p>
-                <p v-if="shown.machine" class="flex items-center gap-1 text-sm text-muted" data-catalogue-machine>
+                <p v-if="shown.machine" class="flex items-center gap-1 text-sm text-muted">
                   <UIcon name="i-material-symbols-translate" class="size-4 shrink-0" />
                   <span>{{ $t("app_catalogue.label.machine") }}</span>
                 </p>
@@ -48,13 +48,13 @@
 
               <!-- Its states at the start of the row, and what the reader may do with it at its end. -->
               <div v-if="chips.length > 0 || acted" class="flex flex-wrap items-center gap-2">
-                <div v-if="chips.length > 0" class="flex flex-wrap gap-1" data-catalogue-states>
-                  <UBadge v-for="mark in chips" :key="mark.key" color="neutral" variant="subtle" :icon="mark.icon" :label="mark.label" :data-catalogue-mark="mark.key" />
+                <div v-if="chips.length > 0" class="flex flex-wrap gap-1">
+                  <UBadge v-for="mark in chips" :key="mark.key" color="neutral" variant="subtle" :icon="mark.icon" :label="mark.label" />
                 </div>
 
-                <div v-if="acted" class="ms-auto flex flex-wrap items-center justify-end gap-2" data-catalogue-actions>
-                  <UButton v-if="app.may.install" :label="$t('app_catalogue.action.install')" :loading="busy === 'install'" :disabled="busy !== null" data-catalogue-install @click="void install()" />
-                  <UButton v-else-if="app.may.update" :label="$t('app_catalogue.action.update')" :loading="busy === 'update'" :disabled="busy !== null" data-catalogue-update @click="void update()" />
+                <div v-if="acted" class="ms-auto flex flex-wrap items-center justify-end gap-2">
+                  <UButton v-if="app.may.install" :label="$t('app_catalogue.action.install')" :loading="busy === 'install'" :disabled="busy !== null" @click="void install()" />
+                  <UButton v-else-if="app.may.update" :label="$t('app_catalogue.action.update')" :loading="busy === 'update'" :disabled="busy !== null" @click="void update()" />
                   <!-- A built-in is never uninstalled: the reader stands it off for themselves, or on again. -->
                   <UButton
                     v-if="app.may.turnOnOwn"
@@ -63,7 +63,6 @@
                     :label="$t(app.on === false ? 'app_catalogue.action.turn_on' : 'app_catalogue.action.turn_off')"
                     :loading="busy === 'builtin'"
                     :disabled="busy !== null"
-                    data-catalogue-builtin
                     @click="void switchBuiltin()"
                   />
                   <UDropdownMenu v-if="menu.length > 0" :items="menu" :content="{ align: 'end' }">
@@ -74,7 +73,6 @@
                         icon="i-material-symbols-more-vert"
                         :loading="busy !== null && SECONDARY.includes(busy)"
                         :aria-label="$t('common.aria.menu_of', { name: shownTitle })"
-                        data-catalogue-menu
                       />
                     </UTooltip>
                   </UDropdownMenu>
@@ -83,23 +81,23 @@
             </div>
           </div>
 
-          <p v-if="refusal !== ''" role="alert" class="text-sm text-error" data-catalogue-refusal>{{ refusal }}</p>
+          <p v-if="refusal !== ''" role="alert" class="text-sm text-error">{{ refusal }}</p>
 
           <template v-if="tab === 'details'">
             <!-- Where what was installed is put to work: a skill and an MCP server reach an agent once attached to it. -->
-            <div v-if="attachable" class="flex min-w-0 flex-col gap-2 rounded-lg bg-elevated/40 p-3" data-catalogue-attach>
+            <div v-if="attachable" class="flex min-w-0 flex-col gap-2 rounded-lg bg-elevated/40 p-3">
               <p class="whitespace-pre-line break-keep text-sm text-default">{{ $t("app_catalogue.message.attach_guide") }}</p>
               <p v-if="skillCount > 1" class="break-keep text-sm text-muted">{{ $t("app_catalogue.message.attach_together") }}</p>
-              <UButton class="self-end" color="neutral" variant="outline" trailing-icon="i-material-symbols-arrow-forward" :label="$t('app_catalogue.action.attach')" :to="AGENTS_ADDRESS" data-catalogue-attach-door />
+              <UButton class="self-end" color="neutral" variant="outline" trailing-icon="i-material-symbols-arrow-forward" :label="$t('app_catalogue.action.attach')" :to="AGENTS_ADDRESS" />
             </div>
 
-            <PropertyList :rows="properties" data-catalogue-properties />
+            <PropertyList :rows="properties" />
 
-            <div v-if="links.length > 0" class="flex flex-wrap gap-2" data-catalogue-links>
-              <UButton v-for="link in links" :key="link.key" :to="link.url" target="_blank" rel="noopener noreferrer" color="neutral" variant="outline" trailing-icon="i-material-symbols-open-in-new" :label="$t(link.word)" :data-catalogue-link="link.key" />
+            <div v-if="links.length > 0" class="flex flex-wrap gap-2">
+              <UButton v-for="link in links" :key="link.key" :to="link.url" target="_blank" rel="noopener noreferrer" color="neutral" variant="outline" trailing-icon="i-material-symbols-open-in-new" :label="$t(link.word)" />
             </div>
 
-            <div v-if="details.text !== ''" class="min-w-0" data-catalogue-details>
+            <div v-if="details.text !== ''" class="min-w-0">
               <MarkdownText v-if="details.own" :text="details.text" kind="document" class="min-w-0" />
               <TranslatedText v-else :text="details.text" kind="document" text-class="break-words text-sm" />
             </div>
@@ -111,19 +109,19 @@
             </SettingsGroup>
 
             <!-- The other plugins it needs and the platform it needs, kept as its manifest wrote them. -->
-            <SettingsGroup v-if="requirementRows.length > 0" :title="$t('app_catalogue.label.requires')" data-catalogue-requires>
+            <SettingsGroup v-if="requirementRows.length > 0" :title="$t('app_catalogue.label.requires')">
               <PropertyList :rows="requirementRows" class="min-w-0 py-3" />
             </SettingsGroup>
 
             <!-- A head turns the app on, locks it and recalls it for a unit on the organisation screen's apps tab, like
                  every other app: a door to the nearest unit they head on their path. -->
-            <SettingsGroup v-if="nearest !== null" :title="$t('app_catalogue.title.unit')" data-catalogue-units>
+            <SettingsGroup v-if="nearest !== null" :title="$t('app_catalogue.title.unit')">
               <SettingsRow :label="nearest.label" :description="$t('app_catalogue.label.unit_door')">
-                <UButton color="neutral" variant="outline" trailing-icon="i-material-symbols-arrow-forward" :label="$t('common.action.open')" :to="unitAddress" data-catalogue-unit-door />
+                <UButton color="neutral" variant="outline" trailing-icon="i-material-symbols-arrow-forward" :label="$t('common.action.open')" :to="unitAddress" />
               </SettingsRow>
             </SettingsGroup>
 
-            <section v-if="related.length > 0" class="flex min-w-0 flex-col gap-2" data-catalogue-related>
+            <section v-if="related.length > 0" class="flex min-w-0 flex-col gap-2">
               <h2 class="text-base font-medium text-highlighted">{{ $t("app_catalogue.label.related") }}</h2>
               <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <CatalogueCard v-for="other in related" :key="other.id" :app="other" :catalogue="catalogue" :to="{ path: `/marketplace/${other.id}`, query: route.query }" />
@@ -132,8 +130,8 @@
           </template>
 
           <template v-else-if="tab === 'history'">
-            <SettingsGroup v-if="reviewShown(app)" :title="$t('app_catalogue.label.review')" data-catalogue-review>
-              <div class="min-w-0 py-3" data-catalogue-review-text>
+            <SettingsGroup v-if="reviewShown(app)" :title="$t('app_catalogue.label.review')">
+              <div class="min-w-0 py-3">
                 <TranslatedText v-if="app.review.state === 'written'" :text="reviewText" kind="document" text-class="break-words text-sm" />
                 <p v-else class="whitespace-pre-line break-keep break-words text-sm text-muted">{{ reviewText }}</p>
               </div>
@@ -141,14 +139,14 @@
 
             <!-- Every version the catalogue holds, oldest first, each when it was shared: the history an update is weighed
                  against. -->
-            <SettingsGroup v-if="versionRows.length > 0" :title="$t('app_catalogue.label.versions')" data-catalogue-versions>
-              <SettingsRow v-for="one in versionRows" :key="one.version" :label="one.version" :description="one.at" :data-catalogue-version="one.version">
+            <SettingsGroup v-if="versionRows.length > 0" :title="$t('app_catalogue.label.versions')">
+              <SettingsRow v-for="one in versionRows" :key="one.version" :label="one.version" :description="one.at">
                 <span v-if="one.now" class="text-sm text-primary">{{ $t("app_catalogue.label.version_now") }}</span>
               </SettingsRow>
             </SettingsGroup>
           </template>
 
-          <div v-else class="min-w-0" data-catalogue-source>
+          <div v-else class="min-w-0">
             <div v-if="source === null" class="flex justify-end">
               <UButton
                 color="neutral"
@@ -157,16 +155,15 @@
                 :label="$t('app_catalogue.action.source')"
                 :loading="busy === 'source'"
                 :disabled="busy !== null"
-                data-catalogue-source-open
                 @click="void readSource()"
               />
             </div>
             <div v-else class="flex min-w-0 flex-col gap-4">
               <!-- The plugin's own guide, read as it is written rather than as a file listing. -->
-              <div v-if="readme !== null" class="flex min-w-0 flex-col gap-2" data-catalogue-readme>
+              <div v-if="readme !== null" class="flex min-w-0 flex-col gap-2">
                 <MarkdownText :text="readme" kind="document" class="min-w-0" />
               </div>
-              <div v-for="(text, path) in otherFiles" :key="path" class="flex min-w-0 flex-col gap-2" :data-catalogue-file="path">
+              <div v-for="(text, path) in otherFiles" :key="path" class="flex min-w-0 flex-col gap-2">
                 <span class="font-mono text-sm text-highlighted">{{ path }}</span>
                 <MarkdownText :text="sourceBlock(String(path), text)" class="min-w-0 overflow-x-auto" />
               </div>

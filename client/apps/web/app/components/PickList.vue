@@ -3,7 +3,7 @@
        are chosen, a button leaving the chosen alone in view, and a list of one height whose rows are pressed whole, a
        check at the right end of a chosen one. A row keeps its place as it is chosen, and a value chosen that the list
        no longer offers stands among them until it is taken off. -->
-  <div class="flex min-w-0 flex-col gap-2" data-pick-list>
+  <div class="flex min-w-0 flex-col gap-2">
     <UInput
       v-if="searches"
       v-model="words"

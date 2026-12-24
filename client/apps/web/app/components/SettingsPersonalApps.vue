@@ -22,42 +22,42 @@
     </div>
 
     <template v-else>
-      <p v-if="apps.items.length > 0 && !apps.reached" class="text-sm text-muted" data-personal-apps-unreached>{{ $t("personal_apps.label.unreached") }}</p>
+      <p v-if="apps.items.length > 0 && !apps.reached" class="text-sm text-muted">{{ $t("personal_apps.label.unreached") }}</p>
 
       <SettingsGroup>
-        <EmptyState v-if="apps.items.length === 0" class="py-3" data-personal-apps-none :text="$t('personal_apps.label.none')" />
+        <EmptyState v-if="apps.items.length === 0" class="py-3" :text="$t('personal_apps.label.none')" />
 
         <template v-else>
           <SettingsList :rows="apps.items" :columns="columns" :row-key="(one: PersonalApp) => one.name" :fields="fields" :empty="$t('personal_apps.label.none')" :loading-label="$t('personal_apps.status.loading')">
             <template #title="{ row }"><PersonalAppName :app="row" :follow="readingShown[row.name] === true || (!row.entries[0]?.description && auto)" /></template>
             <template #sub="{ row }">
-              <span class="block" data-personal-app-kind-word>{{ $t(KIND_WORDS[row.kind]) }}</span>
+              <span class="block">{{ $t(KIND_WORDS[row.kind]) }}</span>
               <TranslatedText v-if="row.entries[0]?.description" :text="row.entries[0].description" text-class="text-sm text-muted" @shown="readingShown[row.name] = $event" />
               <span class="block">{{ $t("personal_apps.label.updated", { time: formatStamp(Math.floor(row.putAt / 1000)) }) }}</span>
-              <span class="block" data-personal-app-version>{{ $t("personal_apps.label.version") }} <span class="font-mono">{{ row.version }}</span></span>
-              <AppPermissionList :permissions="row.permissions" :reach="apps.reach" class="mt-1" data-personal-app-permissions />
+              <span class="block">{{ $t("personal_apps.label.version") }} <span class="font-mono">{{ row.version }}</span></span>
+              <AppPermissionList :permissions="row.permissions" :reach="apps.reach" class="mt-1" />
             </template>
             <template #name-cell="{ row }">
               <PersonalAppName :app="row.original" :follow="readingShown[row.original.name] === true || (!row.original.entries[0]?.description && auto)" />
               <TranslatedText v-if="row.original.entries[0]?.description" :text="row.original.entries[0].description" text-class="text-sm text-muted" @shown="readingShown[row.original.name] = $event" />
             </template>
-            <template #kind-cell="{ row }"><span data-personal-app-kind-word>{{ $t(KIND_WORDS[row.original.kind]) }}</span></template>
+            <template #kind-cell="{ row }"><span>{{ $t(KIND_WORDS[row.original.kind]) }}</span></template>
             <template #version-cell="{ row }">
-              <span class="block font-mono" data-personal-app-version>{{ row.original.version }}</span>
+              <span class="block font-mono">{{ row.original.version }}</span>
               <span class="block text-muted">{{ formatStamp(Math.floor(row.original.putAt / 1000)) }}</span>
             </template>
-            <template #permissions-cell="{ row }"><AppPermissionList :permissions="row.original.permissions" :reach="apps.reach" data-personal-app-permissions /></template>
+            <template #permissions-cell="{ row }"><AppPermissionList :permissions="row.original.permissions" :reach="apps.reach" /></template>
             <template #actions="{ row }">
-              <IconButton size="sm" icon="i-material-symbols-share-outline" :label="$t('app_catalogue.action.share')" :disabled="busy !== null" data-personal-app-share @click="sharing = row" />
-              <IconButton size="sm" icon="i-material-symbols-history" :label="$t('personal_apps.action.back')" :loading="busy === `back:${row.name}`" :disabled="busy !== null || !hasOlder(row)" data-personal-app-back @click="back(row)" />
-              <IconButton size="sm" icon="i-material-symbols-delete-outline" :label="$t('common.action.delete')" :loading="busy === `delete:${row.name}`" :disabled="busy !== null" data-personal-app-delete @click="remove(row)" />
+              <IconButton size="sm" icon="i-material-symbols-share-outline" :label="$t('app_catalogue.action.share')" :disabled="busy !== null" @click="sharing = row" />
+              <IconButton size="sm" icon="i-material-symbols-history" :label="$t('personal_apps.action.back')" :loading="busy === `back:${row.name}`" :disabled="busy !== null || !hasOlder(row)" @click="back(row)" />
+              <IconButton size="sm" icon="i-material-symbols-delete-outline" :label="$t('common.action.delete')" :loading="busy === `delete:${row.name}`" :disabled="busy !== null" @click="remove(row)" />
             </template>
           </SettingsList>
         </template>
       </SettingsGroup>
 
-      <p v-if="refusal !== ''" role="alert" class="text-sm text-error" data-personal-apps-refusal>{{ refusal }}</p>
-      <p v-if="sharedNote !== ''" role="status" class="text-sm text-muted" data-personal-apps-shared>{{ sharedNote }}</p>
+      <p v-if="refusal !== ''" role="alert" class="text-sm text-error">{{ refusal }}</p>
+      <p v-if="sharedNote !== ''" role="status" class="text-sm text-muted">{{ sharedNote }}</p>
     </template>
 
     <CatalogueShareDialog

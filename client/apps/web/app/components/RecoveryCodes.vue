@@ -7,8 +7,8 @@
       <li v-for="code in props.codes" :key="code" class="tabular-nums">{{ code }}</li>
     </ul>
     <div class="flex flex-wrap justify-end gap-2">
-      <UButton color="neutral" variant="outline" icon="i-material-symbols-content-copy-outline" :label="copied ? $t('security.message.copied') : $t('security.action.copy')" data-codes-copy @click="void copy()" />
-      <UButton color="neutral" variant="outline" icon="i-material-symbols-download" :label="$t('security.action.download')" data-codes-download @click="download()" />
+      <UButton color="neutral" variant="outline" icon="i-material-symbols-content-copy-outline" :label="copied ? $t('security.message.copied') : $t('security.action.copy')" @click="void copy()" />
+      <UButton color="neutral" variant="outline" icon="i-material-symbols-download" :label="$t('security.action.download')" @click="download()" />
     </div>
   </div>
 </template>

@@ -23,7 +23,6 @@
           :class="CELL_BUTTON"
           class="ps-4"
           :aria-label="$t('agents.aria.text_of', { name: row.original.label })"
-          :data-base-prompt="row.original.name"
           @click="openText(row.original.name)"
         >
           <SearchText class="max-w-full truncate text-sm font-medium text-highlighted" :text="row.original.label" :query="props.query" />
@@ -53,7 +52,6 @@
                 icon="i-material-symbols-more-vert"
                 :loading="puttingBack === row.original.name"
                 :aria-label="$t('common.aria.menu_of', { name: row.original.label })"
-                :data-base-prompt-menu="row.original.name"
               />
             </UTooltip>
           </UDropdownMenu>
@@ -70,10 +68,9 @@
           put-back
           :busy="puttingBack === shown.name"
           :disabled="puttingBack !== null"
-          data-base-prompt-release
           @put-back="void putBack(shown)"
         />
-        <pre class="whitespace-pre-wrap break-words font-mono text-sm text-toned" data-base-prompt-text>{{ shown.text }}</pre>
+        <pre class="whitespace-pre-wrap break-words font-mono text-sm text-toned">{{ shown.text }}</pre>
       </div>
     </SettingsDialog>
   </section>

@@ -9,14 +9,14 @@
     :data-secret-request="props.request.name"
     :data-saved="saved ? '' : undefined"
   >
-    <span class="flex min-w-0 items-center gap-2" data-secret-request-name>
+    <span class="flex min-w-0 items-center gap-2">
       <UIcon :name="saved ? 'i-material-symbols-check-circle-outline' : 'i-material-symbols-key-outline'" class="size-5 shrink-0" :class="saved ? 'text-success' : 'text-primary'" aria-hidden="true" />
       <span class="min-w-0 truncate font-medium text-highlighted">{{ props.request.name }}</span>
     </span>
-    <span class="min-w-0 truncate text-muted" data-secret-request-purpose>{{ purposeText }}</span>
+    <span class="min-w-0 truncate text-muted">{{ purposeText }}</span>
     <!-- The state and the button stand on a line of the button's own height, which is kept empty until the reader's
          list is asked for and stands as their skeleton while it is read, so the card never changes height. -->
-    <span class="flex h-8 min-w-0 items-center justify-between gap-2" :data-secret-request-reading="listing === 'reading' ? '' : undefined">
+    <span class="flex h-8 min-w-0 items-center justify-between gap-2">
       <template v-if="listing === 'reading'">
         <USkeleton class="h-4 w-16" />
         <USkeleton class="h-8 w-12 shrink-0 rounded-md" />
@@ -31,7 +31,6 @@
           :variant="saved ? 'outline' : 'solid'"
           class="shrink-0"
           :label="saved ? $t('secrets.action.replace') : $t('common.action.save')"
-          data-secret-request-open
           @click.stop="press"
         />
       </template>

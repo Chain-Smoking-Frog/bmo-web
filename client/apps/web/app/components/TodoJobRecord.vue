@@ -1,10 +1,10 @@
 <template>
   <!-- Every job that carried the item, newest first, in whatever state the item stands, each pressed for its own log,
        over them the stages of the newest one (docs/web.md, the TODO modal's job record). -->
-  <section class="min-w-0 rounded-md border border-default p-3" :aria-label="$t('todo.title.job_record')" data-item-job-record>
+  <section class="min-w-0 rounded-md border border-default p-3" :aria-label="$t('todo.title.job_record')">
     <p class="text-sm font-medium">{{ $t("todo.title.job_record") }}</p>
 
-    <div v-if="standsStages" class="mt-2 flex min-w-0 flex-col gap-1" data-item-job-stages>
+    <div v-if="standsStages" class="mt-2 flex min-w-0 flex-col gap-1">
       <div class="flex min-w-0 flex-wrap items-center gap-2">
         <h3 class="min-w-0 truncate text-sm font-medium text-muted">{{ $t("agents.title.work_stages") }}</h3>
         <div class="ms-auto flex shrink-0 items-center gap-2">
@@ -14,7 +14,6 @@
             variant="ghost"
             icon="i-material-symbols-bar-chart"
             :label="$t('agents.action.stage_statistics')"
-            data-item-job-statistics
             @click="statisticsOpen = true"
           />
           <UButton
@@ -23,13 +22,12 @@
             variant="subtle"
             icon="i-material-symbols-format-list-bulleted"
             :label="$t('agents.action.full_log')"
-            data-item-job-full-log
             @click="emit('open', newest!)"
           />
         </div>
       </div>
-      <p v-if="stagesFailed" class="text-sm text-error" data-item-job-stages-failed>{{ $t("agents.error.job_stages_failed") }}</p>
-      <div v-if="stagesPending" class="flex flex-col gap-1" data-stage-skeleton>
+      <p v-if="stagesFailed" class="text-sm text-error">{{ $t("agents.error.job_stages_failed") }}</p>
+      <div v-if="stagesPending" class="flex flex-col gap-1">
         <ProgressStepSkeleton v-for="one in 3" :key="one" detail />
       </div>
       <StageStepper v-else-if="steps.length > 0" :stages="steps" :label="$t('agents.title.work_stages')" @open="openStage" />
@@ -62,7 +60,6 @@
             block
             class="justify-start gap-2 text-start font-normal"
             :aria-label="`${$t('todo.action.job_log')} ${one.run}`"
-            :data-item-job-line="one.job"
             @click="emit('open', one)"
           >
             <UIcon :name="stateMark(one.state).icon" :class="['size-5 shrink-0', stateMark(one.state).tone]" :aria-label="stateWord(one.state)" />
@@ -75,7 +72,7 @@
                 </span>
                 <span class="shrink-0 text-muted tabular-nums">{{ formatStamp(one.startedAt) }} · {{ tookText(one) }}</span>
               </span>
-              <span v-if="splitText(one) !== ''" class="text-muted tabular-nums sm:text-end" data-item-job-split>{{ splitText(one) }}</span>
+              <span v-if="splitText(one) !== ''" class="text-muted tabular-nums sm:text-end">{{ splitText(one) }}</span>
             </span>
           </UButton>
         </UTooltip>

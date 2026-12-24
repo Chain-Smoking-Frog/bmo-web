@@ -62,7 +62,7 @@
             <UTooltip v-if="stageOf(item).figures !== null" :text="figuresTip(stageOf(item))">
               <span class="shrink-0 tabular-nums" data-stage-figures>{{ figuresText(stageOf(item)) }}</span>
             </UTooltip>
-            <span v-else-if="stageOf(item).unrecorded" class="shrink-0" data-stage-unrecorded>{{ figuresText(stageOf(item)) }}</span>
+            <span v-else-if="stageOf(item).unrecorded" class="shrink-0">{{ figuresText(stageOf(item)) }}</span>
           </p>
           <!-- The tokens apart: the shared bar of the four kinds, each named in its legend beside its figure, the
                legend folding onward where the width runs short. -->

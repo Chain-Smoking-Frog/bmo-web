@@ -14,7 +14,7 @@
       </span>
 
       <!-- How many requests carried the context in, where the context is known: why the cache read is what it is. -->
-      <span v-if="line.requests !== null" data-run-requests class="text-muted tabular-nums">{{ line.requests }}</span>
+      <span v-if="line.requests !== null" class="text-muted tabular-nums">{{ line.requests }}</span>
 
       <UsageSplit :tally="line.tally" />
     </li>

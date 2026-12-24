@@ -1,11 +1,11 @@
 <template>
   <!-- This browser's microphone, speaker and input sensitivity (docs/web.md, 「Settings」, the voice section), with a
        test that shows how likely the chosen microphone's sound is speech against where a voice begins. -->
-  <SettingsGroup data-audio-devices>
-    <SettingsRow :label="$t('audio.label.input')" data-audio-input>
+  <SettingsGroup>
+    <SettingsRow :label="$t('audio.label.input')">
       <ChoiceSelect v-model="input" :items="inputs" value-key="value" class="w-60 max-w-full" :aria-label="$t('audio.label.input')" />
     </SettingsRow>
-    <SettingsRow :label="$t('audio.label.output')" :description="choosable ? undefined : $t('audio.message.output_unsupported')" data-audio-output>
+    <SettingsRow :label="$t('audio.label.output')" :description="choosable ? undefined : $t('audio.message.output_unsupported')">
       <ChoiceSelect v-model="output" :items="outputs" value-key="value" class="w-60 max-w-full" :disabled="!choosable" :aria-label="$t('audio.label.output')" />
     </SettingsRow>
     <div class="flex flex-col pb-3">
@@ -17,12 +17,11 @@
           :label="testing === 'on' ? $t('audio.action.stop') : $t('audio.action.test')"
           :loading="testing === 'opening'"
           :disabled="testing === 'opening'"
-          data-audio-test
           @click="testing === 'on' ? stopTest() : startTest()"
         />
       </SettingsRow>
       <div class="flex flex-col gap-3">
-        <USlider v-model="sensitivity" :min="0" :max="100" :aria-label="$t('audio.label.sensitivity')" data-audio-sensitivity />
+        <USlider v-model="sensitivity" :min="0" :max="100" :aria-label="$t('audio.label.sensitivity')" />
         <div
           class="relative h-2 overflow-hidden rounded-full bg-accented"
           role="meter"
@@ -30,10 +29,9 @@
           aria-valuemin="0"
           aria-valuemax="100"
           :aria-valuenow="Math.round(level * 100)"
-          data-audio-meter
         >
           <div class="h-full bg-primary" :style="{ width: `${level * 100}%` }" />
-          <div class="absolute inset-y-0 w-0.5 -translate-x-1/2 bg-inverted" :style="{ left: `${thresholdsOf(choice.sensitivity).begin * 100}%` }" data-audio-threshold />
+          <div class="absolute inset-y-0 w-0.5 -translate-x-1/2 bg-inverted" :style="{ left: `${thresholdsOf(choice.sensitivity).begin * 100}%` }" />
         </div>
       </div>
       <p v-if="failure !== ''" role="alert" class="pt-2 text-sm text-error">{{ failure }}</p>

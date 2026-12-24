@@ -2,7 +2,7 @@
   <!-- The nodes the unit chosen holds (docs/web.md, 「System and organisation」, its chart's organisation nodes): read from agency
        through the console's server, one row a node with its label and its name and a mark that takes it from the
        unit, and a searched list of the node list's hub nodes that gives the one chosen; agency judges who may. -->
-  <SettingsGroup data-unit-nodes>
+  <SettingsGroup>
     <template #aside>
       <ChoiceSelect
         :model-value="undefined"
@@ -15,7 +15,6 @@
         class="w-56 min-w-0 shrink"
         :ui="{ placeholder: 'text-default' }"
         :loading="working === 'add'"
-        data-unit-node-add
         @update:model-value="(node: unknown) => node && give(String(node))"
       />
     </template>
@@ -28,12 +27,11 @@
       :loading-label="$t('organization.status.unit_nodes_loading')"
       :failure="held === null ? readFailure : ''"
       :reading="reading"
-      data-unit-nodes-list
       @retry="read"
     >
-      <template #title="{ row }"><span data-unit-node>{{ labelOf(row.node) }}</span></template>
+      <template #title="{ row }"><span>{{ labelOf(row.node) }}</span></template>
       <template #sub="{ row }"><code v-if="labelOf(row.node) !== row.node">{{ row.node }}</code></template>
-      <template #name-cell="{ row, query }"><SearchText data-unit-node :text="labelOf(row.original.node)" :query="query" /></template>
+      <template #name-cell="{ row, query }"><SearchText :text="labelOf(row.original.node)" :query="query" /></template>
       <template #node-cell="{ row, query }"><SearchText class="font-mono" :text="row.original.node" :query="query" /></template>
       <template #actions="{ row }">
         <IconButton
@@ -41,12 +39,11 @@
           :label="$t('organization.action.remove_unit_node', { name: labelOf(row.node) })"
           :loading="working === `take:${row.node}`"
           :disabled="working !== null"
-          data-unit-node-remove
           @click="void take(row.node)"
         />
       </template>
     </SettingsList>
-    <p v-if="failure !== ''" role="alert" class="text-sm text-error" data-unit-node-refusal>{{ failure }}</p>
+    <p v-if="failure !== ''" role="alert" class="text-sm text-error">{{ failure }}</p>
   </SettingsGroup>
 </template>
 

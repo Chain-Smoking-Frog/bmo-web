@@ -2,19 +2,19 @@
   <!-- The start guide's default model step (docs/web.md, 「The start guide」): the road of the supervisor that answers rooms
        naming none — a provider switched on that can answer, then a model it holds — both opening on the road as it
        stands, and written onto that supervisor's road as the next step is taken. -->
-  <div class="flex flex-col gap-4" data-guide-model>
+  <div class="flex flex-col gap-4">
     <ContentSkeleton v-if="reading" :rows="2" :label="$t('guide.status.loading')">
       <SkeletonLine width="w-1/2" />
     </ContentSkeleton>
     <template v-else>
       <UFormField :label="$t('guide.label.provider')" name="provider">
-        <ChoiceSelect v-model="provider" :items="providerItems" value-key="value" class="w-full" :aria-label="$t('guide.label.provider')" data-guide-model-provider />
+        <ChoiceSelect v-model="provider" :items="providerItems" value-key="value" class="w-full" :aria-label="$t('guide.label.provider')" />
       </UFormField>
       <UFormField :label="$t('guide.label.model')" name="model">
-        <ChoiceSelect v-model="model" :items="modelItems" value-key="value" class="w-full" :loading="modelsReading" :aria-label="$t('guide.label.model')" data-guide-model-model />
+        <ChoiceSelect v-model="model" :items="modelItems" value-key="value" class="w-full" :loading="modelsReading" :aria-label="$t('guide.label.model')" />
       </UFormField>
     </template>
-    <p v-if="failure !== ''" role="alert" class="break-words text-sm text-error" data-guide-failure>{{ failure }}</p>
+    <p v-if="failure !== ''" role="alert" class="break-words text-sm text-error">{{ failure }}</p>
   </div>
 </template>
 

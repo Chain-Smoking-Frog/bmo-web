@@ -11,7 +11,6 @@
       autocomplete="off"
       autocapitalize="off"
       spellcheck="false"
-      data-secret-value
     />
 
     <div v-else-if="props.field.input === 'lines'" class="flex flex-col items-end gap-2">
@@ -23,13 +22,12 @@
         autocapitalize="off"
         spellcheck="false"
         :class="props.field.masked ? 'secret-masked' : ''"
-        data-secret-value
       />
       <UButton color="neutral" variant="subtle" icon="i-material-symbols-upload-file-outline" :label="$t('secrets.action.load_file')" @click="picker?.click()" />
     </div>
 
     <div v-else class="flex min-w-0 items-center gap-2">
-      <UButton color="neutral" variant="subtle" icon="i-material-symbols-upload-file-outline" :label="$t('secrets.action.choose_file')" data-secret-file @click="picker?.click()" />
+      <UButton color="neutral" variant="subtle" icon="i-material-symbols-upload-file-outline" :label="$t('secrets.action.choose_file')" @click="picker?.click()" />
       <span v-if="props.file !== null" class="min-w-0 truncate text-sm text-muted">{{ $t("secrets.label.file_chosen", { name: props.file.name, size: fileSizeText(props.file.bytes.length) }) }}</span>
     </div>
 

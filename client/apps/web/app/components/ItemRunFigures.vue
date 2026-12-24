@@ -4,7 +4,7 @@
        log is made of, as groups that are never parted: the figures hold together with their parts joined by a middle
        dot, and each stamp is a group of its own, so a wide place sets the whole of it on one line and a narrow one lets
        a whole group fall to the line under. Nothing is joined by a dot standing where a line ends. -->
-  <div v-if="shown !== null" class="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted tabular-nums" data-item-job>
+  <div v-if="shown !== null" class="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted tabular-nums">
     <span class="flex items-center gap-2">
       <UIcon
         :name="shown.running ? 'i-material-symbols-progress-activity' : 'i-material-symbols-check-circle-outline'"
@@ -12,13 +12,13 @@
         :class="shown.running ? 'animate-spin text-primary motion-reduce:animate-none' : 'text-muted'"
       />
       <!-- The figures that change while the job runs turn only the characters that changed. -->
-      <RollingSentence v-if="shown.ticking !== null" data-job-time :keypath="'agents.label.job_running'" :figures="{ time: shown.ticking }" />
-      <span v-else data-job-time>{{ shown.took }}</span>
+      <RollingSentence v-if="shown.ticking !== null" :keypath="'agents.label.job_running'" :figures="{ time: shown.ticking }" />
+      <span v-else>{{ shown.took }}</span>
       <span aria-hidden="true">·</span>
-      <RollingSentence data-job-tools :keypath="'agents.label.job_tools'" :figures="{ n: shown.tools }" />
+      <RollingSentence :keypath="'agents.label.job_tools'" :figures="{ n: shown.tools }" />
       <span aria-hidden="true">·</span>
       <UTooltip :text="$t(CHIP_LABELS.tokens)">
-        <span class="flex items-center gap-1" data-job-written>
+        <span class="flex items-center gap-1">
           <UIcon :name="CHIP_ICONS.tokens" class="size-4 shrink-0" />
           <RollingNumber v-if="shown.written !== null" :value="shown.written.value" :text="shown.written.text" />
           <template v-else>{{ NOTHING }}</template>
@@ -27,14 +27,14 @@
     </span>
     <!-- A row of its own where the place is narrow, whatever it says, so the row kept for it before the read holds. -->
     <span class="flex w-full flex-wrap gap-x-3 sm:w-auto">
-      <span v-for="part in split" :key="part" data-job-split>{{ part }}</span>
+      <span v-for="part in split" :key="part">{{ part }}</span>
     </span>
-    <span data-job-started>{{ shown.started }}</span>
-    <span v-if="shown.ended !== null" data-job-ended>{{ shown.ended }}</span>
+    <span>{{ shown.started }}</span>
+    <span v-if="shown.ended !== null">{{ shown.ended }}</span>
   </div>
   <!-- Before the item's runs are first read, the place the figures and their stamps will take: the same groups, each as
        a line of the same height, so nothing moves when they land. -->
-  <SkeletonStatus v-else-if="props.job === undefined" as="div" class="flex flex-wrap items-center gap-x-3 gap-y-1" :label="$t('common.status.loading')" data-item-job-waiting>
+  <SkeletonStatus v-else-if="props.job === undefined" as="div" class="flex flex-wrap items-center gap-x-3 gap-y-1" :label="$t('common.status.loading')">
     <SkeletonLine width="w-56" />
     <SkeletonLine width="w-56 sm:w-32" />
     <SkeletonLine width="w-40" />

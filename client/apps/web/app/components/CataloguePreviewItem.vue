@@ -17,8 +17,8 @@
       <slot />
     </dl>
 
-    <div v-if="links.length > 0" class="flex flex-wrap gap-2" data-catalogue-links>
-      <UButton v-for="link in links" :key="link.key" :to="link.url" target="_blank" rel="noopener noreferrer" color="neutral" variant="outline" size="sm" trailing-icon="i-material-symbols-open-in-new" :label="$t(link.word)" :data-catalogue-link="link.key" />
+    <div v-if="links.length > 0" class="flex flex-wrap gap-2">
+      <UButton v-for="link in links" :key="link.key" :to="link.url" target="_blank" rel="noopener noreferrer" color="neutral" variant="outline" size="sm" trailing-icon="i-material-symbols-open-in-new" :label="$t(link.word)" />
     </div>
 
     <TranslatedText v-if="details !== ''" :text="details" kind="document" text-class="break-words text-sm" />
@@ -27,7 +27,7 @@
 
     <CatalogueLeftOutList v-if="props.preview.leftOut.length > 0" :left-out="props.preview.leftOut" />
 
-    <MarkdownText v-if="props.preview.readme !== null" :text="props.preview.readme" kind="document" data-catalogue-preview-readme />
+    <MarkdownText v-if="props.preview.readme !== null" :text="props.preview.readme" kind="document" />
   </div>
 </template>
 

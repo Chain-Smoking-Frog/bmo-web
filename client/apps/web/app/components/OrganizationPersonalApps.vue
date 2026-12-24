@@ -11,11 +11,11 @@
       <SkeletonBar class="h-8 w-36 shrink-0 rounded-md" />
     </div>
   </ContentSkeleton>
-  <p v-else-if="view === null && failure === ''" class="text-sm text-muted" data-org-personal-apps-none>{{ $t("apps.label.personal_forbidden") }}</p>
-  <SettingsGroup v-else data-org-personal-apps>
+  <p v-else-if="view === null && failure === ''" class="text-sm text-muted">{{ $t("apps.label.personal_forbidden") }}</p>
+  <SettingsGroup v-else>
     <p v-if="view === null" role="alert" class="py-3 text-sm text-error">{{ failure }}</p>
     <template v-else>
-      <SettingsRow v-for="one in view.settings" :key="one.setting" :label="$t(LABELS[one.setting])" :description="lineOf(one)" :data-personal-app-setting="one.setting">
+      <SettingsRow v-for="one in view.settings" :key="one.setting" :label="$t(LABELS[one.setting])" :description="lineOf(one)">
         <!-- The switch and the node's own choice stand on one line with the delegation below them: side by side the
              three run past the narrow column the group shares. -->
         <div class="flex flex-col items-end gap-2">
@@ -26,7 +26,6 @@
               :loading="busy === `${one.setting}:offered`"
               :disabled="busy !== ''"
               :aria-label="$t('apps.label.personal_offered', { name: $t(LABELS[one.setting]) })"
-              data-personal-app-offered
               @update:model-value="(on: boolean) => void write(`${one.setting}:offered`, { setting: one.setting, offered: on })"
             />
             <ChoiceSelect
@@ -38,7 +37,6 @@
               :loading="busy === one.setting"
               :disabled="busy !== '' || !one.writable"
               :aria-label="$t(LABELS[one.setting])"
-              data-personal-app-choice
               @update:model-value="(value: unknown) => void write(one.setting, { setting: one.setting, value: value === 'inherit' ? null : SCOPE_CHOICES[value as string] })"
             />
             <ChoiceSelect
@@ -50,7 +48,6 @@
               :loading="busy === one.setting"
               :disabled="busy !== '' || !one.writable"
               :aria-label="$t(LABELS[one.setting])"
-              data-personal-app-choice
               @update:model-value="(value: unknown) => void write(one.setting, { setting: one.setting, value: value === 'inherit' ? null : value === 'allow' })"
             />
           </div>
@@ -59,7 +56,6 @@
             :model-value="one.delegation"
             :disabled="busy !== '' || !one.writable"
             :aria-label="$t('org_agents.aria.delegation', { name: $t(LABELS[one.setting]) })"
-            :data-personal-app-delegation="one.setting"
             @update:model-value="(value: unknown) => void write(`${one.setting}:delegation`, { setting: one.setting, delegation: value })"
           />
         </div>

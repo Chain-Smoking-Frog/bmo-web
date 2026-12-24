@@ -3,7 +3,7 @@
        tab): the base, what holds for any agent anywhere — its standing memories, each edited or deleted, the review of
        its candidates, each raised, kept in its source or dropped with it, the last two asked first — and whether the
        base and the org brains are read under the platform, each a tab of the page. -->
-  <div class="flex flex-col gap-4" data-org-memory-platform>
+  <div class="flex flex-col gap-4">
     <BrainLayersGroup v-if="part === 'layers'" :unit="null" />
 
     <template v-else>
@@ -17,19 +17,18 @@
           :loading-label="$t('org_memory.status.loading')"
           :failure="view === null ? failure : ''"
           :reading="reading"
-          data-org-memory-base
           @retry="read"
         >
-          <template #title="{ row }"><span class="whitespace-pre-wrap" data-org-memory-row>{{ row.text }}</span></template>
+          <template #title="{ row }"><span class="whitespace-pre-wrap">{{ row.text }}</span></template>
           <template #sub="{ row }"><OrganizationMemoryMarks :memory="row" /></template>
-          <template #content-cell="{ row, query }"><SearchText class="whitespace-pre-wrap" data-org-memory-row :text="row.original.text" :query="query" /></template>
+          <template #content-cell="{ row, query }"><SearchText class="whitespace-pre-wrap" :text="row.original.text" :query="query" /></template>
           <template #details-cell="{ row }"><OrganizationMemoryMarks :memory="row.original" /></template>
           <template #actions="{ row }">
-            <IconButton v-if="row.fixed" icon="i-material-symbols-lock-open-outline" :label="$t('org_memory.action.unfix')" :loading="working === `fix:${row.id}`" :disabled="busy" data-org-memory-unfix @click="setFixed(row, false)" />
+            <IconButton v-if="row.fixed" icon="i-material-symbols-lock-open-outline" :label="$t('org_memory.action.unfix')" :loading="working === `fix:${row.id}`" :disabled="busy" @click="setFixed(row, false)" />
             <template v-else-if="row.source === null">
-              <IconButton icon="i-material-symbols-edit-outline" :label="$t('org_memory.action.edit')" :disabled="busy" data-org-memory-edit @click="openEdit(row)" />
-              <IconButton icon="i-material-symbols-shield-lock-outline" :label="$t('org_memory.action.fix')" :loading="working === `fix:${row.id}`" :disabled="busy" data-org-memory-fix @click="setFixed(row, true)" />
-              <IconButton icon="i-material-symbols-delete-outline" color="error" :label="$t('org_memory.action.delete')" :loading="working === `drop:${row.id}`" :disabled="busy" data-org-memory-delete @click="drop(row)" />
+              <IconButton icon="i-material-symbols-edit-outline" :label="$t('org_memory.action.edit')" :disabled="busy" @click="openEdit(row)" />
+              <IconButton icon="i-material-symbols-shield-lock-outline" :label="$t('org_memory.action.fix')" :loading="working === `fix:${row.id}`" :disabled="busy" @click="setFixed(row, true)" />
+              <IconButton icon="i-material-symbols-delete-outline" color="error" :label="$t('org_memory.action.delete')" :loading="working === `drop:${row.id}`" :disabled="busy" @click="drop(row)" />
             </template>
           </template>
         </SettingsList>
@@ -45,13 +44,12 @@
         :loading-label="$t('org_memory.status.loading')"
         :failure="view === null ? failure : ''"
         :reading="reading"
-        data-org-memory-review
         @retry="read"
       >
-        <template #title="{ row }"><span class="whitespace-pre-wrap" :data-org-memory-candidate="row.id">{{ row.text }}</span></template>
+        <template #title="{ row }"><span class="whitespace-pre-wrap">{{ row.text }}</span></template>
         <template #sub="{ row }">{{ typeLine(row) }}<span v-if="row.reason !== null"> · {{ row.reason }}</span><span v-if="row.source !== null"> · {{ $t("org_memory.label.review_source", { brain: row.source.name, id: row.source.memoryId.toLocaleString() }) }}</span></template>
         <template #content-cell="{ row, query }">
-          <SearchText class="block whitespace-pre-wrap" :data-org-memory-candidate="row.original.id" :text="row.original.text" :query="query" />
+          <SearchText class="block whitespace-pre-wrap" :text="row.original.text" :query="query" />
           <span v-if="row.original.reason !== null" class="block text-muted">{{ row.original.reason }}</span>
         </template>
         <template #type-cell="{ row }">{{ typeLine(row.original) }}</template>
@@ -59,14 +57,14 @@
           <span v-if="row.original.source !== null">{{ $t("org_memory.label.review_source", { brain: row.original.source.name, id: row.original.source.memoryId.toLocaleString() }) }}</span>
         </template>
         <template #actions="{ row }">
-          <IconButton v-if="row.source !== null" icon="i-material-symbols-open-in-new" :label="$t('org_memory.action.open_source')" :to="`/brain/${row.source.brainId}?memory=${row.source.memoryId}`" data-org-memory-source />
-          <IconButton icon="i-material-symbols-public" :label="$t('org_memory.action.raise')" :loading="working === `raise:${row.id}`" :disabled="busy" data-decide="raise" @click="decide(row, 'raise')" />
-          <IconButton icon="i-material-symbols-bookmark-outline" :label="keepLabel(row)" :loading="working === `keep:${row.id}`" :disabled="busy" data-decide="keep" @click="ask(row, 'keep')" />
-          <IconButton icon="i-material-symbols-delete-outline" color="error" :label="$t('org_memory.action.drop')" :loading="working === `drop:${row.id}`" :disabled="busy" data-decide="drop" @click="ask(row, 'drop')" />
+          <IconButton v-if="row.source !== null" icon="i-material-symbols-open-in-new" :label="$t('org_memory.action.open_source')" :to="`/brain/${row.source.brainId}?memory=${row.source.memoryId}`" />
+          <IconButton icon="i-material-symbols-public" :label="$t('org_memory.action.raise')" :loading="working === `raise:${row.id}`" :disabled="busy" @click="decide(row, 'raise')" />
+          <IconButton icon="i-material-symbols-bookmark-outline" :label="keepLabel(row)" :loading="working === `keep:${row.id}`" :disabled="busy" @click="ask(row, 'keep')" />
+          <IconButton icon="i-material-symbols-delete-outline" color="error" :label="$t('org_memory.action.drop')" :loading="working === `drop:${row.id}`" :disabled="busy" @click="ask(row, 'drop')" />
         </template>
       </SettingsList>
 
-      <p v-if="refusal !== ''" role="alert" class="break-words text-sm text-error" data-org-memory-refusal>{{ refusal }}</p>
+      <p v-if="refusal !== ''" role="alert" class="break-words text-sm text-error">{{ refusal }}</p>
       <p v-if="view !== null && failure !== ''" role="alert" class="break-words text-sm text-error">{{ failure }}</p>
     </template>
 

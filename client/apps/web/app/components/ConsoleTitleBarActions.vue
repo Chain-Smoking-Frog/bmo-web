@@ -8,7 +8,7 @@
        holds this one instance, so a page change neither stands it up again nor reads its figures again. In the
        desktop app's window the button that opens another one and the update the app keeps stand before the window's controls, which close the set, where the app says the console draws them
        (「The desktop app's window」). -->
-  <span class="flex shrink-0 items-center gap-1" data-title-bar-actions>
+  <span class="flex shrink-0 items-center gap-1">
     <DeployMark />
     <UsageMeters />
     <TodoOpenButton />

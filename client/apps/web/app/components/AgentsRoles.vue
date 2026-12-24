@@ -54,7 +54,7 @@
         <span :class="CELL_TEXT" class="items-start gap-1">
           <span class="text-sm" :class="row.original.prompt === null ? 'text-muted' : 'text-highlighted'">{{ row.original.prompt === null ? $t("agents.label.role_prompt_none") : $t("agents.label.role_prompt_set") }}</span>
           <ReleaseStanding v-if="row.original.prompt !== null" :standing="releaseStanding(row.original.promptFollowsRelease, row.original.promptDiffersFromRelease)" :name="row.original.name" />
-          <span v-if="providersOwn(row.original) > 0" class="text-sm text-muted" data-provider-prompts-own>{{ $t("agents.label.provider_prompts_own", { n: countText(providersOwn(row.original)) }) }}</span>
+          <span v-if="providersOwn(row.original) > 0" class="text-sm text-muted">{{ $t("agents.label.provider_prompts_own", { n: countText(providersOwn(row.original)) }) }}</span>
         </span>
       </template>
 
@@ -68,7 +68,7 @@
 
       <template v-if="!props.readonly" #actions-cell="{ row }">
         <span class="flex h-full min-h-12 items-center justify-end gap-1 pe-2">
-          <IconButton size="sm" icon="i-material-symbols-settings-outline" :label="$t('agents.aria.settings_of', { name: row.original.name })" data-row-settings @click="openEdit(row.original.name)" />
+          <IconButton size="sm" icon="i-material-symbols-settings-outline" :label="$t('agents.aria.settings_of', { name: row.original.name })" @click="openEdit(row.original.name)" />
           <UDropdownMenu :items="menuOf(row.original)" :content="{ align: 'end' }">
             <UTooltip :text="$t('common.aria.menu_of', { name: row.original.name })">
               <UButton color="neutral" variant="ghost" size="sm" icon="i-material-symbols-more-vert" :loading="removing === row.original.name" :aria-label="$t('common.aria.menu_of', { name: row.original.name })" />

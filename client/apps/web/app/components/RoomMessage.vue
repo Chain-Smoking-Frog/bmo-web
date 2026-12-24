@@ -4,7 +4,7 @@
          Each is the library's square ghost button with the emoji at the icon's size, the reader's own pressed in
          the accent's soft wash; the strip is as wide as its buttons, one even gap apart. -->
     <template #reactions>
-      <span data-reaction-strip class="flex items-center gap-1" role="group" :aria-label="$t('room.action.react')">
+      <span class="flex items-center gap-1" role="group" :aria-label="$t('room.action.react')">
         <UButton
           v-for="choice in strip"
           :key="choice.emoji"
@@ -166,7 +166,6 @@
                            there (docs/web.md, 「What was done to a message」). -->
                       <NuxtLink
                         v-if="props.item.forwarded !== undefined"
-                        data-forwarded
                         :to="`/rooms/${props.item.forwarded.room}?at=${props.item.forwarded.messageId}`"
                         class="flex min-w-0 items-center gap-1 text-sm leading-(--chat-meta-line) text-dimmed hover:text-default"
                       >
@@ -178,7 +177,7 @@
                       <span data-words v-if="named" data-name class="truncate text-sm leading-(--chat-meta-line) font-medium" :class="nameColour(senderIdentity(props.item))">{{ props.item.senderName }}</span>
                       <!-- A live talk's voice that was not the sender's, by the account it sounded like or by the number of a
                            voice nobody registered; the name above stays the sender's (docs/web.md, 「Live talk」). -->
-                      <span v-if="heardAs !== ''" data-heard-speaker class="flex min-w-0 items-center gap-1 text-sm leading-(--chat-meta-line) text-dimmed">
+                      <span v-if="heardAs !== ''" class="flex min-w-0 items-center gap-1 text-sm leading-(--chat-meta-line) text-dimmed">
                         <UIcon name="i-material-symbols-graphic-eq" class="size-3.5 shrink-0" aria-hidden="true" />
                         <span class="truncate">{{ heardAs }}</span>
                       </span>
@@ -239,7 +238,7 @@
 
                       <!-- A voice note stands the words heard in it, or the one line that it could not be heard; its play chip
                            stands beside the time (docs/web.md, the room screen's sound messages). -->
-                      <div v-if="said" class="flex min-w-0 basis-full flex-col gap-1" data-voice>
+                      <div v-if="said" class="flex min-w-0 basis-full flex-col gap-1">
                         <p v-if="transcript !== null" data-transcript class="min-w-0 break-words whitespace-pre-wrap">{{ transcript }}</p>
                         <p v-else-if="voiceFailed" data-voice-failed class="text-sm text-dimmed">{{ $t("room.label.voice_failed") }}</p>
                       </div>
@@ -255,7 +254,6 @@
                         v-else-if="worded"
                         class="min-w-0 max-w-full grow"
                         :class="[wordsWrap, props.item.thinking ? 'text-muted' : '']"
-                        :data-thinking="props.item.thinking ? '' : undefined"
                         data-words
                         @click.capture="pressLink"
                       >
@@ -283,24 +281,22 @@
                             v-if="props.item.deleted && (props.item.deletedText || props.item.deletedImageUrl || props.item.deletedSticker || props.item.deletedStickerEmoji)"
                             type="button"
                             class="text-muted italic underline decoration-dotted underline-offset-2 hover:text-default"
-                            data-deleted
                             :aria-expanded="showingDeleted"
                             @click.stop="showingDeleted = !showingDeleted"
                           >
                             {{ showingDeleted ? $t("room.label.deleted_message_hide") : $t("room.label.deleted_message_show") }}
                           </button>
-                          <p v-else class="text-muted italic" :data-deleted="props.item.deleted ? '' : undefined">
+                          <p v-else class="text-muted italic">
                             {{ props.item.deleted ? $t("room.label.deleted_message") : $t("room.label.empty_message") }}
                           </p>
                           <img
                             v-if="showingDeleted && props.item.deletedImageUrl"
-                            data-deleted-picture
                             :src="props.item.deletedImageUrl"
                             :alt="$t('room.label.deleted_picture')"
                             class="mt-1 max-h-80 max-w-full rounded-md border-s-2 border-default ps-2 object-contain"
                             loading="lazy"
                           />
-                          <div v-if="showingDeleted && (props.item.deletedSticker || props.item.deletedStickerEmoji)" data-deleted-sticker class="mt-1 border-s-2 border-default ps-2">
+                          <div v-if="showingDeleted && (props.item.deletedSticker || props.item.deletedStickerEmoji)" class="mt-1 border-s-2 border-default ps-2">
                             <MessageSticker
                               :src="null"
                               :attachment="props.item.deletedSticker ?? null"
@@ -310,7 +306,7 @@
                               :alt="$t('room.label.sticker_preview')"
                             />
                           </div>
-                          <p v-if="showingDeleted && props.item.deletedText" data-deleted-words class="mt-1 border-s-2 border-default ps-2 text-toned whitespace-pre-wrap break-words">
+                          <p v-if="showingDeleted && props.item.deletedText" class="mt-1 border-s-2 border-default ps-2 text-toned whitespace-pre-wrap break-words">
                             {{ props.item.deletedText }}
                           </p>
                         </template>
@@ -319,7 +315,7 @@
                       <!-- An agent's request for a secret stands under the words as a card of its own (docs/web.md,
                            the secret store section). Its floor at nought lets the cards' cut lines give way to the
                            bubble's width instead of holding the bubble open to their whole length. -->
-                      <div v-if="secretRequests.length > 0" class="flex min-w-0 basis-full flex-col gap-2" data-secret-requests>
+                      <div v-if="secretRequests.length > 0" class="flex min-w-0 basis-full flex-col gap-2">
                         <SecretRequestCard
                           v-for="request in secretRequests"
                           :key="request.name"
@@ -370,10 +366,10 @@
                           class="flex max-w-full items-center gap-3"
                           :class="attachment.available ? '' : 'text-muted'"
                         >
-                          <UIcon data-attachment-mark :name="attachment.kind === 'audio' ? 'i-material-symbols-audio-file-outline' : attachment.kind === 'video' ? 'i-material-symbols-video-file-outline' : 'i-material-symbols-draft-outline'" class="size-8 shrink-0 text-dimmed" />
+                          <UIcon :name="attachment.kind === 'audio' ? 'i-material-symbols-audio-file-outline' : attachment.kind === 'video' ? 'i-material-symbols-video-file-outline' : 'i-material-symbols-draft-outline'" class="size-8 shrink-0 text-dimmed" />
                           <div class="flex min-w-0 flex-1 flex-col">
-                            <span data-attachment-name class="break-all">{{ attachment.name }}</span>
-                            <span v-if="attachment.bytes !== null" data-attachment-size class="text-muted tabular-nums">{{ fileSizeText(attachment.bytes) }}</span>
+                            <span class="break-all">{{ attachment.name }}</span>
+                            <span v-if="attachment.bytes !== null" class="text-muted tabular-nums">{{ fileSizeText(attachment.bytes) }}</span>
                           </div>
                           <UTooltip v-if="attachment.available" :text="$t('common.aria.download_named', { name: attachment.name })">
                             <UButton
@@ -388,21 +384,21 @@
                               @click.stop
                             />
                           </UTooltip>
-                          <span v-else-if="attachment.awaiting" data-attachment-awaiting class="flex size-7 shrink-0 items-center justify-center" role="img" :aria-label="$t('room.label.file_awaited')">
+                          <span v-else-if="attachment.awaiting" class="flex size-7 shrink-0 items-center justify-center" role="img" :aria-label="$t('room.label.file_awaited')">
                             <UIcon name="i-material-symbols-progress-activity" class="size-4 animate-spin" />
                           </span>
-                          <span v-else data-attachment-unreceivable class="shrink-0 text-muted">{{ $t("room.label.unreceivable") }}</span>
+                          <span v-else class="shrink-0 text-muted">{{ $t("room.label.unreceivable") }}</span>
                         </div>
                       </div>
 
                       <!-- The inline URL buttons Telegram attached under the message stand under its content as links
                            opening in a new tab (docs/web.md, the links rule). -->
-                      <div v-if="buttonLinks.length > 0" data-buttons class="flex min-w-0 max-w-full basis-full flex-col gap-1">
-                        <a v-for="(button, at) in buttonLinks" :key="at" data-button :href="button.url" target="_blank" rel="noopener noreferrer" class="break-all text-primary underline underline-offset-2 hover:text-primary/80">{{ button.text }}</a>
+                      <div v-if="buttonLinks.length > 0" class="flex min-w-0 max-w-full basis-full flex-col gap-1">
+                        <a v-for="(button, at) in buttonLinks" :key="at" :href="button.url" target="_blank" rel="noopener noreferrer" class="break-all text-primary underline underline-offset-2 hover:text-primary/80">{{ button.text }}</a>
                       </div>
 
                       <!-- The meta line's row under a box, 8px clear of it with the gap above. -->
-                      <div v-if="boxLast" class="h-6 w-full shrink-0" data-meta-row />
+                      <div v-if="boxLast" class="h-6 w-full shrink-0" />
 
                       <!-- Who reacted to the message stands on a line of its own inside the bubble, above the meta
                            line, as the messenger lays them (docs/web.md, 「What was done to a message」). -->
@@ -412,10 +408,10 @@
                       <RoomMetaLine :over-picture="overPicture" :beside-picture="bare && stuck" :alone="metaAlone" @room="metaWidth = $event">
                         <template #clock>
                           <!-- A pinned message wears the pin; an edited one says so, and when, in its tooltip. -->
-                          <HintTip v-if="props.item.pinnedAt" :text="$t('room.label.pinned_at', { time: formatStamp(props.item.pinnedAt) })" class="pointer-events-auto inline-flex" data-pinned>
+                          <HintTip v-if="props.item.pinnedAt" :text="$t('room.label.pinned_at', { time: formatStamp(props.item.pinnedAt) })" class="pointer-events-auto inline-flex">
                             <UIcon name="i-material-symbols-keep" class="size-4" :aria-label="$t('room.label.pinned')" role="img" />
                           </HintTip>
-                          <HintTip v-if="props.item.editedAt && !props.item.deleted" :text="$t('room.label.edited_at', { time: formatStamp(props.item.editedAt) })" class="pointer-events-auto" data-edited>
+                          <HintTip v-if="props.item.editedAt && !props.item.deleted" :text="$t('room.label.edited_at', { time: formatStamp(props.item.editedAt) })" class="pointer-events-auto">
                             {{ $t("room.label.edited") }}
                           </HintTip>
                           <!-- The play chip, as small as the time; its press area reaches past it for a finger. While messages
@@ -427,7 +423,6 @@
                             :class="[chipLook(true, overPicture || bare), props.selecting ? 'pointer-events-none' : 'pointer-events-auto']"
                             :aria-label="props.chip === null ? $t('room.action.voice_play') : $t('room.action.voice_stop')"
                             :disabled="props.talking"
-                            data-voice-play
                             @click.stop="emit('voice', props.item)"
                           >
                             <UIcon :name="chipIcon" class="size-4 shrink-0" :class="{ 'animate-spin': props.chip === 'starting' }" />
@@ -439,11 +434,10 @@
                                nothing beside or under it. A failed one says why it did not go on hover and is
                                pressed for why and what next, and one that waits for a bot or is being checked
                                for deleting. -->
-                          <span v-if="markShown" data-send-mark class="pointer-events-auto inline-flex size-5 items-center justify-center" @pointerdown.stop @click.stop>
+                          <span v-if="markShown" class="pointer-events-auto inline-flex size-5 items-center justify-center" @pointerdown.stop @click.stop>
                             <UDropdownMenu v-if="mark === 'failed'" :items="failedItems" :content="{ align: 'end' }">
                               <UTooltip :text="failedReason">
                                 <UButton
-                                  data-send-failure
                                   size="xs"
                                   color="error"
                                   variant="ghost"
@@ -456,7 +450,6 @@
                             <UDropdownMenu v-else-if="mark === 'undelivered'" :items="undeliveredItems" :content="{ align: 'end' }">
                               <UTooltip :text="undeliveredWord">
                                 <UButton
-                                  data-send-undelivered
                                   size="xs"
                                   color="error"
                                   variant="ghost"
@@ -479,7 +472,7 @@
                               </UTooltip>
                             </UDropdownMenu>
                             <UTooltip v-else :text="markWord">
-                              <UIcon :name="markIcon" class="size-4" :class="{ 'text-success': mark === 'read' }" :data-send-read="mark === 'read' || undefined" :aria-label="markWord" role="img" />
+                              <UIcon :name="markIcon" class="size-4" :class="{ 'text-success': mark === 'read' }" :aria-label="markWord" role="img" />
                             </UTooltip>
                           </span>
                         </template>

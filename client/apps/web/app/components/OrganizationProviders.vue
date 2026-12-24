@@ -14,7 +14,7 @@
   <div class="flex flex-col gap-4">
     <ReadFailure :failure="usageFailure" :message="usageFailureText" :reading="usageReading" @retry="refreshUsage()" />
 
-    <section class="flex min-w-0 flex-col" :aria-label="$t('agents.label.agent_provider')" data-providers>
+    <section class="flex min-w-0 flex-col" :aria-label="$t('agents.label.agent_provider')">
       <DataTableSkeleton v-if="providers === undefined && status !== 'error' && !providersRetrying" layout="own" :headers="tableHeaders(columns)" :rows="4" :label="$t('agents.status.providers_loading')" />
 
       <div v-else-if="providers === undefined" class="flex flex-col items-end gap-3 py-3">
@@ -22,14 +22,14 @@
         <UButton color="neutral" variant="subtle" icon="i-material-symbols-refresh" :label="$t('common.action.refresh')" :loading="providersRetrying" @click="retryProviders" />
       </div>
 
-      <SettingsTable v-else layout="own" :data="providers" fit :columns="columns" :row-key="(row: ProviderFormView) => row.name" data-providers-table>
+      <SettingsTable v-else layout="own" :data="providers" fit :columns="columns" :row-key="(row: ProviderFormView) => row.name">
         <template #provider-cell="{ row }">
-          <span :class="CELL_TEXT" class="ps-4" :data-provider="row.original.name">
+          <span :class="CELL_TEXT" class="ps-4">
             <span class="flex min-w-0 items-center gap-2">
               <span class="truncate text-sm font-medium" :class="row.original.enabled ? 'text-highlighted' : 'text-dimmed'">{{ row.original.label }}</span>
               <UBadge v-if="!row.original.builtIn" color="neutral" variant="outline" size="sm" :label="$t('agents.status.provider_custom')" />
             </span>
-            <span v-if="!row.original.builtIn" class="truncate text-sm text-muted" data-provider-models>{{ modelsLine(row.original) }}</span>
+            <span v-if="!row.original.builtIn" class="truncate text-sm text-muted">{{ modelsLine(row.original) }}</span>
           </span>
         </template>
 
@@ -38,7 +38,7 @@
           <span :class="CELL_TEXT_LINE" class="w-full">
             <UIcon :name="markOf(row.original).icon" class="size-4 shrink-0" :class="markOf(row.original).tone" />
             <HintTip v-if="row.original.reason !== null" :text="row.original.reasonEnglish ?? undefined" :disabled="row.original.reasonEnglish === null" class="min-w-0">
-              <span class="block truncate text-sm text-warning" data-provider-reason>{{ row.original.reason }}</span>
+              <span class="block truncate text-sm text-warning">{{ row.original.reason }}</span>
             </HintTip>
           </span>
         </template>
@@ -48,7 +48,7 @@
         <template #usage-cell="{ row }">
           <span :class="CELL_TEXT" class="w-full gap-1">
             <!-- The figures keep the width their bars and words need, so the column is laid out at it. -->
-            <span v-for="group in groupsOf(row.original)" :key="group.id" class="flex w-60 max-w-full flex-col gap-1" :data-provider-usage="group.id">
+            <span v-for="group in groupsOf(row.original)" :key="group.id" class="flex w-60 max-w-full flex-col gap-1">
               <span v-if="group.name !== null" class="min-w-0 truncate text-sm text-muted">{{ loginText($t, group.name, group.loginNumber) }}</span>
               <UsageFigures :group="group" :now="now" />
             </span>
@@ -58,34 +58,34 @@
 
         <!-- Whether the key it reads from a file stands and when it changed; a provider reading none has no key to say. -->
         <template #key-cell="{ row }">
-          <span :class="CELL_TEXT" class="w-full" :data-provider-key-cell="row.original.name">
+          <span :class="CELL_TEXT" class="w-full">
             <span v-if="row.original.keyFile === null" class="text-sm text-muted">{{ $t("common.label.not_applicable") }}</span>
-            <span v-else-if="keyOf(row.original.keyFile) !== null" class="flex min-w-0 flex-col text-sm tabular-nums text-muted" data-provider-key-status="held">
+            <span v-else-if="keyOf(row.original.keyFile) !== null" class="flex min-w-0 flex-col text-sm tabular-nums text-muted">
               <span>{{ $t("agents.label.key_present") }}</span>
               <span>{{ formatStamp(Math.floor(keyOf(row.original.keyFile)!.changedAt / 1000)) }}</span>
             </span>
-            <span v-else-if="secrets !== undefined" class="break-words text-sm text-warning" data-provider-key-status="missing">{{ $t("agents.label.key_missing") }}</span>
+            <span v-else-if="secrets !== undefined" class="break-words text-sm text-warning">{{ $t("agents.label.key_missing") }}</span>
             <span v-else class="text-sm text-muted">{{ $t("agents.label.key_unread") }}</span>
           </span>
         </template>
 
         <template #owner-cell="{ row }">
           <span :class="CELL_TEXT" class="w-full">
-            <span v-if="owners.has(row.original.name)" class="truncate text-sm text-muted" data-provider-owner>{{ roadOwnerLine($t, owners.get(row.original.name), names) }}</span>
+            <span v-if="owners.has(row.original.name)" class="truncate text-sm text-muted">{{ roadOwnerLine($t, owners.get(row.original.name), names) }}</span>
             <span v-else class="text-sm text-muted">{{ $t("common.label.none") }}</span>
           </span>
         </template>
 
         <template #enabled-cell="{ row }">
           <span :class="CELL_TEXT">
-            <span class="whitespace-nowrap text-sm" :class="row.original.enabled ? 'text-highlighted' : 'text-muted'" data-provider-enabled>{{ row.original.enabled ? $t("agents.label.switch_on") : $t("agents.label.switch_off") }}</span>
+            <span class="whitespace-nowrap text-sm" :class="row.original.enabled ? 'text-highlighted' : 'text-muted'">{{ row.original.enabled ? $t("agents.label.switch_on") : $t("agents.label.switch_off") }}</span>
           </span>
         </template>
 
         <!-- The row's settings button, then a custom provider's menu. -->
         <template #actions-cell="{ row }">
           <span class="flex h-full min-h-12 items-center justify-end gap-1 pe-2">
-            <IconButton size="sm" icon="i-material-symbols-settings-outline" :label="$t('agents.aria.settings_of', { name: row.original.label })" data-row-settings @click="openSettings(row.original)" />
+            <IconButton size="sm" icon="i-material-symbols-settings-outline" :label="$t('agents.aria.settings_of', { name: row.original.label })" @click="openSettings(row.original)" />
             <UDropdownMenu v-if="!row.original.builtIn" :items="menuOf(row.original)" :content="{ align: 'end' }">
               <UTooltip :text="$t('common.aria.menu_of', { name: row.original.label })">
                 <UButton color="neutral" variant="ghost" size="sm" icon="i-material-symbols-more-vert" :aria-label="$t('common.aria.menu_of', { name: row.original.label })" />

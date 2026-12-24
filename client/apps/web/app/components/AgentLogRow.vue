@@ -31,7 +31,7 @@
          were written in, or a record — how the run was opened, what it was handed — which stands
          whole as it was stored, wrapping inside the log rather than widening it. -->
     <!-- A line of a kind the console does not know folds what it holds behind its details press, never a bare field list. -->
-    <UChatTool v-else-if="!known" :text="$t('agents.action.line_details')" chevron="leading" data-log-unknown>
+    <UChatTool v-else-if="!known" :text="$t('agents.action.line_details')" chevron="leading">
       <dl v-if="recordFields.length > 0" class="pair-list gap-x-4 gap-y-1 text-sm">
         <template v-for="field in recordFields" :key="field.label">
           <dt class="font-mono text-muted">{{ field.label }}</dt>
@@ -44,11 +44,11 @@
     <template v-else>
       <!-- A pane program's answer stands as its words, out of the record it came in. -->
       <MarkdownText v-if="line.kind === 'answer'" :text="answerText(line.text)" class="text-sm" />
-      <p v-else-if="reviewLine !== null" class="text-sm" data-log-review>{{ reviewLine }}</p>
+      <p v-else-if="reviewLine !== null" class="text-sm">{{ reviewLine }}</p>
       <MarkdownText v-else-if="look.words" :text="line.text" class="text-sm" />
       <!-- A record that is a JSON object or list stands as its named fields, never as its text (docs/web.md, 「A
            value shown as what it is」); any other record stands whole as it was stored. -->
-      <dl v-else-if="recordFields.length > 0" class="pair-list gap-x-4 gap-y-1 text-sm" data-log-record>
+      <dl v-else-if="recordFields.length > 0" class="pair-list gap-x-4 gap-y-1 text-sm">
         <template v-for="field in recordFields" :key="field.label">
           <dt class="font-mono text-muted">{{ field.label }}</dt>
           <dd class="break-words whitespace-pre-wrap">{{ field.value }}</dd>

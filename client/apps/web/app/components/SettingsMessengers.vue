@@ -11,7 +11,7 @@
        than taken for none; the guide a service declares, as Telegram's app registration, and the fields the service
        signs the reader's own account in with, each masked where its name says a credential and never read back. Under
        them, the reader is shown whether the rooms their own accounts read that were never added are kept. -->
-  <div class="flex flex-col gap-4" data-settings-messengers :aria-busy="saving">
+  <div class="flex flex-col gap-4" :aria-busy="saving">
     <DialogTabs v-model="tab" :tabs="tabs" :aria-label="$t('common.aria.dialog_tabs')" reading flush>
       <template #accounts>
         <div class="flex flex-col gap-4">
@@ -21,7 +21,7 @@
             <SkeletonLine width="w-1/2" />
           </ContentSkeleton>
 
-          <SettingsGroup v-else-if="items !== null" data-messenger-rows>
+          <SettingsGroup v-else-if="items !== null">
             <SettingsRow v-for="item in items" :key="item.service" :label="nameOf(item)" :description="summary(item)" :data-messenger="item.service">
               <UTooltip v-if="item.offered" :text="$t('messengers.action.change')">
                 <UButton color="neutral" variant="ghost" icon="i-material-symbols-edit-outline" :aria-label="$t('messengers.action.change')" data-messenger-edit @click="open(item)" />
@@ -56,9 +56,9 @@
 
         <!-- The node and what must stand on it are one group, held at the gap a field keeps to its help. -->
         <template v-if="draft.mode === 'node'">
-          <div class="flex flex-col gap-2" data-messenger-node-group>
-            <UAlert v-if="nodes === null" color="warning" variant="subtle" :description="$t('messengers.message.nodes_unread')" data-messenger-nodes-unread />
-            <UAlert v-else-if="goneNode !== null" color="warning" variant="subtle" :description="$t('messengers.message.node_gone', { node: goneNode })" data-messenger-node-gone />
+          <div class="flex flex-col gap-2">
+            <UAlert v-if="nodes === null" color="warning" variant="subtle" :description="$t('messengers.message.nodes_unread')" />
+            <UAlert v-else-if="goneNode !== null" color="warning" variant="subtle" :description="$t('messengers.message.node_gone', { node: goneNode })" />
             <UFormField v-if="nodeChoices.length > 1" :label="$t('messengers.label.node_field')" name="node">
               <ChoiceSelect
                 v-model="draft.node"
@@ -66,17 +66,16 @@
                 value-key="value"
                 :aria-label="$t('messengers.label.node', { service: editingItem === null ? '' : nameOf(editingItem) })"
                 class="w-full"
-                data-messenger-node
               />
             </UFormField>
-            <p v-else-if="nodes?.length === 1" class="text-sm text-toned" data-messenger-one-node>{{ $t("messengers.message.node_only", { node: labelOf(draft.node) }) }}</p>
-            <EmptyState v-else-if="nodes?.length === 0" data-messenger-no-node :text="$t('messengers.message.no_node')" />
-            <p class="text-sm text-toned whitespace-pre-line" data-messenger-node-needs>{{ said("needs") }}</p>
+            <p v-else-if="nodes?.length === 1" class="text-sm text-toned">{{ $t("messengers.message.node_only", { node: labelOf(draft.node) }) }}</p>
+            <EmptyState v-else-if="nodes?.length === 0" :text="$t('messengers.message.no_node')" />
+            <p class="text-sm text-toned whitespace-pre-line">{{ said("needs") }}</p>
           </div>
         </template>
 
         <template v-if="draft.mode !== 'none' && editingItem?.signIn">
-          <p class="text-sm text-toned whitespace-pre-line" data-messenger-sign-in-note>{{ said(editingItem.signIn.kept ? "kept" : "ask") }}</p>
+          <p class="text-sm text-toned whitespace-pre-line">{{ said(editingItem.signIn.kept ? "kept" : "ask") }}</p>
           <UFormField v-for="field in editingItem.signIn.fields" :key="field" :label="fieldLabel(field)" :name="`signIn.${field}`">
             <UInput
               v-model="draft.signIn[field]"
@@ -89,7 +88,7 @@
           </UFormField>
         </template>
 
-        <p v-if="editingItem?.registration" class="text-sm text-toned" data-messenger-registration>
+        <p v-if="editingItem?.registration" class="text-sm text-toned">
           {{ $t("messengers.message.registration", { service: nameOf(editingItem), url: editingItem.registration.url, fields: editingItem.registration.fields.join(", ") }) }}
         </p>
 

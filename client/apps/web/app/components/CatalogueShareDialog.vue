@@ -4,49 +4,49 @@
        how it is presented; and whom it is shared with. A new version opens with what the last one held. An edit of the
        listing shows that tab alone and makes no version. -->
   <SettingsDialog v-model:open="open" :title="$t(title)" :description="target === null ? undefined : (target.titles[locale] ?? target.title)" :dirty="dirty">
-    <div class="flex min-w-0 flex-col gap-4" data-catalogue-share>
+    <div class="flex min-w-0 flex-col gap-4">
       <ContentSkeleton v-if="catalogue === null && failure === ''" :rows="3" listClass="flex flex-col gap-3" :label="$t('app_catalogue.status.loading')">
         <SkeletonLine width="w-1/3" />
       </ContentSkeleton>
 
       <FailedRead v-else-if="catalogue === null" :message="failure" :reading="reading" @retry="void read()" />
 
-      <DialogTabs v-else v-model="tab" :tabs="tabs" :aria-label="$t(title)" data-catalogue-share-tabs>
+      <DialogTabs v-else v-model="tab" :tabs="tabs" :aria-label="$t(title)">
         <template #contents>
-          <div class="flex min-w-0 flex-col gap-2" data-catalogue-share-contents>
+          <div class="flex min-w-0 flex-col gap-2">
             <p v-for="one in readFailures" :key="one" role="alert" class="text-sm text-error">{{ one }}</p>
-            <p v-if="unreached" class="break-keep text-sm text-warning" data-catalogue-share-unreached>{{ $t("app_catalogue.message.share_unreached") }}</p>
+            <p v-if="unreached" class="break-keep text-sm text-warning">{{ $t("app_catalogue.message.share_unreached") }}</p>
             <PickList :model-value="picked" :items="itemChoices" :label="$t('app_catalogue.label.tab_contents')" :disabled="busy" @update:model-value="(next) => (picked = next)" />
           </div>
         </template>
         <template #listing>
-          <div class="flex min-w-0 flex-col gap-4" data-catalogue-share-listing>
+          <div class="flex min-w-0 flex-col gap-4">
             <UFormField v-if="props.mode === 'share'" :label="$t('app_catalogue.label.plugin_name')" :help="target === null ? $t('app_catalogue.label.plugin_name_hint') : undefined" :error="nameFault">
-              <UInput v-model="name" class="w-full font-mono" autocomplete="off" autocapitalize="off" spellcheck="false" :disabled="target !== null || busy" data-catalogue-share-name />
+              <UInput v-model="name" class="w-full font-mono" autocomplete="off" autocapitalize="off" spellcheck="false" :disabled="target !== null || busy" />
             </UFormField>
             <UFormField :label="$t(LISTING_WORDS.name)">
-              <UInput v-model="form.title" class="w-full" :disabled="busy" data-catalogue-listing-title />
+              <UInput v-model="form.title" class="w-full" :disabled="busy" />
             </UFormField>
             <UFormField :label="$t(LISTING_WORDS.summary)">
-              <UInput v-model="form.description" class="w-full" :disabled="busy" data-catalogue-listing-description />
+              <UInput v-model="form.description" class="w-full" :disabled="busy" />
             </UFormField>
             <UFormField :label="$t(LISTING_WORDS.category)">
-              <ChoiceSelect v-model="form.category" :items="categoryItems" value-key="value" class="w-full" :disabled="busy" data-catalogue-listing-category />
+              <ChoiceSelect v-model="form.category" :items="categoryItems" value-key="value" class="w-full" :disabled="busy" />
             </UFormField>
             <UFormField :label="$t(LISTING_WORDS.details)">
-              <GrowingTextarea v-model="form.details" class="w-full" :rows="4" :disabled="busy" data-catalogue-listing-details />
+              <GrowingTextarea v-model="form.details" class="w-full" :rows="4" :disabled="busy" />
             </UFormField>
             <UFormField :label="$t(LISTING_WORDS.icon)" :error="iconRefusal === '' ? undefined : iconRefusal">
               <div class="flex min-w-0 items-center gap-2">
                 <CatalogueItemMark :app="iconPreview" :label="$t(LISTING_WORDS.icon)" />
                 <span class="flex-1" />
-                <UButton v-if="form.svg !== '' || form.iconName !== null" color="neutral" variant="ghost" :label="$t('common.action.delete')" :disabled="busy" data-catalogue-listing-icon-remove @click="removeIcon" />
+                <UButton v-if="form.svg !== '' || form.iconName !== null" color="neutral" variant="ghost" :label="$t('common.action.delete')" :disabled="busy" @click="removeIcon" />
                 <UButton color="neutral" variant="outline" icon="i-material-symbols-upload" :label="$t('app_catalogue.action.choose_icon')" :disabled="busy" @click="chooser?.click()" />
-                <input ref="chooser" type="file" accept=".svg,image/svg+xml" hidden :aria-label="$t('app_catalogue.action.choose_icon')" data-catalogue-listing-icon @change="chooseIcon" />
+                <input ref="chooser" type="file" accept=".svg,image/svg+xml" hidden :aria-label="$t('app_catalogue.action.choose_icon')" @change="chooseIcon" />
               </div>
             </UFormField>
             <UFormField v-for="key in LINK_KEYS" :key="key" :label="$t(LINK_WORDS[key])" :error="broken.includes(key) ? $t('app_catalogue.message.link_https') : undefined">
-              <UInput v-model="form.links[key]" type="url" class="w-full" placeholder="https://" :disabled="busy" :data-catalogue-listing-link="key" />
+              <UInput v-model="form.links[key]" type="url" class="w-full" placeholder="https://" :disabled="busy" />
             </UFormField>
           </div>
         </template>
@@ -57,7 +57,7 @@
         </template>
       </DialogTabs>
 
-      <p v-if="refusal !== ''" role="alert" class="text-sm text-error" data-catalogue-share-refusal>{{ refusal }}</p>
+      <p v-if="refusal !== ''" role="alert" class="text-sm text-error">{{ refusal }}</p>
     </div>
 
     <template #footer="{ close }">
@@ -68,7 +68,6 @@
         :loading="busy"
         :disabled="catalogue === null || missing.length > 0 || (props.mode === 'listing' && edit === null)"
         :aria-describedby="missing.length > 0 ? 'catalogue-share-missing' : undefined"
-        data-catalogue-share-confirm
         @click="void send()"
       />
     </template>

@@ -22,7 +22,7 @@
     <div v-else class="flex flex-col gap-3">
       <SettingsGroup>
         <SettingsRow :label="$t('briefing.label.switch_all')" :description="$t('briefing.label.switch_all_note')">
-          <USwitch :model-value="switches.on" :aria-label="$t('briefing.label.switch_all')" :disabled="busy" data-briefing-switch="on" @update:model-value="(on: boolean) => set({ on })" />
+          <USwitch :model-value="switches.on" :aria-label="$t('briefing.label.switch_all')" :disabled="busy" @update:model-value="(on: boolean) => set({ on })" />
         </SettingsRow>
       </SettingsGroup>
       <p v-if="failure !== ''" role="alert" class="text-sm text-error">{{ failure }}</p>
@@ -40,7 +40,6 @@
           :digits="4"
           :unit="$t('briefing.label.pixels')"
           :aria-label="$t('briefing.label.position_top')"
-          data-briefing-top
         />
       </SettingsRow>
     </SettingsGroup>
@@ -52,7 +51,6 @@
         variant="subtle"
         :icon="trialStanding ? 'i-material-symbols-stop-rounded' : 'i-material-symbols-play-arrow-rounded'"
         :label="trialStanding ? $t('briefing.action.stop_trial') : $t('briefing.action.play_trial')"
-        data-briefing-trial
         @click="toggleTrial"
       />
     </div>

@@ -26,7 +26,7 @@
       </UFormField>
       <!-- Why no supervisor whose own account is not in the room can be called in: the owner's account, which each
            of them would answer in, cannot answer this room. -->
-      <p v-if="ownerVoiceText !== ''" class="text-sm text-toned" data-let-in-owner-voice>{{ ownerVoiceText }}</p>
+      <p v-if="ownerVoiceText !== ''" class="text-sm text-toned">{{ ownerVoiceText }}</p>
       <p v-if="failure !== ''" role="alert" class="text-sm text-error">{{ failure }}</p>
     </form>
 

@@ -17,7 +17,7 @@
            (docs/web.md, 「Monitor screen」). -->
       <div :class="['flex h-12 shrink-0 items-center gap-2 px-4', TAB_ROW_LINE]" data-screen-row>
         <UTooltip :text="$t('common.action.back')">
-          <UButton to="/monitor" size="sm" square color="neutral" variant="ghost" icon="i-material-symbols-arrow-back" :aria-label="$t('common.action.back')" data-way-back />
+          <UButton to="/monitor" size="sm" square color="neutral" variant="ghost" icon="i-material-symbols-arrow-back" :aria-label="$t('common.action.back')" />
         </UTooltip>
       </div>
     </template>

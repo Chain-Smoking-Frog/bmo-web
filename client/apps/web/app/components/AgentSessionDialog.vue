@@ -5,10 +5,10 @@
   <SettingsDialog v-model:open="open" :title="title" :dirty="props.ask?.kind === 'handoff' && reason.trim() !== ''">
     <form :id="FORM" class="flex flex-col gap-4" data-agent-session-dialog :data-kind="props.ask?.kind" @submit.prevent="void send()">
       <UFormField v-if="(props.ask?.agents.length ?? 0) > 1" :label="$t('agent_session.label.agent')" name="agent">
-        <ChoiceSelect v-model="agent" :items="agentItems" value-key="value" class="w-full" :aria-label="$t('agent_session.label.agent')" data-agent-session-agent />
+        <ChoiceSelect v-model="agent" :items="agentItems" value-key="value" class="w-full" :aria-label="$t('agent_session.label.agent')" />
       </UFormField>
-      <p class="whitespace-pre-line break-words text-sm text-default" data-agent-session-effect>{{ effect }}</p>
-      <p class="whitespace-pre-line break-words text-sm text-muted" data-agent-session-stays>{{ $t("agent_session.message.record_stays") }}</p>
+      <p class="whitespace-pre-line break-words text-sm text-default">{{ effect }}</p>
+      <p class="whitespace-pre-line break-words text-sm text-muted">{{ $t("agent_session.message.record_stays") }}</p>
       <UFormField v-if="props.ask?.kind === 'handoff'" :label="$t('agent_session.label.reason')" name="reason" required>
         <UInput
           v-model="reason"
@@ -22,7 +22,7 @@
           <span class="tabular-nums">{{ $t("agent_session.label.reason_count", { n: [...reason].length, max: REASON_LIMIT }) }}</span>
         </template>
       </UFormField>
-      <p v-if="failure !== ''" role="alert" class="break-words text-sm text-error" data-agent-session-failure>{{ failure }}</p>
+      <p v-if="failure !== ''" role="alert" class="break-words text-sm text-error">{{ failure }}</p>
     </form>
     <template #footer="{ close }">
       <UButton color="neutral" variant="ghost" :label="$t('common.action.cancel')" :disabled="busy" @click="close()" />

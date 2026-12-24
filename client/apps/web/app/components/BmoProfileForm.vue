@@ -5,7 +5,7 @@
   <SettingsDialog v-model:open="open" :title="props.title" :dirty="changes">
     <form :id="formId" class="flex flex-col gap-4" @submit.prevent="save">
       <UFormField :label="$t('bmo_profile.label.name')" name="name">
-        <UInput v-model="name" class="w-full" :placeholder="nameShown(t, null)" :maxlength="PROFILE_LIMITS.name" autocomplete="off" data-bmo-name />
+        <UInput v-model="name" class="w-full" :placeholder="nameShown(t, null)" :maxlength="PROFILE_LIMITS.name" autocomplete="off" />
       </UFormField>
 
       <UFormField :label="$t('bmo_profile.label.call_names')" name="callNames">

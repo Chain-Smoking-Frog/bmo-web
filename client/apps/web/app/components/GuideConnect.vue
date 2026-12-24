@@ -2,65 +2,65 @@
   <!-- The start guide's connect step (docs/web.md, 「The start guide」): what the road chosen asks — a Claude sign-in, on the
        reader's isolation node for a member and on the server itself for the administrator; a key typed once into the secret store; or a
        local AI's address registered with the agency, a member's tried from their own PC before it is kept. No credential is read back: a key goes to the secret store alone. -->
-  <div class="flex flex-col gap-4" :data-guide-connect="road.kind">
+  <div class="flex flex-col gap-4">
     <template v-if="road.kind === 'login'">
       <template v-if="done">
-        <UAlert color="success" variant="subtle" icon="i-material-symbols-check-circle-outline" :description="$t('guide.status.signed_in')" data-guide-connected />
+        <UAlert color="success" variant="subtle" icon="i-material-symbols-check-circle-outline" :description="$t('guide.status.signed_in')" />
       </template>
       <template v-else-if="signIn === null">
         <div class="flex justify-end">
-          <UButton :label="$t('guide.action.sign_in')" icon="i-material-symbols-login" :loading="busy" data-guide-sign-in @click="void startSignIn()" />
+          <UButton :label="$t('guide.action.sign_in')" icon="i-material-symbols-login" :loading="busy" @click="void startSignIn()" />
         </div>
         <!-- The reader's server space still being prepared: the start is asked again on its own, and goes on once it answers. -->
-        <p v-if="preparing" role="status" class="flex items-center gap-2 break-keep text-sm text-toned" data-guide-space-preparing>
+        <p v-if="preparing" role="status" class="flex items-center gap-2 break-keep text-sm text-toned">
           <UIcon name="i-material-symbols-progress-activity" class="size-4 shrink-0 animate-spin motion-reduce:animate-none" />
           <span>{{ $t("supply.status.space_preparing") }}</span>
         </p>
       </template>
       <template v-else>
         <p class="break-keep text-sm text-toned">{{ $t("agents.message.sign_in_steps") }}</p>
-        <UButton :to="signIn.url" target="_blank" rel="noopener noreferrer" external color="neutral" variant="outline" icon="i-material-symbols-open-in-new" class="self-start" :label="$t('agents.action.open_sign_in')" data-sign-in-open />
+        <UButton :to="signIn.url" target="_blank" rel="noopener noreferrer" external color="neutral" variant="outline" icon="i-material-symbols-open-in-new" class="self-start" :label="$t('agents.action.open_sign_in')" />
         <form class="flex items-end gap-2" @submit.prevent="void finishSignIn()">
           <UFormField required :label="$t('agents.label.sign_in_code')" name="code" class="min-w-0 flex-1">
-            <UInput v-model="code" class="w-full font-mono" autocomplete="off" spellcheck="false" :placeholder="$t('agents.placeholder.sign_in_code')" data-sign-in-code />
+            <UInput v-model="code" class="w-full font-mono" autocomplete="off" spellcheck="false" :placeholder="$t('agents.placeholder.sign_in_code')" />
           </UFormField>
-          <UButton type="submit" :label="$t('agents.action.sign_in_finish')" :loading="busy" :disabled="busy || code.trim() === ''" data-guide-sign-in-finish />
+          <UButton type="submit" :label="$t('agents.action.sign_in_finish')" :loading="busy" :disabled="busy || code.trim() === ''" />
         </form>
       </template>
     </template>
 
     <template v-else-if="road.kind === 'key'">
-      <UAlert v-if="done" color="success" variant="subtle" icon="i-material-symbols-check-circle-outline" :description="$t('guide.status.key_saved')" data-guide-connected />
+      <UAlert v-if="done" color="success" variant="subtle" icon="i-material-symbols-check-circle-outline" :description="$t('guide.status.key_saved')" />
       <form v-else class="flex items-end gap-2" @submit.prevent="void saveKey()">
         <UFormField required :label="$t('guide.label.key')" name="key" class="min-w-0 flex-1">
-          <UInput v-model="key" class="w-full font-mono" type="password" autocomplete="off" spellcheck="false" data-guide-key />
+          <UInput v-model="key" class="w-full font-mono" type="password" autocomplete="off" spellcheck="false" />
         </UFormField>
-        <UButton type="submit" :label="$t('common.action.save')" :loading="busy" :disabled="busy || key.trim() === ''" data-guide-key-save />
+        <UButton type="submit" :label="$t('common.action.save')" :loading="busy" :disabled="busy || key.trim() === ''" />
       </form>
     </template>
 
     <template v-else>
-      <UAlert v-if="done" color="success" variant="subtle" icon="i-material-symbols-check-circle-outline" :description="$t('guide.status.local_saved', { name: local.name })" data-guide-connected />
+      <UAlert v-if="done" color="success" variant="subtle" icon="i-material-symbols-check-circle-outline" :description="$t('guide.status.local_saved', { name: local.name })" />
       <form v-else class="flex flex-col gap-4" @submit.prevent="void saveLocal()">
         <UFormField required :label="$t('guide.label.name')" name="name" :error="fieldError('name')">
-          <UInput v-model="local.name" class="w-full font-mono" autocomplete="off" spellcheck="false" placeholder="local-model" data-guide-local-name />
+          <UInput v-model="local.name" class="w-full font-mono" autocomplete="off" spellcheck="false" placeholder="local-model" />
         </UFormField>
         <UFormField required :label="$t('guide.label.address')" name="url" :help="platform ? undefined : $t('supply.label.local_ai_address_note')" :error="fieldError('url')">
-          <UInput v-model="local.url" class="w-full font-mono" type="url" autocomplete="off" spellcheck="false" :placeholder="platform ? 'http://localhost:8000/v1' : 'http://localhost:11434/v1'" data-guide-local-url />
+          <UInput v-model="local.url" class="w-full font-mono" type="url" autocomplete="off" spellcheck="false" :placeholder="platform ? 'http://localhost:8000/v1' : 'http://localhost:11434/v1'" />
         </UFormField>
         <UFormField required :label="$t('guide.label.model')" name="model" :error="fieldError('model')">
-          <UInput v-model="local.model" class="w-full font-mono" autocomplete="off" spellcheck="false" data-guide-local-model />
+          <UInput v-model="local.model" class="w-full font-mono" autocomplete="off" spellcheck="false" />
         </UFormField>
         <UFormField :label="$t('guide.label.key')" :hint="$t('common.label.optional')" name="key" :error="fieldError('keyFile')">
-          <UInput v-model="local.key" class="w-full font-mono" type="password" autocomplete="off" spellcheck="false" data-guide-local-key />
+          <UInput v-model="local.key" class="w-full font-mono" type="password" autocomplete="off" spellcheck="false" />
         </UFormField>
         <div class="flex justify-end">
-          <UButton type="submit" :label="$t('common.action.save')" :loading="busy" :disabled="busy || local.name.trim() === '' || local.url.trim() === '' || local.model.trim() === ''" data-guide-local-save />
+          <UButton type="submit" :label="$t('common.action.save')" :loading="busy" :disabled="busy || local.name.trim() === '' || local.url.trim() === '' || local.model.trim() === ''" />
         </div>
       </form>
     </template>
 
-    <p v-if="failure !== ''" role="alert" class="break-words text-sm text-error" data-guide-failure>{{ failure }}</p>
+    <p v-if="failure !== ''" role="alert" class="break-words text-sm text-error">{{ failure }}</p>
   </div>
 </template>
 

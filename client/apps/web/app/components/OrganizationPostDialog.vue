@@ -10,18 +10,17 @@
           :items="props.people"
           value-key="value"
           class="w-full"
-          data-post-person
         />
       </UFormField>
       <UFormField v-if="props.unit === null" :label="$t('organization.label.post_unit')" name="unit" required>
-        <ChoiceSelect v-model="draft.unit" :items="props.units" v-bind="chosenLead(props.units, draft.unit)" value-key="value" class="w-full" data-post-unit />
+        <ChoiceSelect v-model="draft.unit" :items="props.units" v-bind="chosenLead(props.units, draft.unit)" value-key="value" class="w-full" />
       </UFormField>
       <UFormField :label="$t('organization.label.position')" name="role">
-        <ChoiceSelect v-model="draft.role" :items="roleItems" value-key="value" class="w-full" data-post-role />
+        <ChoiceSelect v-model="draft.role" :items="roleItems" value-key="value" class="w-full" />
       </UFormField>
       <UFormField name="head">
         <SettingsRow class="py-0!" :label="$t('organization.label.post_head')" :description="$t('organization.label.post_head_help')">
-          <USwitch :aria-label="$t('organization.label.post_head')" v-model="draft.head" data-post-head />
+          <USwitch :aria-label="$t('organization.label.post_head')" v-model="draft.head" />
         </SettingsRow>
       </UFormField>
       <UAlert v-if="failure !== ''" color="error" variant="subtle" :description="failure" class="whitespace-pre-line" />
@@ -29,7 +28,7 @@
 
     <template #footer="{ close }">
       <UButton color="neutral" variant="ghost" :label="$t('common.action.cancel')" @click="close()" />
-      <UButton type="submit" form="post-form" :label="$t('common.action.save')" :loading="busy" :disabled="busy || !ready || !changes.dirty.value" data-post-save />
+      <UButton type="submit" form="post-form" :label="$t('common.action.save')" :loading="busy" :disabled="busy || !ready || !changes.dirty.value" />
     </template>
   </SettingsDialog>
 </template>

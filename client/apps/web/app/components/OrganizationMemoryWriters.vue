@@ -15,9 +15,9 @@
       <UButton color="neutral" variant="subtle" icon="i-material-symbols-refresh" :label="$t('common.action.refresh')" :loading="refreshingUnits" @click="refreshUnitsNow" />
     </div>
 
-    <p v-else-if="chosen?.head !== true" class="text-sm text-muted" data-org-memory-writers-none>{{ $t("org_memory.label.writers_not_head") }}</p>
+    <p v-else-if="chosen?.head !== true" class="text-sm text-muted">{{ $t("org_memory.label.writers_not_head") }}</p>
 
-    <SettingsGroup v-else data-org-memory-writers>
+    <SettingsGroup v-else>
       <template #aside>
         <ChoiceSelect
           :model-value="undefined"
@@ -30,7 +30,6 @@
           class="ms-auto w-40 min-w-0 shrink sm:w-56"
           :ui="PICKER_UI"
           :loading="working === 'grant'"
-          data-org-memory-grant
           @update:model-value="(user: unknown) => user && grant(String(user))"
         />
       </template>
@@ -45,10 +44,10 @@
         :reading="reading"
         @retry="read"
       >
-        <template #title="{ row }"><span data-org-memory-writer>{{ row.name }}</span></template>
-        <template #name-cell="{ row, query }"><SearchText data-org-memory-writer :text="row.original.name" :query="query" /></template>
+        <template #title="{ row }"><span>{{ row.name }}</span></template>
+        <template #name-cell="{ row, query }"><SearchText :text="row.original.name" :query="query" /></template>
         <template #actions="{ row }">
-          <IconButton icon="i-material-symbols-person-remove-outline" :label="$t('org_memory.action.revoke', { name: row.name })" :loading="working === `revoke:${row.user}`" :disabled="working !== ''" data-org-memory-revoke @click="revoke(row.user)" />
+          <IconButton icon="i-material-symbols-person-remove-outline" :label="$t('org_memory.action.revoke', { name: row.name })" :loading="working === `revoke:${row.user}`" :disabled="working !== ''" @click="revoke(row.user)" />
         </template>
       </SettingsList>
       <p v-if="writers !== null && failure !== ''" role="alert" class="break-words py-3 text-sm text-error">{{ failure }}</p>

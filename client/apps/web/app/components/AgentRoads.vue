@@ -11,7 +11,7 @@
        credential」), so a list may run one subscription, one key, another subscription, another key. Each change is the
        agency's at once, one road at a time, and the list as it answers stands; the dialog's own save does not wait on
        it. A list that takes no change stands with its controls disabled, with no drag handle and no road to add. -->
-  <section class="flex min-w-0 flex-col gap-2" data-agent-roads :aria-busy="busy">
+  <section class="flex min-w-0 flex-col gap-2" :aria-busy="busy">
     <h3 class="text-sm font-medium text-highlighted">{{ $t("agents.label.roads") }}</h3>
     <p class="whitespace-pre-line break-keep text-sm text-muted">{{ props.inUse === null ? $t("agents.message.agent_roads_hint") : $t("agents.message.roads_hint") }}</p>
 
@@ -23,22 +23,21 @@
       :movable="() => !props.disabled && editing === null"
       :disabled="busy"
       class="rounded-md border border-default"
-      data-agent-road-list
       @move="(from: number, to: number) => void moved(from, to)"
     >
       <template #item="{ item, index }">
-        <div class="flex min-h-12 min-w-0 flex-wrap items-center gap-2 py-1 pe-1" :data-agent-road="index">
+        <div class="flex min-h-12 min-w-0 flex-wrap items-center gap-2 py-1 pe-1">
           <span class="text-sm tabular-nums text-muted">{{ index + 1 }}</span>
-          <span class="min-w-0 flex-1 break-words text-sm text-highlighted" data-agent-road-words>{{ wordsOf(item as AgentRoadView) }}</span>
+          <span class="min-w-0 flex-1 break-words text-sm text-highlighted">{{ wordsOf(item as AgentRoadView) }}</span>
           <!-- The road's choices: under the words from the small breakpoint up, so the words are not cut; on a phone before the buttons. -->
-          <div v-if="editing !== null && editing.index === index" class="flex w-full min-w-0 flex-col gap-2 py-1 pe-2 sm:order-last sm:ps-4" data-agent-road-editor>
+          <div v-if="editing !== null && editing.index === index" class="flex w-full min-w-0 flex-col gap-2 py-1 pe-2 sm:order-last sm:ps-4">
             <RoadField v-model="editing.road" :line="props.line" whole provider-fixed :subagent-model="props.inUse === null" :disabled="busy" :runs-as-owner="props.runsAsOwner" :supply="props.supply" />
             <UFormField v-if="namesCredential(item as AgentRoadView)" :label="$t('agents.label.road_account')" name="account">
-              <ChoiceSelect v-model="editing.account" :items="credentialItems(editing.road.provider, (item as AgentRoadView).account)" value-key="value" class="w-full min-w-0" :disabled="busy" :aria-label="$t('agents.label.road_account')" data-agent-road-edit-account />
+              <ChoiceSelect v-model="editing.account" :items="credentialItems(editing.road.provider, (item as AgentRoadView).account)" value-key="value" class="w-full min-w-0" :disabled="busy" :aria-label="$t('agents.label.road_account')" />
             </UFormField>
             <div class="flex justify-end gap-2">
-              <UButton size="sm" color="neutral" variant="ghost" :label="$t('common.action.cancel')" :disabled="busy" data-agent-road-cancel @click="closed()" />
-              <UButton size="sm" :label="$t('common.action.save')" :loading="busy" data-agent-road-save @click="void saved()" />
+              <UButton size="sm" color="neutral" variant="ghost" :label="$t('common.action.cancel')" :disabled="busy" @click="closed()" />
+              <UButton size="sm" :label="$t('common.action.save')" :loading="busy" @click="void saved()" />
             </div>
           </div>
           <USwitch
@@ -47,7 +46,6 @@
             :model-value="index === inUse"
             :aria-label="$t('agents.aria.road_use_now', { road: wordsOf(item as AgentRoadView) })"
             :disabled="locked || index === inUse"
-            data-agent-road-use-now
             @update:model-value="void used(index)"
           />
           <!-- The button's tooltip box takes no class of the button's, so the room before it is its holder's. -->
@@ -58,7 +56,6 @@
               icon="i-material-symbols-edit-outline"
               :label="$t('agents.aria.road_edit', { road: wordsOf(item as AgentRoadView) })"
               :disabled="locked"
-              data-agent-road-edit
               @click="opened(index)"
             />
             <IconButton
@@ -66,31 +63,30 @@
               icon="i-material-symbols-close"
               :label="$t('agents.aria.road_remove', { road: wordsOf(item as AgentRoadView) })"
               :disabled="locked"
-              data-agent-road-remove
               @click="void removed(index)"
             />
           </span>
         </div>
       </template>
     </SortableList>
-    <EmptyState v-else data-agent-roads-none :text="props.emptyText ?? $t('agents.message.roads_none')" />
+    <EmptyState v-else :text="props.emptyText ?? $t('agents.message.roads_none')" />
 
     <!-- A supervisor that runs as the owner's own user, holding a road on a provider whose engine is not the owner's:
          any road of the list may answer its sends. -->
     <p v-for="outside in outsideProviders" :key="outside" role="note" class="whitespace-pre-line break-words break-keep text-sm text-warning">{{ $t("agents.message.road_outside_owner", { provider: outside }) }}</p>
 
-    <div v-if="!props.disabled" class="flex min-w-0 flex-col gap-2 rounded-md border border-dashed border-default p-2" data-agent-road-new>
+    <div v-if="!props.disabled" class="flex min-w-0 flex-col gap-2 rounded-md border border-dashed border-default p-2">
       <span class="text-sm text-muted">{{ $t("agents.label.road_new") }}</span>
       <RoadField v-model="draft" :line="props.line" :disabled="busy" :runs-as-owner="props.runsAsOwner" :supply="props.supply" />
       <UFormField v-if="credentialsOf(draft.provider).length > 0" :label="$t('agents.label.road_account')" name="account">
-        <ChoiceSelect v-model="draftAccount" :items="credentialItems(draft.provider, null)" value-key="value" class="w-full min-w-0" :disabled="busy" :aria-label="$t('agents.label.road_account')" data-agent-road-new-account />
+        <ChoiceSelect v-model="draftAccount" :items="credentialItems(draft.provider, null)" value-key="value" class="w-full min-w-0" :disabled="busy" :aria-label="$t('agents.label.road_account')" />
       </UFormField>
       <div class="flex justify-end">
-        <UButton size="sm" color="neutral" variant="soft" icon="i-material-symbols-add" :label="$t('agents.action.road_add')" :disabled="locked || draft.provider === '' || draft.model === ''" data-agent-road-add @click="void added()" />
+        <UButton size="sm" color="neutral" variant="soft" icon="i-material-symbols-add" :label="$t('agents.action.road_add')" :disabled="locked || draft.provider === '' || draft.model === ''" @click="void added()" />
       </div>
     </div>
 
-    <p v-if="failed !== ''" role="alert" class="break-words text-sm text-error" data-agent-road-failed>{{ failed }}</p>
+    <p v-if="failed !== ''" role="alert" class="break-words text-sm text-error">{{ failed }}</p>
   </section>
 </template>
 

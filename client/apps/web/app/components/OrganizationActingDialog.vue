@@ -10,19 +10,18 @@
           :items="props.people"
           value-key="value"
           class="w-full"
-          data-acting-person
         />
       </UFormField>
       <UFormField :label="$t('organization.label.acting_end')" name="end" required>
-        <UInputDate v-model="end" :min-value="today" class="w-full" data-acting-end />
+        <UInputDate v-model="end" :min-value="today" class="w-full" />
       </UFormField>
-      <p v-if="replaced !== null" class="text-sm text-muted" data-acting-replaces>{{ $t("organization.label.acting_replaces", { name: replaced }) }}</p>
+      <p v-if="replaced !== null" class="text-sm text-muted">{{ $t("organization.label.acting_replaces", { name: replaced }) }}</p>
       <UAlert v-if="failure !== ''" color="error" variant="subtle" :description="failure" class="whitespace-pre-line" />
     </UForm>
 
     <template #footer="{ close }">
       <UButton color="neutral" variant="ghost" :label="$t('common.action.cancel')" @click="close()" />
-      <UButton type="submit" form="acting-form" :label="$t('common.action.save')" :loading="busy" :disabled="busy || draft.user === '' || end === null" data-acting-save />
+      <UButton type="submit" form="acting-form" :label="$t('common.action.save')" :loading="busy" :disabled="busy || draft.user === '' || end === null" />
     </template>
   </SettingsDialog>
 </template>

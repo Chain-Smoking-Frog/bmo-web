@@ -4,7 +4,6 @@
        of its own corners where it stands alone, at its own shape within a bubble's widest; where the chat service said
        that shape, it keeps its room before the file has loaded. -->
   <video
-    data-animation
     :src="url"
     class="mx-auto block max-w-full"
     :class="frame === undefined ? 'max-h-128 w-auto max-w-80' : 'h-auto w-(--picture-width)'"

@@ -23,7 +23,7 @@
         </div>
 
         <template v-else>
-          <header class="flex flex-col items-center gap-4 text-center sm:flex-row sm:items-start sm:text-left" data-person-head>
+          <header class="flex flex-col items-center gap-4 text-center sm:flex-row sm:items-start sm:text-left">
             <div class="relative shrink-0">
               <ProfilePhoto :face="face" :name="person.name" class="size-24 text-3xl" />
               <UTooltip v-if="own && ownSender !== null" :text="$t('people.action.change_picture')">
@@ -34,7 +34,6 @@
                   size="sm"
                   icon="i-material-symbols-add-photo-alternate-outline"
                   :aria-label="$t('people.action.change_picture')"
-                  data-person-picture
                   @click="picturing = true"
                 />
               </UTooltip>
@@ -42,17 +41,17 @@
 
             <div class="flex w-full min-w-0 flex-col items-center gap-2 sm:items-start">
               <div class="flex max-w-full flex-col items-center sm:items-start">
-                <h2 class="max-w-full text-2xl font-semibold break-words text-highlighted" data-person-name>{{ person.name }}</h2>
-                <p v-if="person.jobTitle !== ''" class="max-w-full text-base break-words text-default" data-person-job-title>{{ person.jobTitle }}</p>
-                <p class="max-w-full text-sm break-words text-muted" data-person-organization>{{ person.organization }}</p>
+                <h2 class="max-w-full text-2xl font-semibold break-words text-highlighted">{{ person.name }}</h2>
+                <p v-if="person.jobTitle !== ''" class="max-w-full text-base break-words text-default">{{ person.jobTitle }}</p>
+                <p class="max-w-full text-sm break-words text-muted">{{ person.organization }}</p>
               </div>
-              <UBadge v-if="presenceLine !== null" :label="presenceLine" :color="presenceColor" variant="subtle" size="sm" data-person-presence />
+              <UBadge v-if="presenceLine !== null" :label="presenceLine" :color="presenceColor" variant="subtle" size="sm" />
 
               <PersonMessage v-if="own" :key="person.user" :user="person.user" :message="person.message ?? ''" @saved="messageSaved" />
-              <p v-else-if="person.message" class="max-w-full text-base break-words text-default" data-person-message>{{ person.message }}</p>
+              <p v-else-if="person.message" class="max-w-full text-base break-words text-default">{{ person.message }}</p>
 
               <div v-if="own || talks" class="flex flex-wrap justify-center gap-2 sm:justify-start">
-                <UButton v-if="talks" icon="i-material-symbols-chat-outline" :label="$t('people.action.talk')" :loading="talking" :disabled="talking" data-person-talk @click="void talk()" />
+                <UButton v-if="talks" icon="i-material-symbols-chat-outline" :label="$t('people.action.talk')" :loading="talking" :disabled="talking" @click="void talk()" />
                 <UButton
                   v-if="own"
                   color="neutral"
@@ -61,16 +60,15 @@
                   :label="$t('people.action.profile')"
                   :loading="profileReading"
                   :disabled="profileReading"
-                  data-person-profile
                   @click="void openProfile()"
                 />
               </div>
-              <p v-if="actionFailure !== ''" role="alert" class="text-sm break-words text-error" data-person-failure>{{ actionFailure }}</p>
+              <p v-if="actionFailure !== ''" role="alert" class="text-sm break-words text-error">{{ actionFailure }}</p>
             </div>
           </header>
 
           <!-- A value stands under its name, so a long one wraps inside the page. -->
-          <SettingsGroup v-if="contacts.length > 0" :title="$t('people.title.contact')" data-person-contact>
+          <SettingsGroup v-if="contacts.length > 0" :title="$t('people.title.contact')">
             <SettingsRow v-for="contact of contacts" :key="contact.label" :label="$t(contact.label)">
               <template #description>
                 <a v-if="contact.href" :href="contact.href" class="text-sm break-all text-primary hover:underline active:opacity-70">{{ contact.value }}</a>
@@ -79,25 +77,25 @@
             </SettingsRow>
           </SettingsGroup>
 
-          <SettingsGroup v-if="affiliated" :title="$t('people.title.affiliation')" data-person-affiliation>
+          <SettingsGroup v-if="affiliated" :title="$t('people.title.affiliation')">
             <SettingsRow v-if="person.rank" :label="$t('people.label.rank')">
               <template #description>
-                <span class="text-sm break-words text-muted" data-person-rank>{{ person.rank }}</span>
+                <span class="text-sm break-words text-muted">{{ person.rank }}</span>
               </template>
             </SettingsRow>
             <SettingsRow v-if="person.role" :label="$t('people.label.position')">
               <template #description>
-                <span class="text-sm break-words text-muted" data-person-position>{{ person.role.name }}</span>
+                <span class="text-sm break-words text-muted">{{ person.role.name }}</span>
               </template>
             </SettingsRow>
             <SettingsRow v-if="person.duty" :label="$t('people.label.duty')">
               <template #description>
-                <span class="text-sm break-words whitespace-pre-line text-muted" data-person-duty>{{ person.duty }}</span>
+                <span class="text-sm break-words whitespace-pre-line text-muted">{{ person.duty }}</span>
               </template>
             </SettingsRow>
             <SettingsRow v-if="postsText !== ''" :label="$t('people.label.posts')">
               <template #description>
-                <span class="text-sm break-words text-muted" data-person-posts>{{ postsText }}</span>
+                <span class="text-sm break-words text-muted">{{ postsText }}</span>
               </template>
             </SettingsRow>
           </SettingsGroup>

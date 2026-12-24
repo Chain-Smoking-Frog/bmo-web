@@ -5,7 +5,7 @@
        console says so, and its key loads the whole page, since an open window holds the parts of the console it
        was loaded from. A reader's own screen says its PC is off instead of that its service is not answering
        (docs/web.md, 「A reader's own screens」). -->
-  <div class="flex min-h-0 flex-1 flex-col items-start gap-3 p-4" role="alert" data-screen-unavailable>
+  <div class="flex min-h-0 flex-1 flex-col items-start gap-3 p-4" role="alert">
     <p class="text-sm text-warning">{{ $t(reason) }}</p>
     <UButton size="sm" color="neutral" variant="subtle" icon="i-material-symbols-refresh" :loading="trying" :label="$t('screens.action.read_screen_again')" @click="tryAgain" />
   </div>

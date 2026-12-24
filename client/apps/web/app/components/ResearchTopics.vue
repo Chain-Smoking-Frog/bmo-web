@@ -2,7 +2,7 @@
   <!-- The topics the research unit gathers under their own instructions (docs/web.md, 「Research screen」, the topics tab), one
        row each, with a topic added, changed and taken away. The topics are a tab of their own, which names them and
        holds their add, so the section carries no head. -->
-  <section class="flex min-w-0 flex-col gap-3" :aria-label="$t('research.label.tab_topics')" data-research-topics>
+  <section class="flex min-w-0 flex-col gap-3" :aria-label="$t('research.label.tab_topics')">
     <DataTableSkeleton v-if="!props.loaded" :headers="tableHeaders(columns)" :rows="2" :label="$t('research.status.topics_loading')" />
 
     <EmptyState v-else-if="topics.length === 0" class="py-4" :text="$t('research.status.no_topics')" />

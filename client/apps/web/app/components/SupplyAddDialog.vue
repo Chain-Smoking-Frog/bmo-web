@@ -3,9 +3,9 @@
        node cannot add standing disabled beside why. A subscription login goes on to the sign-in; a key is one of the
        reader's own secrets by name, a unit's key typed once, or a provider's key typed once. -->
   <SettingsDialog v-model:open="open" :title="$t('supply.title.credential_add')" :dirty="changes">
-    <form id="supply-add-form" class="flex flex-col gap-4" data-supply-add @submit.prevent="void submit()">
+    <form id="supply-add-form" class="flex flex-col gap-4" @submit.prevent="void submit()">
       <UFormField :label="$t('supply.label.kind')" name="kind">
-        <URadioGroup v-model="kind" :items="kinds" value-key="value" data-supply-add-kind />
+        <URadioGroup v-model="kind" :items="kinds" value-key="value" />
       </UFormField>
 
       <template v-if="kind === 'key' && typeof props.node === 'number'">
@@ -13,10 +13,10 @@
           <ChoiceSelect v-model="road" :items="roads" value-key="value" class="w-full" :aria-label="$t('supply.label.road')" />
         </UFormField>
         <UFormField required :label="$t('org_agents.label.name')" name="name" :help="$t('org_agents.label.name_note')">
-          <UInput v-model="name" class="w-full" autocomplete="off" data-agent-key-name />
+          <UInput v-model="name" class="w-full" autocomplete="off" />
         </UFormField>
         <UFormField required :label="$t('org_agents.label.value')" name="value">
-          <UInput v-model="value" class="w-full" type="password" autocomplete="off" data-agent-key-value />
+          <UInput v-model="value" class="w-full" type="password" autocomplete="off" />
         </UFormField>
       </template>
 
@@ -29,7 +29,7 @@
         </UFormField>
         <SecretListFailure v-else-if="secretsFailure !== ''" :reason="secretsFailure" :reading="secretsReading" @retry="void loadSecrets()" />
         <!-- The field's own place is kept while the names are first read, so nothing jumps when the picker lands. -->
-        <UFormField v-else-if="secretsReading && !secretsRead" :label="$t('supply.label.secret')" name="secret" data-supply-secrets-loading>
+        <UFormField v-else-if="secretsReading && !secretsRead" :label="$t('supply.label.secret')" name="secret">
           <SkeletonStatus :label="$t('supply.status.secrets_loading')" class="flex">
             <SkeletonBar class="h-8 w-full rounded-md" />
           </SkeletonStatus>
@@ -52,7 +52,7 @@
             <ChoiceSelect v-model="provider" :items="providerChoices" value-key="value" class="w-full" :aria-label="$t('supply.label.road')" />
           </UFormField>
           <UFormField required :label="$t('agents.label.provider_key')" name="value" :help="$t('agents.message.provider_key_hint')">
-            <UInput v-model="value" class="w-full font-mono" type="password" autocomplete="off" spellcheck="false" data-provider-key-input />
+            <UInput v-model="value" class="w-full font-mono" type="password" autocomplete="off" spellcheck="false" />
           </UFormField>
         </template>
       </template>
@@ -62,7 +62,7 @@
 
     <template #footer="{ close }">
       <UButton :label="$t('common.action.cancel')" color="neutral" variant="ghost" :disabled="busy" @click="close()" />
-      <UButton v-if="kind === 'login'" :label="$t('supply.action.login_again')" :disabled="props.table.adds.login !== null" data-supply-add-login @click="signIn" />
+      <UButton v-if="kind === 'login'" :label="$t('supply.action.login_again')" :disabled="props.table.adds.login !== null" @click="signIn" />
       <UButton v-else type="submit" form="supply-add-form" :label="$t('common.action.add')" :loading="busy" :disabled="busy || props.table.adds.key !== null || !filled" />
     </template>
   </SettingsDialog>

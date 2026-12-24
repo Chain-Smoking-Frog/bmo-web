@@ -2,7 +2,7 @@
   <!-- The reader's own instruction to one of their agents as a block of the form it stands in (docs/web.md, 「Settings」, the
        own-agents section): its words as one text, an empty text leaving none, saved with the form's one save; a
        refusal stands under it. Where the reader's organisation withholds it, the text stands read only. -->
-  <UFormField :label="$t('own_agents.title.instructions')" name="instruction" :description="$t('own_agents.label.instructions_note')" :error="failure === '' ? undefined : failure" data-own-instruction-field>
+  <UFormField :label="$t('own_agents.title.instructions')" name="instruction" :description="$t('own_agents.label.instructions_note')" :error="failure === '' ? undefined : failure">
     <UTextarea
       v-model="text"
       class="w-full"
@@ -11,7 +11,6 @@
       :maxlength="props.most || undefined"
       :disabled="!props.allowed"
       :aria-label="$t('own_agents.title.instructions')"
-      data-own-instruction-text
     />
     <p class="mt-1 text-end text-xs text-muted tabular-nums">{{ $t("own_agents.label.characters", { count: text.length, most: props.most }) }}</p>
   </UFormField>

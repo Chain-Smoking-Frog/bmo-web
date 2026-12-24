@@ -2,10 +2,10 @@
   <!-- A provider's workspace, in its settings for a provider that takes one (docs/web.md, 「System and organisation」, the
        providers tab; the agency's docs/provider-presence.md, 「A provider's workspace」): the workspace its requests are
        spent in — the key's default, or a workspace's id. -->
-  <div class="flex w-full min-w-0 flex-col gap-3 pt-2" :data-provider-workspace="props.provider.name">
-    <form class="flex min-w-0 flex-col gap-2" data-provider-workspace-form @submit.prevent="void saveWorkspace()">
+  <div class="flex w-full min-w-0 flex-col gap-3 pt-2">
+    <form class="flex min-w-0 flex-col gap-2" @submit.prevent="void saveWorkspace()">
       <UFormField :label="$t('agents.label.workspace')" :help="$t('agents.message.workspace_hint')" name="workspace">
-        <URadioGroup v-model="choice" :items="choices" value-key="value" :disabled="busy" data-provider-workspace-choice />
+        <URadioGroup v-model="choice" :items="choices" value-key="value" :disabled="busy" />
       </UFormField>
       <div class="flex min-w-0 flex-col gap-2 sm:flex-row sm:items-end">
         <UFormField :label="$t('agents.label.workspace_id')" name="workspaceId" class="min-w-0 flex-1">
@@ -24,7 +24,7 @@
       </div>
     </form>
 
-    <p v-if="failed !== ''" role="alert" class="break-words text-sm text-error" data-provider-workspace-failed>{{ failed }}</p>
+    <p v-if="failed !== ''" role="alert" class="break-words text-sm text-error">{{ failed }}</p>
   </div>
 </template>
 

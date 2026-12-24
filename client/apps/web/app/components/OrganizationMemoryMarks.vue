@@ -3,17 +3,17 @@
        person it is about, its topic and its marks, the overwrite ban among them, the unit it comes from where it is
        another's, the unit whose memory stands for its topic in its place, and where a memory a service keeps comes
        from, each only where it holds. -->
-  <span v-if="shows" class="flex flex-col gap-1 break-keep" data-org-memory-marks>
-    <span v-if="props.unit !== null" class="text-sm text-muted" data-org-memory-unit-line>{{ props.unit }}</span>
-    <span v-if="props.memory.about !== null" class="text-sm text-muted" data-org-memory-person-line>{{ $t("org_memory.label.person_line", { name: props.memory.about.name }) }}</span>
+  <span v-if="shows" class="flex flex-col gap-1 break-keep">
+    <span v-if="props.unit !== null" class="text-sm text-muted">{{ props.unit }}</span>
+    <span v-if="props.memory.about !== null" class="text-sm text-muted">{{ $t("org_memory.label.person_line", { name: props.memory.about.name }) }}</span>
     <span v-if="props.memory.topic !== null || props.memory.locked || props.memory.internalOnly || props.memory.fixed" class="flex flex-wrap items-center gap-1">
-      <span v-if="props.memory.topic !== null" class="text-sm text-muted" data-org-memory-topic-line>{{ $t("org_memory.label.topic_line", { topic: props.memory.topic }) }}</span>
-      <UBadge v-if="props.memory.locked" :label="$t('org_memory.label.locked')" color="neutral" variant="subtle" size="sm" data-org-memory-locked-mark />
-      <UBadge v-if="props.memory.internalOnly" :label="$t('org_memory.label.internal')" color="neutral" variant="subtle" size="sm" data-org-memory-internal-mark />
-      <UBadge v-if="props.memory.fixed" :label="$t('org_memory.label.fixed')" color="neutral" variant="subtle" size="sm" data-org-memory-fixed-mark />
+      <span v-if="props.memory.topic !== null" class="text-sm text-muted">{{ $t("org_memory.label.topic_line", { topic: props.memory.topic }) }}</span>
+      <UBadge v-if="props.memory.locked" :label="$t('org_memory.label.locked')" color="neutral" variant="subtle" size="sm" />
+      <UBadge v-if="props.memory.internalOnly" :label="$t('org_memory.label.internal')" color="neutral" variant="subtle" size="sm" />
+      <UBadge v-if="props.memory.fixed" :label="$t('org_memory.label.fixed')" color="neutral" variant="subtle" size="sm" />
     </span>
-    <span v-if="props.memory.standsInstead !== null" class="text-sm text-muted" data-org-memory-instead>{{ insteadLine }}</span>
-    <span v-if="props.memory.source !== null" class="text-sm text-muted" data-org-memory-source>{{ props.memory.source }}</span>
+    <span v-if="props.memory.standsInstead !== null" class="text-sm text-muted">{{ insteadLine }}</span>
+    <span v-if="props.memory.source !== null" class="text-sm text-muted">{{ props.memory.source }}</span>
   </span>
 </template>
 

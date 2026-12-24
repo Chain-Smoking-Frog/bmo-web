@@ -12,14 +12,14 @@
        long thing's name wraps inside the row rather than running past it. Korean words break only at spaces
        (`keep-all`), so a figure is never parted from its unit nor a word cut in two; a token too long for the row
        still breaks where it must, and it counts for no width of the row's own until it does (`overflow-wrap:anywhere`). -->
-  <p class="flex min-w-0 items-start gap-1 pt-1 text-sm [word-break:keep-all] [overflow-wrap:anywhere] text-muted tabular-nums" data-item-job-wait>
+  <p class="flex min-w-0 items-start gap-1 pt-1 text-sm [word-break:keep-all] [overflow-wrap:anywhere] text-muted tabular-nums">
     <UIcon name="i-material-symbols-pending-outline" class="mt-0.5 size-4 shrink-0" />
     <span class="flex min-w-0 flex-wrap gap-x-1">
-      <SearchText class="line-clamp-3 min-w-0" :text="pieces.lead" :query="query" data-item-job-wait-lead /> <SearchText v-if="pieces.tail !== ''" class="min-w-0" :text="`· ${pieces.tail}`" :query="query" data-item-job-wait-tail />
+      <SearchText class="line-clamp-3 min-w-0" :text="pieces.lead" :query="query" /> <SearchText v-if="pieces.tail !== ''" class="min-w-0" :text="`· ${pieces.tail}`" :query="query" />
     </span>
   </p>
 
-  <ul v-if="props.detail && parts.length > 0" class="flex min-w-0 flex-col gap-0.5 ps-5 text-sm text-muted" data-item-job-wait-parts>
+  <ul v-if="props.detail && parts.length > 0" class="flex min-w-0 flex-col gap-0.5 ps-5 text-sm text-muted">
     <li v-for="one in parts" :key="one.key" class="flex min-w-0 flex-wrap gap-x-1 tabular-nums">
       <ClampedText :text="one.what" />
       <span v-if="one.detail !== ''" class="text-toned">· {{ one.detail }}</span>

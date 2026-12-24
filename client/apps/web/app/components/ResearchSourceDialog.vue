@@ -6,7 +6,7 @@
     <form id="research-source-form" class="flex flex-col gap-4" novalidate @submit.prevent="void save()">
       <DialogTabs v-model="tab" :tabs="tabs" :aria-label="$t('common.aria.dialog_tabs')">
         <template #target>
-          <div class="flex min-w-0 flex-col gap-4" data-dialog-tab="target">
+          <div class="flex min-w-0 flex-col gap-4">
             <div v-if="props.source === null" class="grid gap-4 sm:grid-cols-2">
               <UFormField :label="$t('research.label.category')" name="categoryName">
                 <ChoiceSelect v-model="draft.categoryName" :items="categoryItems" value-key="value" class="w-full" :aria-label="$t('research.label.category')" />
@@ -26,7 +26,7 @@
           </div>
         </template>
         <template #schedule>
-          <div class="flex min-w-0 flex-col gap-4" data-dialog-tab="schedule">
+          <div class="flex min-w-0 flex-col gap-4">
             <div class="grid gap-4 sm:grid-cols-2">
               <UFormField :hint="$t('common.label.optional')" :label="$t('research.label.require_words')" name="require" :help="$t('research.message.words_help')">
                 <UInput v-model="draft.require" class="w-full" :aria-label="$t('research.label.require_words')" />

@@ -5,7 +5,7 @@
        with it. A link below only narrows what the links above leave, and it may follow them. Each change is written as
        it is chosen and answered with the allowance as it now stands. A reader refused the link sees nothing here; a read
        that fails says so and is tried again on asking. -->
-  <SettingsGroup v-if="!hidden" :title="$t('supply.title.credit_allowance')" data-supply-credit-allowance>
+  <SettingsGroup v-if="!hidden" :title="$t('supply.title.credit_allowance')">
     <ContentSkeleton v-if="view === null && readFailure === ''" :rows="1" list-class="flex flex-col" :label="$t('supply.status.loading')">
       <div class="flex items-center gap-4 py-3">
         <SkeletonLine width="w-1/3" />
@@ -16,14 +16,13 @@
     <FailedRead v-else-if="view === null" class="py-3" :message="readFailure" :reading="reading" @retry="read" />
 
     <template v-else>
-      <SettingsRow :label="$t('supply.label.credit_allowance')" :description="line" data-supply-allowance-row>
+      <SettingsRow :label="$t('supply.label.credit_allowance')" :description="line">
         <!-- The two choices stand one above the other: side by side they run past the narrow column the group shares. -->
         <div class="flex flex-col items-end gap-2">
           <DelegationSelect :top="props.top"
             :model-value="view.delegation"
             :disabled="locked"
             :aria-label="$t('org_agents.aria.delegation', { name: $t('supply.label.credit_allowance') })"
-            data-supply-allowance-delegation
             @update:model-value="(value: unknown) => void delegate(value)"
           />
           <ChoiceSelect
@@ -34,12 +33,11 @@
             :loading="busy"
             :disabled="locked"
             :aria-label="$t('supply.label.credit_allowance')"
-            data-supply-allowance-choice
             @update:model-value="(value: unknown) => void choose(value)"
           />
         </div>
       </SettingsRow>
-      <SettingsRow :label="$t('supply.label.allowance_amount')" :description="$t('supply.label.allowance_amount_help')" data-supply-allowance-amount-row>
+      <SettingsRow :label="$t('supply.label.allowance_amount')" :description="$t('supply.label.allowance_amount_help')">
         <form class="flex items-center gap-2" novalidate @submit.prevent="saveAmount">
           <NumberInput
             v-model="draft"
@@ -50,16 +48,15 @@
             :digits="9"
             :aria-label="$t('supply.label.allowance_amount')"
             :disabled="locked || shown !== AMOUNT"
-            data-supply-allowance-amount
             @input="typed"
           />
           <UTooltip :text="$t('common.action.save')">
-            <UButton type="submit" icon="i-material-symbols-check" color="primary" variant="soft" :loading="busy" :disabled="locked || shown !== AMOUNT || draft === null || draft === view.own" :aria-label="$t('common.action.save')" data-supply-allowance-save />
+            <UButton type="submit" icon="i-material-symbols-check" color="primary" variant="soft" :loading="busy" :disabled="locked || shown !== AMOUNT || draft === null || draft === view.own" :aria-label="$t('common.action.save')" />
           </UTooltip>
         </form>
       </SettingsRow>
     </template>
-    <p v-if="failure !== ''" role="alert" class="break-words py-3 text-sm text-error" data-supply-allowance-failure>{{ failure }}</p>
+    <p v-if="failure !== ''" role="alert" class="break-words py-3 text-sm text-error">{{ failure }}</p>
   </SettingsGroup>
 </template>
 

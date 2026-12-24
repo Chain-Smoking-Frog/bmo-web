@@ -5,42 +5,42 @@
   <SettingsDialog v-model:open="open" :title="step === 'form' ? $t('organization.action.move') : $t('organization.action.preview')" :dirty="changes">
     <UForm v-if="step === 'form'" id="unit-move-form" :state="draft" class="flex flex-col gap-4" @submit="preview">
       <UFormField :label="$t('organization.label.move_to')" name="to" required>
-        <ChoiceSelect v-model="draft.to" :items="destinations" v-bind="chosenLead(destinations, draft.to)" value-key="value" class="w-full" data-move-to />
+        <ChoiceSelect v-model="draft.to" :items="destinations" v-bind="chosenLead(destinations, draft.to)" value-key="value" class="w-full" />
       </UFormField>
       <UFormField v-if="positionItems.length > 2" :label="$t('organization.label.position')" name="position">
-        <ChoiceSelect v-model="draft.position" :items="positionItems" value-key="value" class="w-full" data-move-position />
+        <ChoiceSelect v-model="draft.position" :items="positionItems" value-key="value" class="w-full" />
       </UFormField>
       <SettingsGroup :title="$t('organization.label.role')">
-        <SettingsRow v-for="user in draft.people" :key="user" :label="props.nameOf(user)" data-move-person>
-          <ChoiceSelect v-model="draft.roles[user]" :items="roleItems" value-key="value" class="w-44" :aria-label="$t('organization.label.role_of', { name: props.nameOf(user) })" data-move-role />
+        <SettingsRow v-for="user in draft.people" :key="user" :label="props.nameOf(user)">
+          <ChoiceSelect v-model="draft.roles[user]" :items="roleItems" value-key="value" class="w-44" :aria-label="$t('organization.label.role_of', { name: props.nameOf(user) })" />
         </SettingsRow>
       </SettingsGroup>
     </UForm>
 
-    <div v-else class="flex flex-col divide-y divide-default" data-move-preview>
-      <div v-for="row in plan" :key="row.user" class="flex flex-col gap-1 py-3" data-move-row>
+    <div v-else class="flex flex-col divide-y divide-default">
+      <div v-for="row in plan" :key="row.user" class="flex flex-col gap-1 py-3">
         <span class="text-sm font-medium text-highlighted">{{ props.nameOf(row.user) }}</span>
         <span v-if="row.unchanged" class="text-sm text-muted">{{ $t("organization.label.unchanged") }}</span>
         <template v-else>
-          <span class="text-sm text-muted" data-move-units>{{ row.from === row.to ? pathText(row.to) : `${pathText(row.from)} → ${pathText(row.to)}` }}</span>
-          <span class="text-sm" data-move-roles>{{ row.wasHead === row.head ? roleName(row.head) : `${roleName(row.wasHead)} → ${roleName(row.head)}` }}</span>
-          <span v-if="row.headDropped" class="flex items-center gap-1 text-sm font-medium text-highlighted" data-move-head-dropped><UIcon name="i-material-symbols-person-remove-outline" class="size-4 shrink-0 text-muted" />{{ $t("organization.label.head_dropped", { unit: unitName(row.from) }) }}</span>
-          <span v-if="row.postDropped" class="flex items-center gap-1 text-sm font-medium text-highlighted" data-move-post-dropped><UIcon name="i-material-symbols-person-remove-outline" class="size-4 shrink-0 text-muted" />{{ $t("organization.label.post_dropped", { unit: unitName(row.to) }) }}</span>
+          <span class="text-sm text-muted">{{ row.from === row.to ? pathText(row.to) : `${pathText(row.from)} → ${pathText(row.to)}` }}</span>
+          <span class="text-sm">{{ row.wasHead === row.head ? roleName(row.head) : `${roleName(row.wasHead)} → ${roleName(row.head)}` }}</span>
+          <span v-if="row.headDropped" class="flex items-center gap-1 text-sm font-medium text-highlighted"><UIcon name="i-material-symbols-person-remove-outline" class="size-4 shrink-0 text-muted" />{{ $t("organization.label.head_dropped", { unit: unitName(row.from) }) }}</span>
+          <span v-if="row.postDropped" class="flex items-center gap-1 text-sm font-medium text-highlighted"><UIcon name="i-material-symbols-person-remove-outline" class="size-4 shrink-0 text-muted" />{{ $t("organization.label.post_dropped", { unit: unitName(row.to) }) }}</span>
         </template>
-        <span v-if="positionLine !== null" class="text-sm" data-move-position>{{ positionLine }}</span>
+        <span v-if="positionLine !== null" class="text-sm">{{ positionLine }}</span>
       </div>
     </div>
 
     <UAlert v-if="failure !== ''" color="error" variant="subtle" :description="failure" class="whitespace-pre-line" />
 
     <template #footer="{ close }">
-      <UButton color="neutral" variant="ghost" :label="$t('common.action.cancel')" data-move-cancel @click="close()" />
+      <UButton color="neutral" variant="ghost" :label="$t('common.action.cancel')" @click="close()" />
       <template v-if="step === 'form'">
-        <UButton type="submit" form="unit-move-form" :label="$t('organization.action.preview')" :disabled="draft.to === ''" data-move-preview-open />
+        <UButton type="submit" form="unit-move-form" :label="$t('organization.action.preview')" :disabled="draft.to === ''" />
       </template>
       <template v-else>
-        <UButton color="neutral" variant="subtle" :label="$t('common.action.back')" :disabled="busy" data-move-back @click="step = 'form'" />
-        <UButton :label="$t('organization.action.move_confirm')" :loading="busy" :disabled="busy || (plan.every((row) => row.unchanged) && draft.position === KEEP_POSITION)" data-move-apply @click="apply" />
+        <UButton color="neutral" variant="subtle" :label="$t('common.action.back')" :disabled="busy" @click="step = 'form'" />
+        <UButton :label="$t('organization.action.move_confirm')" :loading="busy" :disabled="busy || (plan.every((row) => row.unchanged) && draft.position === KEEP_POSITION)" @click="apply" />
       </template>
     </template>
   </SettingsDialog>

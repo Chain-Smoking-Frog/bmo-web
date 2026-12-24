@@ -1,7 +1,7 @@
 <template>
   <!-- A supervisor's bot accounts (docs/web.md, 「Agent management screen」, the supervisor's bot accounts): a row to each
        chat service saying whether an account stands there, changed in a dialog of its own that saves by itself. -->
-  <section class="flex min-w-0 flex-col gap-2" data-supervisor-accounts>
+  <section class="flex min-w-0 flex-col gap-2">
     <h3 class="text-sm font-medium text-highlighted">{{ $t("agents.label.bot_accounts") }}</h3>
 
     <ContentSkeleton v-if="rows === null && failed === ''" :rows="2" :label="$t('agents.status.bot_accounts_loading')">
@@ -9,13 +9,12 @@
     </ContentSkeleton>
 
     <template v-else-if="rows !== null">
-      <SettingsGroup v-if="rows.length > 0" data-supervisor-account-rows>
+      <SettingsGroup v-if="rows.length > 0">
         <SettingsRow
           v-for="row in rows"
           :key="row.service"
           :label="row.label"
           :description="row.account === null ? $t('agents.label.bot_account_unconnected') : $t('agents.label.bot_account_connected')"
-          :data-supervisor-account="row.service"
         >
           <UTooltip :text="$t('agents.aria.bot_account_change', { service: row.label })">
             <UButton
@@ -23,26 +22,24 @@
               variant="ghost"
               icon="i-material-symbols-edit-outline"
               :aria-label="$t('agents.aria.bot_account_change', { service: row.label })"
-              data-supervisor-account-edit
               @click="open(row)"
             />
           </UTooltip>
         </SettingsRow>
       </SettingsGroup>
-      <EmptyState v-else data-supervisor-accounts-none :text="$t('agents.message.bot_accounts_none')" />
+      <EmptyState v-else :text="$t('agents.message.bot_accounts_none')" />
     </template>
 
     <p v-if="failed !== ''" role="alert" class="break-words text-sm text-error">{{ failed }}</p>
 
     <SettingsDialog v-model:open="editing" :title="edited?.label ?? ''" :dirty="changes">
-      <UForm id="supervisor-account-form" :state="draft" class="flex flex-col gap-4" data-supervisor-account-form @submit="save">
+      <UForm id="supervisor-account-form" :state="draft" class="flex flex-col gap-4" @submit="save">
         <UFormField :label="$t('agents.label.bot_account_number')" name="number" :help="$t('agents.message.bot_account_number_help')" :error="errorAt('number')">
           <UInput
             v-model="draft.number"
             class="w-full font-mono"
             :disabled="busy"
             :aria-label="$t('agents.aria.bot_account_number', { service: edited?.label ?? '' })"
-            data-supervisor-account-number
           />
         </UFormField>
         <UFormField :label="$t('agents.label.bot_account_value')" name="value" :error="errorAt('value')">
@@ -54,7 +51,6 @@
             :placeholder="edited?.account ? $t('agents.label.bot_account_value_unchanged') : ''"
             :disabled="busy"
             :aria-label="$t('agents.aria.bot_account_value', { service: edited?.label ?? '' })"
-            data-supervisor-account-value
           />
         </UFormField>
 
@@ -69,11 +65,10 @@
           variant="ghost"
           :label="$t('common.action.delete')"
           :disabled="busy"
-          data-supervisor-account-delete
           @click="void remove()"
         />
-        <UButton color="neutral" variant="ghost" :label="$t('common.action.cancel')" data-supervisor-account-cancel @click="close()" />
-        <UButton type="submit" form="supervisor-account-form" :label="$t('common.action.save')" :loading="busy" :disabled="busy || !changes.dirty.value" data-supervisor-account-save />
+        <UButton color="neutral" variant="ghost" :label="$t('common.action.cancel')" @click="close()" />
+        <UButton type="submit" form="supervisor-account-form" :label="$t('common.action.save')" :loading="busy" :disabled="busy || !changes.dirty.value" />
       </template>
     </SettingsDialog>
   </section>

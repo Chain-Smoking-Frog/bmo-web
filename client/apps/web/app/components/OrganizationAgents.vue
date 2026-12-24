@@ -5,7 +5,7 @@
        declares for its people, what its people may change of the agents it supplies and whether they add repositories,
        each with what the links below may do with it. The nodes the unit holds stand on the chart page, and its own
        repositories on the repositories page. Each group reads on its own, and each choice is saved as it is made. -->
-  <div class="flex flex-col gap-4" data-org-agents>
+  <div class="flex flex-col gap-4">
     <!-- The supervisors a person here is given, their persona a cell of the table rather than a section of its own. -->
     <OrganizationBmo
       v-if="(part === 'supervisors' || part === 'permissions') && (company !== undefined || props.platform)"
@@ -31,20 +31,20 @@
     </ContentSkeleton>
 
     <div v-else-if="(part === 'rules' || part === 'supervisors') && view === null && failure !== ''" class="flex flex-col items-end gap-3">
-      <UAlert class="w-full" color="error" variant="subtle" :description="failure" data-org-agents-failure />
+      <UAlert class="w-full" color="error" variant="subtle" :description="failure" />
       <UButton color="neutral" variant="subtle" icon="i-material-symbols-refresh" :label="$t('common.action.refresh')" :loading="reading" @click="read" />
     </div>
 
     <template v-else-if="part === 'rules' && view !== null">
-      <SettingsGroup v-if="view.instructions !== null" :title="$t('org_agents.title.instructions')" data-org-instructions>
+      <SettingsGroup v-if="view.instructions !== null" :title="$t('org_agents.title.instructions')">
         <SettingsRow :label="$t('org_agents.label.instructions_own')">
           <template #description>
-            <span v-if="view.instructions.own !== null" class="line-clamp-3 whitespace-pre-wrap text-sm text-default wrap-anywhere" data-org-instructions-own>{{ view.instructions.own }}</span>
+            <span v-if="view.instructions.own !== null" class="line-clamp-3 whitespace-pre-wrap text-sm text-default wrap-anywhere">{{ view.instructions.own }}</span>
             <span v-else class="text-sm text-muted">{{ $t("org_agents.label.instructions_none") }}</span>
-            <span v-if="view.instructions.above.length > 0" class="text-sm text-muted" data-org-instructions-above>{{ $t("org_agents.label.instructions_above", { count: view.instructions.above.length }) }}</span>
+            <span v-if="view.instructions.above.length > 0" class="text-sm text-muted">{{ $t("org_agents.label.instructions_above", { count: view.instructions.above.length }) }}</span>
             <span v-if="view.instructions.lockedBy !== null" class="text-sm text-muted">{{ lockLine(view.instructions) }}</span>
           </template>
-          <UButton color="neutral" variant="outline" :label="$t('account.action.change')" :disabled="busy !== '' || !view.instructions.writable" data-org-instructions-change @click="openInstructions" />
+          <UButton color="neutral" variant="outline" :label="$t('account.action.change')" :disabled="busy !== '' || !view.instructions.writable" @click="openInstructions" />
         </SettingsRow>
         <SettingsRow :label="$t('org_agents.label.below')">
           <DelegationSelect :top="props.platform"
@@ -52,7 +52,6 @@
             :loading="busy === 'instructions'"
             :disabled="busy !== '' || !view.instructions.writable"
             :aria-label="$t('org_agents.aria.delegation', { name: $t('org_agents.title.instructions') })"
-            data-org-delegation="instructions"
             @update:model-value="(value: unknown) => void delegate('instructions', value)"
           />
         </SettingsRow>
@@ -60,7 +59,7 @@
 
       <!-- The platform's own word on whether people may personalise their BMO, what every company stands on where it
            sets none; a unit sets its own on its BMO permission rows. -->
-      <SettingsGroup v-if="view.personalize !== null" :title="$t('bmo_profile.label.permission')" data-org-personalize>
+      <SettingsGroup v-if="view.personalize !== null" :title="$t('bmo_profile.label.permission')">
         <SettingsRow :label="$t('org_agents.label.personalize')" :description="manageLine(view.personalize)">
           <ChoiceSelect
             :model-value="view.personalize.own === null ? 'inherit' : view.personalize.own ? 'allow' : 'deny'"
@@ -70,7 +69,6 @@
             :loading="busy === 'personalize'"
             :disabled="busy !== '' || !view.personalize.writable"
             :aria-label="$t('org_agents.label.personalize')"
-            data-org-personalize-choice
             @update:model-value="(value: unknown) => void choose('personalize', value === 'inherit' ? 'inherit' : value === 'allow')"
           />
         </SettingsRow>
@@ -79,23 +77,22 @@
             :model-value="view.personalize.delegation"
             :disabled="busy !== '' || !view.personalize.writable"
             :aria-label="$t('org_agents.aria.delegation', { name: $t('org_agents.label.personalize') })"
-            data-org-delegation="personalize"
             @update:model-value="(value: unknown) => void delegate('personalize', value)"
           />
         </SettingsRow>
       </SettingsGroup>
 
-      <p v-if="failure !== ''" role="alert" class="break-words text-sm text-error" data-org-agents-refusal>{{ failure }}</p>
+      <p v-if="failure !== ''" role="alert" class="break-words text-sm text-error">{{ failure }}</p>
     </template>
 
-    <p v-if="part === 'supervisors' && view !== null && failure !== ''" role="alert" class="break-words text-sm text-error" data-org-agents-refusal>{{ failure }}</p>
+    <p v-if="part === 'supervisors' && view !== null && failure !== ''" role="alert" class="break-words text-sm text-error">{{ failure }}</p>
 
     <OrganizationDeclarations v-if="part === 'declarations' && (company !== undefined || props.platform)" :company="company" :platform="props.platform" />
 
     <!-- What the unit's people may change of the agents it supplies, each allowed, withheld or following above, with what
          the units below may do with it beside it. -->
-    <SettingsGroup v-if="part === 'rules' && view !== null && personChanges.length > 0" :title="$t('org_agents.title.person_changes')" data-org-person-changes>
-      <SettingsRow v-for="change in personChanges" :key="change.key" :label="$t(change.label)" :description="manageLine(change.setting)" :data-org-person-change="change.key">
+    <SettingsGroup v-if="part === 'rules' && view !== null && personChanges.length > 0" :title="$t('org_agents.title.person_changes')">
+      <SettingsRow v-for="change in personChanges" :key="change.key" :label="$t(change.label)" :description="manageLine(change.setting)">
         <!-- The two choices stand one above the other: side by side they run past the narrow column the group shares. -->
         <div class="flex flex-col items-end gap-2">
           <ChoiceSelect
@@ -106,14 +103,12 @@
             :loading="busy === change.key"
             :disabled="busy !== '' || !change.setting.writable"
             :aria-label="$t(change.label)"
-            data-org-person-change-choice
             @update:model-value="(value: unknown) => void choose(change.key, value === 'inherit' ? 'inherit' : value === 'allow')"
           />
           <DelegationSelect :top="props.platform"
             :model-value="change.setting.delegation"
             :disabled="busy !== '' || !change.setting.writable"
             :aria-label="$t('org_agents.aria.delegation', { name: $t(change.label) })"
-            :data-org-delegation="change.key"
             @update:model-value="(value: unknown) => void delegate(change.key, value)"
           />
         </div>
@@ -121,7 +116,7 @@
     </SettingsGroup>
 
     <!-- Whether the unit's people add and change repositories; the repositories it owns stand on the repositories page. -->
-    <SettingsGroup v-if="part === 'rules' && view !== null && view.repositories !== null" :title="$t('org_agents.title.repositories')" data-org-repositories-rule>
+    <SettingsGroup v-if="part === 'rules' && view !== null && view.repositories !== null" :title="$t('org_agents.title.repositories')">
       <SettingsRow :label="$t('org_agents.label.repositories_manage')" :description="manageLine(view.repositories)">
         <ChoiceSelect
           :model-value="view.repositories.own === null ? 'inherit' : view.repositories.own ? 'allow' : 'deny'"
@@ -131,7 +126,6 @@
           :loading="busy === 'repositories'"
           :disabled="busy !== '' || !view.repositories.writable"
           :aria-label="$t('org_agents.label.repositories_manage')"
-          data-org-repositories-manage
           @update:model-value="(value: unknown) => void choose('repositories', value === 'inherit' ? 'inherit' : value === 'allow')"
         />
       </SettingsRow>
@@ -140,7 +134,6 @@
           :model-value="view.repositories.delegation"
           :disabled="busy !== '' || !view.repositories.writable"
           :aria-label="$t('org_agents.aria.delegation', { name: $t('org_agents.label.repositories_manage') })"
-          data-org-delegation="repositories"
           @update:model-value="(value: unknown) => void delegate('repositories', value)"
         />
       </SettingsRow>
@@ -150,7 +143,7 @@
     <SettingsDialog v-model:open="editingInstructions" :title="$t('org_agents.title.instructions')" :dirty="instructionsChanged">
       <form id="org-instructions-form" class="flex flex-col gap-4" @submit.prevent="void saveInstructions()">
         <UFormField :label="$t('org_agents.label.instructions_own')" name="instructions" :help="$t('org_agents.label.instructions_note')">
-          <UTextarea v-model="instructionsDraft" class="w-full" :rows="8" autoresize data-org-instructions-text />
+          <UTextarea v-model="instructionsDraft" class="w-full" :rows="8" autoresize />
         </UFormField>
         <p v-if="dialogFailure !== ''" role="alert" class="break-words text-sm text-error">{{ dialogFailure }}</p>
       </form>

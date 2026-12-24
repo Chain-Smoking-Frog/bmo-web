@@ -5,7 +5,7 @@
      be read, and is edited from the button that unlocks it, a save then writing the next version. A save refused marks
      the nodes and wires the refusal names. A shared pipeline in an owner's list is read and copied and nothing else. -->
 <template>
-  <div class="flex min-h-0 min-w-0 flex-1 flex-col" data-pipeline-editor>
+  <div class="flex min-h-0 min-w-0 flex-1 flex-col">
     <ChoiceSidebar
       :label="$t('pipelines.title.list')"
       :entries="entries"
@@ -19,12 +19,12 @@
       @retry="void refreshList()"
     >
       <template #trailing="{ entry }">
-        <UBadge v-if="list?.shared.some((one) => one.name === entry.value)" :label="$t('pipelines.label.shared')" size="sm" color="neutral" variant="subtle" data-pipeline-shared />
-        <UBadge v-if="entry.value === list?.default?.name" :label="$t('pipelines.label.default')" size="sm" color="primary" variant="subtle" data-pipeline-default />
+        <UBadge v-if="list?.shared.some((one) => one.name === entry.value)" :label="$t('pipelines.label.shared')" size="sm" color="neutral" variant="subtle" />
+        <UBadge v-if="entry.value === list?.default?.name" :label="$t('pipelines.label.default')" size="sm" color="primary" variant="subtle" />
       </template>
 
       <template #default="{ opener }">
-        <div :class="['flex h-12 shrink-0 items-center gap-2 px-2', TAB_ROW_LINE]" data-pipeline-row>
+        <div :class="['flex h-12 shrink-0 items-center gap-2 px-2', TAB_ROW_LINE]">
           <component :is="opener" />
 
           <ChoiceSelect
@@ -38,7 +38,6 @@
             color="neutral"
             variant="subtle"
             :aria-label="$t('pipelines.aria.versions')"
-            data-pipeline-version
             @update:model-value="(value: string) => versionChosen(Number(value))"
           />
 
@@ -57,11 +56,11 @@
           />
 
           <UDropdownMenu :items="menuItems" :content="{ align: 'end' }">
-            <IconButton size="sm" icon="i-material-symbols-more-vert" :label="$t('common.action.more')" :disabled="record === null" data-pipeline-menu />
+            <IconButton size="sm" icon="i-material-symbols-more-vert" :label="$t('common.action.more')" :disabled="record === null" />
           </UDropdownMenu>
         </div>
 
-        <p v-if="refusal !== null" role="alert" class="shrink-0 px-4 py-2 text-sm text-error" data-pipeline-refusal>{{ refusal }}</p>
+        <p v-if="refusal !== null" role="alert" class="shrink-0 px-4 py-2 text-sm text-error">{{ refusal }}</p>
         <ReadFailure :failure="readFailure" :message="readFailureText" :reading="reading" @retry="void load()" />
 
         <SkeletonStatus v-if="record === null && readFailureText === '' && (name !== null || list === null) && listFailure === ''" as="div" class="min-h-0 flex-1 p-2" :label="$t('pipelines.status.loading')">
@@ -70,7 +69,7 @@
 
         <EmptyState v-else-if="name === null && list !== null" class="p-4" :text="$t('pipelines.status.no_pipelines')" />
 
-        <div v-else-if="record !== null" class="flex min-h-0 flex-1 p-2" data-pipeline-body>
+        <div v-else-if="record !== null" class="flex min-h-0 flex-1 p-2">
           <PipelineCanvas
             :key="`${record.name}:${asked ?? 'latest'}`"
             :draft="draft"
@@ -84,10 +83,10 @@
             @rewire="rewire"
           />
 
-          <aside v-if="!narrow && selection !== null" class="ms-2 flex w-80 shrink-0 flex-col gap-4 overflow-y-auto rounded-lg border border-default p-3" :aria-label="inspectorTitle" data-pipeline-inspector>
+          <aside v-if="!narrow && selection !== null" class="ms-2 flex w-80 shrink-0 flex-col gap-4 overflow-y-auto rounded-lg border border-default p-3" :aria-label="inspectorTitle">
             <div class="flex items-center gap-2">
               <h2 class="me-auto text-base font-semibold text-highlighted">{{ inspectorTitle }}</h2>
-              <IconButton size="sm" icon="i-material-symbols-close" :label="$t('common.action.close')" data-pipeline-inspector-close @click="selection = null" />
+              <IconButton size="sm" icon="i-material-symbols-close" :label="$t('common.action.close')" @click="selection = null" />
             </div>
             <PipelineInspector v-if="shown !== null" v-bind="inspectorProps" v-on="inspectorEvents" />
           </aside>
@@ -102,7 +101,7 @@
     </UDrawer>
 
     <PipelineCloneDialog v-model:open="cloning" :create="props.api.create" :definition="definition" :taken="taken" @cloned="(made) => void cloned(made)" @refused="(fault) => (faults = fault)" />
-    <input ref="chooser" type="file" accept=".json,application/json" hidden :aria-label="$t('common.action.import')" data-pipeline-file @change="pick" />
+    <input ref="chooser" type="file" accept=".json,application/json" hidden :aria-label="$t('common.action.import')" @change="pick" />
     <PipelineImportDialog v-model:open="importing" :create="props.api.create" :picked="picked" :taken="taken" @imported="(made, places) => void imported(made, places)" />
   </div>
 </template>

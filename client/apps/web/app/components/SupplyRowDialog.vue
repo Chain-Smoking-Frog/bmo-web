@@ -3,7 +3,7 @@
        and one save, and under them signing in again and removing it. No credential and no secret value is read here:
        a secret is named, and a key's new value is typed once. -->
   <SettingsDialog v-model:open="open" :title="$t('supply.title.credential_settings', { name: label })" :dirty="changes">
-    <form v-if="row !== null && opened !== null" id="supply-row-form" class="flex flex-col gap-4" data-supply-row-form @submit.prevent="void save()">
+    <form v-if="row !== null && opened !== null" id="supply-row-form" class="flex flex-col gap-4" @submit.prevent="void save()">
       <DialogTabs v-model="tab" :tabs="tabs">
         <template #general>
           <div class="flex flex-col gap-4" :class="tabs.length > 1 && 'pt-4'">
@@ -19,20 +19,20 @@
             </template>
 
             <UFormField v-if="can('value')" :label="$t('supply.label.new_value')" name="value" :help="$t('supply.label.new_value_note')">
-              <UInput v-model="form.value" class="w-full font-mono" type="password" autocomplete="off" spellcheck="false" data-supply-row-value />
+              <UInput v-model="form.value" class="w-full font-mono" type="password" autocomplete="off" spellcheck="false" />
             </UFormField>
 
             <UFormField v-if="form.kind === 'api-key' && (can('workspace') || can('credential'))" :label="$t('agents.label.account_workspace')" name="workspace" :help="$t('agents.message.account_workspace_hint')">
-              <UInput v-model="form.workspace" class="w-full font-mono" placeholder="wrkspc_…" :aria-label="$t('agents.label.account_workspace')" data-account-workspace-field />
+              <UInput v-model="form.workspace" class="w-full font-mono" placeholder="wrkspc_…" :aria-label="$t('agents.label.account_workspace')" />
             </UFormField>
 
             <UFormField v-if="can('unit')" :label="$t('supply.label.unit')" name="unit" :help="$t('agents.message.account_owner_hint')">
-              <ChoiceSelect v-model="form.unit" :items="unitItems" v-bind="chosenLead(unitItems, form.unit)" value-key="value" class="w-full" :aria-label="$t('supply.label.unit')" data-account-unit />
+              <ChoiceSelect v-model="form.unit" :items="unitItems" v-bind="chosenLead(unitItems, form.unit)" value-key="value" class="w-full" :aria-label="$t('supply.label.unit')" />
             </UFormField>
 
             <div v-if="can('sign-in') || can('remove')" class="flex flex-col divide-y divide-default">
               <SettingsRow v-if="can('sign-in')" :label="$t('supply.label.sign_in_again')" :description="changes.dirty.value ? $t('supply.label.sign_in_save_first') : undefined">
-                <UButton color="neutral" variant="subtle" icon="i-material-symbols-login" :label="$t('supply.action.login_again')" :disabled="busy !== '' || changes.dirty.value" data-supply-row-sign-in @click="signIn" />
+                <UButton color="neutral" variant="subtle" icon="i-material-symbols-login" :label="$t('supply.action.login_again')" :disabled="busy !== '' || changes.dirty.value" @click="signIn" />
               </SettingsRow>
               <SettingsRow v-if="can('remove')" :label="$t('common.action.delete')">
                 <UButton color="error" variant="subtle" icon="i-material-symbols-delete-outline" :label="$t('common.action.delete')" :loading="busy === 'remove'" :disabled="busy !== ''" data-supply-row-remove @click="void remove()" />
@@ -50,7 +50,7 @@
               <UInput v-model="form.path" class="w-full font-mono" :aria-label="$t('common.label.path')" />
             </UFormField>
             <UFormField v-if="form.kind === 'api-key'" :label="$t('agents.label.account_secret')" name="keyFile" :help="$t('agents.message.account_secret_hint')">
-              <UInput v-model="form.keyFile" class="w-full font-mono" placeholder="anthropic-api-key" :aria-label="$t('agents.label.account_secret')" data-account-secret />
+              <UInput v-model="form.keyFile" class="w-full font-mono" placeholder="anthropic-api-key" :aria-label="$t('agents.label.account_secret')" />
             </UFormField>
           </div>
         </template>
@@ -67,7 +67,7 @@
             @move="moveKey"
           >
             <template #row="{ item: one, index }">
-              <div class="flex min-w-0 items-center gap-x-2 py-2" :data-supply-order-key="one.secret">
+              <div class="flex min-w-0 items-center gap-x-2 py-2">
                 <SortableHandle :index="index" />
                 <span class="min-w-0 truncate text-sm" :class="one.reference === row.reference && 'font-medium'">{{ one.secret }}</span>
               </div>
@@ -76,7 +76,7 @@
         </template>
       </DialogTabs>
 
-      <p v-if="failed !== ''" role="alert" class="break-words text-sm text-error" data-supply-row-failure>{{ failed }}</p>
+      <p v-if="failed !== ''" role="alert" class="break-words text-sm text-error">{{ failed }}</p>
     </form>
 
     <template #footer="{ close }">

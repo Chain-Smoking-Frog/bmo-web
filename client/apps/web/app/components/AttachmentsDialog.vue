@@ -6,14 +6,14 @@
        or a declaration holds the built-ins, a line says who decided and those checkboxes stand disabled. An item is installed from a GitHub repository or a registry in
        place and attached to this agent. The save writes every group whole. -->
   <SettingsDialog v-model:open="open" :title="$t('attachments.title.dialog')" :description="props.label" :dirty="changes">
-    <form id="attachments-form" class="flex flex-col gap-6" data-attachments-form @submit.prevent="void save()">
-      <p v-if="lockLine !== null" class="text-sm text-muted" data-attachments-locked>{{ lockLine }}</p>
+    <form id="attachments-form" class="flex flex-col gap-6" @submit.prevent="void save()">
+      <p v-if="lockLine !== null" class="text-sm text-muted">{{ lockLine }}</p>
 
       <DialogTabs v-model="tab" :tabs="tabs" :aria-label="$t('common.aria.dialog_tabs')">
         <template v-for="group in GROUPS" :key="group" #[group]>
-          <section class="flex min-w-0 flex-col gap-2" :aria-label="$t(GROUP_WORDS[group].title)" :data-attachments-group="group" :data-attachments-takes="props.holder.takes[group]">
-            <p v-if="!props.holder.takes[group]" class="text-sm text-muted" data-attachments-takes-none>{{ $t(GROUP_WORDS[group].takesNone) }}</p>
-            <EmptyState v-if="choices[group].length === 0" data-attachments-empty :text="$t(GROUP_WORDS[group].none)" />
+          <section class="flex min-w-0 flex-col gap-2" :aria-label="$t(GROUP_WORDS[group].title)">
+            <p v-if="!props.holder.takes[group]" class="text-sm text-muted">{{ $t(GROUP_WORDS[group].takesNone) }}</p>
+            <EmptyState v-if="choices[group].length === 0" :text="$t(GROUP_WORDS[group].none)" />
             <PickList v-else :model-value="picked(group)" :items="choices[group]" :label="$t(GROUP_WORDS[group].title)" :disabled="busy" @update:model-value="(next) => pick(group, next)" />
           </section>
         </template>
@@ -26,7 +26,6 @@
           icon="i-logos-github-icon"
           :label="$t('app_catalogue.action.from_github')"
           :disabled="!props.may.allowed || busy"
-          data-attachments-github
           @click="githubOpen = true"
         />
         <UButton
@@ -35,17 +34,16 @@
           icon="i-material-symbols-travel-explore"
           :label="$t('app_catalogue.action.from_registry')"
           :disabled="!props.may.allowed || busy"
-          data-attachments-registry
           @click="registryOpen = true"
         />
       </div>
 
-      <p v-if="refusal !== ''" role="alert" class="break-words text-sm text-error" data-attachments-refusal>{{ refusal }}</p>
+      <p v-if="refusal !== ''" role="alert" class="break-words text-sm text-error">{{ refusal }}</p>
     </form>
 
     <template #footer="{ close }">
       <UButton color="neutral" variant="ghost" :label="$t('common.action.cancel')" :disabled="busy" @click="close()" />
-      <UButton type="submit" form="attachments-form" :label="$t('common.action.save')" :loading="busy" :disabled="busy || !changes.dirty.value" data-attachments-save />
+      <UButton type="submit" form="attachments-form" :label="$t('common.action.save')" :loading="busy" :disabled="busy || !changes.dirty.value" />
     </template>
   </SettingsDialog>
 

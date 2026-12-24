@@ -9,7 +9,7 @@
      and a machine not tracked says so in place of its figures. The whole tile but the switch opens the machine's
      own monitor: the name is the link, stretched over the tile, and the switch stands above it. -->
 <template>
-  <div data-machine-tile class="relative rounded-lg border border-default bg-default p-4 transition-colors has-[a:hover]:bg-elevated/50 has-[a:active]:bg-elevated">
+  <div class="relative rounded-lg border border-default bg-default p-4 transition-colors has-[a:hover]:bg-elevated/50 has-[a:active]:bg-elevated">
     <div class="flex flex-col gap-4">
       <div class="flex flex-col gap-2">
         <div class="flex items-center gap-2">
@@ -37,10 +37,10 @@
 
         <div class="flex flex-wrap items-center gap-2">
           <UBadge :icon="machineIcon(machine.kind)" :label="machineKindWord($t, machine.kind)" color="neutral" variant="subtle" />
-          <SkeletonStatus v-if="ownerLoading" :label="$t('hardware.status.account_loading')" class="flex" data-machine-owner-loading>
+          <SkeletonStatus v-if="ownerLoading" :label="$t('hardware.status.account_loading')" class="flex">
             <SkeletonBar class="h-7 w-40" />
           </SkeletonStatus>
-          <UBadge v-else-if="owner !== null" icon="i-material-symbols-person-outline" :label="owner" color="neutral" variant="subtle" class="min-w-0 max-w-full" data-machine-owner />
+          <UBadge v-else-if="owner !== null" icon="i-material-symbols-person-outline" :label="owner" color="neutral" variant="subtle" class="min-w-0 max-w-full" />
         </div>
       </div>
 
@@ -81,7 +81,7 @@
         </dl>
 
         <!-- The memories and the chip share one row, the bars in the first column and the chip in the second. -->
-        <div class="grid grid-cols-[4fr_1fr] items-start gap-x-4" data-tile-figures>
+        <div class="grid grid-cols-[4fr_1fr] items-start gap-x-4">
           <HardwareMeters small :class="hardware.cpu.chip === null ? 'col-span-2' : ''">
             <HardwareMeter v-for="gpu in hardware.gpus" :key="gpu.index" :label="hardware.gpus.length > 1 ? `VRAM ${gpu.index}` : 'VRAM'" :value="vramText($t, gpu.memoryUsedMb, gpu.memoryTotalMb)" :widest="vramWidest($t, gpu.memoryTotalMb)" :share="gpu.memoryShare" :heat="fillHeat(gpu.memoryShare)" :criteria="fillCriteria($t)" />
             <HardwareMeter label="RAM" :value="fillText($t, hardware.memory.usedKb, hardware.memory.totalKb)" :widest="fillWidest($t, hardware.memory.totalKb)" :share="hardware.memory.share" :heat="fillHeat(hardware.memory.share)" :criteria="fillCriteria($t)" />
@@ -91,7 +91,7 @@
         </div>
 
         <!-- Each piece on one line, its use and temperature after its name, each figure as wide as its widest form. -->
-        <ul class="flex flex-col gap-1 text-sm" data-tile-pieces>
+        <ul class="flex flex-col gap-1 text-sm">
           <li v-for="piece in pieces" :key="piece.key" class="flex min-w-0 items-center justify-between gap-2">
             <span class="min-w-0 truncate" :class="piece.colour">{{ piece.label }}</span>
             <span class="shrink-0 whitespace-nowrap tabular-nums" :class="piece.read ? '' : 'text-muted'">

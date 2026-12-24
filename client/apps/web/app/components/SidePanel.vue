@@ -4,7 +4,6 @@
   <aside
     v-if="props.place === 'aside' && collapsed"
     class="hidden w-10 shrink-0 flex-col items-center gap-2 border-s border-default bg-default py-3 xl:flex"
-    data-side-strip
   >
     <UTooltip v-for="one in stripTabs" :key="one.value" :text="one.label">
       <UChip
@@ -21,7 +20,6 @@
           variant="ghost"
           size="sm"
           :aria-label="one.count > 0 ? `${one.label} · ${one.count}` : one.label"
-          :data-side-strip-tab="one.value"
           v-bind="one.value === 'notices' && lent === null ? { 'data-notice-count': '' } : {}"
           @click="openOn(one.value)"
         />

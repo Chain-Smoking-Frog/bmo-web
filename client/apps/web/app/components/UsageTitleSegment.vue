@@ -2,7 +2,7 @@
   <!-- One pinned thing as the title bar says it (docs/web.md, 「Usage in the title bar」): a login or a provider by its
        name and what it has left, a usage source by its name and its first meters. The name is the caller's, which
        knows how the console calls a provider. -->
-  <span class="flex items-center gap-x-1.5" data-usage-pinned>
+  <span class="flex items-center gap-x-1.5">
     <span class="max-w-32 truncate text-sm text-muted">{{ props.name }}</span>
 
     <template v-if="props.item.group !== null">

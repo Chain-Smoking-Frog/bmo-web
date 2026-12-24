@@ -7,7 +7,7 @@
        to the units above and the platform, and a role a unit above locks stands as that unit declares it. Every value is
        a cell that shows it; the row's settings button opens one form of its road, its on switch, one switch for each
        group its people may change and its lock, saved at once. -->
-  <SettingsGroup :title="$t('org_agents.title.declarations')" data-declarations>
+  <SettingsGroup :title="$t('org_agents.title.declarations')">
     <p v-if="view === null && failure !== ''" role="alert" class="py-3 text-sm text-error">{{ failure }}</p>
     <ContentSkeleton v-else-if="view === null" :rows="3" list-class="flex flex-col divide-y divide-default" :label="$t('bmo_profile.status.loading')">
       <div class="flex items-center gap-4 py-3">
@@ -18,15 +18,15 @@
     <template v-else>
       <!-- The line stands over the add press at a phone's width, beside it from a tablet's. -->
       <div class="flex min-h-12 flex-col items-end gap-2 py-2 sm:flex-row sm:items-center sm:justify-between">
-        <p class="w-full min-w-0 text-sm text-muted sm:w-auto" data-declarations-note>{{ $t("org_agents.label.declarations_note") }}</p>
+        <p class="w-full min-w-0 text-sm text-muted sm:w-auto">{{ $t("org_agents.label.declarations_note") }}</p>
         <UDropdownMenu v-if="view.writable" :items="addItems" :content="{ align: 'end' }" :disabled="busy !== ''">
-          <UButton size="sm" color="neutral" variant="ghost" icon="i-material-symbols-add" :label="$t('org_agents.action.declare')" :loading="busy === 'add'" :disabled="busy !== ''" data-declaration-add />
+          <UButton size="sm" color="neutral" variant="ghost" icon="i-material-symbols-add" :label="$t('org_agents.action.declare')" :loading="busy === 'add'" :disabled="busy !== ''" />
         </UDropdownMenu>
       </div>
-      <EmptyState v-if="view.items.length === 0" class="py-3" data-declarations-empty :text="$t('org_agents.label.declarations_none')" />
-      <SettingsTable v-else :data="view.items" fit :columns="columns" :row-key="(row: DeclarationView) => row.name" data-declarations-table>
+      <EmptyState v-if="view.items.length === 0" class="py-3" :text="$t('org_agents.label.declarations_none')" />
+      <SettingsTable v-else :data="view.items" fit :columns="columns" :row-key="(row: DeclarationView) => row.name">
         <template #agent-cell="{ row }">
-          <span :class="CELL_TEXT" class="ps-4" :data-declaration="row.original.name">
+          <span :class="CELL_TEXT" class="ps-4">
             <span class="truncate text-sm font-medium" :class="row.original.enabled ? 'text-highlighted' : 'text-dimmed'">{{ row.original.name }}</span>
           </span>
         </template>
@@ -35,28 +35,28 @@
         </template>
         <template #road-cell="{ row }">
           <span :class="CELL_TEXT" class="w-full">
-            <span class="truncate text-sm text-default" data-declaration-road>{{ roadLine(row.original.road, view.providers, $t("agents.label.agent_follows")) }}</span>
+            <span class="truncate text-sm text-default">{{ roadLine(row.original.road, view.providers, $t("agents.label.agent_follows")) }}</span>
           </span>
         </template>
         <template #enabled-cell="{ row }">
           <span :class="CELL_TEXT">
-            <span class="whitespace-nowrap text-sm" :class="row.original.enabled ? 'text-highlighted' : 'text-muted'" data-declaration-enabled>{{ row.original.enabled ? $t("agents.label.switch_on") : $t("agents.label.switch_off") }}</span>
+            <span class="whitespace-nowrap text-sm" :class="row.original.enabled ? 'text-highlighted' : 'text-muted'">{{ row.original.enabled ? $t("agents.label.switch_on") : $t("agents.label.switch_off") }}</span>
           </span>
         </template>
         <template #editable-cell="{ row }">
           <span :class="CELL_TEXT">
-            <span class="whitespace-nowrap text-sm" :class="row.original.fixed.length < DECLARATION_GROUPS.length ? 'text-highlighted' : 'text-muted'" data-declaration-editable>{{ freeLine(row.original) }}</span>
+            <span class="whitespace-nowrap text-sm" :class="row.original.fixed.length < DECLARATION_GROUPS.length ? 'text-highlighted' : 'text-muted'">{{ freeLine(row.original) }}</span>
           </span>
         </template>
         <template #locked-cell="{ row }">
           <span :class="CELL_TEXT">
-            <span class="whitespace-nowrap text-sm" :class="row.original.locked ? 'text-highlighted' : 'text-muted'" data-declaration-locked>{{ row.original.locked ? $t("agents.label.switch_on") : $t("agents.label.switch_off") }}</span>
+            <span class="whitespace-nowrap text-sm" :class="row.original.locked ? 'text-highlighted' : 'text-muted'">{{ row.original.locked ? $t("agents.label.switch_on") : $t("agents.label.switch_off") }}</span>
           </span>
         </template>
         <!-- The row's settings button, then its removal. -->
         <template #actions-cell="{ row }">
           <span :class="CELL_TEXT" class="flex-row items-center justify-end gap-1 pe-2">
-            <IconButton v-if="view.writable" size="sm" icon="i-material-symbols-settings-outline" :label="$t('agents.aria.settings_of', { name: row.original.name })" :disabled="busy !== ''" data-row-settings @click="openRow(row.original)" />
+            <IconButton v-if="view.writable" size="sm" icon="i-material-symbols-settings-outline" :label="$t('agents.aria.settings_of', { name: row.original.name })" :disabled="busy !== ''" @click="openRow(row.original)" />
             <UButton
               v-if="view.writable"
               size="sm"
@@ -66,13 +66,12 @@
               :aria-label="$t('org_agents.aria.declaration_remove', { name: row.original.name })"
               :loading="busy === `${row.original.name}:remove`"
               :disabled="busy !== ''"
-              data-declaration-remove
               @click="void remove(row.original)"
             />
           </span>
         </template>
       </SettingsTable>
-      <p v-if="failure !== ''" role="alert" class="break-words text-sm text-error" data-declarations-failure>{{ failure }}</p>
+      <p v-if="failure !== ''" role="alert" class="break-words text-sm text-error">{{ failure }}</p>
       <RoadDialog
         v-if="rowFor !== null"
         v-model:open="rowOpen"

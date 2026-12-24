@@ -3,7 +3,7 @@
        the scope tree and every unit under it the reader reaches, each indented under its parent. A row's menu adds a
        unit under it, renames, moves and deletes it, where the reader may; a row whose opening the reader holds carries
        the switch that lets the unit's own heads edit under it. -->
-  <div class="flex min-w-0 flex-col gap-2" data-unit-tree>
+  <div class="flex min-w-0 flex-col gap-2">
     <div v-if="failure !== '' && rows === null" class="flex flex-col items-end gap-3">
       <UAlert class="w-full" color="error" variant="subtle" :description="failure" />
       <UButton color="neutral" variant="subtle" icon="i-material-symbols-refresh" :label="$t('common.action.refresh')" :loading="reading" @click="read" />
@@ -19,7 +19,7 @@
 
     <div v-else class="flex min-w-0 flex-col">
       <!-- The switches' one heading, standing over their column at every width. -->
-      <div v-if="shown.some((row) => row.unit.mayOpen || row.unit.open)" class="flex justify-end gap-2 border-b border-default pb-1" data-unit-tree-head>
+      <div v-if="shown.some((row) => row.unit.mayOpen || row.unit.open)" class="flex justify-end gap-2 border-b border-default pb-1">
         <span class="text-sm text-muted">{{ $t("organization.label.tree_edit_open") }}</span>
         <span class="w-8 shrink-0" />
       </div>

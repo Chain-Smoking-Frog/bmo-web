@@ -2,7 +2,7 @@
   <!-- The logins and keys runs go out on at one node (docs/web.md, the supply sections): the reader's own, a unit's or
        the platform's, one table of one read. A row's switch writes at once and its button opens its settings; a row the
        reader may not change keeps both, disabled, beside why. A read refused as forbidden draws nothing. -->
-  <div v-if="!withheld" ref="box" class="flex min-h-0 min-w-0 flex-1 flex-col gap-2 overflow-y-auto p-4" data-supply-credentials>
+  <div v-if="!withheld" ref="box" class="flex min-h-0 min-w-0 flex-1 flex-col gap-2 overflow-y-auto p-4">
     <SettingsList
       :stacked="stacked"
       :rows="table?.rows ?? null"
@@ -21,9 +21,9 @@
           <span>{{ kindOf(row) }}</span>
           <span>{{ providerWord($t, row.provider) }}</span>
           <span>{{ credentialOwner($t, row) }}</span>
-          <span :class="stateOf(row).tone" data-supply-state>{{ stateOf(row).label }}</span>
-          <span v-if="closedReason(row) !== ''" data-supply-closed>{{ closedReason(row) }}</span>
-          <span v-if="openRequestsOf(row) !== ''" data-supply-open-requests>{{ openRequestsOf(row) }}</span>
+          <span :class="stateOf(row).tone">{{ stateOf(row).label }}</span>
+          <span v-if="closedReason(row) !== ''">{{ closedReason(row) }}</span>
+          <span v-if="openRequestsOf(row) !== ''">{{ openRequestsOf(row) }}</span>
         </span>
         <UsageFigures v-for="group in groupsOf(row)" :key="group.id" class="mt-1" :group="group" :now="now" />
       </template>
@@ -34,9 +34,9 @@
       <template #owner-cell="{ row }">{{ credentialOwner($t, row.original) }}</template>
       <template #state-cell="{ row }">
         <span class="flex flex-col">
-          <span :class="stateOf(row.original).tone" data-supply-state>{{ stateOf(row.original).label }}</span>
-          <span v-if="closedReason(row.original) !== ''" class="text-muted" data-supply-closed>{{ closedReason(row.original) }}</span>
-          <span v-if="openRequestsOf(row.original) !== ''" class="text-muted" data-supply-open-requests>{{ openRequestsOf(row.original) }}</span>
+          <span :class="stateOf(row.original).tone">{{ stateOf(row.original).label }}</span>
+          <span v-if="closedReason(row.original) !== ''" class="text-muted">{{ closedReason(row.original) }}</span>
+          <span v-if="openRequestsOf(row.original) !== ''" class="text-muted">{{ openRequestsOf(row.original) }}</span>
         </span>
       </template>
       <template #usage-cell="{ row }">
@@ -50,20 +50,20 @@
         <!-- One tooltip, on the wrapper, since a disabled button takes no pointer: a locked row's says why. -->
         <UTooltip :text="lockedWhy(row) || $t('supply.aria.row_settings', { name: nameOf(row) })">
           <span class="inline-flex">
-            <UButton size="sm" color="neutral" variant="ghost" icon="i-material-symbols-settings-outline" :aria-label="$t('supply.aria.row_settings', { name: nameOf(row) })" :disabled="row.edits.length === 0 || signingIn" data-supply-settings @click="rowBox?.start(row)" />
+            <UButton size="sm" color="neutral" variant="ghost" icon="i-material-symbols-settings-outline" :aria-label="$t('supply.aria.row_settings', { name: nameOf(row) })" :disabled="row.edits.length === 0 || signingIn" @click="rowBox?.start(row)" />
           </span>
         </UTooltip>
         <UTooltip :text="switchWhy(row)" :disabled="switchWhy(row) === ''">
           <span class="inline-flex">
-            <USwitch :model-value="row.enabled" :loading="switching === row.reference" :disabled="!row.edits.includes('switch') || switching !== ''" :aria-label="$t('supply.aria.row_switch', { name: nameOf(row) })" data-supply-switch @update:model-value="(on: boolean) => void flip(row, on)" />
+            <USwitch :model-value="row.enabled" :loading="switching === row.reference" :disabled="!row.edits.includes('switch') || switching !== ''" :aria-label="$t('supply.aria.row_switch', { name: nameOf(row) })" @update:model-value="(on: boolean) => void flip(row, on)" />
           </span>
         </UTooltip>
       </template>
     </SettingsList>
 
     <!-- Where neither kind can be added the add stands disabled, so why is said here. -->
-    <p v-if="addRefusal !== ''" class="break-keep text-sm text-muted" data-supply-add-refusal>{{ addRefusal }}</p>
-    <p v-if="table !== null && failure !== ''" role="alert" class="break-words text-sm text-error" data-supply-failure>{{ failure }}</p>
+    <p v-if="addRefusal !== ''" class="break-keep text-sm text-muted">{{ addRefusal }}</p>
+    <p v-if="table !== null && failure !== ''" role="alert" class="break-words text-sm text-error">{{ failure }}</p>
 
     <template v-if="table !== null">
       <SupplyAddDialog ref="addBox" :node="props.node" :table="table" @saved="void read()" @sign-in="void signInBox?.start(null)" />

@@ -3,7 +3,7 @@
        kind the list is narrowed to, then a row to each item, its icon, its name, its kind with who made it and one
        line of what it does. A row pressed opens its details; an app's row carries the node's own state lines and
        controls, which the screen draws. -->
-  <div class="flex flex-col gap-2" data-platform-items>
+  <div class="flex flex-col gap-2">
     <div class="flex flex-wrap items-center gap-2">
       <UInput
         v-model="query"
@@ -12,13 +12,12 @@
         :placeholder="$t('common.placeholder.search')"
         :aria-label="$t('common.placeholder.search')"
         autocomplete="off"
-        data-platform-search
       >
         <template v-if="ready" #trailing>
-          <span class="text-sm text-muted tabular-nums" data-platform-count>{{ countText(shown.length) }}</span>
+          <span class="text-sm text-muted tabular-nums">{{ countText(shown.length) }}</span>
         </template>
       </UInput>
-      <ChoiceSelect v-model="kind" :items="kinds" value-key="value" class="w-36" :aria-label="$t('common.label.kind')" data-platform-kind />
+      <ChoiceSelect v-model="kind" :items="kinds" value-key="value" class="w-36" :aria-label="$t('common.label.kind')" />
     </div>
 
     <FailedRead v-if="props.failure !== ''" :message="props.failure" :reading="props.reading" @retry="emit('retry')" />
@@ -37,7 +36,7 @@
       </ContentSkeleton>
 
       <template v-else-if="rows.length === 0">
-        <EmptyState v-if="props.failure === '' && itemsFailure === ''" class="py-3" data-apps-none :text="$t('apps.label.none')" />
+        <EmptyState v-if="props.failure === '' && itemsFailure === ''" class="py-3" :text="$t('apps.label.none')" />
       </template>
 
       <EmptyState v-else-if="shown.length === 0" class="py-3" :text="$t('common.status.no_match')" />
@@ -50,19 +49,18 @@
               role="button"
               tabindex="0"
               class="-mx-2 -my-1 flex min-w-0 grow basis-60 cursor-pointer select-none items-center gap-3 rounded-md px-2 py-1 text-start transition-colors hover:bg-elevated active:bg-accented focus-inset"
-              data-item-open
               @click="openItem(row.key)"
               @keydown.enter.prevent="openItem(row.key)"
               @keydown.space.prevent="openItem(row.key)"
             >
               <UIcon :name="iconOf(row)" class="size-5 shrink-0 text-muted" />
               <div class="flex min-w-0 flex-1 flex-col gap-0.5">
-                <SearchText :class="['block truncate text-sm text-highlighted', named(row) ? '' : 'font-mono']" :text="textsOf(row).title" :query="query" data-app-title />
+                <SearchText :class="['block truncate text-sm text-highlighted', named(row) ? '' : 'font-mono']" :text="textsOf(row).title" :query="query" />
                 <div class="flex min-w-0 items-center gap-2">
-                  <UBadge v-for="one in row.item.kinds" :key="one" color="neutral" variant="subtle" size="sm" class="shrink-0" data-item-kind><SearchText :text="$t(ITEM_KIND_WORDS[one])" :query="query" /></UBadge>
-                  <SearchText class="min-w-0 truncate text-sm text-muted" :text="metaLine(t, row.item)" :query="query" data-item-meta />
+                  <UBadge v-for="one in row.item.kinds" :key="one" color="neutral" variant="subtle" size="sm" class="shrink-0"><SearchText :text="$t(ITEM_KIND_WORDS[one])" :query="query" /></UBadge>
+                  <SearchText class="min-w-0 truncate text-sm text-muted" :text="metaLine(t, row.item)" :query="query" />
                 </div>
-                <SearchText v-if="textsOf(row).description !== null" class="block truncate text-sm text-muted" :text="textsOf(row).description!" :query="query" data-item-description />
+                <SearchText v-if="textsOf(row).description !== null" class="block truncate text-sm text-muted" :text="textsOf(row).description!" :query="query" />
                 <slot v-if="row.switch !== null" name="state" :row="row.switch" :query="query" />
                 <SearchHit :match="matchFields(fieldsOf(row), query, locale)" :query="query" />
               </div>

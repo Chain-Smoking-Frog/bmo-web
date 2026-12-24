@@ -19,7 +19,7 @@
            none to set, no bar and no tab: the words saying so alone, and the administrator's add of a company beside
            them, so the first is made there. -->
       <div class="flex min-h-0 min-w-0 flex-1 flex-col">
-          <div v-if="!none" :class="['flex min-h-12 shrink-0 items-center gap-1 overflow-x-auto px-2 sm:px-4 [scrollbar-width:none]', TAB_ROW_LINE]" role="toolbar" :aria-label="$t('organization.label.list')" data-organization-scope>
+          <div v-if="!none" :class="['flex min-h-12 shrink-0 items-center gap-1 overflow-x-auto px-2 sm:px-4 [scrollbar-width:none]', TAB_ROW_LINE]" role="toolbar" :aria-label="$t('organization.label.list')">
             <UButton
               v-for="linked in linkNodesFor(reach)"
               :key="linked"
@@ -28,7 +28,6 @@
               :icon="LINK_NODES[linked].icon"
               :label="$t(LINK_NODES[linked].label)"
               :aria-pressed="link === linked"
-              :data-organization-scope-node="linked"
               @click="choose(linked)"
             />
             <UButton
@@ -40,16 +39,15 @@
               trailing-icon="i-material-symbols-unfold-more"
               :aria-pressed="link === null && chosen !== null"
               class="min-w-0"
-              data-organization-scope-node="organization"
               @click="picking = true"
             />
           </div>
 
-          <div v-if="none" class="mx-auto flex w-full max-w-3xl items-center gap-2 p-4" data-organization-none>
+          <div v-if="none" class="mx-auto flex w-full max-w-3xl items-center gap-2 p-4">
             <EmptyState class="min-w-0 flex-1" :text="$t('organization.label.list_none')" />
           </div>
 
-          <section v-else class="flex min-h-0 min-w-0 flex-1 flex-col" :aria-label="chosenName" :data-organization-chosen="link !== null ? undefined : chosen?.id" :data-organization-node="chosenNode ?? undefined">
+          <section v-else class="flex min-h-0 min-w-0 flex-1 flex-col" :aria-label="chosenName">
             <!-- The settings of the node chosen in a second side tree, its pages under their branches, and the page open
                  beside it (docs/web.md, 「System and organisation」): the screen's three regions. -->
             <ChoiceTree
@@ -68,13 +66,13 @@
                 <div class="flex min-h-0 min-w-0 flex-1 flex-col">
                   <!-- The head row: on a phone the two trees' buttons, the node's then the page's; the page's tabs, or
                        its name where it holds one; the agent tabs' search; and the open tab's add. -->
-                  <div :class="['flex min-h-12 shrink-0 items-center gap-x-2 ps-2 pe-4 sm:ps-4', TAB_ROW_LINE, OPENER_GIVES_WAY]" data-organization-head>
+                  <div :class="['flex min-h-12 shrink-0 items-center gap-x-2 ps-2 pe-4 sm:ps-4', TAB_ROW_LINE, OPENER_GIVES_WAY]">
                     <component :is="pageOpener" />
                     <span v-if="narrow" class="flex-1" />
-                    <div v-else-if="tabbed" ref="tabRow" class="flex h-12 min-w-0 flex-1 self-stretch" data-organization-tabs>
+                    <div v-else-if="tabbed" ref="tabRow" class="flex h-12 min-w-0 flex-1 self-stretch">
                       <UTabs :model-value="open!.tab.value" :items="tabItems" :content="false" color="neutral" variant="link" size="sm" class="min-w-0 flex-1 self-stretch" :ui="TAB_ROW_UI" :aria-label="pageName" @update:model-value="(value: string | number) => openTab(String(value))" />
                     </div>
-                    <h2 v-else class="min-w-0 flex-1 truncate text-sm font-semibold text-highlighted" data-organization-page-title>{{ pageName }}</h2>
+                    <h2 v-else class="min-w-0 flex-1 truncate text-sm font-semibold text-highlighted">{{ pageName }}</h2>
 
                     <!-- The agent tabs' own search, over every one of the page at once: a box where there is room, a
                          button opening the same search where the row holds tabs or is narrow (docs/web.md,
@@ -132,13 +130,13 @@
                     </template>
                   </div>
 
-                  <div v-if="tabbed && narrow" ref="tabRow" :class="['flex h-10 shrink-0 px-2', TAB_ROW_LINE]" data-organization-tabs>
+                  <div v-if="tabbed && narrow" ref="tabRow" :class="['flex h-10 shrink-0 px-2', TAB_ROW_LINE]">
                     <UTabs :model-value="open!.tab.value" :items="tabItems" :content="false" color="neutral" variant="link" size="sm" class="min-w-0 flex-1 self-stretch" :ui="TAB_ROW_UI" :aria-label="pageName" @update:model-value="(value: string | number) => openTab(String(value))" />
                   </div>
 
                   <!-- The body stands empty in the server's draw and says it is busy only once the browser has taken the
                        page over and its reads are asked, as `docs/skeleton-loading.md` holds every screen to. -->
-                  <div v-if="open === null || (chosen === null && link === null)" class="flex min-h-0 min-w-0 flex-1 flex-col" :role="waitingReady ? 'status' : undefined" :aria-busy="waitingReady" data-organization-body data-organization-waiting />
+                  <div v-if="open === null || (chosen === null && link === null)" class="flex min-h-0 min-w-0 flex-1 flex-col" :role="waitingReady ? 'status' : undefined" :aria-busy="waitingReady" />
 
                   <!-- The open tab alone: a table across the whole region in its own box, every other tab in the centred
                        reading column, whose top padding lets a table head stuck at the scroller's top stand flush. -->
@@ -146,10 +144,9 @@
                     v-else
                     ref="body"
                     :class="['flex min-h-0 min-w-0 flex-1 flex-col', filled ? 'overflow-hidden' : 'overflow-x-hidden overflow-y-auto px-4 pb-4']"
-                    data-organization-body
                     :data-organization-section="open.tab.value"
                   >
-                    <div :class="filled ? 'contents' : 'mx-auto flex w-full min-w-0 max-w-3xl flex-col pt-4'" :data-organization-column="filled ? undefined : ''">
+                    <div :class="filled ? 'contents' : 'mx-auto flex w-full min-w-0 max-w-3xl flex-col pt-4'">
                       <component :is="shown?.component" :key="`${chosenNode}:${shown?.id}`" ref="section" v-bind="shownProps" />
                     </div>
                   </div>
@@ -171,7 +168,7 @@
       <SettingsDialog v-model:open="adding" :title="$t('organization.action.add_company')" :dirty="addChanges">
         <UForm id="company-add-form" :state="draft" class="flex flex-col gap-4" @submit="add">
           <UFormField :label="$t('organization.label.name')" name="name" required>
-            <UInput v-model="draft.name" class="w-full" data-company-add-name />
+            <UInput v-model="draft.name" class="w-full" />
           </UFormField>
           <UAlert v-if="addFailure !== ''" color="error" variant="subtle" :description="addFailure" />
         </UForm>

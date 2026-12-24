@@ -2,7 +2,7 @@
   <!-- A supervisor's live talk as a block of its settings form (docs/web.md, 「Live talk」): whether it is on, which
        session answers it and, for a separate one, its model and whether the two sessions talk to each other. Each
        change waits for the form's one save. -->
-  <section class="flex min-w-0 flex-col gap-3" data-live-fields>
+  <section class="flex min-w-0 flex-col gap-3">
     <h3 class="text-sm font-medium text-highlighted">{{ $t("agents.title.live_talk") }}</h3>
     <p v-if="failed" role="alert" class="text-sm text-error">{{ $t("agents.error.live_read_failed") }}</p>
     <ContentSkeleton v-else-if="draft === null" :rows="1" :label="$t('agents.status.live_loading')">
@@ -18,7 +18,7 @@
       </UFormField>
 
       <template v-if="draft.liveAnswer === 'separate'">
-        <div data-live-road>
+        <div>
           <RoadField v-model="roadShown" :line="SUPERVISOR_LINE" :whole="false" follows :follows-label="followsLabel" :disabled="busy" :runs-as-owner="props.runsAsOwner" />
         </div>
 

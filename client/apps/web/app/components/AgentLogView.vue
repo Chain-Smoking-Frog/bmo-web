@@ -23,7 +23,7 @@
     <!-- One agent's log, flat: a line after another in the order written, a run opening at its start line and ending at
          its end line with what it spent under it (docs/web.md, 「The log is flat」). -->
     <!-- Laid out unseen and stood at its opening place first, then shown, so nothing is seen scrolling. -->
-    <ul v-if="shownRows.length > 0" class="flex flex-col gap-3" :class="{ invisible: !opened }" :aria-label="$t('agents.title.work_log')" data-agent-log>
+    <ul v-if="shownRows.length > 0" class="flex flex-col gap-3" :class="{ invisible: !opened }" :aria-label="$t('agents.title.work_log')">
       <template v-for="row in shownRows" :key="row.key">
         <AgentLogRow :row="row" />
 
@@ -58,7 +58,6 @@
           variant="outline"
           icon="i-material-symbols-arrow-downward"
           :aria-label="$t('agents.action.to_end')"
-          data-log-to-end
           @click="toEnd"
         />
       </UTooltip>

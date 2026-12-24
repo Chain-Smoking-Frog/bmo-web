@@ -3,7 +3,7 @@
      read as the reader scrolls to the foot, and new ones come in on top while the tab stands. The list fills the
      panel edge to edge, its rows sharing the columns of the time and the unit. -->
 <template>
-  <div class="flex min-h-full flex-col" data-monitor-logs>
+  <div class="flex min-h-full flex-col">
     <ContentSkeleton v-if="lines === null" :rows="12" listClass="flex flex-col" :label="$t('monitor_logs.status.loading')">
       <div class="flex flex-col gap-1 px-4 py-1.5 sm:flex-row sm:gap-3">
         <SkeletonLine width="w-36 shrink-0" />
@@ -17,7 +17,7 @@
 
     <template v-else>
       <div role="list" :aria-label="$t('monitor_logs.aria.list')" class="font-mono text-sm sm:grid sm:grid-cols-[max-content_max-content_minmax(0,1fr)]">
-        <div v-for="line in lines" :key="line.id" role="listitem" class="flex flex-col px-4 py-1.5 sm:contents" :data-log-level="line.level">
+        <div v-for="line in lines" :key="line.id" role="listitem" class="flex flex-col px-4 py-1.5 sm:contents">
           <div class="flex min-w-0 items-center gap-3 sm:contents">
             <span class="shrink-0 tabular-nums sm:py-1.5 sm:ps-4" :class="toneOf(line)">{{ stampOf(line) }}</span>
             <span class="min-w-0 truncate sm:py-1.5 sm:ps-3" :class="toneOf(line)" :title="line.unit"><SearchText :text="line.unit" :query="filter.query" /></span>

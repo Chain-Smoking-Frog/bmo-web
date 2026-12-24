@@ -3,23 +3,23 @@
        each meter its last reading stated as what is left with a bar where it states a limit, what was used of it,
        and when it resets. A source switched off, never read yet or whose last read failed says so under its name;
        a failed read keeps the last figures standing. -->
-  <div class="flex flex-col gap-1" data-usage-source>
+  <div class="flex flex-col gap-1">
     <div class="flex min-w-0 items-center justify-between gap-2">
       <p class="min-w-0 truncate text-sm font-medium text-muted">{{ props.source.name }}</p>
       <div class="flex shrink-0 items-center gap-1">
       <UsagePinButton :name="props.source.name" :pinned="pins.includes(sourcePin(props.source))" @toggle="toggle(sourcePin(props.source))" />
       <UDropdownMenu :items="menu" :content="{ align: 'end' }">
         <UTooltip :text="$t('common.aria.menu_of', { name: props.source.name })">
-          <UButton color="neutral" variant="ghost" size="sm" icon="i-material-symbols-more-vert" :aria-label="$t('common.aria.menu_of', { name: props.source.name })" data-usage-source-menu />
+          <UButton color="neutral" variant="ghost" size="sm" icon="i-material-symbols-more-vert" :aria-label="$t('common.aria.menu_of', { name: props.source.name })" />
         </UTooltip>
       </UDropdownMenu>
       </div>
     </div>
 
-    <p v-if="statusText !== ''" class="text-sm" :class="failed ? 'text-error' : 'text-muted'" data-usage-source-status>{{ statusText }}</p>
+    <p v-if="statusText !== ''" class="text-sm" :class="failed ? 'text-error' : 'text-muted'">{{ statusText }}</p>
 
     <dl v-if="props.source.meters.length > 0" class="flex flex-col gap-2 text-sm" :class="{ 'opacity-60': !props.source.enabled }">
-      <div v-for="meter in props.source.meters" :key="meter.name" class="flex flex-col gap-1" data-usage-source-meter>
+      <div v-for="meter in props.source.meters" :key="meter.name" class="flex flex-col gap-1">
         <div class="flex min-w-0 items-baseline justify-between gap-2">
           <dt class="min-w-0 truncate text-muted">{{ meter.name }}</dt>
           <dd class="shrink-0 tabular-nums whitespace-nowrap" :class="figureClass(sourceMeterTone(meter))">{{ headText(meter) }}</dd>

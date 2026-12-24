@@ -2,7 +2,7 @@
   <!-- The supervisors a supervisor shares its memories with, as a block of its settings form (docs/web.md, 「Agent
        management screen」, the supervisors tab): partners chosen among its owner's other supervisors. It stands nowhere
        while there is none to choose and none chosen. The choice waits for the form's one save. -->
-  <section v-if="failed || items.length > 0" class="flex min-w-0 flex-col gap-3" data-share-fields>
+  <section v-if="failed || items.length > 0" class="flex min-w-0 flex-col gap-3">
     <h3 class="text-sm font-medium text-highlighted">{{ $t("agents.title.memory_share") }}</h3>
     <p v-if="failed" role="alert" class="text-sm text-error">{{ $t("agents.error.memory_share_read_failed") }}</p>
     <template v-else>

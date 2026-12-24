@@ -1,7 +1,7 @@
 <template>
   <!-- The reader's automatic rest hours (docs/web.md, 「Settings」, the own-agents section): their own windows and the
        platform's defaults that apply to them in one list, and the providers they take no default for. -->
-  <section class="flex min-w-0 flex-col" :aria-label="$t('own_agents.title.rest_hours')" data-own-rest-hours>
+  <section class="flex min-w-0 flex-col" :aria-label="$t('own_agents.title.rest_hours')">
     <div class="flex h-12 shrink-0 items-center px-4">
       <h2 class="text-sm font-medium text-highlighted">{{ $t("own_agents.title.rest_hours") }}</h2>
     </div>
@@ -19,7 +19,7 @@
     </div>
 
     <div v-else class="flex min-w-0 flex-col gap-4 px-4 py-3">
-      <UFormField :label="$t('own_agents.label.rest_without')" :error="withoutRefusal || undefined" data-rest-without>
+      <UFormField :label="$t('own_agents.label.rest_without')" :error="withoutRefusal || undefined">
         <ChoiceSelect :model-value="draft ?? view.withoutDefaults" :items="providerItems" value-key="value" multiple class="w-full" :placeholder="$t('own_agents.label.rest_without_none')" :aria-label="$t('own_agents.label.rest_without')" :loading="saving" :disabled="saving" @update:model-value="(picked: string[]) => (draft = [...picked].sort())" @update:open="(open: boolean) => !open && void saveWithout()" />
       </UFormField>
 

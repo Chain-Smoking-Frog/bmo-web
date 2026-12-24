@@ -5,7 +5,7 @@
   <SettingsDialog v-model:open="open" :title="$t('org_storage.title.storage')" :dirty="changes">
     <UForm id="storage-form" :state="draft" class="flex flex-col gap-4" @submit="save">
       <UFormField :label="$t('org_storage.label.place')" name="place" required>
-        <ChoiceSelect v-model="draft.place" :items="placeItems" value-key="value" class="w-full" data-storage-choice />
+        <ChoiceSelect v-model="draft.place" :items="placeItems" value-key="value" class="w-full" />
       </UFormField>
       <UFormField
         v-for="field in fields"
@@ -22,15 +22,14 @@
           :inputmode="field.shape === 'number' ? 'numeric' : undefined"
           :placeholder="field.required ? undefined : unsetLine(t, draft.place, field.key)"
           class="w-full"
-          :data-storage-input="field.key"
         />
       </UFormField>
-      <UAlert v-if="failure !== ''" color="error" variant="subtle" :description="failure" class="whitespace-pre-line" data-storage-refused />
+      <UAlert v-if="failure !== ''" color="error" variant="subtle" :description="failure" class="whitespace-pre-line" />
     </UForm>
 
     <template #footer="{ close }">
       <UButton color="neutral" variant="ghost" :label="$t('common.action.cancel')" @click="close()" />
-      <UButton type="submit" form="storage-form" :label="$t('common.action.save')" :loading="busy" :disabled="busy || !changes.dirty.value || !complete" data-storage-save />
+      <UButton type="submit" form="storage-form" :label="$t('common.action.save')" :loading="busy" :disabled="busy || !changes.dirty.value || !complete" />
     </template>
   </SettingsDialog>
 </template>

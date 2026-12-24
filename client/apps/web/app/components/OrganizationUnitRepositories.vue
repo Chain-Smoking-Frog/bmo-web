@@ -2,7 +2,7 @@
   <!-- The repositories the unit chosen owns, whose people's agents alone work on them, a section of the repositories page
        (docs/web.md, 「System and organisation」). Whether its people add and change repositories is a rule, and stands on
        the agent policies page; the add here stands while that rule allows it. -->
-  <div class="flex flex-col gap-2" data-org-repositories>
+  <div class="flex flex-col gap-2">
     <SettingsList
       :rows="repositories"
       :columns="columns"
@@ -13,12 +13,12 @@
       :failure="repositories === null ? failure : ''"
       @retry="read"
     >
-      <template #title="{ row }"><span :data-org-repository="row.name">{{ row.label ?? row.name }}</span></template>
+      <template #title="{ row }"><span>{{ row.label ?? row.name }}</span></template>
       <template #sub="{ row }"><span class="font-mono wrap-anywhere">{{ row.path }}</span></template>
-      <template #name-cell="{ row, query }"><SearchText :data-org-repository="row.original.name" :text="row.original.label ?? row.original.name" :query="query" /></template>
+      <template #name-cell="{ row, query }"><SearchText :text="row.original.label ?? row.original.name" :query="query" /></template>
       <template #path-cell="{ row, query }"><SearchText class="font-mono wrap-anywhere" :text="row.original.path" :query="query" /></template>
       <template #actions="{ row }">
-        <IconButton size="xs" icon="i-material-symbols-settings-outline" :label="$t('org_agents.aria.repository_settings', { name: row.label ?? row.name })" :disabled="busy" data-org-repository-settings @click="openSettings(row.name)" />
+        <IconButton size="xs" icon="i-material-symbols-settings-outline" :label="$t('org_agents.aria.repository_settings', { name: row.label ?? row.name })" :disabled="busy" @click="openSettings(row.name)" />
         <IconButton v-if="administrator" size="xs" color="error" icon="i-material-symbols-delete-outline" :label="$t('org_agents.aria.repository_remove', { name: row.label ?? row.name })" :disabled="busy" @click="openRemoval(row)" />
       </template>
     </SettingsList>

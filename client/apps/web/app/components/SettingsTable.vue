@@ -10,7 +10,6 @@
        is handed on as it stands, and so is a row pressed. -->
   <DataTable
     ref="table"
-    data-settings-table
     :data-settings-layout="props.layout"
     :data-settings-fit="props.fit ? '' : undefined"
     :data-laid-out="laid ? '' : undefined"

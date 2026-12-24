@@ -2,20 +2,20 @@
   <!-- The machine share requests (docs/web.md, 「System and organisation」, the invitations tab; docs/accounts.md, 「A machine shared at an
        invitation's ask」): the asks into the company chosen that the reader may decide, each by the person's name, where they were invited, the machine and the accounts already on it, and when they
        asked, with approve and refuse, each done at once. -->
-  <SettingsGroup data-share-asks>
+  <SettingsGroup>
     <FailedRead v-if="asks === null && failure !== ''" class="py-3" :message="failure" :reading="reading" @retry="void load()" />
     <ContentSkeleton v-else-if="asks === null" :rows="1" list-class="flex flex-col" :label="$t('invites.status.loading')">
       <div class="flex items-center py-3"><SkeletonLine width="w-1/2" /></div>
     </ContentSkeleton>
     <EmptyState v-else-if="shown.length === 0" :text="$t('invites.label.shares_none')" />
-    <SettingsRow v-for="ask in shown" :key="ask.user" :label="ask.fullName || ask.login" data-share-ask>
+    <SettingsRow v-for="ask in shown" :key="ask.user" :label="ask.fullName || ask.login">
       <template #description>
         <span class="break-keep text-sm text-muted">{{ placeOf(ask) }} · {{ formatStamp(ask.askedAt / 1000) }}</span>
         <span class="break-all text-sm text-toned">{{ $t("invites.label.share_machine", { machine: ask.machine }) }}</span>
         <span class="break-keep text-sm text-muted">{{ holdersLine(ask) }}</span>
       </template>
-      <UButton color="neutral" variant="subtle" :label="$t('invites.action.refuse')" :loading="deciding === `${ask.user}:refuse`" :disabled="deciding !== ''" data-share-refuse @click="decide(ask, 'refuse')" />
-      <UButton :label="$t('invites.action.approve')" :loading="deciding === `${ask.user}:approve`" :disabled="deciding !== ''" data-share-approve @click="decide(ask, 'approve')" />
+      <UButton color="neutral" variant="subtle" :label="$t('invites.action.refuse')" :loading="deciding === `${ask.user}:refuse`" :disabled="deciding !== ''" @click="decide(ask, 'refuse')" />
+      <UButton :label="$t('invites.action.approve')" :loading="deciding === `${ask.user}:approve`" :disabled="deciding !== ''" @click="decide(ask, 'approve')" />
     </SettingsRow>
   </SettingsGroup>
 </template>

@@ -2,17 +2,17 @@
   <!-- The start guide (docs/web.md, 「The start guide」): what a person sets before their BMO can answer them, a step at
        a time, the flow and its steps the console's server's, the progress kept there as each step is passed. Like the
        join page, it stands on no shell: one card, the whole width on a phone. -->
-  <div class="relative flex overflow-y-auto bg-default p-4 text-default" :style="{ top: 'var(--bmo-screen-top)', height: 'var(--bmo-screen)' }" data-guide>
+  <div class="relative flex overflow-y-auto bg-default p-4 text-default" :style="{ top: 'var(--bmo-screen-top)', height: 'var(--bmo-screen)' }">
     <UCard class="m-auto w-full max-w-lg">
       <template #header>
         <div class="flex flex-col gap-2">
           <div class="flex items-center gap-2">
-            <h1 class="min-w-0 flex-1 break-keep text-xl font-semibold text-highlighted" data-guide-title>{{ title }}</h1>
-            <IconButton v-if="guide !== null && guide.flow !== null && guide.leavable" icon="i-material-symbols-close" :label="$t('guide.action.close')" :disabled="busy" data-guide-close @click="void leave()" />
+            <h1 class="min-w-0 flex-1 break-keep text-xl font-semibold text-highlighted">{{ title }}</h1>
+            <IconButton v-if="guide !== null && guide.flow !== null && guide.leavable" icon="i-material-symbols-close" :label="$t('guide.action.close')" :disabled="busy" @click="void leave()" />
           </div>
           <div v-if="step !== null && guide !== null" class="flex items-center gap-3">
             <UProgress :model-value="progress.share" size="sm" class="min-w-0 flex-1" :aria-label="$t('guide.title.page')" />
-            <span class="shrink-0 text-sm tabular-nums text-muted" data-guide-progress>{{ $t("guide.label.progress", { at: progress.at.toLocaleString(), of: progress.of.toLocaleString(), share: progress.share.toLocaleString() }) }}</span>
+            <span class="shrink-0 text-sm tabular-nums text-muted">{{ $t("guide.label.progress", { at: progress.at.toLocaleString(), of: progress.of.toLocaleString(), share: progress.share.toLocaleString() }) }}</span>
           </div>
         </div>
       </template>
@@ -28,8 +28,8 @@
         <UButton color="neutral" variant="subtle" icon="i-material-symbols-refresh" :label="$t('common.action.refresh')" @click="void read()" />
       </div>
 
-      <div v-else-if="step !== null" class="flex flex-col gap-4" :data-guide-step="step">
-        <p class="whitespace-pre-line break-keep text-sm text-toned" data-guide-line>{{ line }}</p>
+      <div v-else-if="step !== null" class="flex flex-col gap-4">
+        <p class="whitespace-pre-line break-keep text-sm text-toned">{{ line }}</p>
 
         <URadioGroup
           v-if="step === 'provider' && guide.roads.length > 0"
@@ -38,9 +38,8 @@
           value-key="value"
           variant="card"
           class="w-full"
-          data-guide-roads
         />
-        <UAlert v-else-if="step === 'provider'" color="neutral" variant="subtle" :description="$t('guide.message.no_roads')" data-guide-no-roads />
+        <UAlert v-else-if="step === 'provider'" color="neutral" variant="subtle" :description="$t('guide.message.no_roads')" />
 
         <GuideConnect v-else-if="step === 'connect' && road !== null" :key="road.road" v-model:done="stepDone" v-model:dirty="connectDirty" :flow="guide.flow ?? 'member'" :road="road" @registered="(name: string) => void registered(name)" />
         <GuideTest v-else-if="step === 'test' && road !== null" :key="tested.road + (tested.model ?? '')" v-model:done="stepDone" :road="tested.road" :model="tested.model" />
@@ -49,27 +48,27 @@
         <GuideCompany v-else-if="step === 'company'" ref="committer" v-model:done="stepDone" />
         <GuideTalk v-else-if="step === 'talk'" ref="talk" v-model:room="room" />
 
-        <p v-if="failure !== ''" role="alert" class="break-words text-sm text-error" data-guide-page-failure>{{ failure }}</p>
+        <p v-if="failure !== ''" role="alert" class="break-words text-sm text-error">{{ failure }}</p>
       </div>
 
       <template v-if="guide !== null && step !== null" #footer>
         <div class="flex flex-wrap items-center justify-end gap-2">
-          <UButton v-if="previous !== null" color="neutral" variant="ghost" :label="$t('guide.action.back')" :disabled="busy" data-guide-back @click="void back()" />
+          <UButton v-if="previous !== null" color="neutral" variant="ghost" :label="$t('guide.action.back')" :disabled="busy" @click="void back()" />
 
           <template v-if="step === 'supply' && guide.need === 'optional'">
-            <UButton color="neutral" variant="subtle" :label="$t('guide.action.later')" :loading="busy" data-guide-later @click="void putOff()" />
-            <UButton :label="$t('guide.action.now')" :loading="busy" data-guide-now @click="void takeUp()" />
+            <UButton color="neutral" variant="subtle" :label="$t('guide.action.later')" :loading="busy" @click="void putOff()" />
+            <UButton :label="$t('guide.action.now')" :loading="busy" @click="void takeUp()" />
           </template>
           <template v-else-if="step === 'talk'">
             <template v-if="room !== null && room !== undefined">
-              <UButton color="neutral" variant="subtle" :label="$t('guide.action.open_room')" :loading="busy" data-guide-open-room @click="void finish(false)" />
-              <UButton :label="$t('guide.action.send')" :loading="busy" :disabled="!sayable" data-guide-send @click="void finish(true)" />
+              <UButton color="neutral" variant="subtle" :label="$t('guide.action.open_room')" :loading="busy" @click="void finish(false)" />
+              <UButton :label="$t('guide.action.send')" :loading="busy" :disabled="!sayable" @click="void finish(true)" />
             </template>
-            <UButton v-else :label="$t('guide.action.done')" :loading="busy" :disabled="room === undefined" data-guide-done @click="void finish(false)" />
+            <UButton v-else :label="$t('guide.action.done')" :loading="busy" :disabled="room === undefined" @click="void finish(false)" />
           </template>
           <template v-else>
-            <UButton v-if="laterHere" color="neutral" variant="subtle" :label="$t('guide.action.later')" :disabled="busy" data-guide-later @click="void putOff()" />
-            <UButton :label="$t('guide.action.next')" :loading="busy" :disabled="!forward" data-guide-next @click="void next()" />
+            <UButton v-if="laterHere" color="neutral" variant="subtle" :label="$t('guide.action.later')" :disabled="busy" @click="void putOff()" />
+            <UButton :label="$t('guide.action.next')" :loading="busy" :disabled="!forward" @click="void next()" />
           </template>
         </div>
       </template>

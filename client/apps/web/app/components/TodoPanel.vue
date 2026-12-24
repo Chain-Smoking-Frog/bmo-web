@@ -54,7 +54,6 @@
     <div
       class="flex shrink-0 items-center justify-between gap-2 border-b border-default"
       :class="props.inTab ? 'h-12 px-3' : 'h-(--ui-header-height) px-4'"
-      :data-search-row="props.inTab ? '' : undefined"
     >
       <div class="flex min-w-0 items-center gap-2">
         <h2 v-if="!props.inTab" class="shrink-0 text-base font-semibold text-highlighted">TODO</h2>
@@ -67,7 +66,6 @@
             variant="ghost"
             size="sm"
             :aria-label="`${questionCount} · ${$t('todo.action.show_awaiting')}`"
-            data-awaiting-count
             @click="setView(AWAITING_VIEW)"
           >
             <span class="truncate tabular-nums">{{ questionCount }}</span>
@@ -355,7 +353,7 @@
     :description="rowHoldRow?.title"
     :dirty="rowHoldText.trim() !== ''"
   >
-    <form id="todo-row-hold-form" class="flex min-w-0 flex-col" data-row-hold @submit.prevent="void sendRowHold()">
+    <form id="todo-row-hold-form" class="flex min-w-0 flex-col" @submit.prevent="void sendRowHold()">
       <UInput
         v-model="rowHoldText"
         class="w-full"

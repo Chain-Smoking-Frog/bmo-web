@@ -2,8 +2,8 @@
   <!-- The instructions the reader's agents are given (docs/web.md, 「Settings」, the own-agents section): the
        organisation's, read only, then the reader's own for every agent, changed in a form. The one to each agent stands
        in that agent's own settings on the agents tab. -->
-  <div class="flex flex-col gap-4" data-own-instructions-tab>
-    <SettingsGroup :title="$t('own_agents.title.organisation_instructions')" data-own-org-instructions>
+  <div class="flex flex-col gap-4">
+    <SettingsGroup :title="$t('own_agents.title.organisation_instructions')">
       <FailedRead v-if="instructions === null && failure !== ''" class="py-3" :message="failure" :reading="reading" @retry="void read()" />
       <ContentSkeleton v-else-if="instructions === null" :rows="1" list-class="flex flex-col" :label="$t('own_agents.status.loading')">
         <div class="flex items-center py-3"><SkeletonLine width="w-1/2" /></div>
@@ -19,26 +19,26 @@
       </template>
     </SettingsGroup>
 
-    <SettingsGroup v-if="instructions !== null" :title="$t('own_agents.title.instructions')" data-own-instructions>
-      <p v-if="decided !== null" class="py-2 text-sm text-muted" data-own-instructions-decided>{{ decided }}</p>
-      <SettingsRow :label="$t('own_agents.label.all_agents')" data-own-instruction="all">
+    <SettingsGroup v-if="instructions !== null" :title="$t('own_agents.title.instructions')">
+      <p v-if="decided !== null" class="py-2 text-sm text-muted">{{ decided }}</p>
+      <SettingsRow :label="$t('own_agents.label.all_agents')">
         <template #description>
           <span class="line-clamp-3 whitespace-pre-wrap text-sm wrap-anywhere" :class="instructions.all === null ? 'text-muted' : 'text-default'">{{ instructions.all ?? $t("org_agents.label.instructions_none") }}</span>
         </template>
-        <UButton color="neutral" variant="outline" :label="$t('account.action.change')" :disabled="!instructions.allowed.allowed || saving" data-own-instruction-change @click="open" />
+        <UButton color="neutral" variant="outline" :label="$t('account.action.change')" :disabled="!instructions.allowed.allowed || saving" @click="open" />
       </SettingsRow>
     </SettingsGroup>
 
     <!-- Every agent's instruction, typed as one text; an empty text leaves none. -->
     <SettingsDialog v-model:open="editing" :title="$t('own_agents.label.all_agents')" :description="$t('own_agents.label.instructions_note')" :dirty="changed">
       <form id="own-instruction-form" class="flex flex-col gap-2" @submit.prevent="void save()">
-        <UTextarea v-model="draft" class="w-full" :rows="8" autoresize :maxlength="instructions?.mostCharacters || undefined" :aria-label="$t('own_agents.label.all_agents')" data-own-instruction-text />
+        <UTextarea v-model="draft" class="w-full" :rows="8" autoresize :maxlength="instructions?.mostCharacters || undefined" :aria-label="$t('own_agents.label.all_agents')" />
         <p class="text-end text-sm text-muted tabular-nums">{{ $t("own_agents.label.characters", { count: draft.length, most: instructions?.mostCharacters ?? 0 }) }}</p>
         <p v-if="saveFailure !== ''" role="alert" class="break-words text-sm text-error">{{ saveFailure }}</p>
       </form>
       <template #footer="{ close }">
         <UButton :label="$t('common.action.cancel')" color="neutral" variant="ghost" :disabled="saving" @click="close()" />
-        <UButton type="submit" form="own-instruction-form" :label="$t('common.action.save')" :loading="saving" :disabled="saving || !changed" data-own-instruction-save />
+        <UButton type="submit" form="own-instruction-form" :label="$t('common.action.save')" :loading="saving" :disabled="saving || !changed" />
       </template>
     </SettingsDialog>
   </div>

@@ -8,7 +8,6 @@
     :items="choices"
     value-key="value"
     class="max-w-full"
-    data-delegation-select
     @update:model-value="(value: string) => emit('update:modelValue', value)"
   >
     <template #default="{ ui }">

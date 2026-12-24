@@ -4,8 +4,8 @@
        its first frame where the reader asked for less movement (docs/web.md, the room screen's wordless messages). An animated one is a
        gzipped Lottie scene: it is unpacked in the browser and played as its scene. A video one plays muted and inline.
        A picture is asked of the console's server written to loop forever, or as its first frame. -->
-  <span v-else-if="animated" ref="scene" data-sticker-animated role="img" :aria-label="fallback" :class="['inline-block', sceneSize]" />
-  <video v-else-if="attachment.type === 'video/webm'" ref="video" data-sticker-video :src="url" muted loop playsinline
+  <span v-else-if="animated" ref="scene" role="img" :aria-label="fallback" :class="['inline-block', sceneSize]" />
+  <video v-else-if="attachment.type === 'video/webm'" ref="video" :src="url" muted loop playsinline
     :autoplay="frames === 'loop'" preload="auto" disablepictureinpicture
     :aria-label="fallback" :class="size" @error="failed = true" />
   <img v-else :src="framedAddress(url, frames)" :alt="fallback" :class="size" loading="lazy" @error="failed = true" />

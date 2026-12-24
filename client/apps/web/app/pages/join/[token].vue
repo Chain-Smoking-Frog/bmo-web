@@ -14,7 +14,7 @@
       <div class="flex flex-col gap-4">
         <UAlert v-if="failure" color="error" variant="subtle" :description="failure" />
         <!-- A session the browser already holds, which the way to the login ends before the new account signs in. -->
-        <UAlert v-if="signedInAs !== null" color="neutral" variant="subtle" icon="i-material-symbols-account-circle-outline" :description="$t('join.message.signed_in_as', { name: signedInAs })" :ui="{ description: 'whitespace-pre-line break-keep' }" data-join-signed-in />
+        <UAlert v-if="signedInAs !== null" color="neutral" variant="subtle" icon="i-material-symbols-account-circle-outline" :description="$t('join.message.signed_in_as', { name: signedInAs })" :ui="{ description: 'whitespace-pre-line break-keep' }" />
 
         <template v-if="view && view.state !== 'open' && accepted === null">
           <UAlert
@@ -42,7 +42,7 @@
         </template>
 
         <template v-else-if="accepted">
-          <p class="whitespace-pre-line break-keep" data-join-connect-line>{{ $t(resumed ? "join.message.resumed" : "join.message.created") }}</p>
+          <p class="whitespace-pre-line break-keep">{{ $t(resumed ? "join.message.resumed" : "join.message.created") }}</p>
 
           <!-- The two ways at the card's full width, each label wrapping rather than cut at a phone's width. -->
           <UTabs
@@ -52,20 +52,19 @@
             color="neutral"
             class="w-full"
             :ui="{ trigger: 'min-w-0 flex-1', label: 'whitespace-normal break-keep text-center' }"
-            data-join-ways
           />
 
-          <div v-if="way === 'desktop'" class="flex flex-col gap-4" data-join-desktop>
+          <div v-if="way === 'desktop'" class="flex flex-col gap-4">
             <!-- The installed app opened on this invitation: it keeps the address and approves its own pairing. -->
             <div class="flex flex-col gap-2">
-              <UButton :to="appLink" external icon="i-material-symbols-open-in-new" class="self-start" :label="$t('join.action.open_app')" data-join-open-app @click="watchAppOpening" />
+              <UButton :to="appLink" external icon="i-material-symbols-open-in-new" class="self-start" :label="$t('join.action.open_app')" @click="watchAppOpening" />
               <p class="break-keep text-sm text-muted">{{ $t("join.message.open_app") }}</p>
-              <p v-if="appNotOpened" role="status" class="break-keep text-sm text-toned" data-join-app-not-opened>{{ $t("join.message.app_not_opened") }}</p>
+              <p v-if="appNotOpened" role="status" class="break-keep text-sm text-toned">{{ $t("join.message.app_not_opened") }}</p>
             </div>
             <DesktopAppSteps :address="serverAddress" @release="chooseWay" />
           </div>
 
-          <div v-else class="flex flex-col gap-4" data-join-jake>
+          <div v-else class="flex flex-col gap-4">
             <p class="whitespace-pre-line break-keep text-sm text-toned">{{ $t("join.message.install") }}</p>
             <div v-for="install in installs" :key="install.label" class="flex flex-col gap-1">
               <span class="text-sm font-medium">{{ install.label }}</span>
@@ -74,19 +73,18 @@
                 <IconButton
                   :icon="copied === install.line ? 'i-material-symbols-check' : 'i-material-symbols-content-copy-outline'"
                   :label="copied === install.line ? $t('invites.status.copied') : $t('join.action.copy')"
-                  data-install-copy
                   @click="copy(install.line)"
                 />
               </div>
             </div>
             <p class="break-keep text-sm text-muted">{{ $t("join.message.one_agent") }}</p>
-            <p class="break-keep text-sm text-muted" data-join-one-jake>{{ $t("join.message.one_jake") }}</p>
+            <p class="break-keep text-sm text-muted">{{ $t("join.message.one_jake") }}</p>
           </div>
 
           <!-- A PC that already has an agent is shared rather than connected again, whichever tab is chosen. -->
           <JoinShare v-if="!active" :token="token" @bound="prove" />
 
-          <UAlert v-if="active" color="success" variant="subtle" :description="agentLogin ? $t('join.message.agent_login') : $t('join.message.active')" :ui="{ description: 'whitespace-pre-line' }" data-join-active />
+          <UAlert v-if="active" color="success" variant="subtle" :description="agentLogin ? $t('join.message.agent_login') : $t('join.message.active')" :ui="{ description: 'whitespace-pre-line' }" />
           <p v-else class="text-sm text-muted">{{ $t("join.message.waiting") }}</p>
         </template>
       </div>
@@ -95,10 +93,10 @@
       <template #footer>
         <div class="flex justify-end">
           <UButton v-if="view && view.state === 'open' && accepted === null" type="submit" form="join-form" :label="$t('join.action.accept')" :loading="pending" />
-          <UButton v-else-if="accepted && !active" color="neutral" variant="subtle" :label="$t('join.action.check')" :loading="pending" data-join-check @click="prove" />
-          <UButton v-else-if="active && agentLogin" :label="$t('guide.action.login_setup')" :loading="leaving" data-join-agent-login @click="signInAsNew()" />
-          <UButton v-else-if="active" :label="$t('app.action.login')" :loading="leaving" data-join-login @click="signInAsNew()" />
-          <UButton v-else-if="joined" :label="$t('app.action.login')" :loading="leaving" data-join-login @click="signInAsNew()" />
+          <UButton v-else-if="accepted && !active" color="neutral" variant="subtle" :label="$t('join.action.check')" :loading="pending" @click="prove" />
+          <UButton v-else-if="active && agentLogin" :label="$t('guide.action.login_setup')" :loading="leaving" @click="signInAsNew()" />
+          <UButton v-else-if="active" :label="$t('app.action.login')" :loading="leaving" @click="signInAsNew()" />
+          <UButton v-else-if="joined" :label="$t('app.action.login')" :loading="leaving" @click="signInAsNew()" />
         </div>
       </template>
     </UCard>

@@ -2,16 +2,16 @@
   <!-- One person's organisation tab (docs/web.md, 「System and organisation」, the people tab): their place, the posts beside it and how it
        came to be (docs/accounts.md, 「Concurrent posts」, 「A person's history」), all on the one read of the person; a
        failure of that read stands in the first group's place. -->
-  <div class="flex flex-col gap-4" data-person-organization>
+  <div class="flex flex-col gap-4">
     <SettingsGroup :title="$t('roster.label.belonging')">
       <FailedRead v-if="props.person === null && props.failure !== ''" class="py-3" :message="props.failure" :reading="props.reading" @retry="emit('retry')" />
       <PairRows v-else :rows="rows" :skeleton="labels" :label="$t('roster.status.person_loading')" />
     </SettingsGroup>
 
     <template v-if="props.person !== null">
-      <SettingsGroup :title="$t('roster.label.posts')" data-roster-posts>
+      <SettingsGroup :title="$t('roster.label.posts')">
         <EmptyState v-if="props.person.posts.length === 0" :text="$t('roster.label.no_posts')" />
-        <SettingsRow v-for="post in props.person.posts" :key="post.unit.id" :label="post.path.map((unit) => unit.name).join(' › ')" data-roster-post-row>
+        <SettingsRow v-for="post in props.person.posts" :key="post.unit.id" :label="post.path.map((unit) => unit.name).join(' › ')">
           <template #description>
             <span v-if="post.role || post.head" class="flex flex-wrap items-center gap-1">
               <span v-if="post.role">{{ post.role.name }}</span>
@@ -21,10 +21,10 @@
         </SettingsRow>
       </SettingsGroup>
 
-      <SettingsGroup :title="$t('roster.label.history')" data-roster-history>
+      <SettingsGroup :title="$t('roster.label.history')">
         <EmptyState v-if="props.person.history.length === 0" :text="$t('roster.label.no_history')" />
         <ul v-else class="flex flex-col divide-y divide-default">
-          <li v-for="(entry, at) in props.person.history" :key="at" class="flex min-w-0 flex-col gap-1 py-3" data-roster-history-row>
+          <li v-for="(entry, at) in props.person.history" :key="at" class="flex min-w-0 flex-col gap-1 py-3">
             <span class="text-sm break-words text-highlighted">{{ historyLine(entry) }}</span>
             <span class="text-sm text-muted tabular-nums">{{ entry.byName === null ? formatStamp(toUnixSeconds(entry.at)) : $t("roster.label.history_by", { time: formatStamp(toUnixSeconds(entry.at)), name: entry.byName }) }}</span>
           </li>

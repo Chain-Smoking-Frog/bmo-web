@@ -5,8 +5,8 @@
        server the app connects to, changed through its own form, the version of the app running and the update
        channel, each where the app hands one over. A switch takes effect as it is turned and the channel as it is chosen; a change the app refuses goes
        back, with the reason under its name. -->
-  <div class="flex flex-col gap-3" data-desktop-settings>
-    <div v-if="view?.unreadable" role="alert" class="flex flex-col gap-1 text-sm text-error" data-desktop-unreadable>
+  <div class="flex flex-col gap-3">
+    <div v-if="view?.unreadable" role="alert" class="flex flex-col gap-1 text-sm text-error">
       <p>{{ $t("desktop.error.settings_unreadable") }}</p>
       <p class="font-mono break-all">{{ view.unreadable }}</p>
     </div>
@@ -20,10 +20,10 @@
         </div>
       </ContentSkeleton>
       <template v-else>
-        <SettingsRow v-for="one in shown" :key="one.key" :label="$t(one.label)" :data-desktop-switch="one.key">
+        <SettingsRow v-for="one in shown" :key="one.key" :label="$t(one.label)">
           <template #description>
             <span v-if="one.hint !== null" class="text-sm text-muted">{{ $t(one.hint) }}</span>
-            <span v-if="refusals[one.key]" role="alert" class="flex flex-col text-sm text-error" data-desktop-refusal>
+            <span v-if="refusals[one.key]" role="alert" class="flex flex-col text-sm text-error">
               <span>{{ $t("desktop.error.change_failed") }}</span>
               <span class="font-mono break-all">{{ refusals[one.key] }}</span>
             </span>
@@ -36,9 +36,9 @@
             @update:model-value="(on: boolean) => void turn(one.key, on)"
           />
         </SettingsRow>
-        <SettingsRow v-if="server !== null" :label="$t('desktop.label.server')" data-desktop-server>
+        <SettingsRow v-if="server !== null" :label="$t('desktop.label.server')">
           <template #description>
-            <span class="font-mono text-sm break-all text-muted" data-desktop-server-address>{{ server }}</span>
+            <span class="font-mono text-sm break-all text-muted">{{ server }}</span>
           </template>
           <UButton
             color="neutral"
@@ -48,13 +48,13 @@
             @click="openServer()"
           />
         </SettingsRow>
-        <SettingsRow v-if="view.version" :label="$t('desktop.label.app_version')" data-desktop-version>
-          <span class="font-mono text-sm text-muted" data-desktop-version-value>{{ view.version }}</span>
+        <SettingsRow v-if="view.version" :label="$t('desktop.label.app_version')">
+          <span class="font-mono text-sm text-muted">{{ view.version }}</span>
         </SettingsRow>
-        <SettingsRow v-if="channel !== null" :label="$t('desktop.label.update_channel')" data-desktop-channel>
+        <SettingsRow v-if="channel !== null" :label="$t('desktop.label.update_channel')">
           <template #description>
             <span class="text-sm text-muted">{{ $t("desktop.message.update_channel") }}</span>
-            <span v-if="refusals[CHANNEL]" role="alert" class="flex flex-col text-sm text-error" data-desktop-refusal>
+            <span v-if="refusals[CHANNEL]" role="alert" class="flex flex-col text-sm text-error">
               <span>{{ $t("desktop.error.change_failed") }}</span>
               <span class="font-mono break-all">{{ refusals[CHANNEL] }}</span>
             </span>
@@ -73,7 +73,7 @@
     </SettingsGroup>
 
     <SettingsDialog v-model:open="editingServer" :title="$t('desktop.title.server')" :dirty="serverChanges">
-      <UForm id="desktop-server-form" :state="serverForm" class="flex flex-col gap-4" data-desktop-server-form @submit="submitServer">
+      <UForm id="desktop-server-form" :state="serverForm" class="flex flex-col gap-4" @submit="submitServer">
         <UFormField :label="$t('desktop.label.server_address')" name="address" :help="$t('desktop.message.server_address')">
           <UInput
             v-model="serverForm.address"
@@ -86,8 +86,8 @@
           />
         </UFormField>
         <p class="text-sm text-muted">{{ $t("desktop.message.server_change") }}</p>
-        <p v-if="restarting" role="status" class="text-sm" data-desktop-server-restarting>{{ $t("desktop.message.server_restarting") }}</p>
-        <div v-if="serverRefusal" role="alert" class="flex flex-col text-sm text-error" data-desktop-server-refusal>
+        <p v-if="restarting" role="status" class="text-sm">{{ $t("desktop.message.server_restarting") }}</p>
+        <div v-if="serverRefusal" role="alert" class="flex flex-col text-sm text-error">
           <span>{{ $t("desktop.error.change_failed") }}</span>
           <span class="font-mono break-all">{{ serverRefusal }}</span>
         </div>

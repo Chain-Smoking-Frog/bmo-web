@@ -4,7 +4,7 @@
        AI stand open under the unit, closed here or following above with what the links below may do, and which providers
        and models its people may use. The
        unit's own keys stand on the supply page (SupplyCredentials). -->
-  <div v-if="!withheld" class="flex flex-col gap-4" data-agent-supply>
+  <div v-if="!withheld" class="flex flex-col gap-4">
     <ContentSkeleton v-if="view === null && failure === ''" :rows="3" list-class="flex flex-col divide-y divide-default" :label="$t('supply.status.loading')">
       <div class="flex items-center gap-4 py-3">
         <SkeletonLine width="w-1/3" />
@@ -18,11 +18,11 @@
     </div>
 
     <template v-else>
-      <SettingsGroup v-if="part === 'rules'" :title="$t('org_agents.label.source_organisation')" data-agent-supply-organisation>
-        <SettingsRow v-if="view.companyOpened !== null" :label="$t('org_agents.label.company_provided')" data-agent-supply-company>
+      <SettingsGroup v-if="part === 'rules'" :title="$t('org_agents.label.source_organisation')">
+        <SettingsRow v-if="view.companyOpened !== null" :label="$t('org_agents.label.company_provided')">
           <USwitch :model-value="view.companyOpened" :loading="busy === 'company'" :disabled="busy !== ''" :aria-label="$t('org_agents.label.company_provided')" @update:model-value="(on: boolean) => void openCompany(on)" />
         </SettingsRow>
-        <SettingsRow v-for="row in view.sources" :key="row.source" :label="sourceName(row.source)" :description="flagLine(row)" :data-agent-source="row.source">
+        <SettingsRow v-for="row in view.sources" :key="row.source" :label="sourceName(row.source)" :description="flagLine(row)">
           <div class="flex flex-wrap items-center justify-end gap-2">
             <DelegationSelect
               :model-value="row.delegation ?? ''"
@@ -46,11 +46,11 @@
            each a cell that shows it. The row's settings button opens one form of the three, saved at its foot; a model a
            link above withholds stands chosen and disabled there with who withholds it. -->
       <EmptyState v-if="part === 'providers' && view.providers.length === 0" :text="$t('org_agents.label.providers_none')" />
-      <section v-else-if="part === 'providers'" class="flex min-w-0 flex-col" :aria-label="$t('org_agents.title.providers')" data-agent-supply-providers>
+      <section v-else-if="part === 'providers'" class="flex min-w-0 flex-col" :aria-label="$t('org_agents.title.providers')">
         <h3 class="flex h-12 items-center px-4 text-sm font-medium text-highlighted">{{ $t("org_agents.title.providers") }}</h3>
-        <SettingsTable :data="view.providers" :columns="providerColumns" :row-key="(row: UnitProviderView) => row.provider" data-agent-providers-table>
+        <SettingsTable :data="view.providers" :columns="providerColumns" :row-key="(row: UnitProviderView) => row.provider">
           <template #provider-cell="{ row }">
-            <span :class="CELL_TEXT" class="ps-4" :data-agent-provider="row.original.provider">
+            <span :class="CELL_TEXT" class="ps-4">
               <span class="truncate text-sm font-medium text-highlighted">{{ row.original.label }}</span>
               <span v-if="row.original.offered !== null && flagLine(row.original.offered) !== ''" class="truncate text-sm text-muted">{{ flagLine(row.original.offered) }}</span>
             </span>
@@ -58,17 +58,17 @@
           <template #enabled-cell="{ row }">
             <span :class="CELL_TEXT">
               <span v-if="row.original.offered === null" class="text-sm text-muted">—</span>
-              <span v-else class="whitespace-nowrap text-sm" :class="row.original.offered.stands ? 'text-highlighted' : 'text-muted'" data-agent-provider-enabled>{{ row.original.offered.stands ? $t("agents.label.switch_on") : $t("agents.label.switch_off") }}</span>
+              <span v-else class="whitespace-nowrap text-sm" :class="row.original.offered.stands ? 'text-highlighted' : 'text-muted'">{{ row.original.offered.stands ? $t("agents.label.switch_on") : $t("agents.label.switch_off") }}</span>
             </span>
           </template>
           <template #below-cell="{ row }">
             <span :class="CELL_TEXT">
               <span v-if="row.original.offered === null || row.original.offered.delegation === null" class="text-sm text-muted">—</span>
-              <span v-else class="whitespace-nowrap text-sm text-highlighted" data-agent-provider-below>{{ delegationWord(row.original.offered.delegation) }}</span>
+              <span v-else class="whitespace-nowrap text-sm text-highlighted">{{ delegationWord(row.original.offered.delegation) }}</span>
             </span>
           </template>
           <template #withheld-cell="{ row }">
-            <span :class="CELL_TEXT" class="w-full" :data-agent-withheld="row.original.provider">
+            <span :class="CELL_TEXT" class="w-full">
               <span v-if="row.original.withheld === null || row.original.models.length === 0" class="text-sm text-muted">—</span>
               <span v-else-if="heldModels(row.original).length === 0" class="text-sm text-muted">{{ $t("org_agents.label.withheld_none") }}</span>
               <span v-else class="truncate text-sm text-highlighted">{{ heldModels(row.original).join(", ") }}</span>
@@ -76,16 +76,16 @@
           </template>
           <template #actions-cell="{ row }">
             <span class="flex h-full min-h-12 items-center justify-end gap-1 pe-2">
-              <IconButton v-if="providerSettable(row.original)" size="sm" icon="i-material-symbols-settings-outline" :label="$t('agents.aria.settings_of', { name: row.original.label })" :disabled="busy !== ''" data-row-settings @click="openProvider(row.original)" />
+              <IconButton v-if="providerSettable(row.original)" size="sm" icon="i-material-symbols-settings-outline" :label="$t('agents.aria.settings_of', { name: row.original.label })" :disabled="busy !== ''" @click="openProvider(row.original)" />
             </span>
           </template>
         </SettingsTable>
       </section>
 
-      <SettingsDialog v-if="providerFor !== null" v-model:open="providerOpen" :title="providerFor.label" :dirty="providerChanges" data-agent-provider-settings>
+      <SettingsDialog v-if="providerFor !== null" v-model:open="providerOpen" :title="providerFor.label" :dirty="providerChanges">
         <form :id="providerFormId" class="flex flex-col gap-4" @submit.prevent="void saveProvider()">
           <SettingsRow v-if="providerFor.offered !== null" class="py-0!" :label="$t('agents.label.column_enabled')" :description="flagLine(providerFor.offered) || undefined">
-            <USwitch :aria-label="$t('agents.label.column_enabled')" v-model="providerDraft.on" :disabled="!providerFor.offered.writable || (!providerFor.offered.stands && !providerFor.offered.closedHere)" data-agent-provider-switch />
+            <USwitch :aria-label="$t('agents.label.column_enabled')" v-model="providerDraft.on" :disabled="!providerFor.offered.writable || (!providerFor.offered.stands && !providerFor.offered.closedHere)" />
           </SettingsRow>
           <UFormField v-if="providerFor.offered !== null && providerFor.offered.delegation !== null" :label="$t('org_agents.label.below')" name="delegation">
             <DelegationSelect
@@ -93,7 +93,6 @@
               class="w-full"
               :disabled="!providerFor.offered.writable"
               :aria-label="$t('org_agents.aria.delegation', { name: providerFor.label })"
-              data-agent-provider-delegation
             />
           </UFormField>
           <UFormField
@@ -113,18 +112,17 @@
               :ui="{ placeholder: 'text-muted' }"
               :disabled="!providerFor.withheld.writable"
               :aria-label="$t('org_agents.aria.withheld_models', { name: providerFor.label })"
-              data-agent-provider-models
             />
           </UFormField>
           <p v-if="providerFailure !== ''" role="alert" class="break-words text-sm text-error">{{ providerFailure }}</p>
         </form>
         <template #footer="{ close: shut }">
           <UButton :label="$t('common.action.cancel')" color="neutral" variant="ghost" :disabled="busy !== ''" @click="shut()" />
-          <UButton type="submit" :form="providerFormId" :label="$t('common.action.save')" :loading="busy !== ''" :disabled="busy !== '' || !providerChanges.dirty.value" data-agent-provider-save />
+          <UButton type="submit" :form="providerFormId" :label="$t('common.action.save')" :loading="busy !== ''" :disabled="busy !== '' || !providerChanges.dirty.value" />
         </template>
       </SettingsDialog>
 
-      <p v-if="failure !== ''" role="alert" class="break-words text-sm text-error" data-agent-supply-failure>{{ failure }}</p>
+      <p v-if="failure !== ''" role="alert" class="break-words text-sm text-error">{{ failure }}</p>
     </template>
 
   </div>

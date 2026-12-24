@@ -8,7 +8,7 @@
     <form id="provider-form" class="flex flex-col gap-4" @submit.prevent="save">
       <DialogTabs v-model="tab" :tabs="tabs" :refused="refused" :aria-label="$t('common.aria.dialog_tabs')">
         <template #basic>
-          <div class="flex min-w-0 flex-col gap-4" data-dialog-tab="basic">
+          <div class="flex min-w-0 flex-col gap-4">
             <UFormField :label="$t('common.label.name')" name="name" :error="errorAt('name')">
               <UInput v-model="form.name" class="w-full font-mono" :disabled="!adding" :placeholder="$t('agents.placeholder.provider_name')" :aria-label="$t('common.label.name')" />
             </UFormField>
@@ -37,10 +37,10 @@
           </div>
         </template>
         <template #addresses>
-          <div class="flex min-w-0 flex-col gap-4" data-dialog-tab="addresses">
+          <div class="flex min-w-0 flex-col gap-4">
             <UFormField :label="$t('agents.label.provider_addresses')" :description="$t('agents.message.provider_addresses_line')" name="addresses" :error="errorAt('addresses')">
               <div class="flex flex-col gap-2">
-                <div v-for="(address, at) in form.addresses" :key="at" class="flex flex-wrap items-end gap-2 sm:flex-nowrap" data-provider-address>
+                <div v-for="(address, at) in form.addresses" :key="at" class="flex flex-wrap items-end gap-2 sm:flex-nowrap">
                   <UFormField :label="$t('agents.label.address_node')" :error="addressFault" :ui="at === 0 ? undefined : LATER_LABEL_UI" class="w-full sm:w-32">
                     <UInput v-model="address.node" class="w-full font-mono" :aria-label="$t('agents.label.provider_node', { number: at + 1 })" />
                   </UFormField>

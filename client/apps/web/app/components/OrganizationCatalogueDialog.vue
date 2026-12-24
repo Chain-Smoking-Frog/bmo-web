@@ -21,10 +21,10 @@
         <template #row="{ item: row, index: at }">
           <div class="flex min-w-0 items-center gap-2" data-catalogue-row>
             <SortableHandle :index="at" />
-            <UInput :model-value="row.key" class="w-24 min-w-0 shrink sm:w-32" :disabled="row.saved" :aria-label="$t('catalogue.label.key')" :placeholder="$t('catalogue.label.key')" data-catalogue-key @update:model-value="(key: string) => (row.key = key)" />
-            <UInput :model-value="row.name" class="min-w-0 flex-1" :aria-label="$t('catalogue.label.name')" :placeholder="$t('catalogue.label.name')" data-catalogue-name @update:model-value="(name: string) => (row.name = name)" />
+            <UInput :model-value="row.key" class="w-24 min-w-0 shrink sm:w-32" :disabled="row.saved" :aria-label="$t('catalogue.label.key')" :placeholder="$t('catalogue.label.key')" @update:model-value="(key: string) => (row.key = key)" />
+            <UInput :model-value="row.name" class="min-w-0 flex-1" :aria-label="$t('catalogue.label.name')" :placeholder="$t('catalogue.label.name')" @update:model-value="(name: string) => (row.name = name)" />
             <UTooltip :text="$t('catalogue.action.remove', { name: row.name || row.key })">
-              <UButton color="neutral" variant="ghost" icon="i-material-symbols-close" :aria-label="$t('catalogue.action.remove', { name: row.name || row.key })" data-catalogue-remove @click="rows.splice(at, 1)" />
+              <UButton color="neutral" variant="ghost" icon="i-material-symbols-close" :aria-label="$t('catalogue.action.remove', { name: row.name || row.key })" @click="rows.splice(at, 1)" />
             </UTooltip>
           </div>
         </template>

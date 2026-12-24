@@ -5,7 +5,7 @@
 <template>
   <div class="flex flex-col gap-4">
     <p v-if="nodesError" class="text-sm text-error">{{ $t("screens.error.nodes_failed") }}</p>
-    <p v-if="namesFailed" class="text-sm text-error" data-owner-names-failed>{{ $t("hardware.error.users_failed") }}</p>
+    <p v-if="namesFailed" class="text-sm text-error">{{ $t("hardware.error.users_failed") }}</p>
     <p v-if="readError" class="text-sm text-error">{{ $t("hardware.error.readings_failed") }}</p>
     <!-- Tiles as wide as a machine's rows read well, as many to a row as the panel holds, and every
          tile of a row as tall as the row. -->

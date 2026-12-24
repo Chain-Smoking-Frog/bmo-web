@@ -23,7 +23,7 @@
         <dt class="whitespace-nowrap text-muted">{{ fact.label }}</dt>
         <dd class="min-w-0 break-words" :class="fact.tone ?? ''">
           {{ fact.value }}
-          <span v-if="fact.failure" class="block text-error" data-fact-failure>{{ fact.failure }}</span>
+          <span v-if="fact.failure" class="block text-error">{{ fact.failure }}</span>
         </dd>
       </template>
     </dl>

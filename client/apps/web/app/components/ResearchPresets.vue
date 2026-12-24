@@ -2,11 +2,11 @@
      editors」), one row each, with a preset made, changed, saved to a file, imported from one and taken away. A shared
      preset in an owner's list is read and copied and nothing else. The section carries no head. -->
 <template>
-  <section class="flex min-w-0 flex-col gap-3" :aria-label="$t('research.label.tab_presets')" data-research-presets>
+  <section class="flex min-w-0 flex-col gap-3" :aria-label="$t('research.label.tab_presets')">
     <div v-if="props.editable" class="flex justify-end gap-2">
       <UButton v-if="!props.hostAdds" :label="$t('research.title.preset_add')" size="sm" :disabled="!data" data-preset-add @click="openAdd()" />
-      <UButton :label="$t('common.action.import')" size="sm" color="neutral" variant="subtle" :loading="status === 'pending'" :disabled="!data" data-preset-import @click="chooser?.click()" />
-      <input ref="chooser" type="file" accept=".json,application/json" hidden :aria-label="$t('common.action.import')" data-preset-file @change="pick" />
+      <UButton :label="$t('common.action.import')" size="sm" color="neutral" variant="subtle" :loading="status === 'pending'" :disabled="!data" @click="chooser?.click()" />
+      <input ref="chooser" type="file" accept=".json,application/json" hidden :aria-label="$t('common.action.import')" @change="pick" />
     </div>
 
     <ReadFailure v-if="error && !data" :failure="readFailure" :message="refusalText(refusalOf(error), {}, $t, $t('research.error.presets_read_failed'))" :reading="status === 'pending'" @retry="refresh()" />
@@ -20,8 +20,8 @@
         <span :class="CELL_TEXT" class="ps-4">
           <span class="flex flex-wrap items-center gap-2">
             <span class="font-mono text-highlighted">{{ row.original.name }}</span>
-            <UBadge v-if="sharedNames.has(row.original.name)" :label="$t('research.label.preset_shared')" size="sm" color="neutral" variant="subtle" data-preset-shared />
-            <UBadge v-if="row.original.name === data?.default?.name" :label="$t('research.label.preset_default')" size="sm" color="primary" variant="subtle" data-preset-default />
+            <UBadge v-if="sharedNames.has(row.original.name)" :label="$t('research.label.preset_shared')" size="sm" color="neutral" variant="subtle" />
+            <UBadge v-if="row.original.name === data?.default?.name" :label="$t('research.label.preset_default')" size="sm" color="primary" variant="subtle" />
           </span>
           <span class="block max-w-64 whitespace-normal break-words text-sm text-muted">{{ row.original.purpose }}</span>
         </span>

@@ -5,7 +5,7 @@
        holding its use and its removal. -->
   <section class="flex min-h-0 min-w-0 flex-1 flex-col" :aria-label="$t('agents.label.tab_model_files')">
     <ul v-if="catalogue !== undefined && catalogue.uses.length > 0" class="flex flex-col gap-2 px-4 py-3" :aria-label="$t('agents.title.catalogue_uses')">
-      <li v-for="use in catalogue.uses" :key="use.id" :data-use="use.engine" class="flex flex-col gap-1 text-sm">
+      <li v-for="use in catalogue.uses" :key="use.id" class="flex flex-col gap-1 text-sm">
         <span class="flex min-w-0 items-center gap-2">
           <UIcon :name="useMark(use.state).icon" class="size-4 shrink-0" :class="[useMark(use.state).tone, use.state === 'running' ? 'animate-spin motion-reduce:animate-none' : '']" />
           <span class="min-w-0 truncate text-toned">{{ useText($t, use) }}</span>
@@ -97,7 +97,7 @@
 
       <template v-if="!props.readonly" #actions-cell="{ row }">
         <span class="flex h-full min-h-12 items-center justify-end gap-1 pe-2">
-          <IconButton size="sm" icon="i-material-symbols-settings-outline" :label="$t('agents.aria.settings_of', { name: row.original.label })" data-row-settings @click="openEdit(row.original)" />
+          <IconButton size="sm" icon="i-material-symbols-settings-outline" :label="$t('agents.aria.settings_of', { name: row.original.label })" @click="openEdit(row.original)" />
           <UDropdownMenu :items="menuOf(row.original)" :content="{ align: 'end' }">
             <UTooltip :text="$t('common.aria.menu_of', { name: row.original.label })">
               <UButton color="neutral" variant="ghost" size="sm" icon="i-material-symbols-more-vert" :aria-label="$t('common.aria.menu_of', { name: row.original.label })" />
@@ -113,7 +113,7 @@
       <form id="catalogue-form" class="flex flex-col gap-4" @submit.prevent="save">
         <DialogTabs v-model="tab" :tabs="tabs" :refused="refused" :aria-label="$t('common.aria.dialog_tabs')">
           <template #basic>
-            <div class="flex min-w-0 flex-col gap-4" data-dialog-tab="basic">
+            <div class="flex min-w-0 flex-col gap-4">
               <div class="grid gap-4 sm:grid-cols-2">
                 <UFormField :label="$t('common.label.name')" name="name" :error="errorAt('name')">
                   <UInput v-model="form.name" class="w-full font-mono" :disabled="!adding" :aria-label="$t('common.label.name')" />
@@ -133,7 +133,7 @@
             </div>
           </template>
           <template #file>
-            <div class="flex min-w-0 flex-col gap-4" data-dialog-tab="file">
+            <div class="flex min-w-0 flex-col gap-4">
               <UFormField :label="$t('agents.label.model_file')" name="file" :error="errorAt('file')">
                 <UInput v-model="form.file" class="w-full font-mono" placeholder="model-Q4_K_M.gguf" :aria-label="$t('agents.label.model_file')" />
               </UFormField>
@@ -153,7 +153,7 @@
             </div>
           </template>
           <template #generation>
-            <div class="flex min-w-0 flex-col gap-4" data-dialog-tab="generation">
+            <div class="flex min-w-0 flex-col gap-4">
               <UFormField :hint="$t('common.label.optional')" :label="$t('agents.label.engine')" name="engine" :error="errorAt('engine')">
                 <UInput v-model="form.engine" class="w-full font-mono" placeholder="engine-a" :aria-label="$t('agents.label.engine')" />
               </UFormField>

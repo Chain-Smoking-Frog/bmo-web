@@ -2,7 +2,7 @@
   <!-- The reader's own repositories (docs/web.md, 「Settings」, the own repositories): the repositories filed under their account,
        whose agents alone work on them, and the add of one while the delegation chain's repository management stands
        allowed for them; the agency judges the add in their name. -->
-  <SettingsGroup :title="$t('org_agents.title.own_repositories')" data-own-repositories>
+  <SettingsGroup :title="$t('org_agents.title.own_repositories')">
     <template #aside>
       <UTooltip :text="$t('org_agents.title.own_repository_add')">
         <UButton
@@ -12,13 +12,12 @@
           icon="i-material-symbols-add"
           :aria-label="$t('org_agents.title.own_repository_add')"
           :disabled="view === null || !view.mayAdd || busy"
-          data-own-repository-add
           @click="open"
         />
       </UTooltip>
     </template>
 
-    <p v-if="view !== null && !view.mayAdd" class="pb-2 text-sm text-muted" data-own-repositories-withheld>{{ $t("org_agents.label.own_repositories_withheld") }}</p>
+    <p v-if="view !== null && !view.mayAdd" class="pb-2 text-sm text-muted">{{ $t("org_agents.label.own_repositories_withheld") }}</p>
     <SettingsList
       :rows="view === null ? null : view.items"
       :columns="columns"
@@ -29,9 +28,9 @@
       :failure="view === null ? failure : ''"
       @retry="read"
     >
-      <template #title="{ row }"><span :data-own-repository="row.name">{{ row.label ?? row.name }}</span></template>
+      <template #title="{ row }"><span>{{ row.label ?? row.name }}</span></template>
       <template #sub="{ row }"><span class="font-mono wrap-anywhere">{{ row.path }}</span></template>
-      <template #name-cell="{ row, query }"><SearchText :data-own-repository="row.original.name" :text="row.original.label ?? row.original.name" :query="query" /></template>
+      <template #name-cell="{ row, query }"><SearchText :text="row.original.label ?? row.original.name" :query="query" /></template>
       <template #path-cell="{ row, query }"><SearchText class="font-mono wrap-anywhere" :text="row.original.path" :query="query" /></template>
     </SettingsList>
 

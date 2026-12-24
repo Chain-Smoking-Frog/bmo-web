@@ -3,7 +3,7 @@
        and those installed from the store, each a row of its name, what it is for, where it came from and the agents it
        is attached to, with its edit and its share for the reader's own, and its deletion, asked first. The add at the
        group's head opens the same form empty. -->
-  <div class="flex flex-col gap-6" data-skills>
+  <div class="flex flex-col gap-6">
     <ContentSkeleton v-if="skills === null && failure === ''" :rows="2" listClass="flex flex-col divide-y divide-default" :label="$t('skills.status.loading')">
       <div class="flex items-center gap-4 py-3">
         <div class="flex min-w-0 flex-1 flex-col gap-1">
@@ -19,42 +19,42 @@
     <template v-else>
       <SettingsGroup>
         <template #aside>
-          <IconButton size="sm" icon="i-material-symbols-add" :label="$t('skills.action.add')" :disabled="busy !== null" data-skill-add @click="edit(null)" />
+          <IconButton size="sm" icon="i-material-symbols-add" :label="$t('skills.action.add')" :disabled="busy !== null" @click="edit(null)" />
         </template>
 
-        <EmptyState v-if="skills.skills.length === 0" class="py-3" data-skills-none :text="$t('skills.label.none')" />
+        <EmptyState v-if="skills.skills.length === 0" class="py-3" :text="$t('skills.label.none')" />
 
         <SettingsList v-if="skills.skills.length > 0" :rows="skills.skills" :columns="columns" :row-key="(one: PersonalSkill) => one.name" :fields="fields" :empty="$t('skills.label.none')" :loading-label="$t('skills.status.loading')">
           <template #title="{ row }">
-            <span class="flex min-w-0 items-center gap-2" :data-skill="row.name" :data-skill-origin="row.origin">
+            <span class="flex min-w-0 items-center gap-2">
               <UIcon :name="KIND_ICONS.skill" class="size-5 shrink-0 text-muted" />
-              <span class="min-w-0 break-words" data-skill-title>{{ skillTitle(row) }}</span>
+              <span class="min-w-0 break-words">{{ skillTitle(row) }}</span>
             </span>
           </template>
           <template #sub="{ row }">
             <TranslatedText v-if="skillLine(row) !== ''" :text="skillLine(row)" text-class="text-sm text-muted" />
-            <span class="block" data-skill-origin-word>{{ originLine(row) }}</span>
-            <span v-if="row.attachedTo.length > 0" class="block" data-skill-attached>{{ $t("skills.label.attached", { agents: row.attachedTo.join(", ") }) }}</span>
+            <span class="block">{{ originLine(row) }}</span>
+            <span v-if="row.attachedTo.length > 0" class="block">{{ $t("skills.label.attached", { agents: row.attachedTo.join(", ") }) }}</span>
           </template>
           <template #name-cell="{ row }">
-            <span class="flex min-w-0 items-center gap-2" :data-skill="row.original.name" :data-skill-origin="row.original.origin">
+            <span class="flex min-w-0 items-center gap-2">
               <UIcon :name="KIND_ICONS.skill" class="size-5 shrink-0 text-muted" />
-              <span class="min-w-0 break-words" data-skill-title>{{ skillTitle(row.original) }}</span>
+              <span class="min-w-0 break-words">{{ skillTitle(row.original) }}</span>
             </span>
           </template>
           <template #description-cell="{ row }"><TranslatedText v-if="skillLine(row.original) !== ''" :text="skillLine(row.original)" text-class="text-sm" /></template>
-          <template #origin-cell="{ row }"><span data-skill-origin-word>{{ originLine(row.original) }}</span></template>
-          <template #attached-cell="{ row }"><span v-if="row.original.attachedTo.length > 0" data-skill-attached>{{ $t("skills.label.attached", { agents: row.original.attachedTo.join(", ") }) }}</span></template>
+          <template #origin-cell="{ row }"><span>{{ originLine(row.original) }}</span></template>
+          <template #attached-cell="{ row }"><span v-if="row.original.attachedTo.length > 0">{{ $t("skills.label.attached", { agents: row.original.attachedTo.join(", ") }) }}</span></template>
           <template #actions="{ row }">
-            <IconButton v-if="row.origin === 'own'" size="sm" icon="i-material-symbols-edit-outline" :label="$t('skills.action.edit')" :disabled="busy !== null" data-skill-edit @click="edit(row)" />
-            <IconButton v-if="row.origin === 'own'" size="sm" icon="i-material-symbols-share-outline" :label="$t('app_catalogue.action.share')" :disabled="busy !== null" data-skill-share @click="sharing = row" />
-            <IconButton size="sm" icon="i-material-symbols-delete-outline" :label="$t('common.action.delete')" :loading="busy === row.name" :disabled="busy !== null" data-skill-delete @click="void remove(row)" />
+            <IconButton v-if="row.origin === 'own'" size="sm" icon="i-material-symbols-edit-outline" :label="$t('skills.action.edit')" :disabled="busy !== null" @click="edit(row)" />
+            <IconButton v-if="row.origin === 'own'" size="sm" icon="i-material-symbols-share-outline" :label="$t('app_catalogue.action.share')" :disabled="busy !== null" @click="sharing = row" />
+            <IconButton size="sm" icon="i-material-symbols-delete-outline" :label="$t('common.action.delete')" :loading="busy === row.name" :disabled="busy !== null" @click="void remove(row)" />
           </template>
         </SettingsList>
       </SettingsGroup>
 
-      <p v-if="refusal !== ''" role="alert" class="text-sm text-error" data-skills-refusal>{{ refusal }}</p>
-      <p v-if="sharedNote !== ''" role="status" class="text-sm text-muted" data-skills-shared>{{ sharedNote }}</p>
+      <p v-if="refusal !== ''" role="alert" class="text-sm text-error">{{ refusal }}</p>
+      <p v-if="sharedNote !== ''" role="status" class="text-sm text-muted">{{ sharedNote }}</p>
     </template>
 
     <SkillFormDialog v-model:open="editing" :name="editingName" :taken="takenNames" @saved="void read()" />

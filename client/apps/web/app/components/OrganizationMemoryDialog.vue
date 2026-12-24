@@ -4,22 +4,22 @@
   <SettingsDialog v-model:open="open" :title="props.title" :dirty="changes">
     <UForm id="org-memory-form" :state="draft" class="flex flex-col gap-4" @submit="save">
       <UFormField :label="$t('org_memory.label.text')" :help="$t('org_memory.label.text_help')" name="text" required>
-        <UTextarea v-model="draft.text" class="w-full" :rows="4" autoresize :maxlength="TEXT_LIMIT" data-org-memory-text />
+        <UTextarea v-model="draft.text" class="w-full" :rows="4" autoresize :maxlength="TEXT_LIMIT" />
       </UFormField>
       <UFormField :label="$t('org_memory.label.topic')" name="topic">
-        <ChoiceSelect v-model="draft.topic" :items="topicItems" create-item class="w-full" :aria-label="$t('org_memory.label.topic')" data-org-memory-topic />
+        <ChoiceSelect v-model="draft.topic" :items="topicItems" create-item class="w-full" :aria-label="$t('org_memory.label.topic')" />
       </UFormField>
       <UFormField :hint="$t('common.label.optional')" v-if="!props.platform" :label="$t('org_memory.label.person')" :help="$t('org_memory.label.person_help')" name="about">
-        <ChoiceSelect v-model="draft.about" :items="personItems" value-key="value" class="w-full" :aria-label="$t('org_memory.label.person')" data-org-memory-person />
+        <ChoiceSelect v-model="draft.about" :items="personItems" value-key="value" class="w-full" :aria-label="$t('org_memory.label.person')" />
       </UFormField>
       <UFormField name="locked">
         <SettingsRow class="py-0!" :label="$t('org_memory.label.locked')" :description="$t('org_memory.label.locked_help')">
-          <USwitch :aria-label="$t('org_memory.label.locked')" v-model="draft.locked" data-org-memory-locked />
+          <USwitch :aria-label="$t('org_memory.label.locked')" v-model="draft.locked" />
         </SettingsRow>
       </UFormField>
       <UFormField v-if="!props.platform" name="internalOnly">
         <SettingsRow class="py-0!" :label="$t('org_memory.label.internal')" :description="$t('org_memory.label.internal_help')">
-          <USwitch :aria-label="$t('org_memory.label.internal')" v-model="draft.internalOnly" data-org-memory-internal />
+          <USwitch :aria-label="$t('org_memory.label.internal')" v-model="draft.internalOnly" />
         </SettingsRow>
       </UFormField>
       <UAlert v-if="failure !== ''" color="error" variant="subtle" :description="failure" class="whitespace-pre-line" />
@@ -27,7 +27,7 @@
 
     <template #footer="{ close }">
       <UButton color="neutral" variant="ghost" :label="$t('common.action.cancel')" @click="close()" />
-      <UButton type="submit" form="org-memory-form" :label="$t('common.action.save')" :loading="busy" :disabled="busy || !ready || !changes.dirty.value" data-org-memory-save />
+      <UButton type="submit" form="org-memory-form" :label="$t('common.action.save')" :loading="busy" :disabled="busy || !ready || !changes.dirty.value" />
     </template>
   </SettingsDialog>
 </template>

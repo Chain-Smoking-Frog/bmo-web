@@ -4,7 +4,7 @@
        palette, never folded, and under it what came back: the change it made, its lines folded under its head, or its
        result, whose lines past the first five fold. What is folded is not drawn until it is spread. Nothing of the
        call stands as its raw JSON. -->
-  <div class="flex min-w-0 flex-col gap-1" data-tool-call>
+  <div class="flex min-w-0 flex-col gap-1">
     <p class="flex min-w-0 items-start gap-2 text-sm">
       <!-- A call still running spins its mark until its result comes back. -->
       <UIcon
@@ -14,12 +14,12 @@
         :aria-label="running ? $t('agents.status.call_running') : undefined"
         :role="running ? 'img' : undefined"
       />
-      <span class="min-w-0 break-words text-highlighted" data-tool-top>
+      <span class="min-w-0 break-words text-highlighted">
         {{ top.text }}
         <!-- A command that is a loop's says so after what the loop runs. -->
-        <UBadge v-if="top.loop" color="neutral" variant="subtle" size="sm" :label="$t('agents.label.clock_loop')" class="ms-1 align-middle" data-tool-loop />
+        <UBadge v-if="top.loop" color="neutral" variant="subtle" size="sm" :label="$t('agents.label.clock_loop')" class="ms-1 align-middle" />
         <!-- The files a shell command visibly writes, named after its description. -->
-        <span v-if="written.length > 0" class="font-mono break-all text-muted" data-tool-writes>→ {{ written.join(", ") }}</span>
+        <span v-if="written.length > 0" class="font-mono break-all text-muted">→ {{ written.join(", ") }}</span>
       </span>
     </p>
 
@@ -37,7 +37,7 @@
         <p class="flex min-w-0 gap-2">
           <span class="shrink-0 text-(--ansi-blue)" aria-hidden="true">❯</span>
           <!-- A shell command coloured as zsh colours a typed line; any other call's command plain. -->
-          <span class="min-w-0 grow break-words whitespace-pre-wrap text-highlighted" data-tool-command
+          <span class="min-w-0 grow break-words whitespace-pre-wrap text-highlighted"
             ><template v-if="shell"><span v-for="(token, index) in tokens" :key="index" :class="SHELL_COLOURS[token.part]">{{ token.text }}</span></template
             ><template v-else>{{ command }}</template></span
           >
@@ -47,12 +47,11 @@
 
       <!-- The change an edit or a write made, read off its arguments: its head with how many lines went in and out,
            pressed to spread the lines and again to fold them. -->
-      <div v-if="change !== null" class="flex min-w-0 flex-col border-t border-default" data-tool-change>
+      <div v-if="change !== null" class="flex min-w-0 flex-col border-t border-default">
         <button
           type="button"
           class="flex min-w-0 items-center gap-2 px-2 py-1 text-start hover:bg-elevated active:bg-accented"
           :aria-expanded="changeOpen"
-          data-tool-change-head
           @click="changeOpen = !changeOpen"
         >
           <UIcon name="i-material-symbols-chevron-right" aria-hidden="true" class="size-4 shrink-0 text-dimmed transition-transform" :class="changeOpen ? 'rotate-90' : ''" />
@@ -65,13 +64,12 @@
       <template v-for="result in results" :key="result.line.id">
         <!-- A change stands as Claude Code draws it, with its numbers and marks: each file under a head of its own, its
              lines folded and drawn only once the head is pressed to spread them. -->
-        <div v-if="result.changes !== null" class="flex min-w-0 flex-col gap-1 border-t border-default py-1" data-tool-change>
+        <div v-if="result.changes !== null" class="flex min-w-0 flex-col gap-1 border-t border-default py-1">
           <template v-for="(file, index) in result.changes.files" :key="index">
             <button
               type="button"
               class="flex min-w-0 items-center gap-2 px-2 text-start hover:bg-elevated active:bg-accented"
               :aria-expanded="spreadFiles.has(fileKey(result.line, index))"
-              data-tool-change-head
               @click="toggleFile(result.line, index)"
             >
               <UIcon
@@ -89,7 +87,7 @@
         </div>
 
         <!-- A pane program's call says only how long it ran and how much came back, in words. -->
-        <p v-else-if="result.settled !== null" class="flex min-w-0 flex-wrap items-center gap-x-2 border-t border-default px-2 py-1 font-sans text-sm text-muted tabular-nums" data-tool-settled>
+        <p v-else-if="result.settled !== null" class="flex min-w-0 flex-wrap items-center gap-x-2 border-t border-default px-2 py-1 font-sans text-sm text-muted tabular-nums">
           <span :class="result.settled.failed ? 'text-error' : 'text-success'">{{ result.settled.failed ? $t("agents.label.call_failed") : $t("agents.label.call_done") }}</span>
           <span>{{ secondsText($t, result.settled.ms) }}</span>
           <span v-if="result.settled.bytes !== null">{{ fileSizeText(result.settled.bytes) }}</span>

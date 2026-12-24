@@ -15,7 +15,7 @@
     <div v-else class="flex min-w-0 flex-col gap-2">
       <TranslatedText :text="text">
         <template #default="{ text: standing }">
-          <p data-situation-note class="text-sm break-words whitespace-pre-wrap text-highlighted">{{ standing }}</p>
+          <p class="text-sm break-words whitespace-pre-wrap text-highlighted">{{ standing }}</p>
         </template>
       </TranslatedText>
       <p v-if="updatedAt !== null" class="text-sm text-dimmed tabular-nums">{{ $t("room.label.situation_updated", { time: formatStamp(updatedAt / 1000) }) }}</p>

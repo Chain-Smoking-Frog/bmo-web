@@ -4,10 +4,10 @@
        given. A setting its role holds follows the role until it is set here, one with no role value stands at its
        default, and each says which. Its road list saves each change at once. -->
   <SettingsDialog v-model:open="open" wide :title="props.title" :description="props.title === props.role.label ? undefined : props.role.label" :dirty="dirty">
-    <form :id="formId" class="flex min-w-0 flex-col gap-4" data-agent-settings @submit.prevent="void save()">
+    <form :id="formId" class="flex min-w-0 flex-col gap-4" @submit.prevent="void save()">
       <DialogTabs v-model="tab" :tabs="tabs" :refused="refused" :aria-label="$t('common.aria.dialog_tabs')">
         <template #general>
-          <div class="flex min-w-0 flex-col gap-4" data-dialog-tab="general">
+          <div class="flex min-w-0 flex-col gap-4">
             <!-- The road list carries its own heading. -->
             <div v-if="props.agent.held" class="flex min-w-0 flex-col gap-2">
               <AgentRoads
@@ -23,7 +23,7 @@
               <p v-if="roadNote !== undefined" class="text-sm text-muted">{{ roadNote }}</p>
             </div>
             <UFormField v-else :label="$t('agents.label.column_road')" name="provider">
-              <p class="text-sm text-muted" data-agent-road>{{ roadLine(props.agent.road, props.view.providers, $t("agents.label.agent_follows")) }}</p>
+              <p class="text-sm text-muted">{{ roadLine(props.agent.road, props.view.providers, $t("agents.label.agent_follows")) }}</p>
             </UFormField>
 
             <template v-if="form !== null && shown !== null">
@@ -44,15 +44,14 @@
                   class="w-full sm:w-48"
                   :disabled="!editable('followsAsker') || !form.own.followsAsker || props.agent.road === null"
                   :aria-label="$t('agents.label.agent_follows')"
-                  data-agent-follows
                   @update:model-value="(value: string) => form && (form.followsAsker = value === 'on')"
                 />
               </LaidField>
 
               <div class="flex flex-col gap-3">
-                <USwitch v-model="switches.enabled" :label="$t('agents.label.column_enabled')" :disabled="busy || enabledHeld" data-agent-enabled />
-                <USwitch v-model="switches.projectUse" :label="$t('own_agents.label.project_use')" :disabled="busy || props.agent.fixed.includes('switch')" data-agent-project-use />
-                <USwitch v-model="switches.peakRest" :label="$t('own_agents.label.peak_rest')" :disabled="busy" data-agent-peak-rest />
+                <USwitch v-model="switches.enabled" :label="$t('agents.label.column_enabled')" :disabled="busy || enabledHeld" />
+                <USwitch v-model="switches.projectUse" :label="$t('own_agents.label.project_use')" :disabled="busy || props.agent.fixed.includes('switch')" />
+                <USwitch v-model="switches.peakRest" :label="$t('own_agents.label.peak_rest')" :disabled="busy" />
                 <p v-if="props.agent.fixed.includes('switch')" class="text-sm text-muted">{{ $t("own_agents.label.fixed") }}</p>
               </div>
             </template>
@@ -60,9 +59,9 @@
         </template>
 
         <template #sessions>
-          <div v-if="form !== null" class="flex min-w-0 flex-col gap-4" data-dialog-tab="sessions">
+          <div v-if="form !== null" class="flex min-w-0 flex-col gap-4">
             <LaidField v-bind="defaultField('sessions')" :label="$t('agents.label.column_sessions')" name="sessions" :error="errorAt('sessions')" @revert="form.sessions = DEFAULT_SESSIONS">
-              <ChoiceSelect v-model="form.sessions" :items="sessionItems" value-key="value" class="w-full sm:w-48" :disabled="!editable('sessions')" :aria-label="$t('agents.label.column_sessions')" data-agent-sessions />
+              <ChoiceSelect v-model="form.sessions" :items="sessionItems" value-key="value" class="w-full sm:w-48" :disabled="!editable('sessions')" :aria-label="$t('agents.label.column_sessions')" />
             </LaidField>
             <LaidField v-bind="defaultField('keepsCache')" :label="$t('agents.label.column_warming')" name="keepsCache" :error="errorAt('keepsCache')" @revert="form.keepsCache = DEFAULT_KEEPS_CACHE">
               <ChoiceSelect
@@ -72,7 +71,6 @@
                 class="w-full sm:w-48"
                 :disabled="!editable('keepsCache')"
                 :aria-label="$t('agents.label.column_warming')"
-                data-agent-keeps-cache
                 @update:model-value="(value: string) => form && (form.keepsCache = value === 'on')"
               />
             </LaidField>
@@ -87,7 +85,6 @@
                 :placeholder="thresholdPlaceholder"
                 :disabled="!editable('foldRatio')"
                 :aria-label="$t('agents.label.column_threshold')"
-                data-agent-threshold
                 @update:model-value="(value: number | null | undefined) => form && (form.threshold = value ?? null)"
               />
             </LaidField>
@@ -95,7 +92,7 @@
         </template>
 
         <template #prompt>
-          <div class="flex min-w-0 flex-col gap-4" data-dialog-tab="prompt">
+          <div class="flex min-w-0 flex-col gap-4">
             <template v-if="form !== null && shown !== null">
               <LaidField
                 v-model:own="form.own.prompt"
@@ -108,7 +105,7 @@
                 :disabled="locked('prompt')"
                 :fixed="heldLine('prompt')"
               >
-                <RoleFieldControl :text="shown.prompt" :label="$t('own_agents.label.agent_prompt')" :disabled="!editable('prompt') || !form.own.prompt" data-agent-prompt @update:text="(text: string) => form && (form.prompt = text)" />
+                <RoleFieldControl :text="shown.prompt" :label="$t('own_agents.label.agent_prompt')" :disabled="!editable('prompt') || !form.own.prompt" @update:text="(text: string) => form && (form.prompt = text)" />
               </LaidField>
               <LaidField
                 v-for="provider in Object.keys(form.providerPrompts)"
@@ -127,7 +124,6 @@
                   :rows="2"
                   :label="providerLabel(provider)"
                   :disabled="!editable('providerPrompts') || !form.providerPrompts[provider]!.own"
-                  :data-provider-prompt="provider"
                   @update:text="(text: string) => form && (form.providerPrompts[provider]!.text = text)"
                 />
               </LaidField>
@@ -141,7 +137,6 @@
                 :maxlength="props.instruction.most || undefined"
                 :disabled="busy || !props.instruction.allowed"
                 :aria-label="$t('own_agents.title.instructions')"
-                data-own-instruction-text
               />
               <p class="mt-1 text-end text-sm text-muted tabular-nums">{{ $t("own_agents.label.characters", { count: text.length, most: props.instruction.most }) }}</p>
             </UFormField>
@@ -149,27 +144,27 @@
         </template>
 
         <template #features>
-          <div v-if="form !== null && shown !== null" class="flex min-w-0 flex-col gap-4" data-dialog-tab="features">
+          <div v-if="form !== null && shown !== null" class="flex min-w-0 flex-col gap-4">
             <LaidField v-model:own="form.own.bundles" :label="$t('agents.label.column_bundles')" name="bundles" :error="errorAt('bundles')" :switch-label="$t('own_agents.label.set_own')" :state="originWords('bundles')" :disabled="locked('bundles')" :fixed="heldLine('bundles')">
-              <RoleFieldControl :chosen="shown.bundles" :items="bundleItems" :label="$t('agents.label.column_bundles')" :disabled="!editable('bundles') || !form.own.bundles" data-agent-bundles @update:chosen="(chosen: string[]) => form && (form.bundles = chosen)" />
+              <RoleFieldControl :chosen="shown.bundles" :items="bundleItems" :label="$t('agents.label.column_bundles')" :disabled="!editable('bundles') || !form.own.bundles" @update:chosen="(chosen: string[]) => form && (form.bundles = chosen)" />
             </LaidField>
             <LaidField v-model:own="form.own.skills" :label="$t('agents.label.agent_skills')" name="skills" :error="errorAt('skills')" :switch-label="$t('own_agents.label.set_own')" :state="originWords('skills')" :disabled="locked('skills')" :fixed="heldLine('skills')">
-              <RoleFieldControl :chosen="shown.skills" :items="skillItems" :label="$t('agents.label.agent_skills')" :disabled="!editable('skills') || !form.own.skills" data-agent-skills @update:chosen="(chosen: string[]) => form && (form.skills = chosen)" />
+              <RoleFieldControl :chosen="shown.skills" :items="skillItems" :label="$t('agents.label.agent_skills')" :disabled="!editable('skills') || !form.own.skills" @update:chosen="(chosen: string[]) => form && (form.skills = chosen)" />
             </LaidField>
             <LaidField v-bind="defaultField('mcpOff')" tall :label="$t('own_agents.label.builtin_mcp')" name="mcpOff" :error="errorAt('mcpOff')" @revert="form.mcpOff = []">
               <p v-if="props.builtInMcp === null" class="text-sm text-muted">{{ $t("own_agents.label.mcp_unread") }}</p>
-              <RoleFieldControl v-else :chosen="mcpUsed" :items="mcpItems" :label="$t('own_agents.label.builtin_mcp')" :disabled="!editable('mcpOff')" data-agent-mcp @update:chosen="useMcp" />
+              <RoleFieldControl v-else :chosen="mcpUsed" :items="mcpItems" :label="$t('own_agents.label.builtin_mcp')" :disabled="!editable('mcpOff')" @update:chosen="useMcp" />
             </LaidField>
           </div>
         </template>
       </DialogTabs>
 
-      <p v-if="refusal !== null" role="alert" class="break-words text-sm text-error" data-agent-settings-refusal>{{ refusal.text }}</p>
+      <p v-if="refusal !== null" role="alert" class="break-words text-sm text-error">{{ refusal.text }}</p>
     </form>
 
     <template #footer="{ close }">
       <UButton :label="$t('common.action.cancel')" color="neutral" variant="ghost" :disabled="busy" @click="close()" />
-      <UButton type="submit" :form="formId" :label="$t('common.action.save')" :loading="busy" :disabled="busy || !changed" data-agent-settings-save />
+      <UButton type="submit" :form="formId" :label="$t('common.action.save')" :loading="busy" :disabled="busy || !changed" />
     </template>
   </SettingsDialog>
 </template>

@@ -9,7 +9,7 @@
       <p v-if="fault !== null" role="alert" class="text-sm text-error" data-import-fault>{{ $t(FAULT_KEY[fault]) }}</p>
 
       <form v-else-if="file !== null" id="pipeline-import-form" class="flex min-w-0 flex-col gap-4" novalidate @submit.prevent="void save()">
-        <p class="text-sm text-muted" data-import-counts>{{ $t("pipelines.label.file_counts", { nodes: file.node.length, edges: file.edge.length }) }}</p>
+        <p class="text-sm text-muted">{{ $t("pipelines.label.file_counts", { nodes: file.node.length, edges: file.edge.length }) }}</p>
 
         <UFormField required :label="$t('common.label.name')" name="name" :error="nameError">
           <UInput v-model="name" class="w-full" :disabled="busy" :aria-label="$t('common.label.name')" data-import-name />
@@ -17,7 +17,7 @@
 
         <p v-if="refusal !== null" role="alert" class="break-words text-sm text-error" data-import-refusal>{{ refusal }}</p>
 
-        <ul v-if="marked.length > 0" class="flex min-w-0 flex-wrap gap-2" data-import-marked>
+        <ul v-if="marked.length > 0" class="flex min-w-0 flex-wrap gap-2">
           <li v-for="one in marked" :key="one.id" class="min-w-0">
             <UBadge :label="one.label" color="error" variant="subtle" class="max-w-full break-all whitespace-normal" />
           </li>

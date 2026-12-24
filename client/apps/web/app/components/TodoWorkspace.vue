@@ -52,7 +52,7 @@
 
     <template v-else>
       <!-- Another item at work changing the same files, first, since it bears on whether to merge now. -->
-      <ul v-if="workspace.overlaps.length > 0" class="mt-2 flex flex-col gap-1" data-workspace-overlaps>
+      <ul v-if="workspace.overlaps.length > 0" class="mt-2 flex flex-col gap-1">
         <li v-for="overlap in workspace.overlaps" :key="`${overlap.repository}:${overlap.items.join(':')}`" class="flex items-start gap-2 text-sm">
           <UIcon name="i-material-symbols-warning-outline" class="mt-0.5 size-5 shrink-0" :class="overlap.clash.length > 0 ? 'text-error' : 'text-warning'" />
           <span class="min-w-0 break-words">
@@ -68,20 +68,20 @@
         <p class="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm">
           <span class="font-medium text-highlighted">{{ branch.repository }}</span>
           <UBadge v-if="branch.landed" size="sm" color="success" variant="subtle" :label="$t('todo.status.workspace_landed')" />
-          <span class="text-muted tabular-nums" data-workspace-counts>{{ $t("todo.label.workspace_counts", { main: branch.main, ahead: countText(branch.ahead), behind: countText(branch.behind) }) }}</span>
+          <span class="text-muted tabular-nums">{{ $t("todo.label.workspace_counts", { main: branch.main, ahead: countText(branch.ahead), behind: countText(branch.behind) }) }}</span>
           <span v-if="branch.checkout !== null" class="text-muted">· {{ branch.checkout }}</span>
         </p>
 
         <!-- The dev server of the checkout standing on the branch: where it answers, and the last lines it wrote. -->
-        <div v-if="branch.devServer !== null" class="flex flex-col gap-1" data-workspace-dev-server>
+        <div v-if="branch.devServer !== null" class="flex flex-col gap-1">
           <p class="flex flex-wrap items-center gap-2 text-sm">
             <span class="text-muted">{{ $t("todo.label.workspace_dev_server") }}</span>
             <template v-if="branch.devServer.running && branch.devServer.addresses.length > 0">
-              <ULink v-for="address in branch.devServer.addresses" :key="address" :to="address" target="_blank" class="break-all font-mono text-primary" data-workspace-address>{{ address }}</ULink>
+              <ULink v-for="address in branch.devServer.addresses" :key="address" :to="address" target="_blank" class="break-all font-mono text-primary">{{ address }}</ULink>
             </template>
             <span v-else class="text-muted">{{ branch.devServer.running ? $t("todo.status.workspace_server_no_address") : $t("todo.status.workspace_server_stopped") }}</span>
           </p>
-          <UCollapsible v-if="branch.devServer.logTail.length > 0" class="flex min-w-0 flex-col gap-1" data-workspace-log>
+          <UCollapsible v-if="branch.devServer.logTail.length > 0" class="flex min-w-0 flex-col gap-1">
             <UButton
               size="sm"
               color="neutral"
@@ -97,7 +97,7 @@
           </UCollapsible>
         </div>
 
-        <ul v-if="branch.files.length > 0" class="flex flex-col text-sm" data-workspace-files>
+        <ul v-if="branch.files.length > 0" class="flex flex-col text-sm">
           <li v-for="file in branch.files" :key="file.path" class="flex min-w-0 items-baseline gap-2">
             <span class="min-w-0 grow break-all font-mono">{{ file.path }}</span>
             <span v-if="file.open" class="shrink-0 text-warning">{{ $t("todo.status.workspace_open") }}</span>
@@ -106,7 +106,7 @@
           </li>
         </ul>
 
-        <UCollapsible v-if="branch.patch !== ''" class="flex min-w-0 flex-col gap-1" data-workspace-diff>
+        <UCollapsible v-if="branch.patch !== ''" class="flex min-w-0 flex-col gap-1">
           <UButton
             size="sm"
             color="neutral"

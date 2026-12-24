@@ -53,7 +53,7 @@
       </template>
 
       <template #heal-cell="{ row }">
-        <span :class="CELL_TEXT" data-repository-heal>
+        <span :class="CELL_TEXT">
           <span class="whitespace-nowrap text-sm" :class="row.original.downgradeHeal ? 'text-highlighted' : 'text-muted'">{{ row.original.downgradeHeal ? $t("agents.label.switch_on") : $t("agents.label.switch_off") }}</span>
         </span>
       </template>
@@ -61,7 +61,7 @@
       <!-- The row's settings button opens its dialog; its more-menu holds its log and its removal. -->
       <template #actions-cell="{ row }">
         <span class="flex h-full min-h-12 items-center justify-end gap-1 pe-2">
-          <IconButton v-if="!props.readonly" size="sm" icon="i-material-symbols-settings-outline" :label="$t('agents.aria.settings_of', { name: row.original.label })" data-row-settings @click="openEdit(row.original.name)" />
+          <IconButton v-if="!props.readonly" size="sm" icon="i-material-symbols-settings-outline" :label="$t('agents.aria.settings_of', { name: row.original.label })" @click="openEdit(row.original.name)" />
           <UDropdownMenu :items="menuOf(row.original)" :content="{ align: 'end' }">
             <UTooltip :text="$t('common.aria.menu_of', { name: row.original.label })">
               <UButton color="neutral" variant="ghost" size="sm" icon="i-material-symbols-more-vert" :aria-label="$t('common.aria.menu_of', { name: row.original.label })" />

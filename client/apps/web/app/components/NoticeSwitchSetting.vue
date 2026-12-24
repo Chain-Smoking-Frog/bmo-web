@@ -2,7 +2,7 @@
   <!-- The owner's private chat's notice switches (docs/web.md, 「System and organisation」, the providers tab; the receiver's
        `docs/api.md`, 「Notices」): the restart switch, the going-down and back notices, and the rest switch, the rest's beginning and
        lifting, each set as it is pressed. One the receiver refused springs back, its refusal under the group. -->
-  <SettingsGroup data-notice-switches>
+  <SettingsGroup>
     <ContentSkeleton v-if="held === null && failure === ''" :rows="2" list-class="flex flex-col divide-y divide-default" :label="$t('agents.status.notice_switches_loading')">
       <div class="flex items-center gap-4 py-3">
         <div class="flex min-w-0 flex-1 flex-col gap-1">
@@ -22,7 +22,6 @@
           :loading="busy === row.kind"
           :disabled="busy !== null"
           :aria-label="row.label"
-          :data-notice-switch="row.kind"
           @update:model-value="(on: boolean) => void set(row.kind, on)"
         />
       </SettingsRow>

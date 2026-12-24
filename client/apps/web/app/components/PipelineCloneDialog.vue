@@ -5,15 +5,15 @@
   <SettingsDialog v-model:open="open" :title="$t('pipelines.title.clone')" :dirty="opened">
     <form id="pipeline-clone-form" class="flex min-w-0 flex-col gap-4" novalidate @submit.prevent="void clone()">
       <UFormField required :label="$t('common.label.name')" name="name" :error="nameError">
-        <UInput v-model="name" class="w-full" :disabled="busy" :aria-label="$t('common.label.name')" data-clone-name />
+        <UInput v-model="name" class="w-full" :disabled="busy" :aria-label="$t('common.label.name')" />
       </UFormField>
 
-      <p v-if="refusal !== null" role="alert" class="break-words text-sm text-error" data-clone-refusal>{{ refusal }}</p>
+      <p v-if="refusal !== null" role="alert" class="break-words text-sm text-error">{{ refusal }}</p>
     </form>
 
     <template #footer="{ close }">
       <UButton :label="$t('common.action.cancel')" color="neutral" variant="ghost" :disabled="busy" @click="close()" />
-      <UButton type="submit" form="pipeline-clone-form" :label="$t('pipelines.action.clone')" :loading="busy" :disabled="busy || name.trim() === ''" data-clone-submit />
+      <UButton type="submit" form="pipeline-clone-form" :label="$t('pipelines.action.clone')" :loading="busy" :disabled="busy || name.trim() === ''" />
     </template>
   </SettingsDialog>
 </template>

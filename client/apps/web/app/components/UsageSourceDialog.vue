@@ -6,17 +6,17 @@
   <SettingsDialog v-model:open="open" :title="props.saved === null ? $t('usage.title.source_add') : $t('usage.title.source_edit')" :dirty="changes">
     <UForm id="usage-source-form" :state="draft" class="flex flex-col gap-4" @submit="save">
       <UFormField :label="$t('usage.label.source_name')" name="name" :error="refusals.name" required>
-        <UInput v-model="draft.name" class="w-full" :maxlength="80" autocomplete="off" data-usage-source-name />
+        <UInput v-model="draft.name" class="w-full" :maxlength="80" autocomplete="off" />
       </UFormField>
       <UFormField :label="$t('usage.label.source_url')" :description="$t('usage.message.source_url_hint')" name="url" :error="refusals.url" required>
-        <UInput v-model="draft.url" type="url" class="w-full" inputmode="url" autocomplete="off" placeholder="https://" data-usage-source-url />
+        <UInput v-model="draft.url" type="url" class="w-full" inputmode="url" autocomplete="off" placeholder="https://" />
       </UFormField>
       <UFormField :label="$t('usage.label.source_secret')" :description="$t('usage.message.source_secret_hint')" name="secret" :error="refusals.secret">
-        <ChoiceSelect v-model="draft.secret" :items="secretChoices" value-key="value" class="w-full" :loading="secretsStatus === 'pending'" data-usage-source-secret />
+        <ChoiceSelect v-model="draft.secret" :items="secretChoices" value-key="value" class="w-full" :loading="secretsStatus === 'pending'" />
       </UFormField>
       <UFormField v-if="props.saved !== null" name="enabled">
         <SettingsRow class="py-0!" :label="$t('usage.label.source_enabled')">
-          <USwitch :aria-label="$t('usage.label.source_enabled')" v-model="draft.enabled" data-usage-source-enabled />
+          <USwitch :aria-label="$t('usage.label.source_enabled')" v-model="draft.enabled" />
         </SettingsRow>
       </UFormField>
       <UAlert v-if="failure !== ''" color="error" variant="subtle" :description="failure" class="whitespace-pre-line" />
@@ -24,7 +24,7 @@
 
     <template #footer="{ close }">
       <UButton color="neutral" variant="ghost" :label="$t('common.action.cancel')" @click="close()" />
-      <UButton type="submit" form="usage-source-form" :label="props.saved === null ? $t('common.action.add') : $t('common.action.save')" :loading="busy" :disabled="busy || !ready || !changes.dirty.value" data-usage-source-save />
+      <UButton type="submit" form="usage-source-form" :label="props.saved === null ? $t('common.action.add') : $t('common.action.save')" :loading="busy" :disabled="busy || !ready || !changes.dirty.value" />
     </template>
   </SettingsDialog>
 </template>

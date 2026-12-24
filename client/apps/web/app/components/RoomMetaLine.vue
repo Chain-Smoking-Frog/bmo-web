@@ -6,7 +6,7 @@
   <div data-meta :data-meta-over="over ? '' : undefined" class="flex min-w-0 flex-wrap items-end gap-(--chat-meta-gap) text-sm leading-(--chat-meta-line) whitespace-nowrap tabular-nums" :class="lineLook">
     <!-- Everything on the line is one size, one line height and one colour on one middle line, and its figures are
          tabular. The time and the send mark, which are the message's own, stand at the trailing end. -->
-    <span ref="trail" data-meta-trail class="ms-auto flex shrink-0 items-center gap-(--chat-meta-gap)">
+    <span ref="trail" class="ms-auto flex shrink-0 items-center gap-(--chat-meta-gap)">
       <slot name="clock" />
     </span>
   </div>

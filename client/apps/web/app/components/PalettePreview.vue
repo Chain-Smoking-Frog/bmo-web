@@ -6,7 +6,6 @@
        page reads its own, whatever mode the page stands in; the theme's colours are the page's. It
        is a picture of the colours: nothing in it is pressed, opens a menu or sends. -->
   <div
-    data-palette-preview
     :class="props.scheme"
     :style="tokens"
     class="rounded-lg bg-default px-4 py-3 text-default ring ring-default"

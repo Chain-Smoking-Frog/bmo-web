@@ -5,7 +5,7 @@
        section, so their table stands closed to change, and a head changes only the reads and writes they hold
        themselves, every other switch standing disabled. -->
   <div class="flex flex-col gap-4" data-person-permissions>
-    <UAlert v-if="props.administrator === true" color="neutral" variant="subtle" :description="$t('permissions.label.administrator')" data-permissions-administrator />
+    <UAlert v-if="props.administrator === true" color="neutral" variant="subtle" :description="$t('permissions.label.administrator')" />
 
     <FailedRead v-if="rows === null && failure !== ''" class="py-3" :message="failure" :reading="reading" @retry="read" />
 
@@ -13,12 +13,12 @@
          the table stands, which the row the person was opened from already says; the switches wait for what the person
          holds, each switch's place held by a bar of its size, the first read cell saying what is busy. -->
     <template v-else>
-      <SettingsTable :data="shown" :columns="columns" layout="fill" :row-key="(row: PermissionRow) => row.section" data-permissions-table>
+      <SettingsTable :data="shown" :columns="columns" layout="fill" :row-key="(row: PermissionRow) => row.section">
         <template #section-cell="{ row }">
           <span class="flex h-full min-h-12 min-w-0 items-center gap-2 px-2 py-1">
             <template v-if="decided">
               <UIcon :name="row.original.icon" class="size-5 shrink-0 text-muted" />
-              <span class="truncate text-sm font-medium text-highlighted" data-permission-label>{{ $t(row.original.label) }}</span>
+              <span class="truncate text-sm font-medium text-highlighted">{{ $t(row.original.label) }}</span>
             </template>
             <template v-else>
               <SkeletonBar class="size-5 shrink-0 rounded-md" />
@@ -59,7 +59,7 @@
         </template>
       </SettingsTable>
 
-      <p v-if="failure !== ''" role="alert" class="break-words text-sm text-error" data-permissions-failure>{{ failure }}</p>
+      <p v-if="failure !== ''" role="alert" class="break-words text-sm text-error">{{ failure }}</p>
     </template>
   </div>
 </template>

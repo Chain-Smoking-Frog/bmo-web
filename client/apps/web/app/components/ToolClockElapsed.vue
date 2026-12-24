@@ -2,10 +2,10 @@
   <!-- How long a running call has stood, off the reader's own clock from the moment the newest clock note puts its
        start at, its characters turning as they change; a call past the long mark wears a quiet hourglass that names
        itself (docs/web.md, 「A call's clock lines are no line of the log either」). -->
-  <span class="flex min-w-0 items-center gap-1" data-tool-clock-elapsed>
+  <span class="flex min-w-0 items-center gap-1">
     <RollingSentence v-if="seconds !== null" :keypath="'agents.label.clock_running'" :figures="{ time: { value: seconds, text: elapsedText($t, seconds) } }" />
     <span v-else>{{ $t("agents.status.call_running") }}</span>
-    <HintTip v-if="long" :text="$t('agents.label.clock_long', { minutes: countText(LONG_CALL_SECONDS / 60) })" class="flex" data-tool-clock-long>
+    <HintTip v-if="long" :text="$t('agents.label.clock_long', { minutes: countText(LONG_CALL_SECONDS / 60) })" class="flex">
       <UIcon name="i-material-symbols-hourglass-bottom" class="size-4 shrink-0 text-muted" :aria-label="$t('agents.label.clock_long', { minutes: countText(LONG_CALL_SECONDS / 60) })" role="img" />
     </HintTip>
   </span>

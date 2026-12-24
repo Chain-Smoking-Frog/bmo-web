@@ -2,7 +2,7 @@
   <!-- The organisation screen's security tab (docs/web.md, 「System and organisation」, the security tab): whether the people under the node
        chosen must hold a second factor — the node's own word or following above, with what that comes to — and what
        the units below may do with it, each saved as it is changed. At the platform's node it stands for the platform's own link. -->
-  <div class="flex flex-col gap-4" data-org-security>
+  <div class="flex flex-col gap-4">
     <div v-if="view === null && failure !== ''" class="flex flex-col items-end gap-3">
       <UAlert class="w-full" color="error" variant="subtle" :description="failure" />
       <UButton color="neutral" variant="subtle" icon="i-material-symbols-refresh" :label="$t('common.action.refresh')" :loading="reading" @click="void read()" />
@@ -17,7 +17,7 @@
       </ContentSkeleton>
 
       <template v-else>
-        <SettingsRow :label="$t('security.label.require_factor')" data-require-factor>
+        <SettingsRow :label="$t('security.label.require_factor')">
           <template #description>
             <span class="text-sm text-muted">{{ originLine }}</span>
             <span class="text-sm text-muted">{{ $t("security.message.require_detail") }}</span>
@@ -30,7 +30,6 @@
             :loading="busy"
             :disabled="busy || !view.writable"
             :aria-label="$t('security.label.require_factor')"
-            data-require-choice
             @update:model-value="(value: unknown) => void choose(value)"
           />
         </SettingsRow>
@@ -40,7 +39,6 @@
             :loading="busy"
             :disabled="busy || !view.writable"
             :aria-label="$t('org_agents.aria.delegation', { name: $t('security.label.require_factor') })"
-            data-require-delegation
             @update:model-value="(value: unknown) => void delegate(value)"
           />
         </SettingsRow>

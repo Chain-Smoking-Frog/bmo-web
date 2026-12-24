@@ -21,14 +21,14 @@
 
     <template v-else>
       <SettingsGroup>
-        <SettingsRow :label="$t('bmo_profile.label.name')" data-bmo-part="name">
+        <SettingsRow :label="$t('bmo_profile.label.name')">
           <template #description>
             <span class="text-sm text-default">{{ nameShown(t, profile.name.value) }}</span>
             <span v-if="sourceLine(t, profile.name.from) !== null" class="text-sm text-muted">{{ sourceLine(t, profile.name.from) }}</span>
           </template>
-          <UButton color="neutral" variant="outline" :label="$t('account.action.change')" data-bmo-change @click="editing = true" />
+          <UButton color="neutral" variant="outline" :label="$t('account.action.change')" @click="editing = true" />
         </SettingsRow>
-        <SettingsRow :label="$t('bmo_profile.label.call_names')" data-bmo-part="call-names">
+        <SettingsRow :label="$t('bmo_profile.label.call_names')">
           <template #description>
             <span class="text-sm text-default wrap-anywhere">{{ profile.callNames.value.length > 0 ? profile.callNames.value.join(", ") : $t("bmo_profile.label.no_call_names") }}</span>
             <span v-if="sourceLine(t, profile.callNames.from) !== null" class="text-sm text-muted">{{ sourceLine(t, profile.callNames.from) }}</span>
@@ -47,7 +47,7 @@
       <div class="flex flex-wrap items-center justify-end gap-2">
         <p v-if="said !== ''" role="status" class="me-auto text-sm text-muted">{{ said }}</p>
         <p v-if="resetFailure !== ''" role="alert" class="me-auto break-words text-sm text-error">{{ resetFailure }}</p>
-        <UButton color="neutral" variant="ghost" icon="i-material-symbols-restart-alt" :label="$t('bmo_profile.action.reset')" :loading="resetting" :disabled="!ownStands" data-bmo-reset @click="reset" />
+        <UButton color="neutral" variant="ghost" icon="i-material-symbols-restart-alt" :label="$t('bmo_profile.action.reset')" :loading="resetting" :disabled="!ownStands" @click="reset" />
       </div>
 
       <BmoProfileForm v-model:open="editing" :title="$t('settings.label.agent')" :parts="ownParts" :save="saveParts" />
