@@ -1,11 +1,11 @@
 import { useIsland } from "bmo-ui/app/domain/island";
 
 import { useLiveRefresh } from "./events";
-import { pinnedRoomsBook } from "./pinned-rooms-book";
+import { heldPinnedRoomsBook, pinnedRoomsBook } from "./pinned-rooms-book";
 
 import type { PinChange } from "#shared/pinned-rooms";
 import type { PinnedRooms } from "#shared/types";
-import type { PinnedRoomsBook } from "./pinned-rooms-book";
+import type { PinnedRoomsBook, PinnedRoomsStore } from "./pinned-rooms-book";
 
 // The rooms the reader stands above the rest of their own sidebar, and in what order (docs/web.md,
 // 「Sidebar」). The order is the reader's own and the console keeps it on the server, so it stands in
@@ -14,21 +14,14 @@ import type { PinnedRoomsBook } from "./pinned-rooms-book";
 
 const ADDRESS = "/api/pinned-rooms";
 
-// The book of the account signed in, one for the tab, so the sidebar and every room's menu show and change one list.
-let held: { account: string; book: PinnedRoomsBook } | null = null;
+const store: PinnedRoomsStore = {
+  read: async () => (await $fetch<PinnedRooms>(ADDRESS)).rooms,
+  change: async (change) => (await $fetch<PinnedRooms>(ADDRESS, { method: "PATCH", body: change })).rooms
+};
 
 function bookOf(account: string): PinnedRoomsBook {
-  if (held?.account === account) return held.book;
-
-  const book = pinnedRoomsBook({
-    read: async () => (await $fetch<PinnedRooms>(ADDRESS)).rooms,
-    change: async (change) => (await $fetch<PinnedRooms>(ADDRESS, { method: "PATCH", body: change })).rooms
-  });
-
   // The server renders for many readers in one process, so it keeps none of theirs.
-  if (import.meta.client) held = { account, book };
-
-  return book;
+  return import.meta.client ? heldPinnedRoomsBook(account, store) : pinnedRoomsBook(store);
 }
 
 /** The reader's own pinned rooms, read once the browser stands them. A change that is refused is told to the reader. */

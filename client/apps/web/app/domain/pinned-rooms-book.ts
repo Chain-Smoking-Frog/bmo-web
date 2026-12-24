@@ -27,6 +27,8 @@ export interface PinnedRoomsBook {
   read: () => Promise<void>;
   /** Makes one change after those before it. One refused is taken back alone, rejects, and has the list read again. */
   change: (change: PinChange) => Promise<void>;
+  /** Asks nothing of the server from here on: a change still waiting its turn rejects unsent, and no read is made. */
+  close: () => void;
 }
 
 export function pinnedRoomsBook(store: PinnedRoomsStore): PinnedRoomsBook {
@@ -38,9 +40,12 @@ export function pinnedRoomsBook(store: PinnedRoomsStore): PinnedRoomsBook {
   let current = 0;
   // Whether a read was asked for, or left behind, that no change's answer stands in for.
   let owed = false;
+  let closed = false;
   let line: Promise<void> = Promise.resolve();
 
   async function read(): Promise<void> {
+    if (closed) return;
+
     if (waiting.value.length > 0) {
       owed = true;
 
@@ -69,6 +74,8 @@ export function pinnedRoomsBook(store: PinnedRoomsStore): PinnedRoomsBook {
 
   async function send(change: PinChange): Promise<void> {
     try {
+      if (closed) throw new Error("the pinned rooms were let go of");
+
       kept.value = await store.change(change);
       failure.value = null;
     } catch (error) {
@@ -112,6 +119,26 @@ export function pinnedRoomsBook(store: PinnedRoomsStore): PinnedRoomsBook {
     reading,
     failure,
     read,
-    change
+    change,
+    close: () => {
+      closed = true;
+    }
   };
+}
+
+// The book of the account signed in, one for the tab, so the sidebar and every room's menu show and change one list.
+let held: { account: string; book: PinnedRoomsBook } | null = null;
+
+/** The tab's one book of an account's pinned rooms, opened over the store where the tab holds none of that account. */
+export function heldPinnedRoomsBook(account: string, store: PinnedRoomsStore): PinnedRoomsBook {
+  if (held?.account !== account) held = { account, book: pinnedRoomsBook(store) };
+
+  return held.book;
+}
+
+/** The tab's book let go of as the login changes, so the next login reads its own and nothing asked for by the one
+ * before it goes out under it. */
+export function forgetPinnedRooms(): void {
+  held?.book.close();
+  held = null;
 }

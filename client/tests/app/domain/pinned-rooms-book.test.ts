@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 
-import { pinnedRoomsBook } from "../../../apps/web/app/domain/pinned-rooms-book";
+import { forgetPinnedRooms, heldPinnedRoomsBook, pinnedRoomsBook } from "../../../apps/web/app/domain/pinned-rooms-book";
 import { changedPins, PINNED_ROOMS_MOST } from "../../../apps/web/shared/pinned-rooms";
 
 import type { PinChange } from "../../../apps/web/shared/pinned-rooms";
@@ -35,7 +35,9 @@ function standing() {
       });
     });
 
-  return { asked, book: pinnedRoomsBook({ read: () => ask(null), change: ask }) };
+  const store = { read: () => ask(null), change: ask };
+
+  return { asked, store, book: pinnedRoomsBook(store) };
 }
 
 async function holding(rooms: number[]) {
@@ -188,4 +190,26 @@ test("two tabs changing one list keep each other's pins", async () => {
   await tabs[1].change({ room: 3, pinned: true });
 
   expect(stored).toEqual([1, 2, 3]);
+});
+
+// A call made after the login changed goes out under the next login.
+test("a book let go of sends no change still waiting its turn, and reads nothing again", async () => {
+  const { asked, store } = standing();
+  const book = heldPinnedRoomsBook("account-a", store);
+
+  void book.read();
+  await asked[0]!.answer([1, 2]);
+
+  const sent = book.change({ room: 3, pinned: true }).catch((error: Error) => error.message);
+  const waiting = book.change({ room: 4, pinned: true }).then(() => "made", () => "refused");
+
+  await settled();
+  forgetPinnedRooms();
+  await asked[1]!.refuse("signed out");
+  void book.read();
+  await settled();
+
+  expect(asked.map((one) => one.change)).toEqual([null, { room: 3, pinned: true }]);
+  expect(await sent).toBe("signed out");
+  expect(await waiting).toBe("refused");
 });
