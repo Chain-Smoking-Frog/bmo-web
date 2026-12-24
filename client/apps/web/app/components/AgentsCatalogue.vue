@@ -195,6 +195,7 @@ import { useOpenedWith } from "bmo-ui/app/domain/form-save";
 import { tableHeaders } from "bmo-ui/app/domain/column-widths";
 import { failureText } from "bmo-ui/app/domain/errors";
 
+import { refusalOf } from "~/domain/axes";
 import { settingsAnchor } from "~/domain/agent-settings";
 import { anyRunning, catalogueForm, catalogueRefusalPlace, catalogueSave, defaultsPairs, emptyCatalogueForm, GENERATION_FIELDS, sizeText, sourceText, useText } from "~/domain/catalogue-models";
 import { useConfirm } from "~/domain/confirm";
@@ -283,12 +284,6 @@ function errorAt(place: string): string | undefined {
   return refusal.value?.place === place ? refusal.value.text : undefined;
 }
 
-function refusalOf(error: unknown): { field: string | null; text: string } {
-  const data = (error as { data?: { data?: { field?: unknown } } } | null)?.data?.data;
-
-  return { field: typeof data?.field === "string" ? data.field : null, text: failureText(error, t("common.error.save_failed")) };
-}
-
 function menuOf(entry: CatalogueEntryView): DropdownMenuItem[] {
   return [
     { label: t("agents.action.use_model"), icon: "i-material-symbols-swap-horiz", disabled: entry.serving || entry.engine === null, onSelect: () => void use(entry) },
@@ -322,7 +317,7 @@ async function save(): Promise<void> {
     await changes.take();
     editing.value = false;
   } catch (error) {
-    const { field, text } = refusalOf(error);
+    const { field, text } = refusalOf(t, error);
 
     refusal.value = { place: catalogueRefusalPlace(field), text };
   } finally {

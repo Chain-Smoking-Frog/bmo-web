@@ -37,7 +37,7 @@
 </template>
 
 <script setup lang="ts">
-import { useOwnPhoto } from "~/domain/own-photo";
+import { useOwnPhoto } from "~/domain/account-switches";
 import { asideSlide } from "~/domain/room";
 
 import type { AvatarProps } from "@nuxt/ui";

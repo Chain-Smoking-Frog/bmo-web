@@ -225,3 +225,13 @@ export function refusedField(error: unknown): string | null {
 export function refusalOf(t: Translate, error: unknown): { field: string | null; text: string } {
   return { field: refusedField(error), text: failureText(error, t("common.error.save_failed")) };
 }
+
+/** The refusal's sentence where `place` is where it stands: at the field it names where the form holds that field, else
+ * at the form's own place. */
+export function refusedAt(refusal: { field: string | null; text: string } | null, fields: readonly string[], place: string): string | undefined {
+  if (refusal === null) return undefined;
+
+  const at = refusal.field !== null && fields.includes(refusal.field) ? refusal.field : "form";
+
+  return at === place ? refusal.text : undefined;
+}

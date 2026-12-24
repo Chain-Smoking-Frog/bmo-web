@@ -61,9 +61,8 @@ import { DEFAULT_PALETTE, PALETTES, paletteOf } from "bmo-ui/shared/palettes";
 
 import { failureText } from "bmo-ui/app/domain/errors";
 import { PREVIEW_ITEM, useListPreview } from "bmo-ui/app/domain/list-preview";
-import { chooseOwnPhoto, useOwnPhoto } from "~/domain/own-photo";
+import { chooseOwnPhoto, chooseRoomThinking, useOwnPhoto, useRoomThinking } from "~/domain/account-switches";
 import { choosePalette, usePalette } from "~/domain/palette";
-import { chooseRoomThinking, useRoomThinking } from "~/domain/room-thinking";
 import { usePageScheme, usePreviewScheme } from "bmo-ui/app/domain/scheme";
 
 const { t } = useI18n();

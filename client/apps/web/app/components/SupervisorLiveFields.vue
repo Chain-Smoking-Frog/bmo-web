@@ -36,10 +36,10 @@
 
 <script setup lang="ts">
 import { failureText } from "bmo-ui/app/domain/errors";
-import { useFormPart, useOpenedWith } from "bmo-ui/app/domain/form-save";
 
 import { emptyRoad, markedDefault, SUPERVISOR_LINE } from "~/domain/axes";
 import { sameValue } from "~/domain/form-values";
+import { useSupervisorSettingsDraft } from "~/domain/supervisor-settings-draft";
 
 import type { LiveAnswer, LiveRoad, RoadView, SupervisorSettingsView } from "#shared/axes";
 
@@ -55,14 +55,6 @@ interface Draft {
 }
 
 const FIELDS = ["liveOn", "liveAnswer", "liveRoad", "liveExchange"] as const;
-
-const held = ref<SupervisorSettingsView | null>(null);
-const draft = ref<Draft | null>(null);
-const failed = ref(false);
-const busy = ref(false);
-const refusal = ref<string | null>(null);
-
-const address = computed(() => `/api/supervisors/${encodeURIComponent(props.name)}/settings`);
 
 function draftOf(view: SupervisorSettingsView): Draft {
   return { liveOn: view.liveOn, liveAnswer: view.liveAnswer, liveRoad: view.liveRoad, liveExchange: view.liveExchange };
@@ -83,60 +75,11 @@ const roadShown = computed<RoadView>({
   }
 });
 
-async function read(): Promise<void> {
-  try {
-    const view = await $fetch<SupervisorSettingsView>(address.value);
-
-    held.value = view;
-    draft.value = draftOf(view);
-    failed.value = false;
-  } catch {
-    failed.value = true;
-  }
-}
-
-const changes = useOpenedWith(() => draft.value, { ready: () => draft.value !== null });
-
-async function save(): Promise<boolean> {
-  const now = draft.value;
-  const before = held.value;
-
-  if (now === null || before === null) return true;
-
-  const saved = draftOf(before);
-  const change = Object.fromEntries(FIELDS.filter((field) => !sameValue(now[field], saved[field])).map((field) => [field, now[field]]));
-
-  if (Object.keys(change).length === 0) return true;
-
-  busy.value = true;
-  refusal.value = null;
-
-  try {
-    const view = await $fetch<SupervisorSettingsView>(address.value, { method: "PATCH", body: change });
-
-    held.value = view;
-    draft.value = draftOf(view);
-
-    return true;
-  } catch (failure) {
-    refusal.value = failureText(failure, t("common.error.save_failed"));
-
-    return false;
-  } finally {
-    busy.value = false;
-  }
-}
-
-defineExpose({ refused: computed(() => refusal.value !== null) });
-
-useFormPart({
-  dirty: changes,
-  save,
-  discard: () => {
-    draft.value = held.value === null ? null : draftOf(held.value);
-    refusal.value = null;
-  }
+const { draft, failed, busy, refusal } = useSupervisorSettingsDraft<Draft, string>(() => props.name, {
+  draftOf,
+  changeOf: (now, opened) => Object.fromEntries(FIELDS.filter((field) => !sameValue(now[field], opened[field])).map((field) => [field, now[field]])),
+  refusalOf: (failure) => failureText(failure, t("common.error.save_failed"))
 });
 
-onMounted(() => void read());
+defineExpose({ refused: computed(() => refusal.value !== null) });
 </script>

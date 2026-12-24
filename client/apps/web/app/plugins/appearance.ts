@@ -1,9 +1,8 @@
 import { DEFAULT_PALETTE, paletteDeclarations, paletteOf } from "bmo-ui/shared/palettes";
 import { DEFAULT_THEME, themeDeclarations, themeOf } from "bmo-ui/shared/themes";
 
-import { readOwnPhoto, useOwnPhoto } from "~/domain/own-photo";
+import { readOwnPhoto, readRoomThinking, useOwnPhoto, useRoomThinking } from "~/domain/account-switches";
 import { readPalette, usePalette } from "~/domain/palette";
-import { readRoomThinking, useRoomThinking } from "~/domain/room-thinking";
 import { readTheme, useTheme } from "~/domain/theme";
 
 // The page in the signed-in account's theme, palette, own-photo and thinking line switches from its first

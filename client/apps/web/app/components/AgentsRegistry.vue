@@ -130,7 +130,7 @@ import { failureText } from "bmo-ui/app/domain/errors";
 
 import { settingsAnchor } from "~/domain/agent-settings";
 import { useAgentScope } from "~/domain/agent-scope";
-import { shownName } from "~/domain/axes";
+import { refusalOf, shownName } from "~/domain/axes";
 import { useConfirm } from "~/domain/confirm";
 import { useReadFailure } from "~/domain/events";
 import { emptyModelForm, healthMark, healthText, modelChange, modelCreate, modelForm, modelRefusalPlace, registrationName, usedByText } from "~/domain/registry";
@@ -256,12 +256,6 @@ function openEdit(model: ModelView): void {
   editing.value = true;
 }
 
-function refusalOf(error: unknown): { field: string | null; text: string } {
-  const data = (error as { data?: { data?: { field?: unknown } } } | null)?.data?.data;
-
-  return { field: typeof data?.field === "string" ? data.field : null, text: failureText(error, t("common.error.save_failed")) };
-}
-
 async function save(): Promise<void> {
   busy.value = true;
   refusal.value = null;
@@ -282,7 +276,7 @@ async function save(): Promise<void> {
     await refresh();
     editing.value = false;
   } catch (error) {
-    const { field, text } = refusalOf(error);
+    const { field, text } = refusalOf(t, error);
 
     refusal.value = { place: modelRefusalPlace(field), text };
   } finally {

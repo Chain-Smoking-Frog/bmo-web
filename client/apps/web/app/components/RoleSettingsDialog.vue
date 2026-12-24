@@ -123,7 +123,7 @@
 <script setup lang="ts">
 import { useOpenedWith } from "bmo-ui/app/domain/form-save";
 
-import { providerWord, refusalOf, useProviders } from "~/domain/axes";
+import { providerWord, refusalOf, refusedAt, useProviders } from "~/domain/axes";
 import { useConfirm } from "~/domain/confirm";
 import { sameValue } from "~/domain/form-values";
 import { providerStanding, releaseStanding } from "~/domain/prompt-release";
@@ -222,12 +222,7 @@ const skillChoices = computed(() => {
 });
 
 function errorAt(place: string): string | undefined {
-  if (refusal.value === null) return undefined;
-
-  const field = refusal.value.field;
-  const at = field !== null && FIELDS.includes(field) ? field : "form";
-
-  return at === place ? refusal.value.text : undefined;
+  return refusedAt(refusal.value, FIELDS, place);
 }
 
 const bundleChoices = computed(() => (view.value?.bundles ?? []).map((bundle) => ({ value: bundle.name, label: bundle.label, description: bundle.name })));

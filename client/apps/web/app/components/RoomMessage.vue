@@ -497,7 +497,7 @@
 </template>
 
 <script setup lang="ts">
-import { useOwnPhoto } from "~/domain/own-photo";
+import { useOwnPhoto } from "~/domain/account-switches";
 import { messageQuotes } from "~/domain/passage-quotes";
 import { QUOTE_SELECTING } from "~/domain/quote-selecting";
 import { useQuoteSources } from "~/domain/quote-sources";

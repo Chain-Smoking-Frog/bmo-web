@@ -61,7 +61,7 @@
 <script setup lang="ts">
 import { useOpenedWith } from "bmo-ui/app/domain/form-save";
 
-import { refusalOf } from "~/domain/axes";
+import { refusalOf, refusedAt } from "~/domain/axes";
 
 import type { WorkCheck } from "#shared/agency";
 
@@ -111,12 +111,7 @@ const tabs = computed(() => [
 const refused = computed(() => (typeof refusal.value?.field === "string" ? [refusal.value.field] : []));
 
 function errorAt(place: string): string | undefined {
-  if (refusal.value === null) return undefined;
-
-  const field = refusal.value.field;
-  const at = field !== null && FIELDS.includes(field) ? field : "form";
-
-  return at === place ? refusal.value.text : undefined;
+  return refusedAt(refusal.value, FIELDS, place);
 }
 
 // Every opening starts from the check as the list holds it now.

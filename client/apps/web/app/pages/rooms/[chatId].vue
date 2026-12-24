@@ -586,7 +586,7 @@ import { presenceWords, roomPresence, TYPING_BAND_PX, typingAnswerers, useLoops,
 import { imageUrl } from "~/domain/urls";
 import { loopDoing, outcomeLine } from "~/domain/working";
 import type { ThinkingAgent } from "~/domain/working";
-import { useRoomThinking } from "~/domain/room-thinking";
+import { useRoomThinking } from "~/domain/account-switches";
 import { useRoomWindow } from "~/domain/room-window";
 import { scrollWithin } from "bmo-ui/app/domain/scroll-within";
 
