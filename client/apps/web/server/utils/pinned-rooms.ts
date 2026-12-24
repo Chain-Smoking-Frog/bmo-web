@@ -92,7 +92,7 @@ function storedRooms(row: unknown): number[] {
 /**
  * The rooms among these given another number, each with the number it has now. The receiver judges where a number
  * leads, one moved twice and one registered again among them. A room whose new number the reader does not read is left
- * out, so nobody learns the number of a room closed to them. A receiver that lists no moves has moved none.
+ * out and keeps its old one until `POST /room-moves` moves every row. A receiver that lists no moves has moved none.
  */
 async function newNumbers(event: H3Event, rooms: readonly number[]): Promise<NewNumbers> {
   if (rooms.length === 0) return new Map();
