@@ -34,7 +34,7 @@
       <p v-if="servicesStatus === 'error'" role="alert" class="text-sm text-error">{{ $t("speech.error.read_failed") }}</p>
 
       <UFormField v-for="wait in waits" :key="wait.field" :label="$t(wait.label)" :name="wait.field" :description="wait.line">
-        <UInputNumber v-model="draft[wait.field]" :step="0.1" :min="wait.min" :max="wait.max" :placeholder="wait.fallback" class="w-32" :disabled="busy" :aria-label="$t(wait.label)" />
+        <UInputNumber v-model="draft[wait.field]" :step="0.1" :step-snapping="false" :min="wait.min" :max="wait.max" :placeholder="wait.fallback" class="w-32" :disabled="busy" :aria-label="$t(wait.label)" />
       </UFormField>
 
       <p v-if="refusal !== null" role="alert" class="break-words text-sm text-error">{{ refusal }}</p>

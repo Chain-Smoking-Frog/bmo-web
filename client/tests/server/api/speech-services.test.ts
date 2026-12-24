@@ -19,6 +19,7 @@ const store = standIn(
   "WEB_SERVER",
   (one) => {
     if (one.path === "/relations/check") return answer({ allowed: one.body?.subject === `user:${ADMINISTRATOR}` });
+    if (one.path.endsWith("/sections")) return answer({ sections: [] });
     if (secretStatus !== 200) return answer({ code: "no-secret-store", error: "No store." }, secretStatus);
     if (one.method === "DELETE") return new Response(null, { status: 204 });
 
@@ -41,6 +42,8 @@ const voice = standIn(
   { headers: true }
 );
 
+standIn("AGENCY", () => answer({ items: [{ name: "u2", label: "Agent B", ownerAccount: MEMBER }], more: false }));
+
 let signed = ADMINISTRATOR;
 const globals: Record<string, unknown> = globalThis;
 
@@ -54,6 +57,8 @@ const change: Route = await routeOf(import("../../../apps/web/server/api/speech-
 const drop: Route = await routeOf(import("../../../apps/web/server/api/speech-services/[id].delete"));
 const trial: Route = await routeOf(import("../../../apps/web/server/api/speech-services/tests.post"));
 const list: Route = await routeOf(import("../../../apps/web/server/api/speech-services/index.get"));
+
+const choices: Route = await routeOf(import("../../../apps/web/server/api/supervisors/[name]/speech-services.get"));
 
 const registration = { kind: "hearing", provider: "custom", label: "test ear", address: "https://speech.example", model: "model-a" };
 const secrets = () => store.asked.filter((one) => one.path.includes("/secrets/")).map((one) => [one.method, one.path, one.body?.value ?? null]);
@@ -126,5 +131,15 @@ describe("a speech service", () => {
     expect(tried.status).toBe(502);
     expect(tried.data).toMatchObject({ code: "service-key-refused" });
     expect(tried.message).toContain("test ear: said no");
+  });
+
+  test("is offered to a supervisor's talk from its owner's registrations, to the owner and the administrator alone", async () => {
+    for (const [who, status] of [[MEMBER, 200], [ADMINISTRATOR, 200], [7, 404]] as const) {
+      signed = who;
+      voice.asked.length = 0;
+
+      expect((await asked(choices, { params: { name: "u2" } })).status).toBe(status);
+      expect(called().map((one) => one[2])).toEqual(status === 200 ? [String(MEMBER)] : []);
+    }
   });
 });

@@ -14,7 +14,7 @@ import type { Component } from "vue";
 mock.module(new URL("../../../apps/web/app/domain/confirm.ts", import.meta.url).pathname, () => ({ useConfirm: () => async () => confirmed }));
 
 useDocument();
-globalsRestoredAfter(["$fetch", "onMounted", "onBeforeUnmount", "useRoute", "useFetch"]);
+globalsRestoredAfter(["$fetch", "useI18n", "onMounted", "onBeforeUnmount", "useRoute", "useFetch"]);
 
 const saved = { id: 9, kind: "hearing", provider: "custom", label: "test ear", model: "model-a", address: "https://ear.example", mine: true, keyName: "voice-service-9.key", keyHeld: true };
 const shared = { ...saved, id: 4, label: "shared ear", mine: false, address: undefined };
@@ -38,6 +38,7 @@ beforeAll(() => {
     onMounted,
     onBeforeUnmount,
     useRoute: () => ({ query: {} }),
+    useI18n: () => ({ t: (key: string) => key, locale: ref("ko-KR") }),
     useFetch: (url: string | (() => string)) => {
       const address = typeof url === "string" ? url : url();
 
@@ -45,6 +46,7 @@ beforeAll(() => {
     },
     $fetch: async (url: string, options?: { method?: string; body?: unknown }) => {
       if (options?.method !== undefined) sent.push({ url, method: options.method, body: options.body });
+      if (url.endsWith("/tests")) throw Object.assign(new Error("refused"), { data: { message: "test voice: said no" } });
       if (url.endsWith("/settings")) return settings;
       if (url.endsWith("/providers")) return providers;
 
@@ -143,6 +145,16 @@ describe("a speech service's dialog", () => {
     await submit();
 
     expect(sent.map((one) => (one.body as { key?: string }).key)).toEqual(["new-key"]);
+  });
+
+  test("says why a voice's trial failed, sending the registration it tries", async () => {
+    await edited({ ...saved, kind: "speech", voice: "nova" } as typeof saved);
+
+    await press(document.querySelector("[data-speech-try]"));
+    await settled();
+
+    expect(sent.map((one) => [one.url, (one.body as { id?: number }).id])).toEqual([["/api/speech-services/tests", 9]]);
+    expect(document.querySelector('[role="alert"]')?.textContent).toContain("test voice: said no");
   });
 });
 
