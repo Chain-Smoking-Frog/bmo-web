@@ -61,8 +61,10 @@ export interface RoomRingerDeps {
   lookingAt: (chatId: number) => ReadonlySet<string>;
   // When the room was last looked at, in epoch milliseconds.
   lastLooked: (chatId: number) => number | null;
-  // Rings for the room every device whose account's room list holds it, save the accounts looking at it.
-  ring: (payload: PushPayload, looking: ReadonlySet<string>, chatId: number) => Promise<unknown>;
+  // The logins a question has just rung at the room, whom its next notification leaves out, answered once.
+  hushed: (chatId: number) => ReadonlySet<string>;
+  // Rings for the room every device whose account's room list holds it, save those of the accounts passed over.
+  ring: (payload: PushPayload, passedOver: ReadonlySet<string>, chatId: number) => Promise<unknown>;
   now: () => number;
   later: (run: () => void, ms: number) => () => void;
   failed: (error: unknown) => void;
@@ -158,7 +160,9 @@ export class RoomRinger {
     this.rung.set(chatId, { count: looking.size > 0 ? 0 : count, at: now });
 
     try {
-      await this.deps.ring(roomPush({ base: this.deps.base, chatId, room: await this.deps.title(chatId), latest: gathered.latest, count }), looking, chatId);
+      const payload = roomPush({ base: this.deps.base, chatId, room: await this.deps.title(chatId), latest: gathered.latest, count });
+
+      await this.deps.ring(payload, new Set([...looking, ...this.deps.hushed(chatId)]), chatId);
     } catch (error) {
       this.deps.failed(error);
     }

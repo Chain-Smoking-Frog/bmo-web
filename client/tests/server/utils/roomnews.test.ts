@@ -1,6 +1,7 @@
 import { describe, expect, test } from "bun:test";
 
 import { firstLine, ROOM_GATHER_MS, ROOM_QUIET_MS, RoomRinger, roomPush } from "../../../apps/web/server/utils/roomnews";
+import { QuestionHush } from "../../../apps/web/server/utils/question-hush";
 import { RoomWatchers } from "../../../apps/web/server/utils/watching";
 
 import type { RoomLine } from "../../../apps/web/server/utils/roomnews";
@@ -15,6 +16,7 @@ import KO from "../../fixtures/server/utils/roomnews.test.ko.json";
 interface Bench {
   ringer: RoomRinger;
   watchers: RoomWatchers;
+  hush: QuestionHush;
   sent: { payload: PushPayload; looking: string[] }[];
   // Moves the clock and runs every wait that has come due.
   pass: (ms: number) => Promise<void>;
@@ -28,12 +30,14 @@ function bench(): Bench {
   const sent: Bench["sent"] = [];
   const rows = new Map<string, RoomLine>();
   const watchers = new RoomWatchers(90_000);
+  const hush = new QuestionHush(() => clock);
   const ringer = new RoomRinger({
     base: "/console/",
     read: async (chatId, messageId) => rows.get(`${chatId}:${messageId}`) ?? null,
     title: async () => "Alpha Room",
     lookingAt: (chatId) => watchers.lookingAt(chatId, clock),
     lastLooked: (chatId) => watchers.lastLooked(chatId, clock),
+    hushed: (chatId) => hush.take(chatId),
     ring: async (payload, looking) => {
       sent.push({ payload, looking: [...looking] });
     },
@@ -53,6 +57,7 @@ function bench(): Bench {
   return {
     ringer,
     watchers,
+    hush,
     sent,
     rows,
     now: () => clock,
@@ -164,6 +169,21 @@ describe("ringing a room", () => {
     await at.pass(ROOM_GATHER_MS);
 
     expect(at.sent.map((one) => one.looking)).toEqual([["alice"]]);
+  });
+});
+
+describe("a login a question has just rung", () => {
+  test("is left out of the room's next notification alone, whose count runs on", async () => {
+    const at = bench();
+
+    at.hush.rang(ROOM, "alice");
+    await said(at, 1, "one");
+    await at.pass(ROOM_GATHER_MS);
+    await said(at, 2, "two");
+    await at.pass(ROOM_GATHER_MS);
+
+    expect(at.sent.map((one) => one.looking)).toEqual([["alice"], []]);
+    expect(at.sent[1]?.payload.title).toBe(wording("push.title.room_bundled", { room: "Alpha Room", n: 2 }));
   });
 });
 

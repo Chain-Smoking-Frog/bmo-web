@@ -15,6 +15,8 @@ import {
 
 import { wording } from "../../../apps/web/shared/wording";
 
+import { QuestionHush } from "../../../apps/web/server/utils/question-hush";
+
 import type { AskedItem, AskedQuestion } from "../../../apps/web/server/utils/pushnews";
 import type { JobQuestion, PushPayload } from "../../../apps/web/shared/types";
 import { OWNER_ID as OWNER } from "../../support/ids";
@@ -125,6 +127,7 @@ const BOARDS: Readonly<Record<string, number>> = { "account-b": 2 };
 function ringer(readings: (AskedQuestion[] | Error)[], looking: Readonly<Record<number, string>> = {}, rooms = ROOMS, item: AskedItem | null = null) {
   const rung: { login: string; payload: PushPayload; ttl: number }[] = [];
   const failures: unknown[] = [];
+  const hush = new QuestionHush(() => ASKED_AT_MS);
   const waits: { ms: number; run: () => void; cancelled: boolean }[] = [];
   const loginReads: Error[] = [];
   let reading = 0;
@@ -155,7 +158,10 @@ function ringer(readings: (AskedQuestion[] | Error)[], looking: Readonly<Record<
       if (login === "account-b" && payload.tag === "question:9") throw new Error("the device could not be read");
 
       rung.push({ login, payload, ttl });
+
+      return login === "account-b" && payload.tag === "question:10" ? 0 : 1;
     },
+    rang: (room, login) => hush.rang(room, login),
     now: () => ASKED_AT_MS,
     later: (run, ms) => {
       const wait = { ms, run, cancelled: false };
@@ -169,7 +175,7 @@ function ringer(readings: (AskedQuestion[] | Error)[], looking: Readonly<Record<
     failed: (error) => failures.push(error)
   });
 
-  return { questions, rung, failures, waits, loginReads };
+  return { questions, rung, failures, waits, loginReads, hush };
 }
 
 const asked = (over: Partial<JobQuestion> = {}): AskedQuestion => ({ question: question(over), addressee: null, putAt: ASKED_AT_MS - 1 });
@@ -240,6 +246,18 @@ describe("ringing the questions put to a person", () => {
       "account-a question:10",
       "account-b question:10"
     ]);
+  });
+});
+
+describe("the logins a question rang", () => {
+  test("are noted at the room each answers in, save one no device was reached for", async () => {
+    // The second login's device fails on question 9, and none is reached on question 10.
+    const { questions, hush } = ringer([[], [asked({ id: 9 }), asked({ id: 10 })]]);
+
+    await questions.heard();
+    await questions.heard();
+    expect([...hush.take(101)]).toEqual(["account-a"]);
+    expect([...hush.take(102)]).toEqual([]);
   });
 });
 

@@ -84,8 +84,10 @@ export interface QuestionRingerDeps {
   hearer: QuestionHearer;
   // The logins looking at a room right now.
   lookingAt: (room: number) => ReadonlySet<string>;
-  // Rings a login's devices, the push service holding it for `ttl` seconds.
-  ring: (payload: PushPayload, login: string, ttl: number) => Promise<void>;
+  // Rings a login's devices, the push service holding it for `ttl` seconds, and answers how many it reached.
+  ring: (payload: PushPayload, login: string, ttl: number) => Promise<number>;
+  // Notes that a question rings a login at a room, and answers what takes the note back.
+  rang: (room: number, login: string) => () => void;
   now: () => number;
   later: (run: () => void, ms: number) => () => void;
   failed: (error: unknown) => void;
@@ -164,7 +166,16 @@ export class QuestionRinger {
 
         const seen = item !== null && (answering.board === null || itemOfAccount(item.labels, answering.board));
 
-        await this.deps.ring(questionPush(this.deps.base, question, answering.room, seen ? item.title : null), login, questionTtl(question, this.deps.now()));
+        const payload = questionPush(this.deps.base, question, answering.room, seen ? item.title : null);
+        // Noted before the sending, which the room's own notification may overtake.
+        const unnote = answering.room === null ? null : this.deps.rang(answering.room, login);
+        let reached = 0;
+
+        try {
+          reached = await this.deps.ring(payload, login, questionTtl(question, this.deps.now()));
+        } finally {
+          if (reached === 0) unnote?.();
+        }
       } catch (error) {
         this.deps.failed(error);
       }

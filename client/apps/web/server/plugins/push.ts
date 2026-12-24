@@ -2,6 +2,7 @@ import { exactJson } from "../utils/exact-json";
 import { agentOf, markedOf } from "../utils/archive";
 import { EVENT_IDS, exactMessage } from "../utils/receiver";
 import { consoleQuestion, job, jobCall, ownersWaitingQuestions } from "../utils/job";
+import { QuestionHush } from "../utils/question-hush";
 import { questionHearer, roomHearers } from "../utils/room-hearers";
 
 import type { Marked } from "#shared/text-marks";
@@ -69,6 +70,7 @@ export default defineNitroPlugin((nitro) => {
   // the one ringer, which reads the message off the receiver and rings only an agent's, on the devices of the accounts
   // whose room list holds the room.
   const hearers = roomHearers();
+  const hush = new QuestionHush(Date.now);
   const rooms = new RoomRinger({
     base: useRuntimeConfig().app.baseURL,
     read: async (chatId, messageId) => {
@@ -80,7 +82,8 @@ export default defineNitroPlugin((nitro) => {
     title: roomTitle,
     lookingAt: (chatId) => roomWatchers.lookingAt(chatId, Date.now()),
     lastLooked: (chatId) => roomWatchers.lastLooked(chatId, Date.now()),
-    ring: async (payload, looking, chatId) => await ring(payload, looking, async (user) => await hearers.hears(user, chatId)),
+    hushed: (chatId) => hush.take(chatId),
+    ring: async (payload, passedOver, chatId) => await ring(payload, passedOver, async (user) => await hearers.hears(user, chatId)),
     now: Date.now,
     later,
     failed: (error) => console.error("push: could not ring for a room:", error)
@@ -97,9 +100,8 @@ export default defineNitroPlugin((nitro) => {
     logins: async () => [...new Set((await devicesToRing({ kind: "question" })).map((device) => device.user))],
     hearer: questionHearer(),
     lookingAt: (room) => roomWatchers.lookingAt(room, Date.now()),
-    ring: async (payload, login, ttl) => {
-      await ring(payload, new Set(), async (user) => user === login, ttl);
-    },
+    ring: async (payload, login, ttl) => (await ring(payload, new Set(), async (user) => user === login, ttl)).sent,
+    rang: (room, login) => hush.rang(room, login),
     now: Date.now,
     later,
     failed: (error) => console.error("push: could not ring for a question:", error)
