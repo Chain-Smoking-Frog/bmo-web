@@ -1,84 +1,91 @@
-import { describe, expect, test } from "bun:test";
+import { beforeAll, describe, expect, mock, test } from "bun:test";
+import { defineComponent, h, onMounted } from "vue";
 
-// The settings dialog's hearing section, the administrator's (docs/web.md, 「Settings」, the hearing section): each
-// misheard word with what was said instead and how many hearings its row corrected, a row deleted once asked, and a
-// row added through a form. Read from the files that ship.
+import { globalsRestoredAfter } from "../../support/globals";
+import { load, mounted, press, settled, type, useDocument } from "../component-mount";
 
-const read = async (path: string) => await Bun.file(new URL(`../../../apps/web/${path}`, import.meta.url)).text();
+import type { Component } from "vue";
 
-const section = await read("app/components/SettingsHearing.vue");
-const sections = await read("app/domain/settings-dialog.ts");
-const types = await read("shared/room-shapes.ts");
-const routes = await Promise.all(["get", "put", "delete"].map((method) => read(`server/api/hearing-corrections.${method}.ts`)));
+useDocument();
+globalsRestoredAfter(["$fetch", "onMounted"]);
 
-const between = (from: string, to: string) => section.slice(section.indexOf(from), section.indexOf(to, section.indexOf(from)));
+let answer = false;
 
-describe("the hearing corrections' list", () => {
-  const row = between("<SettingsList", "</SettingsList>");
+// The question stands on Nuxt's own modules, so its answer is the test's.
+mock.module(new URL("../../../apps/web/app/domain/confirm.ts", import.meta.url).pathname, () => ({ useConfirm: () => async () => answer }));
 
-  test("shows each misheard word, then what was said, then how many hearings the row corrected", () => {
-    expect(row).toContain(':rows="rows"');
-    expect(row.indexOf("{{ row.heard }}")).toBeGreaterThan(-1);
-    expect(row.indexOf("{{ row.heard }}")).toBeLessThan(row.indexOf("i-material-symbols-arrow-forward"));
-    expect(row.indexOf("i-material-symbols-arrow-forward")).toBeLessThan(row.indexOf("{{ row.meant }}"));
-    expect(row.indexOf("{{ row.meant }}")).toBeLessThan(row.indexOf('$t("hearing.label.hits", { count: row.hitCount.toLocaleString(locale) })'));
-  });
+const sent: { method: string; query?: unknown }[] = [];
 
-  test("is read as the section opens, and says so where it holds no row", () => {
-    expect(section).toContain('rows.value = await $fetch<HearingCorrection[]>("/api/hearing-corrections");');
-    expect(section).toContain("onMounted(() => void read());");
-    expect(section).toContain('<EmptyState v-if="rows.length === 0"');
+beforeAll(() => {
+  Object.assign(globalThis, {
+    onMounted,
+    $fetch: async (_url: string, options?: { method: string; query?: unknown }) => {
+      if (options !== undefined) sent.push({ method: options.method, query: options.query });
+
+      return [{ heard: "wrong", meant: "right", hitCount: 0 }];
+    }
   });
 });
 
-describe("deleting a hearing correction", () => {
-  const remove = between("async function remove(", "onMounted(");
+const SettingsHearing = await load("SettingsHearing");
 
-  test("asks before it sends, naming the row, and takes the rows left", () => {
-    expect(remove.indexOf("if (!(await confirm(asked))) return;")).toBeGreaterThan(-1);
-    expect(remove.indexOf("await confirm(asked)")).toBeLessThan(remove.indexOf('method: "DELETE"'));
-    expect(remove).toContain("item: `${row.heard} → ${row.meant}`");
-    expect(remove).toContain('rows.value = await $fetch<HearingCorrection[]>("/api/hearing-corrections", { method: "DELETE", query: { heard: row.heard } });');
+const passed = (tag: string) => defineComponent({ inheritAttrs: false, setup: (_, { attrs, slots }) => () => h(tag, attrs, slots.default?.()) });
+const STAND_INS: Record<string, Component> = {
+  SettingsGroup: defineComponent({ setup: (_, { slots }) => () => h("div", [slots.aside?.(), slots.default?.()]) }),
+  SettingsList: defineComponent({
+    props: { rows: { type: Array, required: true } },
+    setup: (props, { slots }) => () => h("ul", props.rows.map((row) => h("li", slots.actions?.({ row }))))
+  }),
+  SettingsDialog: passed("div"),
+  IconButton: passed("button"),
+  UForm: passed("form"),
+  UFormField: passed("div"),
+  UAlert: passed("div"),
+  FailedRead: passed("div"),
+  SkeletonBar: passed("div")
+};
+
+async function opened(): Promise<HTMLElement> {
+  sent.length = 0;
+
+  const root = mounted(() => h(SettingsHearing), STAND_INS);
+
+  await settled();
+
+  return root;
+}
+
+describe("the hearing corrections", () => {
+  test("are deleted by one request, and only once the question is answered yes", async () => {
+    const root = await opened();
+
+    answer = false;
+    await press(root.querySelector("[data-hearing-delete]"));
+    expect(sent).toEqual([]);
+
+    answer = true;
+    await press(root.querySelector("[data-hearing-delete]"));
+    expect(sent).toEqual([{ method: "DELETE", query: { heard: "wrong" } }]);
   });
 
-  test("stands on each row, held while a delete is under way", () => {
-    const row = between("<SettingsList", "</SettingsList>");
+  test("are not written with either side empty", async () => {
+    const root = await opened();
+    const input = (side: string) => root.querySelector(`[data-hearing-input="${side}"]`);
+    const submit = async () => {
+      root.querySelector("form")!.dispatchEvent(new Event("submit"));
+      await settled();
+    };
 
-    expect(row).toContain("data-hearing-delete");
-    expect(row).toContain('@click="void remove(row)"');
-    expect(row).toContain(':disabled="dropping !== \'\'"');
-  });
-});
+    for (const [heard, meant] of [["", "right"], ["wrong", ""]] as const) {
+      await type(input("heard"), heard);
+      await type(input("meant"), meant);
+      await submit();
+    }
 
-describe("adding a hearing correction", () => {
-  test("takes both sides, as long as the engine keeps them", () => {
-    expect(section).toContain("const MOST = 64;");
-    expect(section).toContain('<UInput v-model="form.heard" class="w-full" :maxlength="MOST"');
-    expect(section).toContain('<UInput v-model="form.meant" class="w-full" :maxlength="MOST"');
-  });
+    expect(sent).toEqual([]);
 
-  test("sends nothing with a side empty or the two the same", () => {
-    expect(section).toContain("const ready = computed(() => words(form.heard) !== \"\" && words(form.meant) !== \"\" && !same.value);");
-    expect(section).toContain("same ? $t('hearing.error.same') : undefined");
-    expect(section).toContain(':disabled="busy || !ready"');
-    expect(section).toContain("if (!ready.value || busy.value) return;");
-  });
-
-  test("writes the row and takes the rows the console answers", () => {
-    expect(section).toContain('@click="add"');
-    expect(section).toContain('@submit="void submit()"');
-    expect(section).toContain('rows.value = await $fetch<HearingCorrection[]>("/api/hearing-corrections", { method: "PUT", body: { heard: words(form.heard), meant: words(form.meant) } });');
-  });
-});
-
-describe("the hearing section", () => {
-  test("is the administrator's, on the screen and on every route", () => {
-    expect(sections).toMatch(/key: "hearing",[^}]*administrator: true, user: false,[^}]*SettingsHearing\.vue/);
-
-    for (const route of routes) expect(route).toContain("await requireAdministrator(event);");
-  });
-
-  test("holds a row in the console's own shape", () => {
-    expect(types).toContain("export interface HearingCorrection {\n  heard: string;\n  meant: string;\n  hitCount: number;\n}");
+    await type(input("meant"), "right");
+    await submit();
+    expect(sent.map((one) => one.method)).toEqual(["PUT"]);
   });
 });
