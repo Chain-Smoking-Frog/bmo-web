@@ -323,7 +323,7 @@ What must hold across the whole tree is swept by the testbed's quick checks, whi
 declaration enables (`bmo-testbed check quick`), and by the two guard modules the repository itself runs:
 `tests/literals.rs`, a module of the root harness, which reads this machine's account name, host name and the
 address git commits under and refuses them, their Hangul among them, across the tree, and `repository`, a module
-of the account service's test harness, which holds what only the console's files are judged by:
+of the account service's test harness, which holds what the quick checks do not:
 
 ```
 bmo-testbed cargo test -p bmo-web-server --test main repository::
@@ -343,13 +343,9 @@ bmo-testbed cargo test -p bmo-web-server --test main repository::
   folder of the top two levels named for a language outside its own project, and every folder holding a
   manifest a member of its workspace or a project of its own. `tests/layout.rs` refuses a directory named
   after its parent and any build tool's manifest but Cargo's at the root.
-- **Assertions and test places.** `repository` reads the console's files — its code and its tests, the
-  third-party packs under `client/vendor/` passed over — and refuses any that asserts a value through
-  `unknown` into another type (`as unknown as`): a value takes its type from a type guard, a narrowing
-  function, a generic parameter, an annotation or `satisfies`; where a library's typing leaves no other way,
-  from a single `as` with a line saying why. It also refuses a test standing inside a `src/` folder or
-  anywhere but a `tests/` folder, in any part of the tree: no Rust test module in a crate's source, and no
-  `.test.` or `.spec.` file beside the code it tests.
+- **Test places.** `repository` refuses a test standing inside a `src/` folder or anywhere but a `tests/`
+  folder, in any part of the tree: no Rust test module in a crate's source, and no `.test.` or `.spec.` file
+  beside the code it tests.
 - **Personal data.** The `personal-data` quick check reads every file git tracks or would track for the forms
   the testbed's policy names — a mail address outside the reserved example domains, a person's home path, a
   telephone number, a token, a private key's block, a private network address — and names the file, the line

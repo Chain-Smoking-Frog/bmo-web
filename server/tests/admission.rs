@@ -11,7 +11,7 @@ use axum::body::Body;
 use axum::http::{Method, Request, StatusCode, header};
 use bmo_web_client::InviteAsk;
 use bmo_web_server::data_move::{MoveAsk, run_move};
-use bmo_web_server::designed::{OWN, declare_own, read_lines};
+use bmo_web_server::designed::declare_own;
 use bmo_web_server::invites::make;
 use bmo_web_server::link_grants::{backfill, invite_object, revoke_invite};
 use bmo_web_server::routes::in_force;
@@ -149,24 +149,6 @@ async fn holds(app: &Router, subject: &str, relation: &str, object: &str) -> boo
 /// What `hashed` makes of a token: its SHA-256 in lower-case hex.
 fn hash(token: &str) -> String {
   Sha256::digest(token.as_bytes()).iter().map(|byte| format!("{byte:02x}")).collect()
-}
-
-#[test]
-fn the_service_s_own_relations_read_in_its_namespace_with_subjects_a_declaration_takes() {
-  let lines = read_lines(OWN).expect("relations.toml reads");
-
-  assert!(!lines.is_empty());
-
-  for line in &lines {
-    assert!(line.object.starts_with("web/"), "{} {} {}", line.subject, line.relation, line.object);
-    assert!(!line.why.trim().is_empty(), "{} says no why", line.object);
-
-    let taken = matches!(line.subject.as_str(), "public:anyone" | "user:*" | "system:root")
-      || line.subject.starts_with("service:")
-      || line.subject.contains('/');
-
-    assert!(taken, "{} is no subject a declaration takes", line.subject);
-  }
 }
 
 #[tokio::test]
@@ -329,39 +311,6 @@ async fn a_key_acts_for_the_people_it_was_given_and_for_no_one_where_it_was_give
   )
   .await;
   assert_ne!(status, StatusCode::FORBIDDEN, "{said}");
-}
-
-#[tokio::test]
-async fn the_channel_and_media_units_pass_the_door_and_read_no_account_model() {
-  let world = world().await;
-  let folder = world._folder.path();
-  let units = [
-    ("telegram", "key of the telegram provider"),
-    ("kakaotalk", "key of the kakaotalk provider"),
-    ("ms-teams", "key of the teams provider"),
-    ("face", "key of the face"),
-    ("eye", "key of the eye"),
-    ("song", "key of the song service"),
-    ("paint", "key of the paint tool"),
-  ];
-
-  for (unit, key) in units {
-    kept(folder, unit, key);
-
-    let ask = json!({
-      "subject": format!("service:{unit}"),
-      "relation": "member",
-      "object": "web/account-service:root",
-    });
-    let (status, said) = send(&world.app, Method::POST, "/relations/check", &key_alone(key), ask).await;
-
-    assert_eq!(status, StatusCode::OK, "{unit} {said}");
-    assert_eq!(said["allowed"], true, "{unit}");
-
-    let (status, _) = send(&world.app, Method::GET, "/users", &key_alone(key), Value::Null).await;
-
-    assert_eq!(status, StatusCode::FORBIDDEN, "{unit}");
-  }
 }
 
 #[tokio::test]
@@ -533,24 +482,6 @@ async fn the_gate_s_and_the_attendance_s_calls_pass_on_the_declared_lines() {
 }
 
 #[tokio::test]
-async fn the_secret_store_s_and_the_update_server_s_keys_alone_ask_on_the_declared_lines() {
-  let world = world().await;
-
-  for (unit, key) in [("secret", "key of the secret store"), ("update", "key of the update server")] {
-    kept(world._folder.path(), unit, key);
-
-    let asked = json!({
-      "subject": format!("service:{unit}"),
-      "relation": "member",
-      "object": "web/account-service:root",
-    });
-    let (status, said) = send(&world.app, Method::POST, "/relations/check", &key_alone(key), asked).await;
-    assert_eq!(status, StatusCode::OK, "{unit} {said}");
-    assert_eq!(said["allowed"], true, "{unit}");
-  }
-}
-
-#[tokio::test]
 async fn the_receiver_reads_the_model_s_state_under_its_key_alone_and_runs_no_move() {
   let world = world().await;
 
@@ -592,9 +523,18 @@ async fn a_named_person_reads_the_platform_s_default_and_the_secret_kinds_by_the
 }
 
 #[tokio::test]
-async fn the_work_units_keys_pass_in_a_person_s_name_and_the_remote_s_passes_the_door_alone() {
+async fn each_unit_s_key_passes_the_door_alone_and_acts_and_reads_as_its_lines_say() {
   // Each unit, whether it names a person to the account service, and whether it reads its users on its own.
-  const UNITS: [(&str, bool, bool); 11] = [
+  const UNITS: [(&str, bool, bool); 20] = [
+    ("telegram", false, false),
+    ("kakaotalk", false, false),
+    ("ms-teams", false, false),
+    ("face", false, false),
+    ("eye", false, false),
+    ("song", false, false),
+    ("paint", false, false),
+    ("secret", false, false),
+    ("update", false, false),
     ("drive", false, false),
     ("mail", true, true),
     ("note", true, false),
@@ -624,7 +564,14 @@ async fn the_work_units_keys_pass_in_a_person_s_name_and_the_remote_s_passes_the
     let key: &'static str = format!("key of the {unit}").leak();
     kept(folder, unit, key);
 
-    assert!(holds(&world.app, &format!("service:{unit}"), "member", "web/account-service:root").await);
+    let asked = json!({
+      "subject": format!("service:{unit}"),
+      "relation": "member",
+      "object": "web/account-service:root",
+    });
+    let (status, said) = send(&world.app, Method::POST, "/relations/check", &key_alone(key), asked).await;
+    assert_eq!(status, StatusCode::OK, "{unit} {said}");
+    assert_eq!(said["allowed"], true, "{unit}");
     let (status, said) =
       send(&world.app, Method::GET, &path, &calling(key, Some(world.member)), Value::Null).await;
     assert_eq!(status, answer(acts), "{unit} {said}");

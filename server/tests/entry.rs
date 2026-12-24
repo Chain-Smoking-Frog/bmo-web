@@ -3,45 +3,18 @@
 //! named so, never for standing alone, a room no account and no unit leads among them; and a sender linked to a user by the administrator alone.
 
 use crate::support::{ROOM, Scratch, console_hash, ready};
+use crate::tree::{placed_as, unit};
 use axum::Router;
 use axum::body::Body;
 use axum::http::{Method, Request, StatusCode, header};
 use bmo_web_server::data_move::{MoveAsk, run_move};
-use bmo_web_server::one;
 use bmo_web_server::receiver::MemberRights;
 use bmo_web_server::routes::in_force;
-use bmo_web_server::users::set_sign_in;
 use http_body_util::BodyExt;
 use serde_json::{Value, json};
 use tower::ServiceExt;
 
 const TOKEN: &str = "the server's token";
-
-async fn unit(scratch: &Scratch, name: &str, parent: Option<i32>) -> i32 {
-  one(
-    scratch.db(),
-    r#"INSERT INTO "organizations" ("name", "parent_id") VALUES ($1, $2) RETURNING "id""#,
-    vec![name.into(), parent.into()],
-  )
-  .await
-  .unwrap()
-  .unwrap()
-  .try_get::<i32>("", "id")
-  .unwrap()
-}
-
-async fn placed(scratch: &Scratch, name: &str, unit: i32, administrator: bool) -> i32 {
-  let user = set_sign_in(scratch.db(), name, "the password", administrator).await.unwrap().user;
-
-  scratch
-    .run(
-      r#"UPDATE "users" SET "organization_id" = $1 WHERE "id" = $2"#,
-      vec![unit.into(), user.into()],
-    )
-    .await;
-
-  user
-}
 
 async fn sent(
   app: &Router,
@@ -88,11 +61,11 @@ async fn a_person_is_let_into_a_room_by_its_opener_or_a_head_of_the_openers_unit
   let team = unit(&scratch, "team-a", Some(centre)).await;
   let elsewhere = unit(&scratch, "team-b", Some(company)).await;
   let other = unit(&scratch, "company-b", None).await;
-  let opener = placed(&scratch, "opener-a", team, false).await;
-  let colleague = placed(&scratch, "colleague-a", elsewhere, false).await;
-  let head = placed(&scratch, "head-a", centre, false).await;
-  let outsider = placed(&scratch, "outsider", other, false).await;
-  let admin = placed(&scratch, "admin-a", other, true).await;
+  let opener = placed_as(&scratch, "opener-a", team, false).await;
+  let colleague = placed_as(&scratch, "colleague-a", elsewhere, false).await;
+  let head = placed_as(&scratch, "head-a", centre, false).await;
+  let outsider = placed_as(&scratch, "outsider", other, false).await;
+  let admin = placed_as(&scratch, "admin-a", other, true).await;
 
   scratch
     .run(
@@ -178,9 +151,9 @@ async fn a_room_an_organisation_unit_leads_is_its_heads_to_let_people_into_and_n
 
   let company = unit(&scratch, "company-a", None).await;
   let team = unit(&scratch, "team-a", Some(company)).await;
-  let head = placed(&scratch, "head-a", company, false).await;
-  let colleague = placed(&scratch, "colleague-a", company, false).await;
-  let admin = placed(&scratch, "admin-a", company, true).await;
+  let head = placed_as(&scratch, "head-a", company, false).await;
+  let colleague = placed_as(&scratch, "colleague-a", company, false).await;
+  let admin = placed_as(&scratch, "admin-a", company, true).await;
 
   scratch
     .run(
@@ -223,11 +196,11 @@ async fn every_member_of_a_room_lets_a_person_in_and_only_its_leaders_and_their_
 
   let company = unit(&scratch, "company-a", None).await;
   let other = unit(&scratch, "company-b", None).await;
-  let opener = placed(&scratch, "opener-a", company, false).await;
-  let member = placed(&scratch, "member-a", company, false).await;
-  let guest = placed(&scratch, "guest-a", company, false).await;
-  let stranger = placed(&scratch, "stranger-a", company, false).await;
-  let outsider = placed(&scratch, "outsider", other, false).await;
+  let opener = placed_as(&scratch, "opener-a", company, false).await;
+  let member = placed_as(&scratch, "member-a", company, false).await;
+  let guest = placed_as(&scratch, "guest-a", company, false).await;
+  let stranger = placed_as(&scratch, "stranger-a", company, false).await;
+  let outsider = placed_as(&scratch, "outsider", other, false).await;
 
   scratch.rooms.leaders.lock().unwrap().insert(ROOM, vec![opener]);
   scratch.rooms.members.lock().unwrap().insert(ROOM, vec![opener, member]);
@@ -333,9 +306,9 @@ async fn a_platform_administrator_links_a_sender_to_a_user_once_and_never_moves_
   run_move(scratch.db(), MoveAsk::default()).await.unwrap();
 
   let company = unit(&scratch, "company-a", None).await;
-  let member = placed(&scratch, "member-a", company, false).await;
-  let another = placed(&scratch, "member-b", company, false).await;
-  let admin = placed(&scratch, "admin-a", company, true).await;
+  let member = placed_as(&scratch, "member-a", company, false).await;
+  let another = placed_as(&scratch, "member-b", company, false).await;
+  let admin = placed_as(&scratch, "admin-a", company, true).await;
   let app = in_force(scratch.service.clone(), TOKEN.into()).await.unwrap();
   let identity: i64 = 9_000_000_000_001;
   let path = |user: i32| format!("/users/{user}/senders/{identity}");

@@ -18,8 +18,8 @@ is a placeholder.
   `bmo-job-client` and `@bmo/receiver-client`), and the repository's own crates
   `bmo-web-server` and `bmo-web-client`. Each of those clients is installed as the vendored tarball under
   `client/vendor/`. Another unit is reached over HTTP at the address a setting names, on the road the
-  transport gives it; its code, its tables and its files are never read. A helper an old shared package held is copied in. The testbed's dependency sweep and
-  the repository's own tests fail on any other.
+  transport gives it; its code, its tables and its files are never read. A helper an old shared package held is copied in. The testbed's dependency sweep
+  fails on any other.
 - **A base never knows its consumers.** The account service, the language packs and the console's shell supply
   the mechanism and a safe default; no code here names the unit or agent that calls it, and nothing branches
   on a unit's or a chat service's name.

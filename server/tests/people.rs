@@ -5,6 +5,7 @@
 //! company.
 
 use crate::support::{OWNER, ROOM, Scratch, console_hash, link_owner, ready};
+use crate::tree::head;
 use axum::Router;
 use axum::body::Body;
 use axum::http::{Method, Request, StatusCode, header};
@@ -118,18 +119,6 @@ async fn an_administrator_finds_people_of_the_organisation_by_name_organisation_
 
   assert_eq!(status, StatusCode::OK, "{said}");
   assert!(people(&said).is_empty(), "{said}");
-}
-
-/// A user made a head of a unit, as sumida keeps the grant.
-async fn head(scratch: &Scratch, user: i32, unit: i32) {
-  scratch
-    .run(
-      r#"INSERT INTO "relation_tuples"
-           ("resource_type", "resource_id", "relation", "subject_type", "subject_id", "subject_relation")
-         VALUES ('organization', $1, 'manager', 'user', $2, '')"#,
-      vec![unit.to_string().into(), user.to_string().into()],
-    )
-    .await;
 }
 
 /// A user standing in a company of its own, with contact details: their id and the company's.

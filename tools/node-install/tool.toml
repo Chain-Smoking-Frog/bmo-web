@@ -7,7 +7,7 @@ name = "node_install"
 protocol = 1
 language = "rust"
 build = 'cargo build --release -p bmo-web-server --bin bmo-web && cp "$BMO_CARGO_TARGET/release/bmo-web" "$BMO_TOOL_OUT/"'
-check = 'cargo test -p bmo-web-server --test main verbs::'
+check = 'cargo test -p bmo-web-server --test main node_installs::'
 run = ["bmo-web", "tool"]
 timeout = 60
 

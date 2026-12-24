@@ -4,6 +4,7 @@
 //! a unit below a company or a member through none.
 
 use crate::support::{Scratch, SharedDatabase, console_hash, ready};
+use crate::tree::{head, unit};
 use axum::Router;
 use axum::body::Body;
 use axum::http::{Method, Request, StatusCode, header};
@@ -11,7 +12,7 @@ use bmo_web_client::ProfileAsk;
 use bmo_web_server::data_move::{MoveAsk, run_move};
 use bmo_web_server::one;
 use bmo_web_server::routes::in_force;
-use bmo_web_server::users::{set_profile, set_sign_in};
+use bmo_web_server::users::set_profile;
 use http_body_util::BodyExt;
 use serde_json::Value;
 use tower::ServiceExt;
@@ -35,28 +36,9 @@ async fn shared() -> Scratch {
   SHARED.get(|scratch| async move { stand(scratch).await }).await
 }
 
-async fn unit(scratch: &Scratch, name: &str, parent: Option<i32>) -> i32 {
-  one(
-    scratch.db(),
-    r#"INSERT INTO "organizations" ("name", "parent_id") VALUES ($1, $2) RETURNING "id""#,
-    vec![name.into(), parent.into()],
-  )
-  .await
-  .unwrap()
-  .unwrap()
-  .try_get::<i32>("", "id")
-  .unwrap()
-}
-
 async fn placed(scratch: &Scratch, login: &str, name: &str, unit: i32) -> i32 {
-  let user = set_sign_in(scratch.db(), login, "the password", false).await.unwrap().user;
+  let user = crate::tree::placed(scratch, login, unit).await;
 
-  scratch
-    .run(
-      r#"UPDATE "users" SET "organization_id" = $1 WHERE "id" = $2"#,
-      vec![unit.into(), user.into()],
-    )
-    .await;
   set_profile(
     scratch.db(),
     user,
@@ -73,17 +55,6 @@ async fn placed(scratch: &Scratch, login: &str, name: &str, unit: i32) -> i32 {
   .unwrap();
 
   user
-}
-
-async fn head(scratch: &Scratch, user: i32, unit: i32) {
-  scratch
-    .run(
-      r#"INSERT INTO "relation_tuples"
-           ("resource_type", "resource_id", "relation", "subject_type", "subject_id", "subject_relation")
-         VALUES ('organization', $1, 'manager', 'user', $2, '')"#,
-      vec![unit.to_string().into(), user.to_string().into()],
-    )
-    .await;
 }
 
 /// Two companies: company-a with a centre and a team under it, its head, the centre's head, a member of

@@ -177,76 +177,50 @@ fn assert_canonical_pair(text: &str, base: &str) {
   assert!(text.contains("token = \"bearer-not-real-4496\""), "the minted bearer stands: {text}");
 }
 
-/// Where the store's own settings name it, on a machine that holds no install record: the section
-/// follows the store, the file's other sections stay, and the step says it wrote.
+/// The address comes from the store's own settings, else the install record, else the standard one where the
+/// store's unit is installed; the file's other sections stay and the bearer is never said.
 #[test]
-fn the_section_follows_the_stores_own_settings() {
-  let scratch = Scratch::new();
+fn the_section_follows_where_the_store_stands() {
+  // The store's own listen address, the install record's port, whether its unit is installed, and the pair
+  // already in the settings; then the address the section names.
+  for (listen, port, installed, standing, expected) in [
+    (Some("127.0.0.1:3277"), None, false, None, "http://127.0.0.1:3277"),
+    (None, Some(3999), false, None, "http://127.0.0.1:3999"),
+    (
+      Some("127.0.0.1:3277"),
+      Some(3999),
+      false,
+      Some("http://127.0.0.1:3999"),
+      "http://127.0.0.1:3277",
+    ),
+    (None, None, true, None, "http://127.0.0.1:3242"),
+  ] {
+    let scratch = Scratch::new();
+    let standing = standing.map(|base| (base, "bearer-not-real-4496"));
 
-  scratch.put_web_toml(&scratch.settings(), None);
-  scratch.put_bearer(&scratch.env_dir());
-  scratch.put_secret_listen("127.0.0.1:3277");
+    scratch.put_web_toml(&scratch.settings(), standing);
+    scratch.put_bearer(&scratch.env_dir());
+    if let Some(listen) = listen {
+      scratch.put_secret_listen(listen);
+    }
+    if let Some(port) = port {
+      scratch.put_ports_record(port);
+    }
+    let bin = installed.then(|| scratch.put_systemctl(true));
 
-  let (code, said) = scratch.run(None, None);
+    let (code, said) = scratch.run(None, bin.as_deref());
 
-  assert_eq!(code, 0, "the step ends said: {said}");
-  assert!(said.contains("http://127.0.0.1:3277"), "the step says where the store answers: {said}");
+    assert_eq!(code, 0, "{expected}: the step ends said: {said}");
+    assert!(said.contains(expected), "the step says where the store answers: {said}");
 
-  let text = scratch.web_toml();
-  assert_canonical_pair(&text, "http://127.0.0.1:3277");
-  assert!(
-    text.contains("[server]") && text.contains("[database]"),
-    "the other sections stay: {text}"
-  );
-  assert!(!said.contains("bearer-not-real-4496"), "the bearer is never said: {said}");
-}
-
-/// A machine installed by the installer, whose record names the port while no store settings file
-/// stands to be read: the record answers.
-#[test]
-fn the_install_record_answers_where_the_store_settings_do_not_stand() {
-  let scratch = Scratch::new();
-
-  scratch.put_web_toml(&scratch.settings(), None);
-  scratch.put_bearer(&scratch.env_dir());
-  scratch.put_ports_record(3999);
-
-  let (code, said) = scratch.run(None, None);
-
-  assert_eq!(code, 0, "the step ends said: {said}");
-  assert_canonical_pair(&scratch.web_toml(), "http://127.0.0.1:3999");
-}
-
-/// Both records stand and disagree: the store's own settings are where it really stands, and the
-/// section follows them rather than the older install record.
-#[test]
-fn the_stores_own_settings_answer_before_the_install_record() {
-  let scratch = Scratch::new();
-
-  scratch.put_web_toml(&scratch.settings(), Some(("http://127.0.0.1:3999", "bearer-not-real-4496")));
-  scratch.put_bearer(&scratch.env_dir());
-  scratch.put_secret_listen("127.0.0.1:3277");
-  scratch.put_ports_record(3999);
-
-  let (code, said) = scratch.run(None, None);
-
-  assert_eq!(code, 0, "the step ends said: {said}");
-  assert_canonical_pair(&scratch.web_toml(), "http://127.0.0.1:3277");
-}
-
-/// Neither record stands and the store's unit is installed: the standard address.
-#[test]
-fn the_standard_address_where_the_store_unit_is_installed_and_nothing_else_stands() {
-  let scratch = Scratch::new();
-
-  scratch.put_web_toml(&scratch.settings(), None);
-  scratch.put_bearer(&scratch.env_dir());
-
-  let bin = scratch.put_systemctl(true);
-  let (code, said) = scratch.run(None, Some(&bin));
-
-  assert_eq!(code, 0, "the step ends said: {said}");
-  assert_canonical_pair(&scratch.web_toml(), "http://127.0.0.1:3242");
+    let text = scratch.web_toml();
+    assert_canonical_pair(&text, expected);
+    assert!(
+      text.contains("[server]") && text.contains("[database]"),
+      "the other sections stay: {text}"
+    );
+    assert!(!said.contains("bearer-not-real-4496"), "the bearer is never said: {said}");
+  }
 }
 
 /// Nothing of the store stands on the machine: the step does nothing, says so, and the settings

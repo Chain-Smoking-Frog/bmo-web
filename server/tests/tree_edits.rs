@@ -3,13 +3,13 @@
 //! edits as before.
 
 use crate::support::{Scratch, console_hash, ready};
+use crate::tree::{placed, unit};
 use axum::Router;
 use axum::body::Body;
 use axum::http::{Method, Request, StatusCode, header};
 use bmo_web_server::data_move::{MoveAsk, run_move};
 use bmo_web_server::one;
 use bmo_web_server::routes::in_force;
-use bmo_web_server::users::set_sign_in;
 use http_body_util::BodyExt;
 use serde_json::{Value, json};
 use tower::ServiceExt;
@@ -29,32 +29,6 @@ struct World {
   company_head: i32,
   division_head: i32,
   bystander: i32,
-}
-
-async fn unit(scratch: &Scratch, name: &str, parent: Option<i32>) -> i32 {
-  one(
-    scratch.db(),
-    r#"INSERT INTO "organizations" ("name", "parent_id") VALUES ($1, $2) RETURNING "id""#,
-    vec![name.into(), parent.into()],
-  )
-  .await
-  .unwrap()
-  .unwrap()
-  .try_get::<i32>("", "id")
-  .unwrap()
-}
-
-async fn placed(scratch: &Scratch, name: &str, unit: i32) -> i32 {
-  let user = set_sign_in(scratch.db(), name, "the password", false).await.unwrap().user;
-
-  scratch
-    .run(
-      r#"UPDATE "users" SET "organization_id" = $1 WHERE "id" = $2"#,
-      vec![unit.into(), user.into()],
-    )
-    .await;
-
-  user
 }
 
 async fn world() -> World {

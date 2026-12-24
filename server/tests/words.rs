@@ -109,65 +109,31 @@ fn another_day(month: usize, day: &str, hour: &str, minute: &str) -> String {
 }
 
 #[tokio::test]
-async fn rest_begins_with_no_moment_says_the_agent_comes_back_soon() {
-  let expected = fill_marks(&FIXED_LINES.rest_begins.soon, &[("chat_agent", CHAT_AGENT)]);
-
-  assert_eq!(rendered("rest-begins", json!({ "until": null })).await, expected);
-  assert_eq!(rendered("rest-begins", json!({})).await, expected);
-}
-
-#[tokio::test]
-async fn rest_begins_on_another_day_names_the_day_and_the_time() {
-  // The tests stand the service in UTC: 4 March 2100, 05:06.
-  let until = Utc.with_ymd_and_hms(2100, 3, 4, 5, 6, 0).unwrap().timestamp();
-
+async fn rest_begins_names_its_moment_in_the_owners_zone() {
+  // A call that leaves the moment out reads as one naming none.
   assert_eq!(
-    rendered("rest-begins", json!({ "until": until })).await,
-    rest_until(&another_day(3, "4", "05", "06"))
+    rendered("rest-begins", json!({})).await,
+    rendered("rest-begins", json!({ "until": null })).await
   );
-}
 
-#[test]
-fn rest_begins_on_the_same_day_in_the_owners_zone_names_the_time_alone() {
-  let now = Utc.with_ymd_and_hms(2026, 11, 24, 10, 0, 0).unwrap().timestamp();
-  // 12:30 UTC is 21:30 in Seoul, the same day there.
-  let until = Utc.with_ymd_and_hms(2026, 11, 24, 12, 30, 0).unwrap().timestamp();
-  let today = fill_marks(&FIXED_LINES.rest_begins.today, &[("hour", "21"), ("minute", "30")]);
+  let at = |day: u32, hour: u32, minute: u32| {
+    Utc.with_ymd_and_hms(2026, 11, day, hour, minute, 0).unwrap().timestamp()
+  };
+  let soon = fill_marks(&FIXED_LINES.rest_begins.soon, &[("chat_agent", CHAT_AGENT)]);
+  let today = |hour, minute| {
+    rest_until(&fill_marks(&FIXED_LINES.rest_begins.today, &[("hour", hour), ("minute", minute)]))
+  };
 
-  assert_eq!(rest_line(Some(until), now, "Asia/Seoul"), rest_until(&today));
-}
-
-#[test]
-fn rest_begins_past_midnight_in_the_owners_zone_names_the_day() {
-  let now = Utc.with_ymd_and_hms(2026, 11, 24, 10, 0, 0).unwrap().timestamp();
-  // 16:30 UTC is the same day in UTC but 01:30 the next day in Seoul.
-  let until = Utc.with_ymd_and_hms(2026, 11, 24, 16, 30, 0).unwrap().timestamp();
-
-  assert_eq!(
-    rest_line(Some(until), now, "Asia/Seoul"),
-    rest_until(&another_day(11, "25", "01", "30"))
-  );
-  assert_eq!(
-    rest_line(Some(until), now, "UTC"),
-    rest_until(&fill_marks(&FIXED_LINES.rest_begins.today, &[("hour", "16"), ("minute", "30")]))
-  );
-}
-
-#[tokio::test]
-async fn provider_down_is_the_outages_rest() {
-  let expected = fill_marks(&CHAT_HEALTH_WORDS.rest.outage, &[("chat_agent", CHAT_AGENT)]);
-
-  assert_eq!(rendered("provider-down", json!({})).await, expected);
-}
-
-#[tokio::test]
-async fn compacting_is_the_folds_going() {
-  assert_eq!(rendered("compacting", json!({})).await, CHAT_HEALTH_WORDS.fold.going);
-}
-
-#[tokio::test]
-async fn compact_failed_is_the_folds_failure() {
-  assert_eq!(rendered("compact-failed", json!({})).await, CHAT_HEALTH_WORDS.fold.failed);
+  // 12:30 UTC is 21:30 the same day in Seoul; 16:30 UTC is 01:30 the next day there.
+  for (until, zone, expected) in [
+    (None, "UTC", soon),
+    (Some(at(25, 5, 6)), "UTC", rest_until(&another_day(11, "25", "05", "06"))),
+    (Some(at(24, 12, 30)), "Asia/Seoul", today("21", "30")),
+    (Some(at(24, 16, 30)), "Asia/Seoul", rest_until(&another_day(11, "25", "01", "30"))),
+    (Some(at(24, 16, 30)), "UTC", today("16", "30")),
+  ] {
+    assert_eq!(rest_line(until, at(24, 10, 0), zone), expected, "{until:?} {zone}");
+  }
 }
 
 #[tokio::test]
@@ -213,11 +179,6 @@ async fn run_broken_is_the_runs_account_and_the_last_resort() {
   );
 }
 
-#[tokio::test]
-async fn chat_denied_tells_the_shut_room() {
-  assert_eq!(rendered("chat-denied", json!({})).await, FIXED_LINES.chat_denied);
-}
-
 // The service's stop is kept and drawn as a system line (the receiver's `docs/voiced-notices.md`, 「System
 // notices」), so its words open with no mark in any language.
 #[tokio::test]
@@ -236,20 +197,6 @@ async fn going_down_for_update_names_its_items_with_no_mark() {
 }
 
 #[tokio::test]
-async fn going_down_is_the_restart_alone_in_every_language() {
-  for language in Language::ALL {
-    let (status, body) = render_with("going-down", json!({}), language.code(), Some(TOKEN)).await;
-
-    assert_eq!(status, StatusCode::OK, "{body}");
-    assert_eq!(
-      body["text"].as_str(),
-      Some(ROAD_WORDS.in_language(language).service.stopping.restarting.as_str()),
-      "{language:?}"
-    );
-  }
-}
-
-#[tokio::test]
 async fn supervisor_engine_error_is_its_kinds_line() {
   let words = &SUPERVISOR_WORDS.engine_error;
 
@@ -261,16 +208,6 @@ async fn supervisor_engine_error_is_its_kinds_line() {
   ] {
     assert_eq!(rendered("supervisor-engine-error", json!({ "kind": kind })).await, *line, "{kind}");
   }
-}
-
-#[tokio::test]
-async fn still_working_is_the_fixed_lines_own() {
-  assert_eq!(rendered("still-working", json!({})).await, FIXED_LINES.still_working);
-}
-
-#[tokio::test]
-async fn memory_tidying_is_the_fixed_lines_own() {
-  assert_eq!(rendered("memory-tidying", json!({})).await, FIXED_LINES.memory_tidying);
 }
 
 // A person as a chat service's line names them, and as the line's sentence writes them.

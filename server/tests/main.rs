@@ -3,6 +3,8 @@
 
 mod road;
 mod support;
+#[path = "support/tree.rs"]
+mod tree;
 
 mod admission;
 mod agents;
@@ -10,7 +12,6 @@ mod attach;
 mod baseline;
 mod callers;
 mod chain;
-mod document_talk;
 mod entry;
 mod invites;
 mod language_pack;

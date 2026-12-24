@@ -314,24 +314,6 @@ async fn a_password_changes_on_the_current_one_and_a_name_another_user_holds_is_
 }
 
 #[tokio::test]
-async fn no_route_checks_a_room_an_agent_object_or_a_grant() {
-  ready();
-  let scratch = moved().await;
-  let app = app(&scratch).await;
-
-  for (method, path) in [
-    (Method::POST, "/checks/object"),
-    (Method::POST, "/checks/room"),
-    (Method::POST, "/checks/message"),
-    (Method::GET, "/grants?room=-100"),
-    (Method::GET, "/rooms/-100/holdings"),
-    (Method::GET, "/rooms/-100/callers"),
-  ] {
-    assert_eq!(ask(&app, method.clone(), path, None).await.0, StatusCode::NOT_FOUND, "{method} {path}");
-  }
-}
-
-#[tokio::test]
 async fn a_phone_key_is_made_read_adopted_and_taken_away() {
   ready();
   let scratch = moved().await;

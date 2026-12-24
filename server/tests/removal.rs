@@ -4,13 +4,13 @@
 
 use crate::support::secret_store::Secrets;
 use crate::support::{Scratch, console_hash, ready};
+use crate::tree::{placed_as, unit};
 use axum::Router;
 use axum::body::Body;
 use axum::http::{Method, Request, StatusCode, header};
 use bmo_web_server::data_move::{MoveAsk, run_move};
 use bmo_web_server::one;
 use bmo_web_server::routes::in_force;
-use bmo_web_server::users::set_sign_in;
 use http_body_util::BodyExt;
 use serde_json::{Value, json};
 use tower::ServiceExt;
@@ -35,32 +35,6 @@ struct World {
   in_team: i32,
 }
 
-async fn unit(scratch: &Scratch, name: &str, parent: Option<i32>) -> i32 {
-  one(
-    scratch.db(),
-    r#"INSERT INTO "organizations" ("name", "parent_id") VALUES ($1, $2) RETURNING "id""#,
-    vec![name.into(), parent.into()],
-  )
-  .await
-  .unwrap()
-  .unwrap()
-  .try_get::<i32>("", "id")
-  .unwrap()
-}
-
-async fn placed(scratch: &Scratch, name: &str, unit: i32, administrator: bool) -> i32 {
-  let user = set_sign_in(scratch.db(), name, "the password", administrator).await.unwrap().user;
-
-  scratch
-    .run(
-      r#"UPDATE "users" SET "organization_id" = $1 WHERE "id" = $2"#,
-      vec![unit.into(), user.into()],
-    )
-    .await;
-
-  user
-}
-
 async fn world() -> World {
   ready();
   let scratch = Scratch::new().await;
@@ -83,13 +57,13 @@ async fn world() -> World {
   .unwrap()
   .try_get::<i32>("", "organization_id")
   .unwrap();
-  let second_administrator = placed(&scratch, "second-boss", company, true).await;
-  let member = placed(&scratch, "member-a", company, false).await;
-  let bystander = placed(&scratch, "member-b", company, false).await;
+  let second_administrator = placed_as(&scratch, "second-boss", company, true).await;
+  let member = placed_as(&scratch, "member-a", company, false).await;
+  let bystander = placed_as(&scratch, "member-b", company, false).await;
   let other_company = unit(&scratch, "company-b", None).await;
   let division = unit(&scratch, "division-b", Some(other_company)).await;
   let team = unit(&scratch, "team-b", Some(division)).await;
-  let in_team = placed(&scratch, "member-team", team, false).await;
+  let in_team = placed_as(&scratch, "member-team", team, false).await;
   let secrets = Secrets::standing().await;
 
   secrets.planted(&format!("users/{member}"), &["token-a", "token-a.previous"]);

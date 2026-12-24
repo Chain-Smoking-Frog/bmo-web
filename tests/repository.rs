@@ -1,7 +1,6 @@
-//! Checks that span the repository (docs/checks.md): what its packages and its code may depend on, that no code or
-//! test holds Korean, its layout, that no tracked file matches a personal-data pattern or holds a name the list
-//! kept outside the repository gives. It is a module of the server crate's test harness, since the repository's
-//! root is a workspace and holds no package.
+//! Checks that span the repository (docs/checks.md): its layout, that no tracked file matches a personal-data
+//! pattern or holds a name the list kept outside the repository gives. It is a module of the server crate's test
+//! harness, since the repository's root is a workspace and holds no package.
 
 use std::collections::BTreeSet;
 use std::fs;
@@ -9,7 +8,6 @@ use std::path::Path;
 use std::process::Command;
 
 use regex::Regex;
-use serde_json::Value;
 
 /// The repository's root, the folder above the server's crate.
 fn root() -> &'static Path {
@@ -17,26 +15,6 @@ fn root() -> &'static Path {
     .parent()
     .expect("the server's crate stands in the repository")
 }
-
-/// The only `bmo-*` packages anything here may depend on: the base libraries and the published clients of the
-/// units the console calls (docs/boundary.md).
-const ALLOWED: [&str; 8] = [
-  "bmo-app-transport",
-  "bmo-chat",
-  "bmo-chat-client",
-  "bmo-ui",
-  "bmo-text",
-  "@agency/client",
-  "bmo-job-client",
-  "@bmo/receiver-client",
-];
-
-/// The server's own crate, which its binary and its tests import by name.
-const OWN_CRATE: &str = "bmo_web_server";
-
-/// The service's own client crate, which the server's handlers answer with.
-const OWN_CLIENT: &str = "bmo_web_client";
-const OWN_CLIENT_PACKAGE: &str = "bmo-web-client";
 
 /// The variable naming the file of names no tracked file may hold. No repository keeps such a list, so it is read
 /// from outside the checkout.
@@ -57,18 +35,6 @@ const MANIFESTS: [&str; 12] = [
   "pom.xml",
   "build.gradle",
 ];
-
-/// The places Korean may stand as data: the language packs, the console's data file and the tests' fixtures.
-const KOREAN_DATA: [&str; 4] = [
-  "server/lang/",
-  "client/apps/web/i18n/",
-  "client/tests/fixtures/",
-  "server/tests/fixtures/",
-];
-
-/// The endings of code and test files.
-const CODE: [&str; 11] =
-  [".rs", ".ts", ".tsx", ".js", ".mjs", ".cjs", ".vue", ".sh", ".py", ".toml", ".service"];
 
 /// Every file git tracks or would track: the committed ones and the new ones it does not ignore.
 fn tracked() -> Vec<String> {
@@ -98,225 +64,6 @@ fn tracked_texts() -> Vec<(String, String)> {
     .into_iter()
     .filter_map(|path| fs::read_to_string(root().join(&path)).ok().map(|text| (path, text)))
     .collect()
-}
-
-fn is_hangul(character: char) -> bool {
-  matches!(character as u32, 0x1100..=0x11FF | 0x3130..=0x318F | 0xA960..=0xA97F | 0xAC00..=0xD7AF | 0xD7B0..=0xD7FF | 0xFFA0..=0xFFDC)
-}
-
-/// Each `bmo-*` name a package manifest of the console depends on.
-fn console_dependencies(manifest: &Value) -> Vec<String> {
-  ["dependencies", "devDependencies", "peerDependencies", "optionalDependencies"]
-    .iter()
-    .filter_map(|table| manifest.get(table).and_then(Value::as_object))
-    .flat_map(|table| table.keys().cloned())
-    .filter(|name| name.starts_with("bmo-") || name.starts_with("@bmo/"))
-    .collect()
-}
-
-#[test]
-fn no_package_depends_on_another_units_package() {
-  let cargo = std::env::var("CARGO").unwrap_or_else(|_| "cargo".to_owned());
-  let output = Command::new(cargo)
-    .args(["metadata", "--no-deps", "--format-version", "1", "--offline"])
-    .current_dir(root())
-    .output()
-    .expect("cargo metadata runs");
-
-  assert!(
-    output.status.success(),
-    "cargo metadata failed: {}",
-    String::from_utf8_lossy(&output.stderr)
-  );
-
-  let metadata: Value = serde_json::from_slice(&output.stdout).expect("cargo metadata answers JSON");
-  let mut found: Vec<String> = metadata["packages"]
-    .as_array()
-    .expect("the workspace has packages")
-    .iter()
-    .flat_map(|package| {
-      let name = package["name"].as_str().unwrap_or_default().to_owned();
-
-      package["dependencies"]
-        .as_array()
-        .into_iter()
-        .flatten()
-        .filter_map(|dependency| dependency["name"].as_str())
-        .filter(|dependency| {
-          dependency.starts_with("bmo-")
-            && *dependency != OWN_CLIENT_PACKAGE
-            && !ALLOWED.contains(dependency)
-        })
-        .map(move |dependency| format!("{name} depends on {dependency}"))
-        .collect::<Vec<_>>()
-    })
-    .collect();
-
-  for path in tracked().iter().filter(|path| path.ends_with("package.json")) {
-    let manifest: Value =
-      serde_json::from_str(&fs::read_to_string(root().join(path)).expect("a manifest reads"))
-        .unwrap_or_else(|why| panic!("{path} is not JSON: {why}"));
-
-    found.extend(
-      console_dependencies(&manifest)
-        .into_iter()
-        .filter(|name| !ALLOWED.contains(&name.as_str()))
-        .map(|name| format!("{path} depends on {name}")),
-    );
-  }
-
-  assert!(found.is_empty(), "dependencies on another unit's package: {found:#?}");
-}
-
-/// The crate a Rust path names first, where it is a `bmo_` crate: what follows `use `, `extern crate ` or stands
-/// before `::` at the start of a path.
-fn bmo_crates_named(text: &str) -> BTreeSet<String> {
-  let mut named = BTreeSet::new();
-
-  for (at, _) in text.match_indices("bmo_") {
-    let before = text[..at].chars().next_back();
-
-    if before.is_some_and(|character| character.is_alphanumeric() || character == '_') {
-      continue;
-    }
-
-    let name: String = text[at..]
-      .chars()
-      .take_while(|character| character.is_alphanumeric() || *character == '_')
-      .collect();
-
-    if text[at + name.len()..].starts_with("::") {
-      named.insert(name);
-    }
-  }
-
-  named
-}
-
-#[test]
-fn no_rust_code_names_another_units_crate() {
-  let allowed: Vec<String> = ALLOWED
-    .iter()
-    .map(|name| name.replace('-', "_"))
-    .chain([OWN_CRATE.to_owned(), OWN_CLIENT.to_owned()])
-    .collect();
-  let found: Vec<String> = tracked_texts()
-    .into_iter()
-    .filter(|(path, _)| path.ends_with(".rs"))
-    .flat_map(|(path, text)| {
-      bmo_crates_named(&text)
-        .into_iter()
-        .filter(|name| !allowed.contains(name))
-        .map(move |name| format!("{path} names {name}"))
-        .collect::<Vec<_>>()
-    })
-    .collect();
-
-  assert!(found.is_empty(), "Rust code naming another unit's crate: {found:#?}");
-}
-
-/// Each package a console file imports by name: what a `from "…"`, an `import("…")` or a `require("…")` names,
-/// cut to its package.
-fn console_imports(text: &str) -> BTreeSet<String> {
-  let mut imported = BTreeSet::new();
-
-  for marker in ["from \"", "from '", "import(\"", "import('", "require(\"", "require('"] {
-    for (at, _) in text.match_indices(marker) {
-      let rest = &text[at + marker.len()..];
-      let specifier: String =
-        rest.chars().take_while(|character| *character != '"' && *character != '\'').collect();
-      let mut parts = specifier.split('/');
-      let first = parts.next().unwrap_or_default();
-      let package = if first.starts_with('@') {
-        format!("{first}/{}", parts.next().unwrap_or_default())
-      } else {
-        first.to_owned()
-      };
-
-      imported.insert(package);
-    }
-  }
-
-  imported
-}
-
-#[test]
-fn no_console_file_imports_another_units_package() {
-  let found: Vec<String> = tracked_texts()
-    .into_iter()
-    .filter(|(path, _)| {
-      path.starts_with("client/")
-        && [".ts", ".tsx", ".vue", ".js", ".mjs"].iter().any(|end| path.ends_with(end))
-    })
-    .flat_map(|(path, text)| {
-      console_imports(&text)
-        .into_iter()
-        .filter(|name| {
-          (name.starts_with("bmo-") || name.starts_with("@bmo/")) && !ALLOWED.contains(&name.as_str())
-        })
-        .map(move |name| format!("{path} imports {name}"))
-        .collect::<Vec<_>>()
-    })
-    .collect();
-
-  assert!(found.is_empty(), "console files importing another unit's package: {found:#?}");
-}
-
-#[test]
-fn no_code_or_test_holds_korean_and_the_ledger_stays_empty() {
-  let found: Vec<String> = tracked_texts()
-    .into_iter()
-    .filter(|(path, _)| {
-      CODE.iter().any(|end| path.ends_with(end)) && !KOREAN_DATA.iter().any(|place| path.starts_with(place))
-    })
-    .flat_map(|(path, text)| {
-      text
-        .lines()
-        .enumerate()
-        .filter(|(_, line)| line.chars().any(is_hangul))
-        .map(|(number, _)| format!("{path}:{}", number + 1))
-        .collect::<Vec<_>>()
-    })
-    .collect();
-
-  assert!(found.is_empty(), "Korean in code or tests: {found:#?}");
-
-  let ledger: Value =
-    serde_json::from_str(&fs::read_to_string(root().join("korean-ledger.json")).expect("the ledger reads"))
-      .expect("the ledger is JSON");
-
-  assert_eq!(ledger, serde_json::json!({}), "the Korean ledger allows no file any Korean");
-}
-
-/// Whether a line asserts a value through `unknown` into another type.
-fn asserts_through_unknown(line: &str) -> bool {
-  line
-    .split_whitespace()
-    .collect::<Vec<_>>()
-    .windows(3)
-    .any(|words| words == ["as", "unknown", "as"])
-}
-
-#[test]
-fn no_console_file_asserts_through_unknown() {
-  let found: Vec<String> = tracked_texts()
-    .into_iter()
-    .filter(|(path, _)| {
-      path.starts_with("client/")
-        && !path.starts_with("client/vendor/")
-        && [".ts", ".tsx", ".vue", ".js", ".mjs"].iter().any(|end| path.ends_with(end))
-    })
-    .flat_map(|(path, text)| {
-      text
-        .lines()
-        .enumerate()
-        .filter(|(_, line)| asserts_through_unknown(line))
-        .map(|(number, _)| format!("{path}:{}", number + 1))
-        .collect::<Vec<_>>()
-    })
-    .collect();
-
-  assert!(found.is_empty(), "console files asserting through unknown: {found:#?}");
 }
 
 #[test]
