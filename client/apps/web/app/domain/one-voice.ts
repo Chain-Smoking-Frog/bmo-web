@@ -135,7 +135,7 @@ export function oneVoice(make: (deps: DeskDeps) => BriefingDesk, deps: DeskDeps,
     }
   });
 
-  relay.post({ free: true });
+  sayFree();
 
   let frozen = false;
   const stopFollowingFreeze = browser.freezing(
@@ -162,7 +162,7 @@ export function oneVoice(make: (deps: DeskDeps) => BriefingDesk, deps: DeskDeps,
     sayFree();
   });
 
-  // Hidden or frozen, it may have come last for what a stopped tab still has waiting.
+  // Not open yet, hidden, or frozen, it may have come last for what a stopped tab still has waiting.
   function sayFree(): void {
     if (desk.isFree()) relay.post({ free: true });
   }

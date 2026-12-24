@@ -177,9 +177,9 @@ function standInBrowser(locked = true) {
     }
   }
 
-  function open(): Tab {
+  function open(talking = false): Tab {
     const index = tabs.length;
-    const at = { rank: index, muted: false, page: false, refuses: false, needsPress: false, pressing: false, talk: false, talking: false, answersIn: 0, deaf: false, coming: { flows: true, ready: true } };
+    const at = { rank: index, muted: false, page: false, refuses: false, needsPress: false, pressing: false, talk: false, talking, answersIn: 0, deaf: false, coming: { flows: true, ready: true } };
     const sounds: TabSound[] = [];
     let shown: BriefingShown | null = null;
     let queued: string[] = [];
@@ -727,6 +727,32 @@ describe("a tab whose briefing has stopped", () => {
     if (browser.aloud()[0] === "2") await browser.end();
     expect(browser.aloud()).toEqual(["3"]);
     expect(browser.starts(3)).toBe(1);
+  });
+});
+
+describe("a tab in a live talk", () => {
+  test.each([
+    ["opens", async (browser: Browser) => void browser.open(true)],
+    ["has its own stopped briefing stopped for good", async (browser: Browser) => {
+      const tab = browser.open(true);
+
+      browser.look(tab);
+      await browser.tell(3, 3);
+      tab.shown()?.pause();
+      await settled();
+      tab.shown()?.stop();
+    }]
+  ])("says nothing of being free where it %s, so what another tab has waiting stays there", async (_how, moves) => {
+    const { browser, first } = await oneRoom();
+
+    first.shown()?.pause();
+    await settled();
+    await browser.pass(CLAIM_MS);
+    expect(first.queued()).toEqual(["briefing:2"]);
+
+    await moves(browser);
+    await browser.pass(CLAIM_MS);
+    expect(first.queued()).toEqual(["briefing:2"]);
   });
 });
 
@@ -1732,6 +1758,29 @@ describe("an old briefing a closed tab left", () => {
     await browser.pass(CLAIM_MS);
     expect(browser.aloud()).toEqual(["4"]);
     expect(tab.queued()).toEqual(["briefing:2"]);
+  });
+
+  test("does not leave its tab free while a live talk is on there, so what another tab has waiting stays until after it", async () => {
+    const { browser, tab } = await oldOne();
+    const other = browser.open();
+
+    browser.look(other);
+    await browser.tell(3, 3);
+    await browser.tell(4, 3);
+    other.shown()?.pause();
+    await settled();
+    await browser.pass(CLAIM_MS);
+
+    browser.look(tab);
+    tab.at.talking = true;
+    tab.show();
+    await browser.pass(CLAIM_MS);
+    expect(other.queued()).toEqual(["briefing:4"]);
+
+    tab.at.talking = false;
+    tab.show();
+    await browser.pass(CLAIM_MS);
+    expect(browser.aloud()).toEqual(["4"]);
   });
 
   test("is dropped where it is a live talk's line, which has no player to stand in", async () => {

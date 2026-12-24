@@ -457,9 +457,10 @@ export class BriefingDesk {
     return this.current?.playable.key ?? null;
   }
 
-  // Whether a new briefing would play here at once: nothing stands, or an old one nobody pressed, which makes way.
+  // Whether a new briefing would be heard here at once: nothing stands, or an old one nobody pressed, which makes way,
+  // and no live talk is on, which would silence it.
   isFree(): boolean {
-    return this.current === null || this.shelved.has(this.current.playable.key);
+    return !this.inTalk() && (this.current === null || this.shelved.has(this.current.playable.key));
   }
 
   // `offer` names the offer another tab made it in, none for one the stream told.
@@ -512,7 +513,7 @@ export class BriefingDesk {
 
     // The tab may have closed, or the briefing been stopped, while the talk was asked about. The tab that talks plays
     // its talk's lines itself; one taken here is not played again after the talk.
-    if (this.closed || this.stopped(heard) || (talkLine && this.deps.talking?.() === true)) return null;
+    if (this.closed || this.stopped(heard) || (talkLine && this.inTalk())) return null;
 
     return {
       key,
@@ -717,7 +718,11 @@ export class BriefingDesk {
 
   // An old one another tab left waits for a press, so a live talk silences nothing of it.
   private silenced(key: string, byItself: boolean): boolean {
-    return this.deps.muted() || (byItself && !this.shelved.has(key) && this.deps.talking?.() === true);
+    return this.deps.muted() || (byItself && !this.shelved.has(key) && this.inTalk());
+  }
+
+  private inTalk(): boolean {
+    return this.deps.talking?.() === true;
   }
 
   // The browser freezes the page: what nobody has heard yet is for the tabs awake, and comes back here once the page
@@ -989,12 +994,13 @@ export class BriefingDesk {
     this.goOn(current);
   }
 
-  // It no longer stands still here, so this tab can play what another stopped tab still has waiting.
+  // It no longer stands still here, so this tab can play what another stopped tab still has waiting, unless a live talk
+  // would silence it.
   private goOn(current: Current): void {
     if (!current.stopped) return;
 
     current.stopped = false;
-    this.deps.others?.free();
+    if (!this.inTalk()) this.deps.others?.free();
   }
 
   // A talk's line told as it changes, from when it is first heard until it ends.
