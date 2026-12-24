@@ -4,7 +4,7 @@ import { callerOf } from "../../utils/organization";
 
 import type { InviteUnit } from "@web/server-client";
 
-// The units the reader may invite into, each with its parent and its company (docs/web.md, 「Organisation settings」,
+// The units the reader may invite into, each with its parent and its company (docs/web.md, 「System and organisation」,
 // the invitations tab).
 export default defineEventHandler(async (event): Promise<InviteUnit[]> => {
   const signed = await signedInUser(event);

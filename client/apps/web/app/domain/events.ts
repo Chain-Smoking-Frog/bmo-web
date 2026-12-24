@@ -33,7 +33,7 @@ export interface RunState {
   // and again once the pipeline has ended.
   step?: PipelineStep;
   // The message the round's ending said it sent, on a round standing through its ending: the answer its block gives
-  // its place to (docs/web.md, 「The answer is the round's own line」). Absent on a round still going and on one that
+  // its place to (docs/web.md, 「Room screen」). Absent on a round still going and on one that
   // ended any other way.
   answer?: ExactMessageId;
 }
@@ -1293,7 +1293,7 @@ export interface RoundEnding {
 }
 
 // The rounds the stream said were over, by room and speaker, each with the moment it said so and the message it read
-// last, after one event (docs/web.md, 「A round the bot said is over stays over」). The bot keeps a round in its picture
+// last, after one event (docs/web.md, 「Room screen」). The bot keeps a round in its picture
 // until the round lets go of the room, which is after its answer went out — the voice briefing's summary of a notice
 // asked of the same session, a fold, the round's own bookkeeping — so a picture taken in between still holds the round
 // the events closed, and the record would take it back and stand its block again under the answer. A round of the

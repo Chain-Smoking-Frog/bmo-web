@@ -802,7 +802,7 @@ describe("events the stream replays from before the tab opened", () => {
 
 // The receiver names the speaker on every event of a round by the answering agent's registration name: the default
 // answerer's is the chat agent's round and any other name another supervisor's, and a round's sending and draft rows reach the
-// row of the speaker they name (docs/web.md, 「The name is the one answering on that row」). The row standing for the
+// row of the speaker they name (docs/web.md, 「Room screen」). The row standing for the
 // chat agent's round is its own, and it stands until the answer it sent
 // is in the feed rather than until the picture lets the round go (docs/web.md, the room screen's section on what is
 // being done now).

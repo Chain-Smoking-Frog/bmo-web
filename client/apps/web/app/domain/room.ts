@@ -1417,7 +1417,7 @@ export function answererTypists(marks: readonly TypingEntry[], messages: readonl
 // The answer a round sent, or undefined while none is in the feed: the message the round's ending
 // named where it said it sent, and otherwise the newest line of the round's own agent since the round began and after
 // the message it reads last, a system notice and a voice briefing aside, since neither stands as an answer
-// (docs/web.md, 「The answer is the round's own line」). A later round of a round that already answered began with the
+// (docs/web.md, 「Room screen」). A later round of a round that already answered began with the
 // round, so that earlier answer stands before what the later turn reads and is not its answer. A line is the agent's by
 // the agent the receiver names on it, and by the number its words stand under only where it names none: on the record
 // road an agent's words stand under no number at all.

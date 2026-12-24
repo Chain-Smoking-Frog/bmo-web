@@ -7,7 +7,7 @@ import { wording } from "#shared/wording";
 import type { PersonMove, Unit } from "@web/server-client";
 
 // Several people moved into a unit in one act, each its head or a member and with the role named, each named with the
-// unit they stood in when the move was shown (docs/web.md, 「Organisation settings」, the units tab).
+// unit they stood in when the move was shown (docs/web.md, 「System and organisation」, the units tab).
 export default defineEventHandler(async (event): Promise<Unit> => {
   const signed = await requireAdministrator(event);
   const unit = unitNumber(getRouterParam(event, "unit"));

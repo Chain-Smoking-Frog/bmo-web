@@ -2,7 +2,7 @@ import { dropInvite } from "../../utils/account-service";
 import { inviteFailure } from "../../utils/invites";
 import { callerOf } from "../../utils/organization";
 
-// An invitation taken back by whoever made it, or the administrator (docs/web.md, 「Organisation settings」, the
+// An invitation taken back by whoever made it, or the administrator (docs/web.md, 「System and organisation」, the
 // invitations tab).
 export default defineEventHandler(async (event): Promise<null> => {
   const signed = await signedInUser(event);

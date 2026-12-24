@@ -5,7 +5,7 @@ import { callerOf } from "../../../utils/organization";
 import type { Invite } from "@web/server-client";
 
 // An invitation given a fresh link by whoever made it, or the administrator: an open one, or one whose account waits
-// for its machine, its old link opening nothing (docs/web.md, 「Organisation settings」, the invitations tab).
+// for its machine, its old link opening nothing (docs/web.md, 「System and organisation」, the invitations tab).
 export default defineEventHandler(async (event): Promise<Invite> => {
   const signed = await signedInUser(event);
 

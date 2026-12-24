@@ -1,5 +1,5 @@
 <template>
-  <!-- The secret kinds (docs/web.md, 「Organisation settings」, its kinds tab): the shapes every person's secret form
+  <!-- The secret kinds (docs/web.md, 「System and organisation」, its kinds tab): the shapes every person's secret form
        asks a value in, the deployment's, kept by the administrator. A kind is added from the screen's create button,
        which the tab names and opens; no secret is listed here. A row's two actions are icon buttons named by their
        tooltips. -->

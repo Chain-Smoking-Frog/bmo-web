@@ -1803,7 +1803,7 @@ export async function chainEntry(key: string, link: string, caller: ProfileCalle
 
 /** A link's value written as the login `caller` names, null to follow above. */
 export async function setChainValue(key: string, link: string, value: unknown, caller: ProfileCaller, options: ServiceOptions & { judged?: boolean } = {}): Promise<ChainEntryView> {
-  // A `json` kind's value is written naming the unit that declared the kind (docs/accounts.md, 「Kinds」): one the
+  // A `json` kind's value is written naming the unit that declared the kind (docs/accounts.md, 「A setting kind」): one the
   // console writes once that unit has judged it names it, as the chain's own listing of the kind says it.
   const declarer = options.judged === true ? (await chainKinds(options)).find((kind) => kind.key === key)?.declaredBy : undefined;
   const header = { "Owner-Key": caller.key, ...(declarer === undefined ? {} : { "Declared-By": declarer }) };

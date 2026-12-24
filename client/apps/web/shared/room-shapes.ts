@@ -387,7 +387,7 @@ export interface VoiceBriefing {
   finishedAt: number | null;
 }
 
-// A secret the server's store holds, by its name (docs/web.md, 「Organisation settings」, the secret store tab): its
+// A secret the server's store holds, by its name (docs/web.md, 「System and organisation」, the secret store tab): its
 // size and when it last changed. No type of the console carries a secret's value back.
 export interface KeptSecret {
   name: string;

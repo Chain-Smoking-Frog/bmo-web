@@ -13,7 +13,7 @@ async function readied(user: string, machine: UserNode): Promise<void> {
 
 // Whether the machine a person's account was bound to has attached; attached, it is recorded as proven and set as
 // their node in agency, and an account that waited for its machine, enabled with it, is made ready as the join page's
-// proof makes it: its own BMO, its agents and its node (docs/web.md, 「Organisation settings」, the machine dialog).
+// proof makes it: its own BMO, its agents and its node (docs/web.md, 「System and organisation」, the machine dialog).
 export default defineEventHandler(async (event): Promise<UserNode> => {
   await requireAdministrator(event);
   const user = String(getRouterParam(event, "user") ?? "");

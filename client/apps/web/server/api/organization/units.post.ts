@@ -3,7 +3,7 @@ import { TREE_EDIT_CODES, callerOf, organizationFailure, unitNumber } from "../.
 
 import type { Unit } from "@web/server-client";
 
-// A unit made under a parent, or a new company where none is named (docs/web.md, 「Organisation settings」, the units
+// A unit made under a parent, or a new company where none is named (docs/web.md, 「System and organisation」, the units
 // tab): the account service decides who may, the administrator anywhere and a head where the head above opened a unit
 // on the parent's path to tree editing.
 export default defineEventHandler(async (event): Promise<Unit> => {

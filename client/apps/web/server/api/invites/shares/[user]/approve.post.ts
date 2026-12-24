@@ -6,7 +6,7 @@ import type { ShareAnswer } from "@web/server-client";
 
 // An ask to share a machine approved by the administrator, a head of everyone on it or the machine's holder: agency
 // sets the holders' records co-owned first in the decider's name, and the share is bound only once it accepts
-// (docs/web.md, 「Organisation settings」, the invitations tab; docs/accounts.md, 「A machine shared at an
+// (docs/web.md, 「System and organisation」, the invitations tab; docs/accounts.md, 「A machine shared at an
 // invitation's ask」).
 export default defineEventHandler(async (event): Promise<ShareAnswer> => {
   const signed = await signedInUser(event);

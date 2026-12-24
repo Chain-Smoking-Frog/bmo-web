@@ -3,7 +3,7 @@ import { secretFailure } from "../utils/secrets";
 
 import type { SecretKindList } from "#shared/secret-kinds";
 
-// The secret kinds (docs/web.md, 「Organisation settings」, its kinds tab): the shapes every person's secret form asks
+// The secret kinds (docs/web.md, 「System and organisation」, its kinds tab): the shapes every person's secret form asks
 // a value in, the deployment's, so any signed-in login reads them.
 export default defineEventHandler(async (event): Promise<SecretKindList> => {
   await signedInUser(event);

@@ -1,7 +1,7 @@
 import { setHead } from "../../../../../utils/account-service";
 import { HEAD_CODES, callerOf, organizationFailure, unitNumber } from "../../../../../utils/organization";
 
-// A user granted head of a unit (docs/web.md, 「Organisation settings」, the units tab): the account service decides
+// A user granted head of a unit (docs/web.md, 「System and organisation」, the units tab): the account service decides
 // who may, a head of a unit above or the administrator.
 export default defineEventHandler(async (event): Promise<null> => {
   const signed = await signedInUser(event);

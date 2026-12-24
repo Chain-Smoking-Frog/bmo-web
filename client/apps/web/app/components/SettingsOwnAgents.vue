@@ -285,7 +285,7 @@ function rowName(row: Row): string {
   return row.kind === "supervisor" ? row.supervisor.label : ownAgentText(row.agent.name);
 }
 
-// What one of the reader's agents is called (docs/web.md, 「An agent's own name」): the catalogue's label for it, and where
+// What one of the reader's agents is called (docs/web.md, 「Sidebar」): the catalogue's label for it, and where
 // that holds none its role's name, numbered from the second of the reader's agents of the role; never the registration
 // the agency keys it by, which carries the reader's account.
 function ownAgentText(name: string): string {

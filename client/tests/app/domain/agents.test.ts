@@ -207,7 +207,7 @@ describe("runOfAgent", () => {
   });
 });
 
-// docs/web.md, 「An agent's own name」: the registration the agency keys an agent by is its code, so a screen a member reads
+// docs/web.md, 「Sidebar」: the registration the agency keys an agent by is its code, so a screen a member reads
 // names an agent by its label alone, and by nothing where it holds none; the administrator reads the registration there.
 describe("an agent's name on a screen a member reads", () => {
   test("is its catalogue label, and nothing for a member where the catalogue holds none", () => {

@@ -5,7 +5,7 @@ import { fail } from "./fail";
 
 import { wording } from "#shared/wording";
 
-// The invitations' refusals as the console says them (docs/web.md, 「Organisation settings」, the invitations tab, and
+// The invitations' refusals as the console says them (docs/web.md, 「System and organisation」, the invitations tab, and
 // 「The join page」): the account service's codes (docs/boundary.md, 「Invitations」) to the pack's keys.
 
 const INVITE_CODES: Record<string, string> = {

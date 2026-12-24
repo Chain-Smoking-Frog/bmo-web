@@ -493,7 +493,7 @@ onBeforeUnmount(() => {
 // New lines are followed only while the screen holds the end of the log. One opened at an
 // older run stands still until the reader has read forward to the end of it. The log is read again
 // the moment the agency's stream says one of this agent's runs or sessions moved, a send went out or
-// ended or a job moved (docs/web.md, 「The flat log」), and on the clock while that stream is down.
+// ended or a job moved (docs/web.md, 「Agent screen」), and on the clock while that stream is down.
 // The agency announces no single line, so while one of the agent's runs is going the clock carries
 // its lines as well; a log whose runs have all ended reads on the stream alone. A source's lines are followed on the
 // clock until it says it ended, and not read after that. Nothing is read until the log stands

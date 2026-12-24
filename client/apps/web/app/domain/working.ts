@@ -106,7 +106,7 @@ function thinkingTool(t: Translate, { name, text, state }: LoopTool): ThinkingTo
   return { text: name === null ? t(LOOP_WORDS.tool) : toolFace(t, name), suffix: description || head || raw, icon: GENERIC_TOOL_ICON, state };
 }
 
-// What one loop is doing, read from its own event alone (docs/web.md, 「What it is doing right now」). A state the
+// What one loop is doing, read from its own event alone (docs/web.md, 「Room screen」). A state the
 // console has no word for reads as working, and a text holding nothing or an answer mark says nothing.
 export function loopDoing(t: Translate, loop: Pick<LoopEntry, "since" | "state" | "tokens" | "work">): LoopDoing {
   const said = loop.work?.said ?? null;

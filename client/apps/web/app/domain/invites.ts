@@ -13,7 +13,7 @@ export function placeOf(invite: { company: Named; unit: Named }): string {
   return invite.company.id === invite.unit.id ? invite.company.name : `${invite.company.name} ${invite.unit.name}`;
 }
 
-// The units the invitation dialog chooses among (docs/web.md, 「Organisation settings」, the invitations tab): a
+// The units the invitation dialog chooses among (docs/web.md, 「System and organisation」, the invitations tab): a
 // company first, then a unit of that company's tree. Each unit carries its company, so a head whose own unit stands
 // under a company they may not invite into still reads it under that company's name.
 

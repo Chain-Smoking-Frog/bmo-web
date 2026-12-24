@@ -1,4 +1,4 @@
-// A row of in-page tabs that scrolls sideways on a narrow screen (docs/web.md, 「Organisation settings」): the open
+// A row of in-page tabs that scrolls sideways on a narrow screen (docs/web.md, 「System and organisation」): the open
 // tab is brought into the row's view whenever it changes, so it never stands past the row's edge or behind what
 // stands at the row's end. Only the row's own sideways offset moves; nothing around it scrolls.
 

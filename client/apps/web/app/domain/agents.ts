@@ -150,7 +150,7 @@ export function catalogueLabel(name: string, catalogue: readonly AgentSummary[] 
   return label === null || label === "" || label === name ? null : label;
 }
 
-/** What an agent is called on a screen whoever may read it (docs/web.md, 「An agent's own name」): its name as
+/** What an agent is called on a screen whoever may read it (docs/web.md, 「Sidebar」): its name as
  * agentNameLabel gives it, and for a reader other than the platform administrator nothing where that is only its
  * registration, which is the agency's code and never a word a member is shown. */
 export function readerAgentLabel(t: Translate, name: string, administrator: boolean): string | null {
@@ -159,7 +159,7 @@ export function readerAgentLabel(t: Translate, name: string, administrator: bool
   return administrator || label !== name ? label : null;
 }
 
-/** What an agent is called wherever a screen names it (docs/web.md, 「An agent's own name」): the chat agent — its own
+/** What an agent is called wherever a screen names it (docs/web.md, 「Sidebar」): the chat agent — its own
  * row and every chat session registered for a room, whose own row carries that room's title — by the chat agent's label,
  * and every other agent by its own catalogue row's label, its own name where the row has none. A room's title stands only
  * where a room's name is what is shown, never for an agent. */
@@ -201,8 +201,8 @@ export function defaultAnswererName(catalogue: readonly AgentSummary[] = held.va
 // The supervisor a round or one of its events names where it is not the default answerer, or undefined where the round
 // is the default answerer's. The receiver names the speaker of every round by the answering agent's registration name:
 // the default answerer's round runs on the default answerer's row, any other on a row of its own, and a round that names
-// none — its speaker absent or null — is the default answerer's (docs/web.md, 「The name is the one answering on that
-// row」). It is read as a round is shown, so the default answerer's name
+// none — its speaker absent or null — is the default answerer's (docs/web.md, 「Room
+// screen」). It is read as a round is shown, so the default answerer's name
 // arriving after the round began moves the round to its own row.
 export function otherAnswererOf(speaker: RoundSpeaker | null | undefined, answerer: string = defaultAnswererName()): RoundSpeaker | undefined {
   return speaker === undefined || speaker === null || speaker.name === answerer ? undefined : speaker;

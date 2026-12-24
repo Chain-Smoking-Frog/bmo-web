@@ -5,7 +5,7 @@ import { pairingFailure } from "../../../utils/pairings";
 import type { UserNode } from "@web/server-client";
 
 // Whether the reader's own machine has attached; attached, it is recorded as proven and set as their node in agency,
-// as the organisation screen's check does (docs/web.md, 「The desktop pairing page」). Nobody reads agency's refusal
+// as the organisation screen's check does (docs/web.md, 「The join page」). Nobody reads agency's refusal
 // on the page, so it goes to the log, as at a sign-in.
 export default defineEventHandler(async (event): Promise<UserNode> => {
   const key = ownerKeyOf(await signedInUser(event));

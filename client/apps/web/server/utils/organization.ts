@@ -9,7 +9,7 @@ import { wording } from "#shared/wording";
 import type { ProfileCaller } from "./account-service";
 import type { SignedIn } from "./accounts";
 
-// The organisation section's calls and refusals (docs/web.md, 「Organisation settings」, the units tab): the
+// The organisation section's calls and refusals (docs/web.md, 「System and organisation」, the units tab): the
 // administrator's login handed on, and the account service's codes (docs/boundary.md, 「Organisation units」) said in
 // the pack's words.
 

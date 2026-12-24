@@ -7,7 +7,7 @@ import type { Rebound } from "@web/server-client";
 // where the hub and the node service hold it already, in the name of the administrator signed in, co-owned where the
 // body says so or another account stands on it; otherwise the proof sets it once it attaches. The machine it was
 // bound to before leaves agency's records with the binding. A machine agency refuses leaves the account bound as it
-// was (docs/web.md, 「Organisation settings」, the units tab; docs/accounts.md, 「Invitations and a person's machine」).
+// was (docs/web.md, 「System and organisation」, the units tab; docs/accounts.md, 「Invitations and a person's machine」).
 export default defineEventHandler(async (event): Promise<Rebound> => {
   const signed = await requireAdministrator(event);
   const user = String(getRouterParam(event, "user") ?? "");

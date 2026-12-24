@@ -505,7 +505,7 @@ describe("the organisation tree", () => {
   });
 });
 
-// A move of several people shows who goes where before anything is written (docs/web.md, 「Organisation settings」,
+// A move of several people shows who goes where before anything is written (docs/web.md, 「System and organisation」,
 // its chart): each person from the unit they stand in, their role before and after, the head grant the move takes and
 // the post it ends where a person moves into the unit they hold one in.
 describe("a move of several people", () => {

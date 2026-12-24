@@ -1,6 +1,6 @@
 <template>
   <!-- The one line a room stands at the conversation's foot while a supervisor who answers it works (docs/web.md,
-       「What it is doing right now」), in Nuxt UI's reasoning block. It wears the photo a sender's run wears and the
+       「Room screen」), in Nuxt UI's reasoning block. It wears the photo a sender's run wears and the
        bubble's inner room, so it stands in line with the answers, and it is no message. -->
   <RoomSenderRun side="left" :senderName="first.name" :avatar="first.face" :selecting="props.selecting">
     <template v-if="props.agents.length > 1" #photo>

@@ -3,7 +3,7 @@ import { describe, expect, test } from "bun:test";
 import { revealedOffset } from "../../../apps/web/app/domain/tab-row";
 
 // A row of tabs scrolled sideways brings its open tab into view by the least move that does it (docs/web.md,
-// 「Organisation settings」). The row stands at 0 on the page, 300 wide, its tabs 600 wide in all.
+// 「System and organisation」). The row stands at 0 on the page, 300 wide, its tabs 600 wide in all.
 describe("the open tab brought into a row's view", () => {
   const row = (scrollLeft: number) => ({ left: 0, scrollLeft, clientWidth: 300, scrollWidth: 600 });
 

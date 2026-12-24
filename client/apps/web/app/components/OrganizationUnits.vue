@@ -97,7 +97,7 @@
       </template>
 
       <!-- Several people are chosen at once, a run of them by Shift or a held finger, and moved into another unit
-           together after the move's preview (docs/web.md, 「Organisation settings」, the units tab). -->
+           together after the move's preview (docs/web.md, 「System and organisation」, the units tab). -->
       <div v-if="part === 'members'" ref="memberList">
         <SettingsGroup :title="$t('organization.label.members', { count: countText(chosen.members.length) })">
           <template #aside>

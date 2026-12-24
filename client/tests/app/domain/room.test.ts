@@ -279,7 +279,7 @@ describe("the agents answering as their typing marks say", () => {
 
 // An answer sent in the owner's own account is filed under the owner's number and name; the server names the agent
 // whose answer it is, and the row wears that agent's name and face with the account named beside it (docs/web.md,
-// 「An answer sent in the owner's own account wears the agent's face」).
+// 「Room screen」).
 describe("an answer sent in the owner's own account", () => {
   const voiced = (messageId: number): ArchivedMessage => ({ ...archived(messageId, KO.line_195, "person-owner"), agent: true, round: "round:1", voicedBy: "agent-a" });
 

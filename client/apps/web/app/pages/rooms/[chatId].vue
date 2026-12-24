@@ -355,7 +355,7 @@
           </template>
 
           <!-- The thinking line stands at the conversation's foot, under the day's rows and above the passing word.
-               It is no message row (docs/web.md, 「What it is doing right now」). The list stands whether a loop runs
+               It is no message row (docs/web.md, 「Room screen」). The list stands whether a loop runs
                or not, so the line unfolds where it lands and folds away where it stood without the screen jumping;
                supervisors joining or leaving change the one line it holds. -->
           <MovingList tag="div" filling="unfolds" class="flex flex-col">
