@@ -8,9 +8,6 @@ import { state, TOKEN } from "./state";
 // The nodes each account reaches, as the agency's `GET /person-nodes` answers them across every account (its
 // docs/api.md): no fixture account holds a record.
 export const personNodes: { ownerAccount: string; node: string; own: boolean; coOwned: boolean; default: boolean; setAt: number; linked: boolean }[] = [];
-// The fixture accounts that administer, by their users.
-export const adminUsers = new Set<string>();
-
 export const AGENTS_SUBJECT_SUPERVISORS = [
   { name: "subject-seeded", label: "Subject Seeded", seeded: true },
   { name: "subject-spare-1280", label: "Subject Spare 1280", seeded: false }
@@ -58,10 +55,9 @@ export function ownItem(account: number): Record<string, unknown> {
   };
 }
 
-// The account of a person whose own gateway road and Claude account the supply pages show (docs/web.md, 「System and
-// organisation」, the supply tab), and the seat whose run and session stand under it.
+// The seat whose run and session stand under the person whose own gateway road and Claude account the supply pages show
+// (docs/web.md, 「System and organisation」, the supply tab), who is the person-agents subject.
 export const ACTIVITY_AGENT = "scout-12";
-export const activity = { account: 0 };
 
 // The Claude accounts the agency holds, with what each has left (docs/web.md, 「System and organisation」, the providers tab):
 // two accounts on, one with a weekly window nearly spent and one with both windows, a third off, and a fourth whose CLI
@@ -83,7 +79,7 @@ export function usageFallback(): Record<string, unknown> {
       account("acct-b", "claude-02", 2),
       account("acct-c", "claude-03", 3, { enabled: false }),
       account("acct-d", "claude-04", 4, { login: "none" }),
-      account("acct-e", "claude-05", 5, { userId: activity.account })
+      account("acct-e", "claude-05", 5, { userId: state.agentsSubject })
     ]
   };
 }
@@ -95,8 +91,8 @@ export function gatewayMembers(): Record<string, unknown> {
 
   return {
     items: [
-      member("deepseek-pro", "deepseek", "deepseek", activity.account),
-      member("deepseek-flash", "deepseek", "deepseek", activity.account),
+      member("deepseek-pro", "deepseek", "deepseek", state.agentsSubject),
+      member("deepseek-flash", "deepseek", "deepseek", state.agentsSubject),
       member("model-a", "registered", "openai", null)
     ]
   };
@@ -108,7 +104,7 @@ export function personAsking(request: Request): string | null {
   const asker = request.headers.get("owner-key");
   const owned = new URL(request.url).searchParams.get("owned") === "true";
 
-  return asker !== null && (owned || !adminUsers.has(asker)) ? asker : null;
+  return asker !== null && (owned || !state.adminUsers.includes(asker)) ? asker : null;
 }
 
 export function usageAccounts(person: string | null = null): Record<string, unknown> {
@@ -123,7 +119,7 @@ export function usageAccounts(person: string | null = null): Record<string, unkn
       { id: "acct-a", provider: "claude-code", session: null, week: window("seven_day", 0.97, 2 * 86_400 + 3_600) },
       { id: "acct-b", provider: "claude-code", session: window("five_hour", 0.25, 2 * 3_600), week: window("seven_day", 0.16, 6 * 86_400) },
       { id: "acct-c", provider: "claude-code", session: null, week: window("seven_day", 0.5, 86_400) },
-      { id: "acct-e", provider: "claude-code", userId: activity.account, session: window("five_hour", 0.7, 3_600), week: window("seven_day", 0.45, 4 * 86_400) }
+      { id: "acct-e", provider: "claude-code", userId: state.agentsSubject, session: window("five_hour", 0.7, 3_600), week: window("seven_day", 0.45, 4 * 86_400) }
     ],
     more: false
   };

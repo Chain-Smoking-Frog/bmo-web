@@ -21,6 +21,8 @@ export interface Started {
   env: Record<string, string>;
   log: string;
   name: string;
+  /** Whether what it says goes to this process's error stream besides the log. */
+  echo?: boolean;
 }
 
 /** How long a stopped process is given to end on a terminate before it is killed. */
@@ -59,8 +61,13 @@ export class WatchedChildren {
   private spawned(one: Started): ChildProcess {
     const child = spawn(one.command, one.args, { cwd: one.cwd, env: { ...process.env, ...one.env }, detached: true, stdio: ["ignore", "pipe", "pipe"] });
 
-    child.stdout?.on("data", (chunk) => appendFileSync(one.log, chunk));
-    child.stderr?.on("data", (chunk) => appendFileSync(one.log, chunk));
+    const said = (chunk: Buffer) => {
+      appendFileSync(one.log, chunk);
+      if (one.echo) process.stderr.write(chunk);
+    };
+
+    child.stdout?.on("data", said);
+    child.stderr?.on("data", said);
     this.started.push(child);
     this.running.add(child);
     child.once("exit", () => this.running.delete(child));

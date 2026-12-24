@@ -109,7 +109,9 @@ its interrupt, which alone takes its own folder and scratch database away, leave
   - a stand-in for bmo-secret, the store the account service's secret routes front, and one for bmo-mail, the road
     the platform's own mail goes through, which keeps every mail handed to it and reads them back at `GET /sent`;
   - a stand-in for each unit the console reads, answering what the screens ask of it, and for the tool host's
-    control socket, so no unit and no outside site is asked;
+    control socket, so no unit and no outside site is asked. These run as a process of their own
+    (`browser-console/stand-ins.ts`), told what the harness knows through a file in the scratch folder it reads on
+    each request, and what it says goes to the harness's error stream besides its log;
   - the fixture accounts the browser files sign in with, made by the console's own `user` script: those made with
     the administrator flag are platform administrators, and the members have their console sections written as the
     플랫폼's 권한 tab writes them. The first account is the one the data move made, and the harness links the
@@ -148,8 +150,13 @@ testbed's declaration names `BMO_CONSOLE_TEST_URL` among the variables only this
 it is never placed on another machine, where it would skip every test.
 
 Stand the console once and leave it while the script that looks at it is mended: run the script against the address
-as often as it takes, and stop the console when the look is done. Only a change of the console's own code needs a
-new start, which takes minutes. Have the script print the page's heading first, so a wrong page shows at once.
+as often as it takes, and stop the console when the look is done. Have the script print the page's heading first, so
+a wrong page shows at once.
+
+A console left standing runs its stand-ins under `bun --watch`: saving a file of their answers changes them at the
+same address, and reloading the page shows it. What the stand-ins kept of the changes made through them starts over
+then. A new unit, a new fixture account and a change of the harness itself need a new start, which takes a
+minute where the server's binary is kept. `--run` reads the stand-ins once.
 
 **The development server stands in a memory scope of its own.** The browser console and the dev console start it
 under `systemd-run --user --scope` with a memory ceiling, `BMO_WEB_DEV_MEMORY_MAX` where it is set and eight gigabytes

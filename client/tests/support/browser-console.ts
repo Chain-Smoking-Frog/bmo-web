@@ -1,8 +1,9 @@
 // A console of its own for the browser tests that drive one (docs/checks.md, 「How the suite runs the tests」):
-// the account service on a scratch database of the test server, a stand-in for every unit the console reads, the
-// fixture account each of those tests signs in with, and the console's development server on top of them; with
-// `BMO_CONSOLE_TEST_BUILT=1`, the console's production build and its server in the development server's place. It prints the console's address once the console answers,
-// and stands until it is told to stop, then stops everything it started and drops the database.
+// the account service on a scratch database of the test server, a stand-in for every unit the console reads in a
+// process of their own, the fixture account each of those tests signs in with, and the console's development server
+// on top of them; with `BMO_CONSOLE_TEST_BUILT=1`, the console's production build and its server in the development
+// server's place. It prints the console's address once the console answers, and stands until it is told to stop,
+// then stops everything it started and drops the database.
 //
 // Usage, from `client/`: `bun tests/support/browser-console.ts`, on the checkout's own server build, or on the
 // binary `BMO_WEB_SERVER_BIN` names. With `--run [file…]` it runs the browser tests (all of `tests/browser`, or the
@@ -10,7 +11,7 @@
 // exit code.
 
 import { join } from "node:path";
-import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { SQL } from "bun";
 
@@ -18,19 +19,14 @@ import { linkSender } from "../../apps/web/server/utils/account-service";
 import { connectionOf } from "../../apps/web/server/utils/db";
 import { bringModelIntoForce, serverBinary } from "./account-model";
 import { ACCOUNTS, MEMBERS, SECURITY_MEMBERS } from "./browser-console/accounts";
-import { agencyUnit } from "./browser-console/agency";
-import { activity, adminUsers, ARCHIVE_PROVIDERS, OWN_ITEM_BASE, ownItem } from "./browser-console/agency-answers";
-import { receiverUnit } from "./browser-console/receiver";
-import { LINK_PICTURE, LINK_PREVIEWS, PICTURES_SENDER, SESSION_SENDER } from "./browser-console/rooms";
-import { releasedUnit, screenUnit } from "./browser-console/screen-units";
-import { BASE, notFound, silentStream, state, TOKEN } from "./browser-console/state";
+import { ARCHIVE_PROVIDERS } from "./browser-console/agency-answers";
+import { PICTURES_SENDER, SESSION_SENDER } from "./browser-console/rooms";
+import type { StandIns } from "./browser-console/stand-ins";
+import { BASE, TOKEN, type HarnessState } from "./browser-console/state";
+import { UNITS } from "./browser-console/units";
 import { WatchedChildren } from "./children";
 import { inMemoryScope } from "./dev-scope";
-import { HARNESS_NAMED_UNIT, HARNESS_SCREEN_UNITS, harnessNamedTitle } from "./harness-screens";
-import { mailServersAnswer } from "./mail-servers";
-import { capturedMachines, capturedReadings } from "./node-machines";
-import { orgBrainAnswer } from "./org-brain";
-import { removalAnswer } from "./removal-units";
+import { HARNESS_SCREEN_UNITS } from "./harness-screens";
 import { addressOf, BROWSER_CONSOLE_PREFIX, dropScratchDatabase, ScratchDatabase, sweepScratchDatabases } from "./web-database";
 
 const started = performance.now();
@@ -87,18 +83,19 @@ const databaseUrl = addressOf(database);
 // may clear is limited to it (docs/checks.md, 「The account model on a scratch console」).
 const consoleDatabase = new ScratchDatabase(databaseUrl);
 
-// A port nothing listens on now, taken by listening once and letting go.
-function freePort(): number {
-  const probe = Bun.serve({ port: 0, hostname: "127.0.0.1", fetch: () => new Response(null) });
-  const port = probe.port;
+// Ports nothing listens on now, taken by listening on all of them at once, so no two are the same, and letting go.
+function freePorts(count: number): number[] {
+  const probes = Array.from({ length: count }, () => Bun.serve({ port: 0, hostname: "127.0.0.1", fetch: () => new Response(null) }));
 
-  probe.stop(true);
+  const ports = probes.map((probe) => probe.port);
 
-  if (port === undefined) {
-    throw new Error("no port was given to listen on");
-  }
+  for (const probe of probes) probe.stop(true);
 
-  return port;
+  return ports.map((port) => {
+    if (port === undefined) throw new Error("no port was given to listen on");
+
+    return port;
+  });
 }
 
 // A process that ends before the harness stops leaves the console unable to answer, so the harness stops
@@ -150,12 +147,17 @@ async function signIn(name: string, password: string, at: string): Promise<strin
   return reply.headers.get("set-cookie")!.split(";")[0]!;
 }
 
-async function answering(what: string, address: string, seconds: number): Promise<void> {
+async function answering(
+  what: string,
+  address: string,
+  seconds: number,
+  ask: () => Promise<boolean> = async () => (await fetch(address)).ok
+): Promise<void> {
   const end = Date.now() + seconds * 1000;
 
   while (Date.now() < end) {
     try {
-      if ((await fetch(address)).ok) {
+      if (await ask()) {
         return;
       }
     } catch {
@@ -167,113 +169,6 @@ async function answering(what: string, address: string, seconds: number): Promis
 
   throw new Error(`${what} did not answer at ${address} within ${seconds}s; its log is in ${scratch}`);
 }
-
-// The storage places as bmo-artifact's stand-in answers them (its `docs/api.md`, 「Storage places」): the local place and
-// a SharePoint library with the settings it takes, and a link's value judged — a SharePoint value naming its site, drive
-// and a folder naming the document's number — and put on the account service's chain in the caller's name, naming
-// bmo-artifact as the kind's declarer; any other value refused 400 `bad-request`.
-async function storageAnswer(path: string, request: Request): Promise<Response | null> {
-  if (path === "/storage-places" && request.method === "GET") {
-    return Response.json({
-      places: [
-        { name: "local", description: "local", fields: [] },
-        {
-          name: "sharepoint",
-          description: "sharepoint",
-          fields: [
-            { key: "site", shape: "text", required: true },
-            { key: "drive", shape: "text", required: true },
-            { key: "folder", shape: "text", required: true },
-            { key: "account", shape: "number", required: false }
-          ]
-        }
-      ]
-    });
-  }
-
-  const link = /^\/storage\/([^/]+)$/.exec(path)?.[1];
-
-  if (link === undefined || request.method !== "PUT") return null;
-
-  const { value } = (await request.json()) as { value: Record<string, unknown> | null };
-  const judged = value === null || value.place === "local" || (value.place === "sharepoint" && typeof value.site === "string" && typeof value.drive === "string" && String(value.folder ?? "").includes("{document}"));
-
-  if (!judged) return Response.json({ code: "bad-request", error: "the storage value does not read" }, { status: 400 });
-
-  return await fetch(`http://127.0.0.1:${state.accountServicePort}/chain/kinds/artifact.storage/links/${link}/value`, {
-    method: "PUT",
-    headers: { authorization: `Bearer ${TOKEN}`, "owner-key": request.headers.get("owner-key") ?? "", "declared-by": "artifact", "content-type": "application/json" },
-    body: JSON.stringify({ value })
-  });
-}
-
-// What each unit's stand-in answers, read from that unit's documented routes; anything else is the unit's own
-// not-found. The tests serve the rest of what they measure through the page's routes themselves.
-const UNITS: Record<string, (path: string, request: Request) => Response | null | Promise<Response | null>> = {
-  AGENCY: agencyUnit,
-  JOB: (path, request) => {
-    if (path === "/events") return silentStream();
-    // A member's own item, one for each account a board asks after by its `account` label, read whole by its number
-    // too, so the TODO panel of a member stands on the items their own supervisors filed (docs/web.md, the TODO
-    // panel's section).
-    const label = path === "/items" ? new URL(request.url).searchParams.get("label") : null;
-    const account = /^account=(\d+)$/.exec(label ?? "")?.[1];
-
-    if (account !== undefined) return Response.json({ items: [ownItem(Number(account))], more: false });
-
-    const ownNumber = /^\/items\/(\d+)$/.exec(path)?.[1];
-
-    if (ownNumber !== undefined && Number(ownNumber) > OWN_ITEM_BASE) return Response.json(ownItem(Number(ownNumber) - OWN_ITEM_BASE));
-
-    if (path === "/items" || path === "/questions" || path === "/queues") return Response.json({ items: [], more: false });
-    if (path === "/queue/holds") return Response.json({ paused: false });
-
-    return null;
-  },
-  RECEIVER: receiverUnit,
-  BRAIN: () => null,
-  // The brain again, for organisations' memories (tests/support/org-brain.ts).
-  ORG_BRAIN: (path, request) => orgBrainAnswer(path, request),
-  // The node service, its machines as a running one answers them (tests/support/node-machines.ts), stamped now: the
-  // monitor's own reads are served from them, so a file driving the monitor through the console's server reads what
-  // the service sends. It lists no node, so the monitor's tiles are the machines its answer names.
-  NODE: (path, request) => {
-    if (path === "/nodes") return Response.json({ items: [], more: false });
-    if (path === "/machines") return Response.json(capturedMachines());
-
-    const readings = /^\/machines\/([^/]+)\/readings$/.exec(path);
-
-    if (readings !== null) {
-      return Response.json(capturedReadings(decodeURIComponent(readings[1]!), Number(new URL(request.url).searchParams.get("after"))));
-    }
-
-    const one = /^\/machines\/([^/]+)$/.exec(path);
-    const machine = one === null ? undefined : capturedMachines().items.find((item) => item.name === decodeURIComponent(one[1]!));
-
-    return machine === undefined ? null : Response.json(machine);
-  },
-  // The first screen names the console's own members service under `calls`, and the second names nothing; the third
-  // is released while the console runs.
-  SCREEN_A: (path) => screenUnit(HARNESS_SCREEN_UNITS[0], path, ["people"]),
-  SCREEN_B: (path) => screenUnit(HARNESS_SCREEN_UNITS[1], path),
-  SCREEN_RELEASED: (path, request) => releasedUnit(HARNESS_SCREEN_UNITS[2], path, request),
-  // A screen standing in a member's own menu and among the administrator services for the administrator, named by
-  // another word for each.
-  SCREEN_NAMED: (path) =>
-    screenUnit(
-      HARNESS_NAMED_UNIT,
-      path,
-      [],
-      { sidebarSection: "account", sidebarSections: { administrator: "administration" }, sidebarTitles: { member: `${HARNESS_NAMED_UNIT}.member_title` } },
-      { title: harnessNamedTitle("administrator"), member_title: harnessNamedTitle("member") }
-    ),
-  ARTIFACT: (path, request) => storageAnswer(decodeURIComponent(path), request),
-  // bmo-mail, for the organisation screen's mail servers (tests/support/mail-servers.ts).
-  MAIL: (path, request) => mailServersAnswer(path, request, `http://127.0.0.1:${state.accountServicePort}`, TOKEN),
-  TELEGRAM: () => null,
-  CACHE_SIREN: () => null,
-  CACHE_WARMER: (path) => path === "/round" ? Response.json({ stopped: false }) : null
-};
 
 let stopping = false;
 // The test run `--run` started, while it runs.
@@ -310,60 +205,6 @@ process.on("SIGINT", () => void stop(false, mode === "--run" ? 130 : 0));
 process.on("SIGTERM", () => void stop(false, mode === "--run" ? 143 : 0));
 
 try {
-  const units: Record<string, string> = {};
-
-  for (const [unit, answer] of Object.entries(UNITS)) {
-    const server = Bun.serve({
-      port: 0,
-      hostname: "127.0.0.1",
-      idleTimeout: 0,
-      fetch: async (request) => {
-        const path = new URL(request.url).pathname;
-        const answered = removalAnswer(unit, path, request) ?? (await answer(path, request));
-
-        // A route the agency does not serve is named on the harness's own output, so a run shows every call the
-        // console made past the agency's documented routes.
-        if (answered === null && unit === "AGENCY") console.error(`agency stand-in: not served: ${request.method} ${path}`);
-
-        return answered ?? notFound();
-      }
-    });
-
-    servers.push(server);
-    units[`${unit}_ADDRESS`] = `http://127.0.0.1:${server.port}`;
-    units[`${unit}_TOKEN`] = TOKEN;
-  }
-
-  // The tool host's control socket, answering bmo-explorer's link preview and card picture for the console's tool
-  // session, whose token stands in a file beside it (docs/boundary.md, 「The web beyond the units」).
-  const toolSocket = join(scratch, "mcp-host.sock");
-  const toolToken = join(scratch, "web-console.token");
-
-  writeFileSync(toolToken, `${TOKEN}\n`);
-  servers.push(Bun.serve({
-    unix: toolSocket,
-    fetch: async (request) => {
-      if (request.headers.get("authorization") !== `Bearer ${TOKEN}`) return Response.json({ code: "unauthorized", error: "no session" }, { status: 401 });
-
-      const call = (await request.json()) as { namespace: string; name: string; input: { address: string } };
-      const address = new URL(call.input.address);
-      const answer = (result: Record<string, unknown>) => Response.json({ namespace: call.namespace, name: call.name, result, spentMs: 1 });
-      const failed = answer({ content: [{ type: "text", text: "upstream-failed" }], isError: true });
-
-      if (call.name === "link_preview") {
-        const preview = LINK_PREVIEWS[address.pathname];
-
-        return preview === undefined ? failed : answer({ content: [], structuredContent: { url: address.href, ...preview(address.origin) } });
-      }
-
-      if (call.name === "fetch_raster" && address.pathname === "/link-page/picture.png") {
-        return answer({ content: [{ type: "image", data: LINK_PICTURE.toString("base64"), mimeType: "image/jpeg" }] });
-      }
-
-      return failed;
-    }
-  }));
-
   // A stand-in for bmo-mail, the road the platform's own mail goes through (docs/accounts.md, 「The platform's own
   // mail」): one outgoing server kept for the platform, and every system mail handed to it kept, read back at
   // `GET /sent` by the files that follow a mail's link.
@@ -486,9 +327,46 @@ try {
   await admin.unsafe(`CREATE DATABASE "${database}"`);
   await admin.close();
 
-  const serverPort = freePort();
+  const unitNames = Object.keys(UNITS);
+  const [serverPort, consolePort, ...unitPorts] = freePorts(2 + unitNames.length) as [number, number, ...number[]];
+  const ports = Object.fromEntries(unitNames.map((unit, at) => [unit, unitPorts[at]!]));
+  const units = Object.fromEntries(
+    unitNames.flatMap((unit) => [
+      [`${unit}_ADDRESS`, `http://127.0.0.1:${ports[unit]}`],
+      [`${unit}_TOKEN`, TOKEN]
+    ])
+  );
+  // The tool host's control socket the stand-ins open, whose session token stands in a file beside it.
+  const toolSocket = join(scratch, "mcp-host.sock");
+  const toolToken = join(scratch, "web-console.token");
 
-  state.accountServicePort = serverPort;
+  writeFileSync(toolToken, `${TOKEN}\n`);
+
+  // What the stand-ins are told of the harness, written whole under another name first so no request reads half of it.
+  const stateFile = join(scratch, "stand-ins.json");
+  const tell = (told: HarnessState): void => {
+    writeFileSync(`${stateFile}.new`, JSON.stringify(told));
+    renameSync(`${stateFile}.new`, stateFile);
+  };
+  const serviceState = { accountService: `http://127.0.0.1:${serverPort}`, accountServicePort: serverPort };
+
+  tell(serviceState);
+
+  // Left standing, the stand-ins are read again as their files are saved; a test run keeps the ones it started on.
+  const standIns: StandIns = { stateFile, toolSocket, ports };
+
+  children.start({
+    command: "bun",
+    args: [...(mode === "--run" ? [] : ["--watch", "--no-clear-screen"]), "tests/support/browser-console/stand-ins.ts", JSON.stringify(standIns)],
+    env: {},
+    cwd: CLIENT,
+    name: "stand-ins",
+    log: join(scratch, "stand-ins.log"),
+    echo: true
+  });
+  // The socket is opened after every unit's port, and refuses a caller without the token once it stands.
+  await answering("the stand-ins", toolSocket, 30, async () => (await fetch("http://stand-ins/", { unix: toolSocket })).status === 401);
+
   const serverEnv = {
     BMO_WEB_SERVER_DATABASE__URL: databaseUrl,
     BMO_WEB_SERVER_SERVER__TOKEN: TOKEN,
@@ -507,7 +385,6 @@ try {
     BMO_WEB_SERVER_MAIL__TOKEN: TOKEN
   };
 
-  const consolePort = freePort();
   const buildEnv = {
     ...units,
     // The public address a mailed link is written under, the console's own.
@@ -575,8 +452,6 @@ try {
   // The user script runs the account command once the model is in force, so it is told the service to run.
   const consoleEnv = { ...buildEnv, BMO_WEB_SERVER_BIN: binary };
 
-  state.accountService = `http://127.0.0.1:${serverPort}`;
-
   // The user script's account command runs the service binary, which reads the settings the service was started
   // on, so it is given them too.
   const userEnv = { ...consoleEnv, ...serverEnv };
@@ -629,9 +504,23 @@ try {
 
   const users = (await listed.json()) as { user: string; name: string }[];
 
-  state.sessionAccount = Number(users.find((user) => user.name === "session-acts")?.user ?? Number.NaN);
-  state.placesAccount = Number(users.find((user) => user.name === "pictures")?.user ?? Number.NaN);
-  if (!Number.isSafeInteger(state.sessionAccount)) throw new Error("session-acts stands in no users list");
+  const userNamed = (name: string): number => {
+    const one = users.find((user) => user.name === name);
+
+    if (one === undefined) throw new Error(`${name} stands in no users list`);
+
+    return Number(one.user);
+  };
+  const adminNames = new Set(ACCOUNTS.map(([name]) => name));
+
+  tell({
+    ...serviceState,
+    sessionAccount: userNamed("session-acts"),
+    placesAccount: userNamed("pictures"),
+    adminUser: userNamed(ACCOUNTS[0]![0]),
+    adminUsers: users.filter((user) => adminNames.has(user.name)).map((user) => String(user.user)),
+    agentsSubject: userNamed("person-agents-subject")
+  });
 
   for (const member of MEMBERS) {
     const one = users.find((user) => user.name === member.name);
@@ -799,23 +688,6 @@ try {
 
   if (!mailServers.ok) throw new Error(`the mail servers kind was refused: ${mailServers.status} ${await mailServers.text()}`);
 
-  const adminRow = users.find((user) => user.name === ACCOUNTS[0]![0]);
-
-  if (adminRow === undefined) throw new Error("the first fixture account stands in no users list");
-  state.adminUser = Number(adminRow.user);
-
-  for (const [name] of ACCOUNTS) {
-    const row = users.find((user) => user.name === name);
-
-    if (row !== undefined) adminUsers.add(String(row.user));
-  }
-
-  const subjectRow = users.find((user) => user.name === "person-agents-subject");
-
-  if (subjectRow === undefined) throw new Error("person-agents-subject stands in no users list");
-  state.agentsSubject = Number(subjectRow.user);
-  // The supply pages' account of a person's own stands under the same person.
-  activity.account = state.agentsSubject;
   // The media room's reader and the session test's each have a sender of their own, linked as the administrator links
   // one, naming himself.
   for (const [name, sender] of [["pictures", PICTURES_SENDER], ["session-acts", SESSION_SENDER]] as const) {

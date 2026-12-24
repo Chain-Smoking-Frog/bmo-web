@@ -4,7 +4,7 @@ import { HIGH_ALBUM, HIGH_ANSWERED, HIGH_FILE, HIGH_FILE_NAME, HIGH_FILE_WORDS, 
 import { rawNumber } from "../raw-number";
 import { SYSTEM_ROOM, systemRoom } from "../system-room";
 import { UNREAD_LINE } from "../unread-room";
-import { activity, AGENTS_SUBJECT_SUPERVISORS, supervisorsGone } from "./agency-answers";
+import { AGENTS_SUBJECT_SUPERVISORS, supervisorsGone } from "./agency-answers";
 import { AGENT_FACE, ANSWERED_ROOMS, CHAT_B_FILE_BYTES, EMOTICON, EMOTICON_MESSAGES, FILE_LINES, formatEntities, GATHERING_EMOJI, GATHERING_STICKER, high, HIGH_SPEAKER, LINE_AT, LONE_CHAT, LONE_PICTURES, MEDIA_CHAT, numbered, NUMBERED_CHAT, OVERLAY_CHAT, OWN_BMO, OWN_BMO_CHAT, OWN_BMO_PERSON, OWNER_CHAT, OWNER_SENDER, PAGED_CHAT, pagedRoom, PAST_CHAT, PICTURES_SENDER, PIXEL, PLACE_CHAT, presence, privacyOf, PRIVATE_ACCOUNT, PRIVATE_CHAT, privateRefusal, QUIET_CHAT, RECORD_CHAT, roomKeeping, serviceKeeping, SESSION_SENDER, SQUARE, SQUARE_PICTURES, STICKER, STICKER_CHAT, STICKER_FILES, STICKERS_SENDER, TALL, UNREAD_CHAT, VIDEOS } from "./rooms";
 import { silentStream, state, type UnitAnswer } from "./state";
 
@@ -403,7 +403,7 @@ export const receiverUnit: UnitAnswer = async (path, request) => {
 
     return Response.json({
       rooms: [
-        ...(account === PRIVATE_ACCOUNT ? [PRIVATE_CHAT] : account === activity.account ? [UNREAD_CHAT] : []),
+        ...(account === PRIVATE_ACCOUNT ? [PRIVATE_CHAT] : account === state.agentsSubject ? [UNREAD_CHAT] : []),
         ...(account === state.placesAccount ? [PLACE_CHAT] : []),
         RECORD_CHAT,
         PAST_CHAT,

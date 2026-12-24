@@ -4,7 +4,7 @@ import { ASKED_RUN, askedRunLogAnswer } from "../asked-run";
 import { jobLogAnswer } from "../job-log";
 import { roleLogAnswer } from "../role-log";
 import { usageItemsAnswer } from "../usage-items";
-import { activity, ACTIVITY_AGENT, activityRun, activitySession, adminUsers, agencyRepositories, agencySettings, catalogueEntry, catalogueView, changeSupervisor, coversProvider, CREDENTIAL_AGENT, credentialRoads, credentialsAnswer, customProvider, customProviders, customRefusal, declarationsAnswer, entries, FIGURE_SETTINGS, filedUnderAdministrator, gatewayMembers, heldRepositories, heldSupervisor, localAiAnswers, localAiOwners, localAis, models, organisationSupplyAnswer, ownAgentsAnswer, ownerAsked, ownRolesAnswer, ownSupplyOnly, peakWrite, personalKeys, personAsking, personNodes, platformItems, provider, removalConfirmations, repository, restHoursAnswer, ROLES, subjectSupervisors, supervisor, unitRepositories, unitSpan, usageAccounts, usageFallback, uses, withheldModelsAnswer } from "./agency-answers";
+import { ACTIVITY_AGENT, activityRun, activitySession, agencyRepositories, agencySettings, catalogueEntry, catalogueView, changeSupervisor, coversProvider, CREDENTIAL_AGENT, credentialRoads, credentialsAnswer, customProvider, customProviders, customRefusal, declarationsAnswer, entries, FIGURE_SETTINGS, filedUnderAdministrator, gatewayMembers, heldRepositories, heldSupervisor, localAiAnswers, localAiOwners, localAis, models, organisationSupplyAnswer, ownAgentsAnswer, ownerAsked, ownRolesAnswer, ownSupplyOnly, peakWrite, personalKeys, personAsking, personNodes, platformItems, provider, removalConfirmations, repository, restHoursAnswer, ROLES, subjectSupervisors, supervisor, unitRepositories, unitSpan, usageAccounts, usageFallback, uses, withheldModelsAnswer } from "./agency-answers";
 import { LINE_AT, OWNER_CHAT, PRIVATE_ACCOUNT, UNREAD_CHAT } from "./rooms";
 import { notFound, silentStream, state, type UnitAnswer } from "./state";
 
@@ -171,7 +171,7 @@ export const agencyUnit: UnitAnswer = async (path, request) => {
     const deployment = [heldSupervisor("agent-a", request), heldSupervisor("agent-c", request)];
 
     // The person-agents file's person's supervisors stand for the deployment's own read and an administrator's.
-    const subjects = asker === null || adminUsers.has(asker) ? subjectSupervisors() : [];
+    const subjects = asker === null || state.adminUsers.includes(asker) ? subjectSupervisors() : [];
 
     return Response.json({ items: [...deployment, ...owned, ...subjects], more: false });
   }
@@ -461,7 +461,7 @@ export const agencyUnit: UnitAnswer = async (path, request) => {
     return Response.json({ id: "agent-a", agentName: "agent-a", scope: "agent", roomId: null, provider: "claude-code", model: "claude-opus-5-5", place: null, generation: 2, holder: null, prefixChangeReason: null, options: {}, context: null, foldsItself: false, supervisor: "agent-a", role: null });
   }
   if (path === "/sessions" || path === "/runs") {
-    const mine = activity.account !== 0 && new URL(request.url).searchParams.get("agentName") === ACTIVITY_AGENT;
+    const mine = state.agentsSubject !== null && new URL(request.url).searchParams.get("agentName") === ACTIVITY_AGENT;
 
     return Response.json({ items: mine ? [path === "/runs" ? activityRun() : activitySession()] : [], more: false });
   }
