@@ -5061,7 +5061,7 @@ supervisor's waits, and lets the talk go (`DELETE`) with the last socket of it. 
   only well behind a part's end. `to` counts the samples sent over this socket. `messageId` is null where the part
   left nothing. `lag` says how long the server held the event.
 - **The receiver is told of the hearing**: `live-hearing` on as `speaking` begins and again after a part whose speaker
-  speaks on, off at `quiet` once the parts before it are posted; `live-rests` for a part the hearing says `rested`.
+  speaks on, from where that part ended, and off at `speaking` false once the parts before it are posted; `live-rests` for a part the hearing says `rested`.
 - **A closed socket** ends the talk's hearing, and speech no `part` has covered is dropped.
 
 

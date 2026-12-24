@@ -330,9 +330,23 @@ describe("a live talk's socket", () => {
     ]);
     expect(talks[0]).toMatchObject({ body: { tellsSounded: true } });
 
+    // A part whose speaker goes on, still being kept as the next one and the end of speech are told.
+    told.length = 0;
+    hearing.socket!.send(JSON.stringify({ type: "speaking", on: true }));
+    hearing.socket!.send(JSON.stringify({ type: "part", id: 6, text: "and", from: 0, to: 3, speaksOn: true, quietMs: 400 }));
+    hearing.socket!.send(JSON.stringify({ type: "part", id: 7, text: "so", from: 3, to: 4 }));
+    hearing.socket!.send(JSON.stringify({ type: "speaking", on: false }));
+    await until(() => told.filter(([, path]) => path === "live-hearing").length === 3);
+
+    const hearings = told.filter(([, path]) => path === "live-hearing").map(([, , body]) => JSON.parse(body!) as { on: boolean; agoMs?: number });
+
+    expect(hearings.map((said) => said.on)).toEqual([true, true, false]);
+    expect(hearings[1]!.agoMs).toBeGreaterThanOrEqual(400);
+
+    told.length = 0;
     socket.send(JSON.stringify({ type: "sounded", messageId: "9007199254740993", agoMs: 4.6, playMs: 120 }));
     await until(() => words("stages") === 1);
-    expect(told[4]).toEqual(["PUT", "live-lines/9007199254740993/sounded", `{"account":1,"talk":"${talk}","agoMs":5,"playMs":120}`]);
+    expect(told[0]).toEqual(["PUT", "live-lines/9007199254740993/sounded", `{"account":1,"talk":"${talk}","agoMs":5,"playMs":120}`]);
     expect(heard.at(-1)).toEqual({ type: "stages", messageId: "9007199254740993", stages: { totalMs: 900 } });
 
     socket.close();

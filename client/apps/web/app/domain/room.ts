@@ -798,6 +798,17 @@ function retimed(held: readonly ArchivedMessage[], page: readonly ArchivedMessag
   return new Set(page.filter((message) => sent.has(message.messageId) && sent.get(message.messageId) !== message.sentAt).map((message) => message.messageId));
 }
 
+// The rows held that the room's end no longer has where they stand: timed anew, or in another order, which whole
+// seconds do not always tell.
+function displaced(held: readonly ArchivedMessage[], end: readonly ArchivedMessage[]): Set<ExactMessageId> {
+  const onEnd = new Set(end.map((message) => message.messageId));
+  const holding = new Set(held.map((message) => message.messageId));
+  const stood = held.filter((message) => onEnd.has(message.messageId));
+  const stands = end.filter((message) => holding.has(message.messageId));
+
+  return new Set([...retimed(held, end), ...stands.filter((message, at) => stood[at]!.messageId !== message.messageId).map((message) => message.messageId)]);
+}
+
 // One room's messages and the judgements made about them. The archive only ever gains rows,
 // so a page that comes back is merged in by id rather than replacing what is already held.
 // `onMissing` is called whenever a read is refused as one of a room that does not stand.
@@ -1070,8 +1081,8 @@ export function useRoomFeed(t: Translate, chatId: number, onMissing: () => void 
       } else if (messages.value.length > 0 && page.messages.length > 0 && !sharesRow(messages.value, page.messages)) {
         await bridge(page, mine);
       } else {
-        // A row timed anew is let go first, so that it stands where the page has it.
-        const moved = retimed(messages.value, page.messages);
+        // A row that moved is let go first, so that it stands where the page has it.
+        const moved = displaced(messages.value, page.messages);
 
         messages.value = messages.value.filter((message) => !moved.has(message.messageId));
         merge(page);

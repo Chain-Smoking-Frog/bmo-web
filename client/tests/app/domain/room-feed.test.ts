@@ -172,6 +172,16 @@ describe("a line that lands earlier than the newest row", () => {
     expect(shown(feed)).toEqual(["99", "101", "100"]);
   });
 
+  test("stands in the end's order where the whole second it was sent in tells no change", async () => {
+    const feed = await feedAtEnd();
+    const reading = feed.refresh();
+
+    takeAsked(endPage).answer(end([said(98), said(100), said(99)]));
+    await reading;
+
+    expect(shown(feed)).toEqual(["98", "100", "99"]);
+  });
+
   test("moves where the end has it once its time is told anew", async () => {
     const feed = await feedAtEnd();
     const catching = feed.catchUp("99");

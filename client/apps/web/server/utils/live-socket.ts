@@ -172,6 +172,8 @@ interface Span {
 interface Part extends Span {
   id?: number;
   text: string;
+  // How long before the event its speaker stopped.
+  quietMs?: number;
   // Whether its speaker speaks on already.
   speaksOn?: boolean;
   speaker?: Speaker;
@@ -416,11 +418,11 @@ export class LiveSocket {
     if (stages) this.tell({ type: "stages", messageId, stages });
   }
 
-  // Words are being heard, or nothing comes of what was: a send of the agent's waits for them.
-  private hearingIs(talk: Talk, on: boolean): Promise<unknown> {
+  // Words are being heard, begun `ago` ms back where given, or all that was heard has been told: a send of the
+  // agent's waits for them.
+  private hearingIs(talk: Talk, on: boolean, ago?: () => number): Promise<unknown> {
     this.hearingOn = on;
-    if (on) this.hearings++;
-    this.toldHearing = this.toldHearing.then(() => this.say(talk, "live-hearing", "PUT", { on }));
+    this.toldHearing = this.toldHearing.then(() => this.say(talk, "live-hearing", "PUT", { on, ...(ago && { agoMs: ago() }) }));
 
     return this.toldHearing;
   }
@@ -447,9 +449,21 @@ export class LiveSocket {
       case "speaking": {
         const { on } = event;
 
-        // Its end is no news to the receiver: the words may still be on their way to it.
-        if (on) void this.hearingIs(this.talk!, true);
-        this.queue(() => this.tell({ type: "speaking", on }));
+        if (on) {
+          this.hearings++;
+          void this.hearingIs(this.talk!, true);
+          this.queue(() => this.tell({ type: "speaking", on }));
+
+          break;
+        }
+
+        const heard = this.hearings;
+
+        this.queue(async () => {
+          this.tell({ type: "speaking", on });
+          // Told once every part was, so after the parts before it, and not where words began since.
+          if (this.hearingOn && heard === this.hearings) await this.hearingIs(this.talk!, false);
+        });
         break;
       }
       case "partial": {
@@ -468,14 +482,8 @@ export class LiveSocket {
       case "quiet": {
         const { to } = event;
 
-        const heard = this.hearings;
-
         this.sound.drop(to);
-        this.queue(async () => {
-          this.tell({ type: "quiet", to });
-          // After the parts before it, and not where words began since.
-          if (this.hearingOn && heard === this.hearings) await this.hearingIs(this.talk!, false);
-        });
+        this.queue(() => this.tell({ type: "quiet", to }));
         break;
       }
       case "rested": {
@@ -506,6 +514,8 @@ export class LiveSocket {
     const taken = this.notes.filter((note) => note.at < part.to);
 
     this.notes = this.notes.filter((note) => note.at >= part.to);
+    // Counted as it is told, so that an end told after it ends this too.
+    if (part.speaksOn === true) this.hearings++;
 
     const over = taken.some((note) => note.over === true);
     const cut = taken.findLast((note) => note.cut !== undefined)?.cut;
@@ -516,7 +526,8 @@ export class LiveSocket {
 
         if (kept.messageId !== null && part.id !== undefined) this.lastKept = { part: part.id, messageId: kept.messageId };
         // The kept part ended the hearing told before it, and no other is told while the speaker goes on.
-        if (part.speaksOn === true) void this.hearingIs(talk, true);
+        // Begun where this part ended, so that the next part's end is past it.
+        if (part.speaksOn === true) void this.hearingIs(talk, true, () => Date.now() - told + (part.quietMs ?? 0));
 
         this.tell({ type: "part", ...kept, text: part.text, to: part.to });
       } catch (error) {
@@ -543,11 +554,11 @@ export class LiveSocket {
   }
 
   // A write of the talk's to the receiver, the talk opened again once where it is held no longer.
-  private async call(talk: Talk, path: string, method: "POST" | "PUT", body: () => FormData | string): Promise<Response> {
+  private async call(talk: Talk, path: string, method: "POST" | "PUT", body: () => FormData | string, reopens = true): Promise<Response> {
     const post = (): Promise<Response> => receiverAt(`/rooms/${talk.chatId}/${path}`, method, body());
     let answer = await post();
 
-    if (answer.status === 404 && ((await answer.clone().json().catch(() => null)) as { code?: unknown } | null)?.code === "no-talk") {
+    if (reopens && answer.status === 404 && ((await answer.clone().json().catch(() => null)) as { code?: unknown } | null)?.code === "no-talk") {
       const opened = await openTalk(talk.chatId, talk.account, talk.name, talk.since);
 
       if (opened !== null) {
@@ -582,7 +593,8 @@ export class LiveSocket {
   // What the receiver is told beside the talk's sound; a failure is logged and the talk goes on.
   private async say(talk: Talk, path: string, method: "POST" | "PUT", said: Record<string, unknown>): Promise<Response | null> {
     try {
-      return await this.call(talk, path, method, () => exactJsonText({ account: Number(talk.account), talk: talk.talk, ...said }, MESSAGE_ID));
+      // Nothing is waited for of a closed socket's, so it opens no talk again that nobody would let go.
+      return await this.call(talk, path, method, () => exactJsonText({ account: Number(talk.account), talk: talk.talk, ...said }, MESSAGE_ID), !this.over);
     } catch (error) {
       console.warn(`room ${talk.chatId}: the receiver was not told of a live talk's ${path}: ${String(error)}`);
 
