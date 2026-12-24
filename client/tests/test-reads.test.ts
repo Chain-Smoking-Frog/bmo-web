@@ -25,7 +25,8 @@ const OWES_NOTHING: Record<string, string> = {
   "vendored-installs.test.ts": "reads manifests, vendored and installed packages, which run every test",
   "server/api/live-socket.test.ts": "resolves an installed package",
   "server/api/relay-socket.test.ts": "resolves an installed package",
-  "server/remove-script.test.ts": "runs its script, named by URL, from the app's folder"
+  "server/remove-script.test.ts": "runs its script, named by URL, from the app's folder",
+  "server/utils/push.test.ts": "resolves an installed package"
 };
 
 /** The forms in a module's source that name a file the change check cannot follow. */
