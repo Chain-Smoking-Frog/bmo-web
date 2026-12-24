@@ -11404,7 +11404,8 @@ address is read with no share offered.
     - **The turn goes on** 600 milliseconds after a briefing ends, fails or is stopped, the same short pause as between
       two of one tab, and at once where it is paused, muted or refused by the browser.
     - **A sound that makes no progress for five seconds gives its turn up.** Playing on is progress, and so is data
-      arriving, so a slow sound keeps its turn. It asks for a turn again once the browser says it can play.
+      arriving, so a slow sound keeps its turn. It asks for a turn again once the browser says it can play, or,
+      ready but standing still as a hidden tab's may, once its tab is shown.
     - **A tab the browser freezes,** or keeps for the back button, gives its turn or its wait up at once and offers what
       nobody has heard yet to the other tabs. Once it thaws, the briefing it had begun asks for a turn again and plays
       on, and what no tab took is played there.

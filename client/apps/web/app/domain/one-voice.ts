@@ -24,6 +24,8 @@ export interface SharedBrowser {
   /** Calls back as the browser freezes the page or keeps it for the back button, and as it runs again, each maybe more
    * than once; returns what stops it. */
   freezing: (freeze: () => void, thaw: () => void) => () => void;
+  /** Calls back each time the reader comes to look at the page; returns what stops it. */
+  showing: (shown: () => void) => () => void;
 }
 
 const TURN = "bmo-one-voice";
@@ -66,6 +68,15 @@ function sharedBrowser(): SharedBrowser | null {
       }, options);
 
       return () => listening.abort();
+    },
+    showing: (shown) => {
+      const changed = (): void => {
+        if (document.visibilityState === "visible") shown();
+      };
+
+      document.addEventListener("visibilitychange", changed);
+
+      return () => document.removeEventListener("visibilitychange", changed);
     }
   };
 }
@@ -130,9 +141,12 @@ export function oneVoice(make: (deps: DeskDeps) => BriefingDesk, deps: DeskDeps,
     }
   );
 
+  const stopFollowingShown = browser.showing(turn.shown);
+
   function close(): void {
     stay();
     stopFollowingFreeze();
+    stopFollowingShown();
     desk.close();
     relay.close();
   }
@@ -190,6 +204,8 @@ interface Turn {
   freeze: () => void;
   /** Asks again for the sound that gave its turn or its wait up. */
   thaw: () => void;
+  /** Asks again for a sound that made no progress though ready, as one of a hidden page may, now the page is shown. */
+  shown: () => void;
 }
 
 // One desk's hold on the browser's turn. `resume` plays the briefing the desk holds back.
@@ -201,7 +217,7 @@ function turnOf(locks: SharedBrowser["locks"], deps: Pick<DeskDeps, "pagePlaying
   // What gives back the turn of a briefing that is over, kept for a breath; its sound may be gone by then.
   let resting: (() => void) | null = null;
   // The sound made last, the only one that may play.
-  let standing: Pick<Turn, "freeze" | "thaw"> | null = null;
+  let standing: Pick<Turn, "freeze" | "thaw" | "shown"> | null = null;
 
   async function rest(done: () => void): Promise<void> {
     resting = done;
@@ -342,6 +358,9 @@ function turnOf(locks: SharedBrowser["locks"], deps: Pick<DeskDeps, "pagePlaying
       },
       thaw: () => {
         if (away === "frozen") comeBack();
+      },
+      shown: () => {
+        if (away === "still" && inner.ready) comeBack();
       }
     };
 
@@ -414,6 +433,7 @@ function turnOf(locks: SharedBrowser["locks"], deps: Pick<DeskDeps, "pagePlaying
       endRest();
       standing?.freeze();
     },
-    thaw: () => standing?.thaw()
+    thaw: () => standing?.thaw(),
+    shown: () => standing?.shown()
   };
 }

@@ -112,6 +112,8 @@ interface Tab {
   // The browser freezes the tab: its page is told, and then nothing of it runs until it thaws.
   freeze: () => void;
   thaw: () => void;
+  // The reader comes to look at the tab.
+  show: () => void;
 }
 
 function standInBrowser(locked = true) {
@@ -163,6 +165,7 @@ function standInBrowser(locked = true) {
     let leave = (): void => undefined;
     let freezes = (): void => undefined;
     let thaws = (): void => undefined;
+    let shows = (): void => undefined;
     const deps: DeskDeps = {
       t: (key: string) => key,
       shown: { read: () => shown, write: (next) => (shown = next) },
@@ -210,10 +213,15 @@ function standInBrowser(locked = true) {
         thaws = thaw;
 
         return () => undefined;
+      },
+      showing: (shown) => {
+        shows = shown;
+
+        return () => undefined;
       }
     };
     const { desk } = oneVoice((made) => new BriefingDesk(made), deps, locked ? shared : null);
-    const tab: Tab = { desk, sounds, shown: () => shown, queued: () => queued, at, leave: () => leave(), freeze, thaw };
+    const tab: Tab = { desk, sounds, shown: () => shown, queued: () => queued, at, leave: () => leave(), freeze, thaw, show: () => shows() };
 
     // Told twice, as a page kept for the back button is.
     function freeze(): void {
@@ -691,6 +699,34 @@ describe("a sound that makes no progress", () => {
 
     await browser.pass(STILL_MS);
     expect(browser.aloud()).toEqual([]);
+  });
+
+  test("asks again as its tab is shown, where a hidden one's sound stood still though ready", async () => {
+    const { browser, first } = await twoTabs(true, { flows: false, ready: true });
+
+    await browser.pass(STILL_MS);
+    await browser.end();
+    expect(browser.aloud()).toEqual([]);
+
+    first.show();
+    await settled();
+    expect(browser.aloud()).toEqual(["1"]);
+  });
+
+  test("stays paused as its tab is shown where its reader paused it or its data has not come", async () => {
+    const paused = await twoTabs();
+    const missing = await twoTabs(true, { flows: false, ready: false });
+
+    paused.first.shown()?.pause();
+    await settled();
+    await missing.browser.pass(STILL_MS);
+
+    for (const { browser, first } of [paused, missing]) {
+      await browser.end();
+      first.show();
+      await settled();
+      expect(browser.aloud()).toEqual([]);
+    }
   });
 
   test("stays behind the page's own sound when it comes", async () => {
