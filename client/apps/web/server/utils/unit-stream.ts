@@ -2,7 +2,7 @@ import { createParser } from "eventsource-parser";
 
 import { roadFetch } from "./road";
 
-// A unit's event stream as the console's server follows it (docs/web.md): opened again whenever it drops, after a
+// A unit's event stream as the console's server follows it: opened again whenever it drops, after a
 // wait that grows with each try that did not open, for as long as the signal stands.
 
 // A unit may still be starting when this server does, so the first open waits a moment.

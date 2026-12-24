@@ -1056,8 +1056,7 @@ writing the words. A wording fix is an edit to the packs alone, once the guide b
   of its own for an agent, beyond one for an agent the agency answers no mark for. Where a chat agent stands as its
   face (「Profile photos」), the face takes the mark's place.
   - **Every icon a screen names is one the set holds.** A name the set lacks draws nothing at all, an empty
-    button with no word to say it failed, so a test holds every Material Symbols name the console's code
-    writes to the set the console installs.
+    button with no word to say it failed.
   - **The work-in-progress mark turns only where the screen drawing it spins it,** for as long as the work it
     marks runs, since bmo-ui's stylesheet turns none of its own accord; drawn at rest, or kept in the page
     hidden, it stands still.
@@ -1361,8 +1360,7 @@ writing the words. A wording fix is an edit to the packs alone, once the guide b
   - A row inside a box that clips what stands past its edge — a scrolling list, a tab bar, a table —
     draws the ring inside its own edge instead (`focus-inset`), at the same width.
   - It is set on the stylesheet's base for every element, and over the colour and width the component
-    library gives its own controls, so no component names either; a test fails on a focus colour or
-    width written beside a component.
+    library gives its own controls, so no component names either.
   - A library control that redraws its own edge on focus keeps the edge it rests with: the ring alone
     says it has focus.
 - **A field shows focus on its own edge, with no ring.** A text box, a number box and a select — a
