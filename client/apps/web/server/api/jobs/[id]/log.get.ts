@@ -25,7 +25,7 @@ export default defineEventHandler(async (event): Promise<AgentLogPage> => {
   const before = readCursor(query.before);
   const after = readCursor(query.after);
   // The stage of the job's plan a screen stands at, where it stands at one stage of a job that ran several
-  // (docs/web.md, 「The co-work step dialog」).
+  // (docs/web.md, 「Where the log comes from」).
   const stage = readStage(query.stage);
 
   return await readJobLog(jobId, { ...(before === null ? {} : { before }), ...(after === null ? {} : { after }) }, readLimit(query.limit), stage);
