@@ -101,7 +101,7 @@
 <script setup lang="ts">
 import { failureText } from "bmo-ui/app/domain/errors";
 
-import { followsLine, headsCompany, nameShown, nodeRows, settingItems, shownSetting } from "~/domain/bmo-profile";
+import { followsLine, headsCompany, nodeRows, settingItems, shownSetting } from "~/domain/bmo-profile";
 import { useAdministrator } from "~/domain/access";
 import { inviteCompanies } from "~/domain/invites";
 import { unitPicture } from "~/domain/organization";

@@ -551,8 +551,7 @@ import { QUOTE_SELECTING } from "~/domain/quote-selecting";
 import {
   echoedKeys,
   heldMessages,
-  standingKeys,
-  without
+  standingKeys
 } from "~/domain/outbox";
 import { outboxStore } from "~/domain/outbox-store";
 import { useQuoteSources } from "~/domain/quote-sources";
@@ -672,7 +671,7 @@ const { data: governance } = useFetch<RoomGovernance>(`/api/rooms/${chatId}/gove
 const governs = computed<boolean>(() => governance.value.governs && writable.value);
 const removable = computed<boolean>(() => removalOffered(manages.value && governs.value, shownRoom.value));
 
-const { control, link: controlState, reachable, read: readControl } = useControlStatus();
+const { link: controlState, reachable, read: readControl } = useControlStatus();
 
 // Whose room this is and whose senders are the signed-in person's own, answered by this app itself and carried in the
 // page's own payload, so a refresh has them before the first render rather than a round trip later: the side every
@@ -823,7 +822,7 @@ const FLASH_MS = 1600;
 const focusedKey = ref<string | null>(null);
 
 // What the bot is doing in this room right now.
-const { runs, current, outcome } = useRoomRun(chatId, {
+const { current, outcome } = useRoomRun(chatId, {
   onJudgement: (judgement: Judgement) => roomFeed.addLiveJudgement(judgement),
   onSettled: () => settle(),
   // A round that sent its answer stands its row until that answer is in the feed, found as its row finds it.
@@ -1472,7 +1471,7 @@ function standAtFirstUnread(): void {
   }
 }
 
-const { send, pump, restoreOutbox, retry, discard, drop } = useRoomSending({ chatId, island, roomFeed, outbox, keptOutbox, speaker, typingTeller, mentionSources, passageQuotes, replyTarget, composer, composerFoot, leaving, reachable, administrator, readControl, settle, followMove, quotesReply: (quotes) => quotesReply(quotes), stopQuote: () => stopQuote(), scrollToBottom: () => scrollToBottom(), rowOf: (messageId) => rowOf(messageId), catchUpEnd: () => bottom()?.catchUp() });
+const { send, pump, restoreOutbox, retry, discard } = useRoomSending({ chatId, roomFeed, outbox, keptOutbox, speaker, typingTeller, mentionSources, passageQuotes, replyTarget, composer, composerFoot, leaving, reachable, administrator, readControl, settle, followMove, quotesReply: (quotes) => quotesReply(quotes), stopQuote: () => stopQuote(), scrollToBottom: () => scrollToBottom(), rowOf: (messageId) => rowOf(messageId), catchUpEnd: () => bottom()?.catchUp() });
 
 // The panel scrolls its own body; the container this page fills it with sits inside it.
 function scroller(): HTMLElement | null {

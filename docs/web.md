@@ -273,7 +273,7 @@ console runs, from the manifest that unit answers (「Screens a unit brings」).
     again on the way.
 - **One set of lengths and easings,** six custom properties on the root of the console's stylesheet,
   and every movement the console draws or retimes names one of them rather than a number of its
-  own. A test fails on a length written anywhere else.
+  own.
 
   | Name | Value | For |
   | --- | --- | --- |
@@ -310,8 +310,8 @@ console runs, from the manifest that unit answers (「Screens a unit brings」).
     rooms are moving lists: a search, a condition, an item added, finished or carried by its
     handle, and a room a message lifts up the list all move this way.
   - The lines a TODO row carries under its title — a job's long wait, its command in the testbed's
-    queue, the backlog deployment waiting on it, its stop, the item it was merged into and the
-    checkout it is holding — are a moving list of their own inside the row. A line that comes
+    queue, when and why it was dropped or held, its job notices switched off and the item it was
+    merged into — are a moving list of their own inside the row. A line that comes
     unfolds its height under the title and one that goes folds it, the row growing and shrinking
     with it and the rows below following, all at `unfold` eased by `move`. Each line holds the space
     above it as its own top padding, so that space folds with it and nothing jumps at the end. A
@@ -1060,9 +1060,7 @@ writing the words. A wording fix is an edit to the packs alone, once the guide b
     writes to the set the console installs.
   - **The work-in-progress mark turns only where the screen drawing it spins it,** for as long as the work it
     marks runs, since bmo-ui's stylesheet turns none of its own accord; drawn at rest, or kept in the page
-    hidden, it stands still. A test holds every place the console's code names the mark to its spin: an element
-    carrying it in its template carries `animate-spin` or the library's loading state, and a look handing it out
-    as data says it spins.
+    hidden, it stands still.
   - **No other mark turns.** A mark that pictures a thing — a merge, an eye, a cross, a restart's arrow — stands
     still wherever it is drawn, even where the work it marks goes on: a close merging wears the merge and a stage
     worked on the running system the eye, held still, their word and colour saying the work goes on; the stream
@@ -1516,15 +1514,15 @@ writing the words. A wording fix is an edit to the packs alone, once the guide b
   picture where width is the share, a minimum width overstates that share hundreds of times, and this
   console does not let a picture say what a figure did not. So nothing is hidden either: that kind stands
   in the legend with its dot, name and figure, and a figure that size is read there anyway.
-- **The bar's look** — thickness and legend shape — comes from one place with the TODO item's time bar. The
+- **The bar's look** — thickness and legend shape — comes from one place. The
   legend's figures take the muted words' colour, so they read at 4.5:1 on every ground in either theme.
   Writing the measurements per screen would drift the two apart bit by bit whenever one is touched, and
   nobody spots two near-identical pictures drifted apart.
 - **This bar stands only where several shares divide one thing.** That the track's length is the whole and
   a piece's width is that share is all this picture says, so standing it on a non-division makes the picture
-  say what a figure did not. So it stands in four places — a run's or a job model's row and a home-screen row's
+  say what a figure did not. So it stands in three places — a run's or a job model's row and a home-screen row's
   weekly tokens (four divide the total), a work order stage's tokens on an item's progress tab (four divide what
-  the stage's runs spent), a TODO item's time bar (spans divide the total time), a room-stats
+  the stage's runs spent), a room-stats
   card's messages (people and each of the room's agents divide that room's messages). Where it does not stand is as clear. A
   limit's percent has one share, not a division; the siren's per-minute bars and room-stats' time-band bars
   are sizes laid along time, not one cut; and the most-talkative people is the top few picked out, dividing
@@ -5384,8 +5382,8 @@ supervisor's waits, and lets the talk go (`DELETE`) with the last socket of it. 
   conversation is unseen, and only then shown, so the room's skeleton gives way to the conversation
   already standing where it opens, and nothing is seen scrolling. A message the stretch cannot be
   read around opens the room at its end.
-  - **The first frame waits on the messages alone.** A page of the room carries its messages, their verdicts
-    and its voice briefings, each read side by side, and nothing else. Each verdict
+  - **The first frame waits on the messages alone.** A page of the room carries its messages and their verdicts,
+    read side by side, and nothing else. Each verdict
     comes as what places it, its stage, its words, its time and its round, and nothing the record alone stands:
     what the gate wrote under it, its roads, its round's offers and a picker's lines are read for a copy
     (「What a copy holds」), since a busy stretch holds thousands of verdicts and few are ever copied. The room's
@@ -6073,7 +6071,7 @@ supervisor's waits, and lets the talk go (`DELETE`) with the last socket of it. 
     (`RoomQuote`). Quotes from one message stand under one source — its sender — and quotes from different messages
     each stand as a card of their own.
   - **A passage's card shows the original text around the quoted part** (`domain/quote-context.ts`): the quoted
-    part stands inside a `<mark data-quote-mark>` highlighter, with the words on either side cut to
+    part stands inside a `<mark>` highlighter, with the words on either side cut to
     `QUOTE_SNIPPET_CONTEXT` characters and an ellipsis added on each side cut, after markdown marks and runs of
     whitespace are taken out of both the original and the passage. The original comes from the quote's `sourceText`
     (the archive's whole text of the message a passage quoted), else the room's loaded message, else a once-only read
@@ -6189,11 +6187,11 @@ supervisor's waits, and lets the talk go (`DELETE`) with the last socket of it. 
   - **A message none of the reader's own senders said** carries no 수정 or 삭제, and a deleted message carries only
     its link: the receiver refuses another person's edit or delete and takes the administrator's delete on any
     message (the receiver's `docs/api.md`, 「Messages」), so the menu offers what the record would take.
-  - **The input box carries the record's stickers.** A sticker mark beside the clip opens the set the record keeps,
-    as `GET /stickers` names it (the receiver's `docs/api.md`, 「Messages」), each emoji a button: pressing one sends
-    it into the room as a message of the reader's own, under their own sender, and closes the set. The record's set
-    is the deployment's, so the console holds no sticker list of its own; a message a sticker went out as stands as
-    a sticker stands, and a refusal is said by the pack's sentence for its code.
+  - **The record's stickers** are read and sent on the console's own routes, `GET` and `POST
+    /api/rooms/<chat number>/stickers`, though the input box offers no sticker button. The set is the one the
+    record keeps, as `GET /stickers` names it (the receiver's `docs/api.md`, 「Messages」), so the console holds
+    no sticker list of its own; an emoji sent goes into the room as a message of the reader's own, under their own
+    sender, and a refusal is said by the pack's sentence for its code.
 - **A long paste** — pasting 2,000 or more characters at once does not spill into the input box. The box is an
   editor, and the paste goes in at the caret as a chip: a small attachment card with the text's head, how many
   characters it holds and an x button. The chip is one unit among the words. It is dragged to another place in the
@@ -6348,16 +6346,10 @@ supervisor's waits, and lets the talk go (`DELETE`) with the last socket of it. 
     but go the same road as the input box's words — split if needed — before the files, and the files follow
     with no caption. Its line breaks reach the room as typed, so the archived caption is the very words the line
     on its way stood with, and the archived message takes that line's place the moment it arrives.
-  - **A voice note** is recorded in the box, not picked as a file. The microphone button beside the clip starts a
-    recording and the box shows a red mark and its length while it runs, with the buttons that stop it and that
-    throw it away. Stopping it puts the recording in the tray above the words as one entry with the console's own
-    sound player, so it is heard before it goes, and it can be removed like a file. The words typed with it are
-    its caption. One recording stands at a time and stands alone: while it waits, no file may be attached, and
-    while a file waits, no recording starts. Sending it hands it to the console's voice route, which puts it in
-    the room through the receiver as a voice note rather than as a file, so a chat service that carries voice
-    messages receives it as one (the receiver's `docs/api.md`, 「Sends」). A browser records in the first of OGG/Opus,
-    MP4 and WebM that it supports, and the recording's type is kept in its name. A browser with no recorder offers
-    no microphone button; one whose microphone permission is refused says so when a recording is asked for.
+  - **A voice note** goes into the room by the console's voice route, though the input box records none. The
+    route puts the recording in the room through the receiver as a voice note rather than as a file, with the words
+    sent with it as its caption, so a chat service that carries voice messages receives it as one (the receiver's
+    `docs/api.md`, 「Sends」).
   - **The kind** is split by the file's MIME. JPEG and PNG are photos, GIF a moving image, other images files so
     the original is not damaged, video a video, sound audio, and everything else a file. A photo-bound file with no
     extension is uploaded with one attached — the name must be so to stand as a photo in Telegram.
@@ -6374,8 +6366,8 @@ supervisor's waits, and lets the talk go (`DELETE`) with the last socket of it. 
     hand the receiver its form as a stream read back from those files; the scratch files are removed once the
     receiver answers or the send fails.
   - **Pressing send** moves the attached from the list above the input box to the conversation's end, standing one
-    line for the send to show what is going up. A photo stands a preview there, and every other file, a voice note
-    among them, stands its file line with the spinner (「첨부와 Telegram 표현」). Each
+    line for the send to show what is going up. A photo stands a preview there, and every other file
+    stands its file line with the spinner (「첨부와 Telegram 표현」). Each
     file's outcome returns on its own, an album that did not go answering for every file in it, so an uploaded
     line becomes an ordinary message, the files of one send gathering into the one row of the message they went as, and only an un-uploaded
     line stays with its reason and 다시 보내기. So if one of several sticks, only that one goes again, and a file
@@ -7467,7 +7459,7 @@ functions of its own routes; the component asks none of the console's pipeline o
   present the moment it is.
 - **The clock redraws only what reads it.** Where a line stands, which section and tab it falls in, its handle and
   its menu's acts are read from the item alone and never from the clock. What does read it is drawn apart, each in
-  its own place: a line's marked wait with the time left and its overdue colour, the badge saying a job stands still
+  its own place: the badge saying a job stands still
   behind an open question, and the opened item's own times. So a second's tick redraws those parts alone, a wait
   line once its words change, never the list, and its cost does not grow with the number of lines: on a board of
   hundreds of lines a right press or a key that lands on a tick is answered as quickly as one that does not. Where
@@ -7548,14 +7540,14 @@ functions of its own routes; the component asks none of the console's pipeline o
     then what the item waits for — the job's waiting line and, where the item was set to wait for something, its
     **기다리는 조건** on a line of its own and the note left under **적어 둔 사정** (below, under that name) — because
     the state says what the item is now and the waits say what holds it; and last the item's facts
-    (`data-item-facts`).
+   .
   - **The item's facts read as one head:** each name stands beside its value with no box round any of them, written
-    as the wait and stop lines are. First the **실행 기록** line (`data-item-run-log`): its title as the name and what
+    as the wait and stop lines are. First the **실행 기록** line: its title as the name and what
     it states as the value, then the item's last job and its time, as 「실행 기록」 below gives them, with the time
     record under the line. That line is made of groups that are never parted — the job's figures holding together with
     their parts joined by a middle dot, each stamp standing on its own — so it is broken, where it has to be, between
     whole groups and never at a dot. Under it one wrapping line of pairs: the approval line's, then the assignment's.
-  - **The approval line** (`data-item-approvals`) is **요청**, **추천** and **결재**, each naming who gave it and when
+  - **The approval line** is **요청**, **추천** and **결재**, each naming who gave it and when
     (month, day and clock): 요청 the person and room that asked and when the item was filed; 추천 the chat agent's
     latest recommendation, standing only on an item that carries one, in its own colour and with a tooltip saying it
     is not an approval, which a tap opens on a touch screen; 결재 the latest approval, or where none is recorded
@@ -7632,7 +7624,7 @@ functions of its own routes; the component asks none of the console's pipeline o
         this screen and whoever reads a row whole stand alike, so it is not an order this screen assigns
         itself — or whole in one cell where it was never built in parts. An item that carries a goal and still
         carries the brief it was raised with, because it was rewritten after, stands its three texts here and its
-        brief on **지시**, where every brief stands with the changes written into it.
+        brief on **지시**, where every brief stands.
       - **Below the three stands the item's plan, as the examinations cut it into 다발** (bmo-job's `docs/api.md`,
         「Work orders and tasks」). A 다발 is the steps since the 다발 before it was examined: its steps in the
         plan's order, each with the one repository its work changes, or nothing where it changes none, and the step
@@ -7673,8 +7665,7 @@ functions of its own routes; the component asks none of the console's pipeline o
       over is read again on every word the agency says of a job — so the ended job stands its own figures and its end.
     - **지시** is what the work is told. The brief of an item raised before an item's own words were three stands
       first, where the row carries one: in the original a job reads, with its translation a press away (「The
-      original, and its translation in its place」), and under it the chat agent's changes to it, each with when and
-      whether the running job has been handed it. An item raised after carries no brief and stands no block for one,
+      original, and its translation in its place」). An item raised after carries no brief and stands no block for one,
       since its goal is read on **요청 원문**.
       - **Under the brief stand the words each of the item's jobs was started on**, the newest job first, as the job
         record lists them: the prompt the job service reads for that job — the deployment's own reading of it, with
@@ -7901,9 +7892,8 @@ functions of its own routes; the component asks none of the console's pipeline o
     An item whose job waits for its seat carries the same line with the reason written for that wait alone, and says
     nothing where none is written; the codes above are never worded for it.
     A stopped
-    item does not leave the line but stands in its priority place, and standing first in its worker line it carries under its
-    title, above its chips, the first line of the stop reason, the reason not yet resumed and the counted failure count — reading the bot's
-    judgement as is and not guessing separately (bmo-job's `docs/work-orders.md`, 「A stopped work order's turn」). Which of 대기 and
+    item does not leave the line but stands in its priority place,.
+    Which of 대기 and
     진행 중 is answered by the place the agency gave the row, not by a reading of the job: every place whose job has not
     ended but the wait for the seat it runs on (its work, the examination of its report, its close, its work read off the
     running system, its report going out, its way into a hold) stands under 진행 중, and every other place that waits
@@ -8014,14 +8004,12 @@ functions of its own routes; the component asks none of the console's pipeline o
     those carries 「이루어짐」 on its own line. A wait with nothing named says 「조건이 적히지 않음」. The note whoever set
     the item waiting left stands under **적어 둔 사정** as it was written, in the orderer's own language and never in
     the agency's sentence. An agency that answers no parts, being older than the list, leaves that note to stand
-    alone. The window's line is `data-item-wait`, each part a `data-item-wait-line`, and a named item's number a
-    `data-item-wait-open`. On a row the note stands on the row's own line under the title, `data-item-wait-reason`,
-    and the parts stand in the item's window alone.
+    alone. On a row the note stands on the row's own line under the title, and the parts stand in the item's window alone.
   - **A running line says what its job under way waits for,** read of the kind the agency answers beside where the item
     stands (its `docs/api.md`, 「item states」 and 「assignments and jobs」): one line under the title, above the chips,
     behind the pending mark, which stands still, in the row's quiet tone as every waiting line of it is. Only a run
     under way turns a mark of its own, so a job waiting on something is told from a job at work by its mark and not by
-    colour alone, and the hourglass stays the wait the job marked for itself two lines down. The line is 「<그 기다림의 말> · <그 것의 이름> · <시작 시각>부터 · <기다린 시간>」. The first part is the
+    colour alone. The line is 「<그 기다림의 말> · <그 것의 이름> · <시작 시각>부터 · <기다린 시간>」. The first part is the
     console's own word for each of the ten kinds the agency names: its own background work left running, the shell
     commands its send holds open, an answer owed it (and, where it gave its checkout up while that answer waits, that
     beside it), a seat, a road, a card, a supply, a checkout, room on the machine, and a review (a report standing before its
@@ -8040,31 +8028,20 @@ functions of its own routes; the component asks none of the console's pipeline o
     going on, and the agency tells one only once the oldest of them has stood as long as its
     `policy/resting.toml` `command_wait_seconds` asks, so a job running a quick check keeps saying 진행 중 with no
     line under it. The words are `todo.label.job_wait_*`, made by the one shared reading `#shared/job-wait` that the
-    item's page and an agent's row read the same way; the line is `data-item-job-wait`. It stands before the job's own
-    marked wait below, moves on the panel's clock with no reload, and is searched like every other word on the row. In
-    the opened item the same wait stands under its state word and lists each thing it stands on (`data-item-job-wait-parts`)
+    item's page and an agent's row read the same way. It moves on the panel's clock with no reload, and is searched like every other word on the row. In
+    the opened item the same wait stands under its state word and lists each thing it stands on
     with how far that run says it has come (`<n>개 통과 · <m>개 실패`), when its log last grew (`마지막 기록 <시각> 전`), when it
     began and how long it has stood. Each thing's words are cut at three lines there too, and 확장 / 축소 under one that
     is cut unfolds and folds it. That the wait began and that it ended are each said by the agency's `job.changed`, which the
     panel already reads the row again on, so no reload is asked of the reader.
   - **A running line says a job that makes no progress,** under the wait line, in the warning tone behind a warning
-    glyph, so it is told from a plain wait by both and never by colour alone (`data-item-job-stuck`, the component
+    glyph, so it is told from a plain wait by both and never by colour alone (the component
     `JobStuckLine`, the opened item holding the same line under its wait). Where the agency answers `jobLooping`, the
     sharper telling stands: 「같은 검사가 고친 것 없이 <n>번 실패 · <명령> · 마지막 실행 <m>개 실패 · <시각>부터 · 체크아웃 마지막 변경
     <시각>」, the failed count left out where the runner counts none. Else, where it answers `jobStalled`, 「진척 없음 · <시각>부터 ·
     <경과>」. The command is cut at three lines, and what comes after it stands whole; in the opened
     item 확장 / 축소 unfolds and folds it. Neither mark stands on a job that moves, and an agency older than the telling answers neither. The words are
     `todo.label.job_stalled`, `job_looping*` and `job_wait_since`; the line is searched like every other word on the row.
-  - **A running line says what its job is waiting on,** where the job marked a long wait (the agency's `docs/agent-control.md`, 「A
-    job's own mark on a long wait」): one line under the title, above the chips, behind an hourglass, 「기다리는 중: <무엇> · <대상> ·
-    <남은 시간>」, the target being 유닛 and its name or pid and its number, and the time left counted down the way
-    every future time on the console is (「25분 남음」). Once the time it gave has passed the last part says 「예상 시각
-    넘김」 and the line turns the warning colour. A mark whose target has gone is not shown. While a backlog deployment
-    holds the queue waiting for jobs to end, each item whose job it waits on carries one more line under it behind a rocket,
-    「이 Job이 끝나면 배포가 올라감」, so the paused queue reads as waiting on named work. Both lines are part of the row, plain
-    words with no hover or press of their own, and the row opens by its title like every other line of it. Both
-    are searched like every other word on the row. bmo-job's readings carry neither the wait nor the deployment's wait on a
-    row yet (`docs/boundary.md`, 「Gaps the console meets」), so neither line stands until they do.
   - **A running line says when its job stands in the testbed's queue** (the testbed's `docs/testbed.md`, 「The
     turn」): one line under the title, above the chips, behind a flask, 「테스트 중 · <명령>」 while a command of the
     job holds a seat of a lane and 「테스트 대기 <n>번째 · <명령>」 while it waits, the command in the testbed's own
@@ -8168,8 +8145,7 @@ functions of its own routes; the component asks none of the console's pipeline o
     still carries.
   - **미결** — 미결 남음, a finished line whose 미결 still stands, or 미결 해소, one whose 미결 was resolved. Only a
     finished line leaves a 미결, so under either choice the unfinished groups stand empty.
-  - **요청한 방** and **요청한 사람** — the room a request came from (or none) and the name it was filed under, out of
-    what the table holds.
+  - **요청한 사람** — the name a request was filed under, out of what the table holds.
   - **질문** — 답변 대기: the items waiting on his answer, those one of whose questions is put to a person and not yet
     settled, open or stopped, read from bmo-job's questions as the row's chip reads them (「A job standing on a question
     says so where the owner looks」). The list follows the questions: bmo-job's notice that a question or a reply moved
@@ -8432,15 +8408,10 @@ functions of its own routes; the component asks none of the console's pipeline o
   is never rewritten, and who appended it when stands per line. How many stands in the box header. A completed item stands no box. A word
   appended to work nobody will take again reaches nobody, and if there is something to say to such an item, reopen it and append. Writing
   an appended word is like every other change — the console asks and the bot writes.
-- **Taking an appended word back.** Each standing word carries a 지우기 beside it, and the press asks once before it is done. The row is
-  marked rather than struck off: the words stay in their own place on the screen, struck through and muted, with when they were taken back,
-  and the header counts them apart from the ones still standing. What leaves is every later reading — the item read with `--show` and the
-  words the item is rewritten with next — so a word taken back asks nothing of anybody again. What cannot leave is a run's own context: a change the chat agent has
-  already handed a running job is in that run and no press reaches into it, so the confirmation on a word folded into such a change says
-  exactly that before it is made: that a change carrying the word was already handed to a running job and stays in that run. Which
-  changes carry a word is not recorded, so a word counts as possibly carried once any change of the chat agent's made after the word was added
-  has been handed to a job, and also where the word itself carries a handing time of its own. The same road is a shell's too, its
-  answer saying the same in the same case, and a word already taken back is not taken back a second time.
+- **Taking an appended word back.** Each standing word carries a 지우기 beside it, and the press asks once before it
+  is done. The console removes it through bmo-job (`DELETE /items/{itemId}/notes/{noteId}`) and reads the item's
+  words again, so what no later reading carries asks nothing of anybody again. What cannot leave is a run's own
+  context: a word already handed to a running job stays in that run. The same road is a shell's too.
 - The word-appending box stands right above the talk place because both are where they write on an open line, and above because a word
   written here attaches to the item as their words as is, while the talk is the place for a conversation with the chat agent about the item. It stands off the words
   above it by the gap this modal keeps between its own sections rather than the one it keeps between two words said, or the place one more
@@ -8637,7 +8608,7 @@ functions of its own routes; the component asks none of the console's pipeline o
   note written after that moment is a new 미결 and stands unresolved. A line raised from the note after that moment
   opens it again, a dropped line aside: the 미결 reads unresolved until that line too is done (「미결 해소」 below).
   The lines raised from a note are the items whose `from-todo` label names its item, read by bmo-job's `label` filter.
-- In the head, the **실행 기록** cell stands how long the work took as a bar. What it counts is read from the agency's jobs
+- In the head, the **실행 기록** cell stands how long the work took. What it counts is read from the agency's jobs
   of the item, asked by the item's number alone (`docs/boundary.md`, 「An item's jobs, and the job a stage ran in」), so a
   job whose checkout no repository holds any longer counts with the rest, as the dialog opens, as a job of it starts, every few seconds while it runs,
   and once more when it ends: how many ran it, their time, and of the latest job its
@@ -8648,20 +8619,8 @@ functions of its own routes; the component asks none of the console's pipeline o
   called and spent, with the send going now counted to the reading. The latest job is the one of the item that started last, picked
   from the item's own jobs, never from the worker's other work. The time of every job that carried this item summed stands at the top,
   and an item run twice or more attaches how many times beside it. A failed attempt is time the item paid so it is summed too, and a still-running job is
-  counted as none — while running, one line attaches which run is going. An item with no job run stands one line that no job has run yet, and an item run
-  before spans were recorded stands only the total time with no bar below.
-- The bar is two. **구간** is wait, prepare, the agent's run and wrap-up lined in the order the job passes them; the run is
-  named by who ran it and on which road — the item's worker, or 기본 워커 where it names none, and the provider and model
-  its work last went out on (`<worker> · <provider>/<model> 실행`), 에이전트 실행 before any run went out. Those four divide the item's time with nothing
-  left so the width is the share as seen. A span too short to read drops from the legend and the bar leaving its place empty — the dropped share dropped
-  from the whole too, so the remaining spans' width is still each's share of the item's whole time. **`<worker> · <road>` 실행 중 도구별 시간**
-  (에이전트 실행 중 도구별 시간 before any run went out) is where time went inside it —
-  tools and branches lined longest-first to five with the rest folded into one "기타 N가지". This side counts things run side by side overlapping so it is
-  each's share of each other, not the job's whole, said in a smaller line under the bar's title. So the legend writes time not proportion — a proportion putting the sum of
-  overlap-counted things at 100 is not true. A tool called several times attaches how many, and a branch reporting tokens stands them after the time.
-- Names stand as human-readable words, not the CLI's calling name. A tool by its Korean name, an MCP tool by which server's what tool, a Claude workflow's
-  branch by what it was doing and on which model. The time waiting on branches does not stand when those branches stand together — it would count the same
-  time once more under a name saying nothing. In an item with no branch to wait on in the list, that time stands with its own name.
+  counted as none — while running, one line attaches which run is going. An item with no job run stands one line that no job has run yet, The line is the total time, how
+  many times where it ran twice or more, and how long of it was worked and how long waited.
 - **미결 해소.** The unfinished-item cell has a place to resolve it too. Writing one line why it is no longer remaining work and pressing **미결 해소** stands,
   below, when it was resolved and that one line, with not a character of what the job wrote erased. A resolved line reads **미결 해소** even standing in the list.
   The console writes the moment and the line into the item's two resolution labels in one change of bmo-job's,
@@ -11327,8 +11286,7 @@ address is read with no share offered.
   notifications alone — a notice of something that arrived, the word that an action was refused, and the word that
   one went through only where nothing on the screen shows it, such as a copy to the clipboard (below). There is
   no second road: the component library's own toaster is not stood up at all, and the browser's own dialogs are not
-  used, so nothing can speak into a corner nobody watches. A test sweeps the console's files for either and fails on
-  one.
+  used, so nothing can speak into a corner nobody watches.
 - **The pill tells and never asks.** A question the reader must answer before an action — a yes-or-no confirmation
   included — is a dialog, the component library's own (`UModal`), a small one in the middle of the screen
   (「Floating things」), never the pill. It names the item and the action: the question as its title, the item it is

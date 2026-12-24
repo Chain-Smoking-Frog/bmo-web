@@ -1055,7 +1055,6 @@ import type {
   JobPrompt,
   JobQuestion,
   JobStages,
-  RoomSummary,
   StandingNote,
   TodoAction,
   TodoActionResult,

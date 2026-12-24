@@ -1,6 +1,5 @@
 import { MEMBER_HOME, MEMBER_LAYOUT, isAdministrator } from "~/domain/access";
 import { adminLanding, agentsLanding } from "~/domain/organization";
-import { SCREENS } from "~/domain/screens";
 import { GUIDE_PATH, guideOpens, guideOpensState } from "~/domain/guide";
 import { openScreen, screenAt, screenOpened, sharePath, useConsoleScreens, useScreensReader } from "~/domain/console-screens";
 import { standUnavailable, unavailableRoute } from "~/domain/screen-unavailable";

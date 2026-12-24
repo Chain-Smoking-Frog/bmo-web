@@ -11,7 +11,6 @@ import type { LandedPicture, OutboxItem, SendOutcome } from "~/domain/outbox";
 import type { ComposedMessage, PickedFile } from "~/domain/attachments";
 import type { ExactMessageId, Quote, SendOutcomeRecord, SentAttachments, SentMessage } from "#shared/types";
 import type { Point } from "~/domain/flight";
-import type { Island } from "bmo-ui/app/domain/island";
 import type { RoomFeed, Speaker } from "~/domain/room";
 import type { OutboxStore } from "~/domain/outbox-store";
 import type { ComposerTray } from "~/domain/room-move";
@@ -24,7 +23,6 @@ import type { useTypingTeller } from "~/domain/presence";
 // (docs/web.md, 「Room screen」).
 export function useRoomSending(outer: {
   chatId: number;
-  island: Island;
   roomFeed: RoomFeed;
   outbox: Ref<OutboxItem[]>;
   keptOutbox: OutboxStore;
@@ -47,7 +45,7 @@ export function useRoomSending(outer: {
   rowOf: (messageId: string) => HTMLElement | null;
   catchUpEnd: () => void;
 }) {
-  const { chatId, island, roomFeed, outbox, keptOutbox, speaker, typingTeller, mentionSources, passageQuotes, replyTarget, composer, composerFoot, leaving, reachable, administrator, readControl, settle, followMove, quotesReply, stopQuote, scrollToBottom, rowOf, catchUpEnd } = outer;
+  const { chatId, roomFeed, outbox, keptOutbox, speaker, typingTeller, mentionSources, passageQuotes, replyTarget, composer, composerFoot, leaving, reachable, administrator, readControl, settle, followMove, quotesReply, stopQuote, scrollToBottom, rowOf, catchUpEnd } = outer;
   const { t } = useI18n();
 
   // An archived message that arrives takes the place of the row that was standing for it. The

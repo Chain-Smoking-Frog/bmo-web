@@ -93,7 +93,6 @@
 <script setup lang="ts">
 import { useInitialRead } from "bmo-ui/app/domain/loading";
 import { POLL_INTERVAL_MS } from "#shared/config";
-import { controlLine } from "~/domain/control";
 import { agentNameLabel, defaultAnswererName, metaOf } from "~/domain/agents";
 import { useAgentCatalogue } from "~/domain/catalogue";
 import { roomFace, useAgentAvatars } from "~/domain/agent-face";
@@ -119,7 +118,7 @@ const now = ref(Math.floor(Date.now() / 1000));
 
 const { rooms, loaded: roomsLoaded, error } = useRoomSummaries();
 
-const { agents: agentData, refresh: refreshAgents, initial: agentsInitial, failed: agentsFailed } = useAgentCatalogue();
+const { agents: agentData, refresh: refreshAgents, initial: agentsInitial } = useAgentCatalogue();
 // What each agent has burnt, read off the archive. It stands whether the bot answers or not,
 // and it is the same reading the title bar's meters show.
 const { data: usageData, status: usageStatus } = useFetch<UsageView>("/api/usage", {

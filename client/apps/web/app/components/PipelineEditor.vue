@@ -237,7 +237,6 @@ watch(selection, (chosen) => {
 
 const inspectorTitle = computed(() => t(shown.value?.kind === "edge" ? "pipelines.title.wire" : "pipelines.title.node"));
 const selectedNode = computed(() => (shown.value?.kind === "node" ? (draft.value.nodes.find((one) => one.id === shown.value?.id) ?? null) : null));
-const nameOf = (key: string): string => draft.value.nodes.find((one) => one.id === key)?.data.name || key;
 
 const declaredProvider = computed(() => selectedNode.value?.data.declare?.provider ?? "");
 const modelsState = computed(() => (declaredProvider.value === "" ? null : providerModels.stateOf(declaredProvider.value).value));

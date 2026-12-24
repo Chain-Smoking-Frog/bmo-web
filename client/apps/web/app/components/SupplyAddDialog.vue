@@ -74,7 +74,7 @@ import { useOpenedWith } from "bmo-ui/app/domain/form-save";
 
 import { useOwnSecretNames } from "~/domain/own-secret-names";
 import { PERSON_NODE, organizationLinkAddress } from "~/domain/organization";
-import { PROVIDER_KEYS_KEY, PROVIDER_KEY_READS } from "~/domain/provider-keys";
+import { PROVIDER_KEY_READS } from "~/domain/provider-keys";
 import { SUPPLY_ROADS } from "~/domain/supply";
 import { providerWord } from "~/domain/credentials";
 import { ADD_REFUSALS, addKeyRequest } from "~/domain/supply-credentials";

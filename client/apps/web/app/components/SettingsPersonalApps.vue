@@ -76,7 +76,7 @@ import type { SettingsColumn } from "~/domain/settings-columns";
 import { failureText } from "bmo-ui/app/domain/errors";
 import { formatStamp } from "bmo-ui/app/domain/time";
 
-import { KIND_ICONS, KIND_WORDS } from "~/domain/app-catalogue";
+import { KIND_WORDS } from "~/domain/app-catalogue";
 import { useConfirm } from "~/domain/confirm";
 import { useAutoTranslate } from "~/domain/text-reading";
 

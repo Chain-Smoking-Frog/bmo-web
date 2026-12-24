@@ -72,7 +72,7 @@ import type { SettingsColumn } from "~/domain/settings-columns";
 import type { MachineFacts } from "#shared/hardware";
 import type { PersonNodes } from "#shared/person-machine";
 import type { MachineItem } from "~/domain/machine-unlink";
-import type { MachineKind, UserNode } from "@web/server-client";
+import type { UserNode } from "@web/server-client";
 
 // The machine as the console's server answers it: the binding, with agency's records beside it where they could be
 // read.

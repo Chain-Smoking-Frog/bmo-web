@@ -612,7 +612,7 @@ export class BriefingDesk {
   }
 
   private show(current: Current): void {
-    const { playable, sound, held } = current;
+    const { playable, held } = current;
     const { key } = playable;
 
     this.deps.shown.write({

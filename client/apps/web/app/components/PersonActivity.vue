@@ -99,7 +99,7 @@ import { countText } from "~/domain/numbers";
 import { personBase } from "~/domain/person-panes";
 import { runEnding } from "~/domain/roster";
 import { jobOfRunName } from "#shared/run-name";
-import { agentLink, jobLink, momentLink } from "~/domain/status";
+import { jobLink, momentLink } from "~/domain/status";
 
 import type { PersonPaneProps } from "~/domain/person-panes";
 import type { RosterRoom, RosterRun, RosterSession } from "#shared/roster";

@@ -74,7 +74,6 @@ import { failureText } from "bmo-ui/app/domain/errors";
 
 import { closedMark, switchSections } from "~/domain/own-agents";
 
-import type { AgentRoadView } from "#shared/axes";
 import type { OwnModel, OwnProvider, OwnRoad } from "#shared/own-agents";
 import type { RowChanges, RowSwitch } from "~/domain/own-agents";
 
