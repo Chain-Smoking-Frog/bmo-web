@@ -150,6 +150,7 @@ describe("the bot's stream cut to the rooms a user reads", () => {
     expect(filter.consoleEvent!({ name: "mail", data: { account: "a" } })).toBe(false);
     expect(filter.consoleEvent!({ name: "deploy", data: {} })).toBe(true);
     expect(filter.consoleEvent!({ name: "sidebar-counts", data: {} })).toBe(true);
+    expect(filter.consoleEvent!({ name: "usage", data: {} })).toBe(true);
   });
 
   test("a room read and a change of rooms reach the login they name alone, and every other word is the filter's to judge", () => {

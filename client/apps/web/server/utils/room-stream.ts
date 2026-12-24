@@ -5,6 +5,7 @@ import { SIDEBAR_COUNTS_WORD } from "./bundle-streams";
 import { SENDERS_WORD } from "./console-events";
 import { frameEvent } from "./sse-frames";
 import { UnitFrameRooms, unitRoomReads } from "./unit-frame-rooms";
+import { USAGE_WORD } from "./usage-news";
 
 import type { SectionAccessMap } from "#shared/sections";
 import type { BotEventType, ChatRound, ExactMessageId, LiveSnapshot, LoopWork, PresenceWho, RunProgress, RoundReceived, RoundSpeaker } from "#shared/types";
@@ -86,9 +87,10 @@ export function roomStreamFilter(rooms: ReadRooms, talks: ReadonlySet<string> = 
     // that a run is under way (docs/web.md, 「Deployment in the title bar」); the sidebar counts' word carries nothing
     // but that a count may have moved, and the route it sends them to reads their own (docs/web.md, 「Sidebar」).
     // The word that the accounts behind people's numbers moved carries nothing but that they did, and every
-    // reader's pictures are read again on it (docs/web.md, 「Profile photos」). A talk's word passes where the reader
-    // reads its section.
-    consoleEvent: (event) => event.name === "deploy" || event.name === SIDEBAR_COUNTS_WORD || event.name === SENDERS_WORD || talks.has(event.name),
+    // reader's pictures are read again on it (docs/web.md, 「Profile photos」). The word that a usage reading was stored
+    // carries nothing either, and each reader's own figures are read again on it (docs/web.md, 「Usage in the title
+    // bar」). A talk's word passes where the reader reads its section.
+    consoleEvent: (event) => event.name === "deploy" || event.name === SIDEBAR_COUNTS_WORD || event.name === SENDERS_WORD || event.name === USAGE_WORD || talks.has(event.name),
     // bmo-job's and the agency's events are the deployment's running, which a member's stream carries none of.
     units: false,
     derived: () => (frame) => {

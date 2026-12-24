@@ -143,9 +143,10 @@ interface StreamState {
 // one origin, and each of these is a second one held from this app to the bot besides.
 const listeners = new Set<(event: BotEvent) => void>();
 // The console's own words that carry nothing but that something moved: the deployment, the testbed's queue, a
-// sidebar count, the reader's own rooms, which the server says to that account's tabs alone, and the accounts
-// behind people's numbers, which every tab hears because every face may have moved with them.
-const CONSOLE_WORDS = ["deploy", "testbed", "sidebar-counts", "rooms", "senders"] as const;
+// sidebar count, the reader's own rooms, which the server says to that account's tabs alone, the accounts
+// behind people's numbers, which every tab hears because every face may have moved with them, and remaining usage,
+// which every tab hears and reads for its own reader.
+const CONSOLE_WORDS = ["deploy", "testbed", "sidebar-counts", "rooms", "senders", "usage"] as const;
 
 type ConsoleWord = (typeof CONSOLE_WORDS)[number];
 
@@ -1672,4 +1673,9 @@ export function useOwnRoomsEvents(onChange: () => void): void {
 // it, or an account's registered picture set or taken away (docs/web.md, 「Profile photos」).
 export function useSenderLinkEvents(onChange: () => void): void {
   useConsoleWord("senders", onChange);
+}
+
+// The console's word that a reading of remaining usage was stored (docs/web.md, 「Usage in the title bar」).
+export function useUsageEvents(onChange: () => void): void {
+  useConsoleWord("usage", onChange);
 }

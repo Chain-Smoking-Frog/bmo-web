@@ -733,8 +733,9 @@ nothing.
   - What a round is doing step by step — its tool, its actions, its thinking and what it said —, the verdicts, the other work running anywhere, the queue, the
     console's own events, bmo-job's and the agency's events, and anything of a room they do not read never reach
     them. The console words that do are `deploy`, which carries nothing but
-    that the deployment moved (「Deployment in the title bar」), and `sidebar-counts`, which carries nothing
-    but that a unit's count may have moved (「Sidebar」).
+    that the deployment moved (「Deployment in the title bar」), `sidebar-counts`, which carries nothing
+    but that a unit's count may have moved (「Sidebar」), and `usage`, which carries nothing but that a reading of
+    remaining usage was stored (「Usage in the title bar」).
 - **The administrator's stream carries the rooms he reads, and the deployment's running that names no room.**
   bmo-job's, the agency's and the voice engine's events reach him as they are where they are of no room or of one he
   reads, and an event of another room does not, nor one whose room cannot be told. bmo-job tells a room by a scope
@@ -1415,6 +1416,10 @@ writing the words. A wording fix is an edit to the packs alone, once the guide b
   provider stands under the label the agency gives it. With one login there is nothing to tell apart and
   the bar names none. A window belongs to the login that reported it, so a figure with no login named
   would be a figure about nobody, and the bar never borrows another login's figure for the slot.
+- **The figures follow a reading as it is stored.** The console's server follows the agency's `usage.changed` events
+  and tells every open tab the `usage` word: at once for the first, and once more as three seconds end for whatever
+  came within them. The word carries no account, agent or figure, so each tab reads its own reader's figures again.
+  It is said each time the server's stream opens too, and every tab reads once a minute besides.
 - **A figure the agency does not state stands as a dash.** A window of the slot that the agency names
   no reading for reads 「—」; a slot on a provider that holds no login and reports no window — a provider
   paid by the request — stands as its name and what it has left in money, 「잔액 US$25.60」, where the agency
@@ -12999,7 +13004,7 @@ journalctl --user -u <unit> -f
     since two logins keep their weeks on different days; the date and hour stand behind it.
   - A window whose reset time has passed is shown as reset, not as the percentage it held before the
     reset, until a new reading arrives.
-- The screen reads the figures again once a minute. Which of a slot's windows is its session and which its week is the
+- The screen reads the figures again as a reading is stored and once a minute besides (「Usage in the title bar」). Which of a slot's windows is its session and which its week is the
   agency's pick from the provider's own names, so a weekly window is never shown as a session window, nor another model's
   window taken for the account's.
 - The remaining-usage popover opens within the window's width and height and a long list scrolls within. It holds the
