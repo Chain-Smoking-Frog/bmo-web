@@ -5036,8 +5036,8 @@ Four bounds keep it from growing forever.
   state, the last words on one line, an enlarge button and the end button. A press on the state or the words
   enlarges it again.
 - **A talk's lines in the room** stand as any message, a spoken one with its play chip (「소리 듣기」).
-- **A briefing that comes by itself** while a talk is on plays without a sound and the tab shows no player, and
-  leaving the room ends the talk.
+- **A briefing that comes by itself** while a talk is on plays without a sound and the tab shows no player, but an
+  old one another tab left waits the talk out (「One voice in one browser」). Leaving the room ends the talk.
 
 ### The live talk's socket
 
@@ -11414,28 +11414,32 @@ address is read with no share offered.
     - **A sound that makes no progress for five seconds gives its turn up.** Playing on is progress, and so is data
       arriving, so a slow sound keeps its turn, though no longer than thirty seconds without playing on. It asks for a
       turn again once the browser says it can play. One ready but standing still asks again at once where it had played
-      on in that turn, and otherwise once each time its tab is shown, or once in a tab already shown.
+      on in that turn, and otherwise once each time its tab is shown, or once in a tab already shown. One that has played
+      all its data while its response stayed open gives the turn up the same way, and once the response closes with
+      nothing more it goes as any briefing played to its end does, without starting again.
     - **A briefing whose turn has come reads as loading** until its sound starts, and as waiting only behind another
       tab's.
     - **A tab the browser freezes,** or keeps for the back button, gives its turn or its wait up at once and offers what
       nobody has heard yet to the other tabs. Once it thaws, the briefing it had begun asks for a turn again and plays
-      on, and what no tab took is played there, however old.
-    - **A tab that closes** offers what nobody has heard yet to the tabs left.
-    - **An offered briefing that ended more than half an hour before plays in no other tab by itself.** Offered by a tab
-      that stays open, it keeps its place there. Left by a tab that closes or freezes, it stands paused in the player of
-      the tab that takes it until it is pressed, behind every newer one: a new briefing takes its place at once, and it
-      stands again after that. On a muted device it goes by without a sound, and a live talk's line, having no player,
-      is dropped.
+      on, and what no tab took is played there, however old. One that thaws with nothing to play on says it is free, as
+      one that is shown does, and takes what waits behind a paused briefing in another tab.
+    - **A tab that closes** offers what nobody has heard yet to the tabs left, and starts nothing more itself.
+    - **A briefing that ended more than half an hour before plays by itself in no tab it is handed to.** A tab that stays
+      open keeps it in its place and does not offer it. Left by a tab that closes or freezes, it stands paused in the
+      player of the tab that takes it until it is pressed, behind every newer one: a new briefing takes its place at
+      once, and it stands again after that. That tab still counts as free, so shown or thawed it takes what waits behind
+      a paused briefing in another. A live talk in the tab leaves it paused, and the player shows it once the talk is
+      over. On a muted device it goes by without a sound, and a live talk's line, having no player, is dropped.
     - **Without Web Locks,** as on a page served without HTTPS, each tab orders its own briefings alone, the tabs may
       sound over each other, and a briefing goes to the tab looked at.
   - **A stop from the engine silences the player.** The voice engine says it stopped a room's briefings, or every
     room's, on its `briefings.stopped` (its `docs/boundary-api.md`, 「Briefings」) — as it does when the whole voice
     briefing is switched off. Every tab hears it and, for that room or for every room, ends the briefing it stands,
-    whether playing, paused or waiting for a press, and drops every one of that room waiting behind it or still
-    being agreed between the tabs. From then on a briefing of that room that ended at or before the stop, by the
-    engine's own clock, never comes to the player, so turning the switch back on starts nothing that was stopped,
-    while one that ends after the stop plays as it comes. The settings' trial voice belongs to no room and was
-    asked for at a press, so a stop leaves it.
+    whether playing, paused or waiting for a press, and drops every one of that room waiting behind it, still being
+    agreed between the tabs or coming back from an offer of the tab's own. From then on a briefing of that room that
+    ended at or before the stop, by the engine's own clock, never comes to the player, however long ago the stop was,
+    so turning the switch back on starts nothing that was stopped, while one that ends after the stop plays as it
+    comes. The settings' trial voice belongs to no room and was asked for at a press, so a stop leaves it.
   - **One tab plays.** Several console tabs in one browser agree among themselves which one plays — the tab being
     looked at first, then one merely shown, then a hidden one that has sounded — so a briefing is heard once per
     browser. A hidden tab that never sounded comes after those that have stopped, since a browser may hold its sound
