@@ -12,7 +12,7 @@ import {
 
 import { wording } from "../../../apps/web/shared/wording";
 
-import type { AskedQuestion } from "../../../apps/web/server/utils/pushnews";
+import type { AskedItem, AskedQuestion } from "../../../apps/web/server/utils/pushnews";
 import type { JobQuestion, PushPayload } from "../../../apps/web/shared/types";
 import { OWNER_ID as OWNER } from "../../support/ids";
 
@@ -97,18 +97,23 @@ describe("what one notification says", () => {
 // Two accounts answer questions, each in a room of its own; a third may answer none.
 const ROOMS: Readonly<Record<string, number | null>> = { "account-a": 101, "account-b": 102 };
 
-function ringer(readings: AskedQuestion[][], looking: Readonly<Record<number, string>> = {}, rooms = ROOMS) {
+// The account whose items alone a login sees; the others see every item.
+const BOARDS: Readonly<Record<string, number>> = { "account-b": 2 };
+
+function ringer(readings: AskedQuestion[][], looking: Readonly<Record<number, string>> = {}, rooms = ROOMS, item: AskedItem | null = null) {
   const rung: { login: string; payload: PushPayload }[] = [];
   const failures: unknown[] = [];
   let reading = 0;
   const questions = new QuestionRinger({
     base: "/bmo/",
     read: async () => readings[reading++] ?? [],
-    title: async () => {
-      throw new Error("the item could not be read");
+    item: async () => {
+      if (item === null) throw new Error("the item could not be read");
+
+      return item;
     },
     logins: async () => ["account-a", "account-b", "account-c"],
-    hearer: async (login) => (login in rooms ? { room: rooms[login] ?? null } : null),
+    hearer: async (login) => (login in rooms ? { room: rooms[login] ?? null, board: BOARDS[login] ?? null } : null),
     lookingAt: (room) => new Set(looking[room] === undefined ? [] : [looking[room]]),
     ring: async (payload, login) => {
       if (login === "account-b" && payload.tag === "question:9") throw new Error("the device could not be read");
@@ -153,6 +158,21 @@ describe("ringing the questions put to a person", () => {
     await questions.heard();
     await questions.heard();
     expect(rung.map((one) => one.payload.url)).toEqual(["/bmo/?todo=90"]);
+  });
+
+  test("names the item's title to a login that may see the item, and its number alone to one that may not", async () => {
+    const titles = async (account: string) => {
+      const { questions, rung } = ringer([[], [asked()]], {}, ROOMS, { title: "Alpha item", labels: { account } });
+
+      await questions.heard();
+      await questions.heard();
+
+      return rung.map((one) => one.payload.title);
+    };
+    const titled = wording("push.title.question_titled", { id: 90, title: "Alpha item" });
+
+    expect(await titles("1")).toEqual([titled, wording("push.title.question", { id: 90 })]);
+    expect(await titles("2")).toEqual([titled, titled]);
   });
 
   test("rings again for a question that was taken back and put to a person again", async () => {

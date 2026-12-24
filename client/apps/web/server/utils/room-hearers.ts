@@ -1,11 +1,12 @@
 import { ROOM_REACH_REFRESH_MS } from "#shared/config";
-import { mayWrite } from "#shared/sections";
+import { mayRead, mayWrite } from "#shared/sections";
 
 import { administersForRinging, LoginAccounts, usersForRinging } from "./login-accounts";
 import { questionRoomOf } from "./owner";
 import { roomsReadBy } from "./room-reach";
 import { sectionAccessOf } from "./section-access";
 
+import type { SectionAccessMap } from "#shared/sections";
 import type { SignedIn } from "./accounts";
 import type { LoginAccountsDeps } from "./login-accounts";
 
@@ -59,34 +60,49 @@ export function roomHearers(): RoomHearers {
   });
 }
 
+/** The console sections an account may use. */
+type SectionsRead = (account: string) => Promise<SectionAccessMap>;
+
 /** Whether a login may answer a question put to a person: one naming an account by that account alone, and one naming
  * none by whoever writes the live section, the reach the question routes act on (docs/web.md, 「A question naming the
  * account that answers it is that account's alone」). */
-export async function answersQuestion(signed: SignedIn, addressee: string | null): Promise<boolean> {
+async function answersQuestion(signed: SignedIn, addressee: string | null, sections: SectionsRead): Promise<boolean> {
   const key = signed.id === null ? null : String(signed.id);
 
   if (addressee !== null) return key === addressee;
   if (signed.administrator) return true;
 
-  return key !== null && mayWrite(await sectionAccessOf(key, { key }), "live");
+  return key !== null && mayWrite(await sections(key), "live");
+}
+
+/** The account whose items alone a login may see, as the TODO routes narrow it (docs/web.md, the TODO panel's section):
+ * null, the whole board, for the administrator and a reader of the live section. Sections that could not be read leave
+ * the login its own items. */
+async function boardOf(signed: SignedIn, account: number, sections: SectionsRead): Promise<number | null> {
+  if (signed.administrator) return null;
+
+  const wholeBoard = await sections(String(account)).then((access) => mayRead(access, "live"), () => false);
+
+  return wholeBoard ? null : account;
 }
 
 export interface QuestionHearerDeps extends LoginAccountsDeps {
-  answers: (signed: SignedIn, addressee: string | null) => Promise<boolean>;
+  sections: SectionsRead;
   /** The room an account's questions are answered in. */
   room: (account: number | null) => Promise<number | null>;
 }
 
 /** Where a login answers a question put to the account it names, or to whoever answers the questions naming none:
- * null for a login that may not answer it, and a null room where its room could not be read. */
-export type QuestionHearer = (login: string, addressee: string | null) => Promise<{ room: number | null } | null>;
+ * null for a login that may not answer it, and a null room where its room could not be read. `board` is the account whose
+ * items alone the login may see, null where it sees every item. */
+export type QuestionHearer = (login: string, addressee: string | null) => Promise<{ room: number | null; board: number | null } | null>;
 
 export function questionHearer(deps: QuestionHearerDeps = {
   users: usersForRinging,
   administers: administersForRinging,
   now: Date.now,
   holdMs: ROOM_REACH_REFRESH_MS,
-  answers: answersQuestion,
+  sections: async (account) => await sectionAccessOf(account, { key: account }),
   room: questionRoomOf
 }): QuestionHearer {
   const accounts = new LoginAccounts(deps);
@@ -94,6 +110,8 @@ export function questionHearer(deps: QuestionHearerDeps = {
   return async (login, addressee) => {
     const signed = await accounts.of(login);
 
-    return (await deps.answers(signed, addressee)) ? { room: await deps.room(signed.id).catch(() => null) } : null;
+    if (signed.id === null || !(await answersQuestion(signed, addressee, deps.sections))) return null;
+
+    return { room: await deps.room(signed.id).catch(() => null), board: await boardOf(signed, signed.id, deps.sections) };
   };
 }

@@ -92,7 +92,7 @@ export default defineNitroPlugin((nitro) => {
   const questions = new QuestionRinger({
     base: useRuntimeConfig().app.baseURL,
     read: async () => (await ownersWaitingQuestions()).map((question) => ({ question: consoleQuestion(question), addressee: question.addresseeAccount ?? null })),
-    title: async (todoId) => (await jobCall(job().GET("/items/{itemId}", { params: { path: { itemId: todoId } } }))).title,
+    item: async (todoId) => await jobCall(job().GET("/items/{itemId}", { params: { path: { itemId: todoId } } })),
     logins: async () => [...new Set((await devicesToRing({ kind: "question" })).map((device) => device.user))],
     hearer: questionHearer(),
     lookingAt: (room) => roomWatchers.lookingAt(room, Date.now()),

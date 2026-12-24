@@ -2,6 +2,7 @@ import { questionPath } from "#shared/paths";
 import { wording } from "#shared/wording";
 import { builtConsole } from "./build";
 import { clipBody } from "./push";
+import { itemOfAccount } from "./todo-reach";
 
 import type { JobQuestion, PushPayload } from "#shared/types";
 import type { QuestionHearer } from "./room-hearers";
@@ -19,7 +20,7 @@ export function unrungQuestions(questions: JobQuestion[], rung: ReadonlySet<numb
 
 // A notification names its item by number and title together: a number alone on a lock screen says
 // nothing to somebody who does not keep every number in mind. A question whose item could not be
-// read names the number alone, and one asked with no item names itself by its own number. It opens that question's card
+// read, or is not one the login may see, names the number alone, and one asked with no item names itself by its own number. It opens that question's card
 // in the room it is answered in, under the console's base path, the one its configuration names.
 export function questionPush(base: string, question: JobQuestion, room: number | null, itemTitle: string | null = null): PushPayload {
   return {
@@ -46,11 +47,17 @@ export interface AskedQuestion {
   addressee: string | null;
 }
 
+// As much of a question's item as tells its title and whose it is.
+export interface AskedItem {
+  title: string;
+  labels: unknown;
+}
+
 export interface QuestionRingerDeps {
   base: string;
   // The questions waiting on a person now.
   read: () => Promise<AskedQuestion[]>;
-  title: (todoId: number) => Promise<string | null>;
+  item: (todoId: number) => Promise<AskedItem>;
   // The logins that have a device to ring.
   logins: () => Promise<readonly string[]>;
   hearer: QuestionHearer;
@@ -85,7 +92,7 @@ export class QuestionRinger {
   }
 
   private async tell({ question, addressee }: AskedQuestion): Promise<void> {
-    const title = question.todoId === 0 ? null : await this.deps.title(question.todoId).catch(() => null);
+    const item = question.todoId === 0 ? null : await this.deps.item(question.todoId).catch(() => null);
 
     await Promise.all((await this.deps.logins()).map(async (login) => {
       try {
@@ -93,7 +100,9 @@ export class QuestionRinger {
 
         if (answering === null || (answering.room !== null && this.deps.lookingAt(answering.room).has(login))) return;
 
-        await this.deps.ring(questionPush(this.deps.base, question, answering.room, title), login);
+        const seen = item !== null && (answering.board === null || itemOfAccount(item.labels, answering.board));
+
+        await this.deps.ring(questionPush(this.deps.base, question, answering.room, seen ? item.title : null), login);
       } catch (error) {
         this.deps.failed(error);
       }
