@@ -176,27 +176,36 @@ export class QuestionTies {
   private readonly questions: RungQuestion[] = [];
   private readonly lines: RungLine[] = [];
 
-  constructor(private readonly deps: QuestionTiesDeps) {}
+  private readonly waitMs: number;
+
+  constructor(private readonly deps: QuestionTiesDeps) {
+    this.waitMs = deps.waitMs ?? TIE_WAIT_MS;
+  }
 
   /**
-   * Rings lines of a room. `send` is handed the devices each line is left out on, those a question it is tied to
-   * reached, and answers the devices it reached.
+   * Rings lines of a room: at once those that can be about no question rung so far, and the others together once each
+   * is judged. `send` is called for each of the two that holds a line, handed its lines with the devices each is left
+   * out on, those a question it is tied to reached, and answers the devices it reached.
    */
-  async ringLines(lines: readonly SaidLine[], send: (leftOut: ReadonlyMap<SaidLine, Devices>) => Promise<Devices>): Promise<void> {
+  async ringLines<Line extends SaidLine>(lines: readonly Line[], send: (leftOut: ReadonlyMap<Line, Devices>) => Promise<Devices>): Promise<void> {
     // The questions rung so far are read and these lines are noted with nothing awaited between, so of a question and a
     // line ringing at once exactly one waits for the other.
-    const ringing = this.sendLines(lines, [...this.questions], send);
+    const questions = [...this.questions];
+    const sorted = Promise.all(
+      lines.map(async (line) => ({ line, asked: await this.inTime(this.waitMs, async () => await possible(line, questions), []) }))
+    );
+    const clear = sorted.then(async (all) => await this.sendLines(all.filter((one) => one.asked.length === 0), send));
+    const judged = sorted.then(async (all) => await this.sendLines(all.filter((one) => one.asked.length > 0), send));
 
-    for (const line of lines) {
-      const reached = ringing.then(
-        (rung) => new Set([...rung.reached].filter((device) => rung.leftOut.get(line)?.has(device) !== true)),
-        () => NO_DEVICE
-      );
+    for (const [at, line] of lines.entries()) {
+      const reached = sorted
+        .then(async (all) => await (all[at]?.asked.length === 0 ? clear : judged))
+        .then((rung) => rung.get(line) ?? NO_DEVICE, () => NO_DEVICE);
 
       keep(this.lines, { line, reached });
     }
 
-    await ringing;
+    await Promise.all([clear, judged]);
   }
 
   /** Rings a question. `send` is handed the devices a line tied to it already reached, and answers those it reached. */
@@ -226,25 +235,24 @@ export class QuestionTies {
     }
   }
 
-  private async sendLines(
-    lines: readonly SaidLine[],
-    questions: readonly RungQuestion[],
-    send: (leftOut: ReadonlyMap<SaidLine, Devices>) => Promise<Devices>
-  ): Promise<{ leftOut: ReadonlyMap<SaidLine, Devices>; reached: Devices }> {
-    const leftOut = new Map(
-      await Promise.all(
-        lines.map(async (line) => {
-          return [line, await this.reached(await this.tiedTo(line, questions))] as const;
-        })
-      )
-    );
+  // Sends lines with the questions each may be tied to, and answers the devices each of them rang on.
+  private async sendLines<Line extends SaidLine>(
+    lines: readonly { line: Line; asked: readonly RungQuestion[] }[],
+    send: (leftOut: ReadonlyMap<Line, Devices>) => Promise<Devices>
+  ): Promise<ReadonlyMap<Line, Devices>> {
+    if (lines.length === 0) return new Map();
 
-    return { leftOut, reached: await send(leftOut) };
+    const leftOut = new Map(
+      await Promise.all(lines.map(async ({ line, asked }) => [line, await this.reached(await this.tiedTo(line, asked))] as const))
+    );
+    const reached = await send(leftOut);
+
+    return new Map([...leftOut].map(([line, left]) => [line, new Set([...reached].filter((device) => !left.has(device)))]));
   }
 
   // The devices the other side reached, and none where that is not known in time, so what is unknown rings.
   private async reached(rung: readonly { reached: Promise<Devices> }[]): Promise<Devices> {
-    return await this.inTime(this.deps.waitMs ?? TIE_WAIT_MS, async () => union(await Promise.all(rung.map((one) => one.reached))), NO_DEVICE);
+    return await this.inTime(this.waitMs, async () => union(await Promise.all(rung.map((one) => one.reached))), NO_DEVICE);
   }
 
   // The questions among those given that a line is tied to, none where that is not known in time.
