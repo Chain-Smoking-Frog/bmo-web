@@ -15,7 +15,7 @@ const opening: RoundOpening = {
 };
 
 const receiver = standIn("RECEIVER", (one) =>
-  one.path.startsWith("/rounds/openings/5") ? answer({ id: 5, text: "the instruction whole" }) : answer({ items: [{ round: "round:-7:1:1", instructions: opening.instructions }], more: false })
+  answer({ items: [{ round: "round:-7:1:1", instructions: opening.instructions }], more: false })
 );
 
 const { withOpenings } = await import("../../../apps/web/server/utils/openings");

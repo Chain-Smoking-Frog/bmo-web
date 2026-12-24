@@ -562,7 +562,6 @@ export async function readRoles(listed: (role: Role) => Role = (role) => role, m
   return { roles: answer.roles.map((role) => roleViewOf(kept(counted(role)))), bundles: answer.bundles.map(bundleOf), skills: answer.skills ?? [], lines: answer.lines };
 }
 
-const SESSIONS = ["keep", "fresh"] as const;
 const wholeFrom = (value: unknown, least: number): value is number => typeof value === "number" && Number.isInteger(value) && value >= least;
 
 /**
