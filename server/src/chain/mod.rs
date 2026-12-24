@@ -626,7 +626,7 @@ pub(crate) fn narrowing_keys(key: &str, description: &str, choices: Vec<String>)
 
   ChainKind {
     key: key.to_owned(),
-    declared_by: UNIT.to_owned(),
+    declared_by: crate::UNIT.to_owned(),
     description: description.to_owned(),
     shape: ChainShape::Keys,
     choices,

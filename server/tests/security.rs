@@ -426,6 +426,8 @@ async fn the_secret_kinds_chain_kind_follows_the_registry_and_prunes_a_key_it_le
     "the baseline kinds are the choices: {:?}",
     declared.choices
   );
+  // A stored row of another declarer refuses this service's declaration.
+  assert_eq!(declared.declared_by, bmo_web_server::UNIT);
 
   // A stored value at the platform link names a kind; removing that kind prunes it and narrows the choices.
   let kind = bmo_web_server::chain::kind(db, "secret.kinds").await.unwrap();
