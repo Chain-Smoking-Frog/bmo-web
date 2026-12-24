@@ -617,24 +617,8 @@ export interface TodoNote {
   id: number;
   todoId: number;
   author: string;
-  // Who the author is in Telegram, where the words came from somebody the archive knows.
-  authorId: number | null;
   text: string;
   addedAt: number;
-  jobId: number | null;
-  // When a running session was handed these words. Null is a note no running job has been handed.
-  deliveredAt: number | null;
-  // Whether the words may be in a run already: a change of the chat agent's made after them has been handed
-  // to a job, or they were handed themselves. Taking them back does not reach into that run.
-  carried: boolean;
-  // "change" is the chat agent's change to the item's brief, the only kind a running job is handed; null is
-  // words a person, a supervisor or a job added.
-  kind: "change" | null;
-  // When the words were taken back, and by whom. The row stays where it is and is marked instead
-  // of being deleted, so the item still says that this was asked and then withdrawn; no reading
-  // and no prompt carries it again.
-  removedAt: number | null;
-  removedBy: string | null;
 }
 
 // One change of an item's approval, given or taken back, as the item's approval record keeps it

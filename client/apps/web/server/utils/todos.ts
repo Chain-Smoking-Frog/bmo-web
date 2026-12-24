@@ -858,15 +858,8 @@ export async function readTodoNotes(todoId: number): Promise<TodoNote[]> {
     id: note.id,
     todoId,
     author: note.actorName,
-    authorId: null,
     text: note.text,
-    addedAt: Math.floor(note.createdAt / 1000),
-    jobId: null,
-    deliveredAt: null,
-    carried: false,
-    kind: null,
-    removedAt: null,
-    removedBy: null
+    addedAt: Math.floor(note.createdAt / 1000)
   }));
 }
 

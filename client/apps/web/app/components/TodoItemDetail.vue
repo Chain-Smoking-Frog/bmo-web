@@ -481,8 +481,8 @@
                 <div class="flex flex-col gap-4 rounded-lg border border-default p-3">
                   <div class="flex flex-wrap items-center justify-between gap-2">
                     <p class="text-sm font-medium text-muted">{{ $t("todo.title.notes") }}</p>
-                    <p v-if="addedNotes.length > 0" class="text-sm text-muted">
-                      {{ removedNotes.length > 0 ? $t("todo.label.notes_count_removed", { n: countText(standingNotes.length), removed: countText(removedNotes.length) }) : $t("todo.label.summary_queue", { n: countText(standingNotes.length) }) }}
+                    <p v-if="notes.length > 0" class="text-sm text-muted">
+                      {{ $t("todo.label.summary_queue", { n: countText(notes.length) }) }}
                     </p>
                   </div>
 
@@ -498,25 +498,17 @@
                     </div>
                   </ContentSkeleton>
                   <UButton v-if="noteFailure" class="self-end" size="sm" color="neutral" variant="subtle" @click="loadNotes(openedItem.id)">{{ $t("common.action.refresh") }}</UButton>
-                  <EmptyState v-if="!notesLoading && addedNotes.length === 0 && !noteFailure" :text="$t('todo.status.no_notes')" />
+                  <EmptyState v-if="!notesLoading && notes.length === 0 && !noteFailure" :text="$t('todo.status.no_notes')" />
 
                   <div v-else class="flex flex-col gap-4">
-                    <div v-for="added in addedNotes" :key="added.id" class="flex flex-col gap-2">
+                    <div v-for="added in notes" :key="added.id" class="flex flex-col gap-2">
                       <div class="flex items-center justify-between gap-2">
                         <p class="min-w-0 flex-1 text-sm text-muted">
                           <span class="font-medium text-primary">{{ added.author }}</span>
                           · {{ formatStamp(added.addedAt) }}
-                          <!-- Whether the job that was running has actually been handed it. A note
-                               nobody has been handed and one a run already holds are different
-                               states of the same words, so they read differently on the screen. -->
-                          <template v-if="added.deliveredAt !== null"> · {{ $t("todo.status.delivered_suffix") }}</template>
-                          <!-- Taken back. The words stay where they were said, because what was
-                               asked of the work is part of what the item is; nothing reads them
-                               as an instruction again. -->
-                          <template v-if="added.removedAt !== null"> · {{ $t("todo.label.removed_at", { time: formatStamp(added.removedAt) }) }}</template>
                         </p>
 
-                        <UTooltip v-if="added.removedAt === null && confirmingNote !== added.id" :text="$t('common.action.delete')">
+                        <UTooltip v-if="confirmingNote !== added.id" :text="$t('common.action.delete')">
                           <UButton
                             size="sm"
                             color="error"
@@ -529,15 +521,10 @@
                         </UTooltip>
                       </div>
 
-                      <MarkdownText :text="added.text" :class="['text-sm', added.removedAt === null ? 'text-highlighted' : 'text-muted line-through']" />
+                      <MarkdownText :text="added.text" class="text-sm text-highlighted" />
 
-                      <!-- The press that cannot be taken back says so before it is made. Words a
-                           change of the chat agent's handed to a running job may carry are in that run's
-                           context and nothing here reaches into it: taking them back keeps them
-                           out of every later reading and is the whole of what it does. -->
+                      <!-- The press that cannot be taken back asks once more. -->
                       <div v-if="confirmingNote === added.id" class="flex flex-col gap-2">
-                        <p v-if="added.carried" class="text-sm text-error">{{ $t("todo.message.note_delivered") }}</p>
-
                         <div class="flex flex-wrap justify-end gap-2">
                           <UButton
                             size="sm"
@@ -592,25 +579,13 @@
                 <!-- The item's brief: the one text of a row raised before an item's own words were three, the chat
                      agent's organized instruction, written once in the original a job reads and standing in that
                      original with its translation a press away. A row raised after carries no brief and stands no
-                     block for one: its goal is read on the request's own words. Under the brief, each change the chat
-                     agent made to it, with when, and whether the job running then has been handed it. -->
+                     block for one: its goal is read on the request's own words. -->
                 <div v-else-if="openedItem.instruction.trim() !== ''" class="flex flex-col gap-4 rounded-lg border border-default p-3">
                   <div class="flex flex-wrap items-center justify-between gap-2">
                     <p class="text-sm font-medium text-muted">{{ $t("todo.title.brief") }}</p>
                   </div>
 
                   <TranslatedText :text="openedItem.instruction" />
-
-                  <div v-if="briefChanges.length > 0" class="flex flex-col gap-4">
-                    <p class="text-sm font-medium text-muted">{{ $t("todo.title.brief_changes") }}</p>
-
-                    <div v-for="change in briefChanges" :key="change.id" class="flex flex-col gap-2">
-                      <p class="text-sm text-muted">
-                        {{ formatStamp(change.addedAt) }} · {{ changeHanded(change) }}
-                      </p>
-                      <TranslatedText :text="change.text" />
-                    </div>
-                  </div>
                 </div>
 
                 <!-- What the work itself was told: every job that carried the item, newest first, each standing the
@@ -1663,25 +1638,6 @@ const noteFailure = ref<string | null>(null);
 // disarms the one before it, so there is never more than one press on the screen that cannot be
 // taken back.
 const confirmingNote = ref<number | null>(null);
-// The words people added, apart from the chat agent's changes to the brief, which stand under the brief.
-// The list holds the standing words and the ones taken back, in the order they were said, because
-// a word withdrawn is part of what happened to the item; the two are counted apart because only
-// the first of them still asks the chat agent for anything.
-const addedNotes = computed(() => notes.value.filter((note) => note.kind !== "change"));
-const standingNotes = computed(() => addedNotes.value.filter((note) => note.removedAt === null));
-const removedNotes = computed(() => addedNotes.value.filter((note) => note.removedAt !== null));
-// The chat agent's changes to the brief, oldest first, as the brief came to be.
-const briefChanges = computed(() => notes.value.filter((note) => note.kind === "change" && note.removedAt === null));
-
-// Where a change the chat agent made stands with the job it was made for: handed and when, still waiting
-// to be handed, or made while no job ran, for the next one to read in the brief.
-function changeHanded(change: TodoNote): string {
-  if (change.deliveredAt !== null) {
-    return t("todo.status.change_handed", { time: formatStamp(change.deliveredAt) });
-  }
-
-  return change.jobId !== null ? t("todo.status.change_waiting") : t("todo.status.change_no_job");
-}
 // Every time the open item's approval was given or taken back, newest first, with whose hand it
 // was and the road it came by. The chat agent and a job approve by roads of their own, so the record is read
 // with the item, after his own press and again whenever the queue moves.
