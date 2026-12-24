@@ -34,7 +34,7 @@
       :aria-label="card.hasItem ? $t('question.label.asked', { id: card.todoId }) : $t('question.label.question', { id: card.id })"
       :data-question="card.id"
       tabindex="-1"
-      class="-scroll-mt-px focus:outline-none"
+      class="-scroll-mt-px focus-inset"
       :class="props.listed ? 'p-4' : 'rounded-md border border-warning bg-warning/10 p-2'"
     >
       <!-- Which job and item asks, by its number and its title; who asked and how long ago under it. A question asked
