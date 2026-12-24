@@ -1,7 +1,8 @@
 import { describe, expect, test } from "bun:test";
 
 import { wording } from "../../../apps/web/shared/wording";
-import { buildDays, ownSpeaker, pendingItems } from "../../../apps/web/app/domain/room";
+import { ownSpeaker, pendingItems } from "../../../apps/web/app/domain/room";
+import { feedDays } from "../feed-days";
 import { echoedKeys, outboxOf } from "../../../apps/web/app/domain/outbox";
 import { agentKey, avatarKey } from "../../../apps/web/app/domain/avatars";
 import { globalsRestoredAfter } from "../../support/globals";
@@ -93,7 +94,7 @@ function avatarsOf(kind: RoomKind): Map<string, string> {
 }
 
 function rowsOf(kind: RoomKind, messages: ArchivedMessage[], pending: FeedItem[]): FeedItem[] {
-  return buildDays(wording, messages, new Map(), imageUrl, avatarsOf(kind), pending, [kind.own]).flatMap((day) => day.items);
+  return feedDays(wording, messages, new Map(), imageUrl, avatarsOf(kind), pending, [kind.own]).flatMap((day) => day.items);
 }
 
 describe("a line the owner sends from the console", () => {

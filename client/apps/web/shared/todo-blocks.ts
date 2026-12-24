@@ -93,11 +93,6 @@ export function instructionSegments(instruction: string): InstructionSegment[] {
   return segments;
 }
 
-// The blocks standing at the top level of an instruction, in order.
-export function topLevelBlocks(instruction: string): InstructionBlock[] {
-  return instructionSegments(instruction).filter((segment): segment is InstructionBlock => segment.label !== null);
-}
-
 // The one order an item is read in, wherever it is read: the conversation it came out of, what kind of work it
 // is, what that conversation came to, and what the work has to achieve before anyone can call it finished.
 // Anything the list does not name keeps the place it stands in, after the parts that are named.
@@ -127,18 +122,4 @@ function partRank(segment: InstructionSegment): number {
 // so the copied messages keep the order they were said in and two parts of equal rank keep theirs.
 export function orderedSegments(segments: readonly InstructionSegment[]): InstructionSegment[] {
   return [...segments].sort((one, other) => partRank(one) - partRank(other));
-}
-
-// Whether a work order's draft still says only what the item itself already shows. A draft is
-// seeded out of the item's own parts, so until somebody writes it apart it is those words again:
-// printing it under the item, or standing it in a field beside them, puts the same text on the
-// page twice. Once either field says something the item does not, the draft is part of what the
-// work is and stands on its own account.
-export function draftRepeatsItem(
-  instruction: string,
-  draft: { intent: string; instruction: string },
-): boolean {
-  const own = new Set(topLevelBlocks(instruction).map((block) => block.text));
-
-  return own.has(draft.intent) && own.has(draft.instruction);
 }

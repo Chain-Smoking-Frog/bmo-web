@@ -1,4 +1,4 @@
-import { STATUS_HISTORY_LIMIT, WORKER_AGENT } from "#shared/config";
+import { STATUS_HISTORY_LIMIT } from "#shared/config";
 import { jobRunName } from "#shared/run-name";
 
 import { agency, agencyCall, agencyRoute, isJobUnderWay } from "./agency";

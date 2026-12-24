@@ -38,25 +38,6 @@ const MODE_KEYS: Partial<Record<AgentMode, string>> = {
   registered: "agents.title.registry"
 };
 
-// How a run ended, in the words the archive stores. A row that was never closed and whose
-// unit is gone is the last of them: it died without reporting.
-const OUTCOME_LABELS: Record<string, string> = {
-  done: "live.label.outcome_done",
-  "work-step": "live.label.outcome_work_step",
-  // A search's own word on its own answer: it came back with a result and said itself that
-  // something the question needed is still missing.
-  unanswered: "live.label.outcome_unanswered",
-  "cut-short": "live.label.outcome_cut_short",
-  stopped: "live.label.outcome_stopped",
-  failed: "live.label.outcome_failed",
-  "live-tasks": "live.label.outcome_live_tasks",
-  unclosed: "live.label.outcome_unclosed",
-  limit: "live.label.outcome_limit",
-  error: "live.label.outcome_error",
-  died: "live.label.outcome_died",
-  blocked: "live.label.outcome_blocked"
-};
-
 const MINUTE_SECONDS = 60;
 
 export function depthLabel(t: Translate, depth: string): string {
@@ -73,12 +54,6 @@ export function modeLabel(t: Translate, mode: AgentMode): string {
   const key = MODE_KEYS[mode];
 
   return key === undefined ? MODE_NAMES[mode] ?? mode : t(key);
-}
-
-export function outcomeLabel(t: Translate, outcome: string): string {
-  const key = OUTCOME_LABELS[outcome];
-
-  return key === undefined ? outcome : t(key);
 }
 
 // Seconds as a person watching them tick reads them: under a minute the seconds alone, under an
@@ -149,14 +124,3 @@ export function stopTargetOf(row: Pick<LiveRun, "stop" | "unit">): StopTarget | 
 export function checkoutJobText(job: { itemId: number | null; role: string | null }): string {
   return [job.itemId === null ? null : `#${job.itemId}`, job.role].filter((part) => part !== null).join(" · ");
 }
-
-// Where a job ran: its repository, with the checkout beside it where that is not the repository's own name.
-export function placeOf(run: { repository?: string | null; checkout?: string | null }): string | null {
-  const repository = run.repository ?? null;
-  const checkout = run.checkout ?? null;
-
-  if (repository === null) return checkout;
-
-  return checkout === null || checkout === repository ? repository : `${repository} · ${checkout}`;
-}
-

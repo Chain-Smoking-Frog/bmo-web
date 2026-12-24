@@ -572,11 +572,6 @@ export function useChosenUnit(company: () => number): ComputedRef<number> {
   });
 }
 
-/** A link node of the tree, named in the reader's words. */
-export function linkNode(node: LinkNode, t: (key: string) => string): SideNode {
-  return { key: node, label: t(LINK_NODES[node].label), icon: LINK_NODES[node].icon };
-}
-
 /** A unit of the organisation tree: where it stands, the company it stands in, and the kind it carries in its
  * company's words, where it carries one. */
 export interface TreeUnit extends UnitPlace {

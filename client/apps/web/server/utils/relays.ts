@@ -22,10 +22,6 @@ export function holdRelay(relay: OpenRelay): () => void {
   };
 }
 
-export function openRelayCount(): number {
-  return open.size;
-}
-
 // Every open relay is told this app is stopping and then ended. A relay that fails either step
 // is one whose browser has already gone, and the rest are told all the same.
 export function stopRelays(): void {

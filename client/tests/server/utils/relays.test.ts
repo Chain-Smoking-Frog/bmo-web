@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 
-import { holdRelay, openRelayCount, STOPPING_FRAME, stopRelays } from "../../../apps/web/server/utils/relays";
+import { holdRelay, STOPPING_FRAME, stopRelays } from "../../../apps/web/server/utils/relays";
 
 describe("the relays this app holds open", () => {
   test("are each told the app is stopping, then ended, and none is held after", () => {
@@ -14,7 +14,10 @@ describe("the relays this app holds open", () => {
 
     expect(said).toEqual([`a:${STOPPING_FRAME}`, `b:${STOPPING_FRAME}`]);
     expect(ended).toEqual(["a", "b"]);
-    expect(openRelayCount()).toBe(0);
+
+    stopRelays();
+
+    expect(said).toHaveLength(2);
   });
 
   test("a relay that already let go is not told", () => {
@@ -41,6 +44,5 @@ describe("the relays this app holds open", () => {
     stopRelays();
 
     expect(ended).toEqual(["gone", "here"]);
-    expect(openRelayCount()).toBe(0);
   });
 });

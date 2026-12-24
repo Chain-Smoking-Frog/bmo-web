@@ -1,6 +1,6 @@
 import { CATALOGUE_CATEGORIES, sharedWith } from "#shared/app-catalogue";
 
-import type { Catalogue, CatalogueApp, CatalogueCategory, CatalogueExtension, CatalogueKind, CatalogueLeftOut, CatalogueLesson, CatalogueLinks, CataloguePart, CataloguePreview, CatalogueServer, PluginKind, RegistryVerdictState, ShareScope } from "#shared/app-catalogue";
+import type { Catalogue, CatalogueApp, CatalogueCategory, CatalogueExtension, CatalogueKind, CatalogueLeftOut, CatalogueLesson, CatalogueLinks, CataloguePart, CatalogueServer, PluginKind, RegistryVerdictState, ShareScope } from "#shared/app-catalogue";
 import type { Translate } from "#shared/wording";
 
 // The app catalogue screen's reading of what it shows (docs/web.md, 「App catalogue」): the line under an app's name,

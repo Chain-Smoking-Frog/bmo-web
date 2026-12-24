@@ -1,6 +1,6 @@
 import { chatAgent } from "./agent-names";
 
-import type { AgentProviderName, JobQuestion, QuestionSettler } from "./types";
+import type { JobQuestion, QuestionSettler } from "./types";
 import type { Translate } from "./wording";
 
 export interface PagingLimits {
@@ -243,7 +243,6 @@ export const MAX_PASSWORD_LENGTH = 200;
 // GATE_STAGES; these are the rest, and together with a chat session's own name they are every
 // name an agent log is kept under.
 export const RUNNER_AGENTS = ["search", "browse"] as const;
-export const EDITOR_AGENTS = ["digest", "people-digest"] as const;
 export const WORKER_AGENT = "worker";
 
 // A chat session keeps its log under the room it serves, and a chat number may be negative.
@@ -279,14 +278,6 @@ export type SearchDepth = (typeof SEARCH_DEPTHS)[number];
 export function isSearchDepth(value: unknown): value is SearchDepth {
   return typeof value === "string" && (SEARCH_DEPTHS as readonly string[]).includes(value);
 }
-
-// Jobs accept execution-time automatic selection or an explicit provider/model.
-export const JOB_MODELS = [
-  "claude-opus-5",
-  "claude-fable-5-1",
-  "claude-sonnet-5",
-  "claude-haiku-4-5-20251001"
-] as const;
 
 // How long the line that resolves an open matter may be: what makes it no longer outstanding, in a
 // sentence or two. The open matter itself stays on the row whole, so the story does not go here.
@@ -387,50 +378,12 @@ export const AGENT_LOG_OPENING_SIZE = 50;
 export const AGENT_LOG_RUN_SCAN = 2_000;
 export const AGENT_LOG_POLL_MS = 2_000;
 
-// The word for a link that does not end, wherever one is named or its remaining life is read.
-export const FOREVER_LABEL = "common.label.forever";
-
-// How long a document's share link may live. One span runs out of nothing at all: a link
-// the owner means to hand out and leave standing has no end, and is ended by being taken away.
-//
-// That endlessness is carried as the absence of a span rather than as a span long enough to pass
-// for one. A time set far off is a time, and everything downstream — the row, the answer, the
-// chip counting down — would go on treating it as one and quietly say the wrong thing about a
-// link that was never meant to end.
-//
-// This list is the one place a span is written. A request names a key out of it and the server
-// works out the expiry itself, so a caller never hands over a time of its own and the screen and
-// the server can never come to mean different things by one choice. The spans are seconds, as
-// every time this console stores is.
-export const SHARE_SPANS = [
-  { key: "1h", label: "common.label.span_1h", seconds: 60 * 60 },
-  { key: "6h", label: "common.label.span_6h", seconds: 6 * 60 * 60 },
-  { key: "24h", label: "common.label.span_24h", seconds: 24 * 60 * 60 },
-  { key: "7d", label: "common.label.span_7d", seconds: 7 * 24 * 60 * 60 },
-  { key: "30d", label: "common.label.span_30d", seconds: 30 * 24 * 60 * 60 },
-  { key: "forever", label: FOREVER_LABEL, seconds: null }
-] as const;
-
-export type ShareSpanKey = (typeof SHARE_SPANS)[number]["key"];
-
 // The same two for the siren's feed. The watch keeps a ring of the last few hundred requests and
 // hands back the newest of them; asking for more is how a reader reaches further back, so a page
 // here is a bigger ask rather than a cursor. The ceiling is the ring the watch itself keeps —
 // past it there is nothing left to ask for.
 export const SIREN_PAGE_SIZE = 60;
 export const SIREN_MAX = 600;
-
-// The road a kept HTML page goes down, which is the same road as every kept file: the page opens as
-// a page, with its own scripts, but in a sandbox that gives it an origin of its own — no cookie, no
-// storage and no request of the console's is its — and with nowhere to send anything. It loads the
-// pictures, styles, fonts and scripts it is drawn with, from inside itself or over https, and
-// nothing it runs can reach the console it was opened from. The console alone may frame it, which
-// is how a page document stands on its own screen.
-//
-// The sandbox is one list of permissions, which the policy carries and which the console's own frame
-// gives the page it stands; neither grants the same origin, so the frame adds nothing the page
-// served alone would not have.
-export const HOSTED_PAGE_SANDBOX = "allow-scripts allow-popups allow-popups-to-escape-sandbox allow-modals allow-downloads";
 
 // What the DB screen holds itself to. One page of a table, the most rows a typed query is
 // allowed to answer with, how much of a long value the list carries, and how much the one-row view
@@ -446,12 +399,6 @@ export const DB_VIEW = {
 // screen. The row is still shown and the column still stands in its place: what is withheld is
 // the value alone, and it says so.
 export const DB_MASKED_TEXT = "db.label.masked";
-
-// How the remote desktop is drawn (the remote unit's docs/remote.md, 「Connection settings」): the quality the owner
-// picks, which the relay turns into the RDP performance flags it asks for.
-export const REMOTE_DESKTOP_QUALITIES = ["fast", "balanced", "sharp"] as const;
-
-export type RemoteDesktopQuality = (typeof REMOTE_DESKTOP_QUALITIES)[number];
 
 // The most originals one call to the translator carries, the gate's own bound.
 export const READINGS_PER_CALL = 16;

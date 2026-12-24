@@ -62,7 +62,6 @@ interface Maker {
 const DEEPSEEK = 0;
 const QWEN = 1;
 const CLAUDE = 2;
-const GPT = 3;
 
 const MAKERS: readonly Maker[] = [
   { pattern: /^deepseek-(.+)$/i, letters: "DS", provider: "DS" },

@@ -2,7 +2,7 @@ import { expect, test } from "bun:test";
 
 import { wording } from "../../../apps/web/shared/wording";
 
-import { ACCOUNT_ITEM_SLOT, accountItems, accountScreens, accountUnread, broughtScreens, isScreenActive, memberListsScreen, namedWhenFolded, SCREENS, screenItems, screenSections, screensWithBundles, sectionItems, sidebarOrder, tabAddress } from "../../../apps/web/app/domain/screens";
+import { ACCOUNT_ITEM_SLOT, accountItems, accountScreens, accountUnread, isScreenActive, memberListsScreen, namedWhenFolded, SCREENS, screenItems, screenSections, screensWithBundles, sectionItems, sidebarOrder, tabAddress } from "../../../apps/web/app/domain/screens";
 
 import type { Screen } from "../../../apps/web/app/domain/screens";
 import type { SectionAccessMap } from "../../../apps/web/shared/sections";
@@ -209,10 +209,6 @@ test("each section is a menu of its own named from the pack under its name, and 
   expect(both[1]!.items.slice(1).map((item) => item.to)).toEqual(["/mail"]);
   expect(names(sectionItems(wording, "/", undefined, false, screensWithBundles([mail], [])))).toEqual([wording("screens.label.section_application")]);
   expect(sectionItems(wording, "/", undefined, false, [])).toEqual([]);
-});
-
-test("a member's shell lists the screens units bring alone", () => {
-  expect(broughtScreens([brought("/mail", "mail")]).map((entry) => entry.to)).toEqual(["/mail"]);
 });
 
 test("a nested screen is lit on its own address and on the pages below it, and nowhere else", () => {

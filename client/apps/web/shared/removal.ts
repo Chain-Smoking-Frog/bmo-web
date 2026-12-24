@@ -87,14 +87,6 @@ export interface RemovalOutcome {
   people: PersonRemovalView[];
 }
 
-/** What a removal is asked with: the name typed, and for a person whether to mark them left first, for a unit
- * whether to remove its people first. */
-export interface RemovalAsk {
-  confirm: string;
-  leave?: boolean;
-  withPeople?: boolean;
-}
-
 // The kinds the packs hold a word for, by the units' keys, each with its word's key.
 const KIND_WORDS: Readonly<Record<string, string>> = {
   "users": "removal.label.kind.users",

@@ -17,10 +17,6 @@ export const AGENT_TABS = [
 
 export type AgentTab = (typeof AGENT_TABS)[number]["value"];
 
-export function isAgentTab(value: unknown): value is AgentTab {
-  return AGENT_TABS.some((tab) => tab.value === value);
-}
-
 export function agentTabLabel(t: Translate, tab: AgentTab): string {
   const key = AGENT_TABS.find((one) => one.value === tab)?.label;
 
@@ -32,9 +28,6 @@ export function agentTabLabel(t: Translate, tab: AgentTab): string {
 export function emptyFallbackView(): FallbackView {
   return { accounts: [] };
 }
-
-// A chooser's word for letting the agency pick, as the Claude accounts' choice offers it.
-export const AUTO_LABEL = "common.label.auto";
 
 // The cells a settings table is built of, as every screen's settings table names them.
 export { CELL_BUTTON, CELL_TEXT } from "./settings-cells";

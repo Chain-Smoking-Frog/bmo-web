@@ -86,7 +86,6 @@ common:
     translated_from: "{language}から翻訳"
     translated_in_part_from: "{language}から一部翻訳"
     all: すべて
-    auto: 自動
     count: "{n}件"
     day_format: YYYY年M月D日 (ddd)
     days: "{d}日"
@@ -131,11 +130,6 @@ common:
     share_until: "{date}まで"
     short_day_format: YY.MM.DD
     size: サイズ
-    span_1h: 1時間
-    span_24h: 24時間
-    span_30d: 30日
-    span_6h: 6時間
-    span_7d: 7日
     speaker_bmo: チャットエージェント
     speaker_owner: オーナー
     speed_normal: "{speed} 標準"
@@ -333,7 +327,6 @@ control:
     unreachable: API を読み込めませんでした
 db:
   label:
-    cut_length: "全{n}文字"
     json_list: "項目{n}件"
     json_no: いいえ
     json_none: なし
@@ -531,8 +524,6 @@ room:
     sent: 送信済み
     session_loading: セッション情報を読み込み中…
     start_of_talk: 会話の最初です。
-    sticker_none: 送信できるスタンプなし
-    stickers_loading: スタンプを読み込み中…
     talk_loading: 会話を読み込み中…
     waiting: 接続後に送信
     window_left: "残り{time}"
@@ -583,7 +574,6 @@ room:
     bad_avatar_id: プロフィール写真の番号が正しくありません。
     bad_avatar_kind: プロフィール写真の種類が正しくありません。
     bad_chat_id: ルーム番号が正しくありません。
-    bad_instruction_id: 指示番号が正しくありません。
     bad_judgement_ids: 判定番号が正しくありません。
     bad_judgement_span: 判定を読み込む時間範囲が正しくありません。
     bad_message_id: メッセージ番号が正しくありません。
@@ -623,8 +613,6 @@ room:
     carry_unreached: メッセンジャーに接続できませんでした。
     carry_unsupported: このメッセンジャーは対応していません。
     sticker_empty: 送信するスタンプを選んでください。
-    sticker_failed: スタンプを送信できませんでした。
-    stickers_read_failed: スタンプを読み込めませんでした。
     unknown_sticker: 記録にないスタンプです。
     file_empty_named: "{name}は空のファイルのため送信しませんでした。"
     file_not_found: ファイルが見つかりません。
@@ -635,7 +623,6 @@ room:
     file_refused_unsupported: "{name}はこのルームのメッセンジャーが受け付けない種類のため送信できませんでした。"
     file_refused_not_ready: "メッセンジャーの準備がまだできていないため{name}を送信できませんでした。"
     file_refused_failed: "{name}をルームに保管できなかったため送信できませんでした。"
-    file_with_voice: ボイスメモを送信するまでファイルは添付できません。
     forward_failed: メッセージを転送できませんでした。
     forward_room: 転送先のルームを選んでください。
     forward_same_room: 現在のルームには転送できません。
@@ -671,9 +658,6 @@ room:
     removal_seeded_room: スーパーバイザーの設定で決められたルームのため削除できません。
     reply_missing: 返信先のメッセージが記録にありません。
     voice_denied: マイクを使用できません。ブラウザーでマイクへのアクセスを許可してください。
-    voice_empty: 録音された音声がありません。もう一度録音してください。
-    voice_unsupported: このブラウザーではボイスメモを録音できません。
-    voice_with_files: ボイスメモはファイルと一緒に送信できません。
     say_empty: 送信するメッセージを入力してください。
     no_account: アカウントでログインする必要があります。
     private_room: 他の人の個人ルームは変更できません。
@@ -729,7 +713,6 @@ room:
     attach_file: ファイルを添付
     attach_media: 写真・動画
     overlay: 自分のスーパーバイザーと個別に話す
-    cancel_recording: 録音をキャンセル
     cancel_reply: 返信をキャンセル
     choose_messages: メッセージを選択
     clear_record: 会話履歴を初期化
@@ -749,8 +732,6 @@ room:
     resend: 再送信
     select: 選択
     show_in_message: メッセージで表示
-    sticker: スタンプ
-    stop_recording: 録音を終了
     voice_play: "音声メッセージを再生"
     voice_stop: "音声メッセージを停止"
     spoiler_show: ネタバレを表示
@@ -823,11 +804,6 @@ room:
     hour: "{n}時"
     hour_count: "{hour}時 · {n}件"
     hour_of_day: 時間帯
-    judgement_applies: 適用
-    judgement_no: いいえ
-    judgement_spent: 使用
-    judgement_unread: 読み込めず
-    judgement_yes: はい
     last_answer: 最後の返信
     last_talk: 最後の会話
     location: 位置情報
@@ -837,9 +813,6 @@ room:
     no_speakers: まだメッセージを送った人はいません
     not_yet: まだありません
     open_sessions: 開いているセッション
-    outcome_answered: 返信済み
-    outcome_read_with: 併せて読んだ
-    outcome_waiting: 待機
     paste_open: "貼り付けた文章を全文表示"
     paste_size: "{n}文字"
     paste_title: "貼り付けた文章"
@@ -856,13 +829,11 @@ room:
     pinned_at: "{time}に固定"
     pinned_count: "固定されたメッセージ {n}件"
     pinned_of: "固定されたメッセージ {at}/{n} · {words}"
-    quiet_instruction: サイレント指示
     quote_file: ファイル
     quote_picture: 写真
     quote_sticker: スタンプ
     quote_video: 動画
     recent_answer: 最近の返信
-    recording: "録音中 {time}"
     removal_copies: アーティファクトのコピー
     removal_documents: brain ドキュメント
     removal_failures: 削除できなかったもの
@@ -916,27 +887,6 @@ room:
     runs_last: "{n}回 · 最終 {time}"
     session_of: "{name}のセッション"
     share_people: 人
-    sort_browse: ブラウジング
-    sort_console_talk: コンソールの会話
-    sort_document_reload: ドキュメント更新
-    sort_impact_mismatch: 協業根拠の相違
-    sort_notice: 通知
-    sort_overtime: 実行延長
-    sort_raised_row: 新しい項目
-    sort_random_draw: 抽選
-    sort_relay: 回答の伝達
-    sort_reminder: リマインダー
-    sort_remote_browser: リモートブラウザー
-    sort_resume_condition: 再開条件
-    sort_run_failure: 実行失敗
-    sort_run_state: 実行状態
-    sort_say: 伝達
-    sort_search: 検索結果
-    sort_song: 歌
-    sort_supervisor_cut: スーパーバイザーによる中断
-    sort_unfinished: 未決事項
-    sort_watch: ウォッチ
-    sort_other: "その他の指示"
     span_days: "{n}日目"
     span_months: "{n}か月目"
     span_speakers: "{span} · 参加者 {n}人"
@@ -964,25 +914,7 @@ room:
     unknown_message: 記録にないメッセージ
     file_awaited: ファイルの準備中
     unreceivable: 受信できません
-    verdict_clean: 問題なし
-    verdict_defused: 無力化
-    verdict_failed: 失敗
-    verdict_folded: 一部縮小
-    verdict_no_answer: 回答なし
-    verdict_no_candidates: 候補なし
-    verdict_none: 選択なし
-    verdict_open: 縮小なし
-    verdict_passed: 通過
-    verdict_picked: 選択
-    verdict_rewritten: 書き直し済み
-    verdict_sent: 送信済み
-    verdict_sent_parts: "{n}件に分けて送信"
-    verdict_situation: "適用 {applies} · 使用 {spent}"
-    verdict_skipped: スキップ
-    verdict_unknown: 不明な判定
-    verdict_unreadable: 回答を読み取れず
     voice_message: 音声メッセージ
-    voice_note: ボイスメモ
     voice_failed: 聞き取れず
     quote_send_hint: Ctrl+Enter
     invite_code: "招待コード"
@@ -1062,8 +994,6 @@ room:
     pinned_open: "固定されたメッセージ {n}件"
     presence_open: "{state}、参加者を表示"
     reaction: "{emoji} {n}人"
-    remove_named: "{name}を削除"
-    sticker_send: "{emoji}のスタンプを送信"
     quote_panel: 選択部分を引用
     quote_note: 引用に添える言葉
     quote_chips: メッセージに追加した引用
@@ -3447,10 +3377,8 @@ agents:
     settings_of: "{name} の設定"
     supervisor_rooms: "{name} が回答したルーム"
     warming_of: "{name} の {provider} キャッシュ維持"
-    choose_model: モデルを選択
     prefix_document_path: "先に読む文書のパス"
     prefix_document_remove: "{path} を外す"
-    provider_of: "{name} のプロバイダー"
     search_depth: 検索の深さ
     vitals: エージェントの指標
   error:
@@ -3511,13 +3439,11 @@ agents:
     launch_empty: 作業指示を入力してください。
     launch_failed: 実行できませんでした。
     log_read_failed: ログを読み取れませんでした。しばらくしてからもう一度お試しください。
-    models_load_failed: モデルの一覧を読み込めませんでした。
     no_such_agent: エージェントが見つかりません。
     no_such_job: Jobが見つかりません。
     notice_switches_read_failed: "通知設定を読み込めませんでした。"
     pick_account: アカウントを選択してください。
     account_unit_bad: 所有に選んだ組織が正しくありません。
-    provider_off: オフのプロバイダーです。自動か、オンのプロバイダーを選択してください。
     registry_read_failed: 登録モデルを読み込めませんでした。
     registry_value: 登録モデルの名前とモデルを送ってください。
     rest_end_failed: "休憩を終えられませんでした。"
@@ -3620,7 +3546,6 @@ agents:
     room_title: ルーム名
     account_kind_directory: 設定ディレクトリ
     account_kind_token: トークンファイル
-    account_off: オフ
     bundle_graph_read: グラフ
     bundle_queue_read: TODO の読み取り
     bundle_room_chat: 記憶 · メモ · TODO
@@ -4144,18 +4069,6 @@ live:
     last_check_met: "最終確認 {ago}前 · 達成"
     last_check_timed_out: "最終確認 {ago}前 · タイムアウト"
     last_check_unmet: "最終確認 {ago}前 · 未達成 (終了 {code})"
-    outcome_blocked: ユーザーの応答待ちで停止
-    outcome_cut_short: 上限に達して中断
-    outcome_died: 報告なしで終了
-    outcome_done: 完了
-    outcome_error: 実行エラー
-    outcome_failed: 失敗
-    outcome_limit: 上限到達
-    outcome_live_tasks: サブタスク実行中のため拒否
-    outcome_stopped: ユーザーが停止
-    outcome_unanswered: 応答失敗を報告
-    outcome_unclosed: 作業を閉じていないため拒否
-    outcome_work_step: ステップ完了
     remaining: "残り{time}"
     run_item: "#{id}"
     slot_source_ask: 依頼
@@ -5129,18 +5042,13 @@ documents:
     talk: 会話
 briefing:
   error:
-    untranslated: "ボイスブリーフィングの言語に翻訳できなかったため、読み上げできません。"
     bad_id: ボイスブリーフィングの番号が正しくありません。
-    engine_unreachable: ボイスエンジンに接続できないため、読み上げできません。
-    line_not_found: 読み上げる行が見つかりませんでした。
     no_engine: このコンソールにはボイスエンジンが設定されていません。
     not_found: そのボイスブリーフィングは見つかりません。
     one_switch: スイッチは一度に一つしか変更できません。
     play_failed: ボイスブリーフィングを再生できませんでした。
     settings_read_failed: ボイスブリーフィングの設定を読み込めませんでした。
     settings_write_failed: ボイスブリーフィングの設定を変更できませんでした。
-    switched_off: ボイスブリーフィングがオフのため、読み上げできません。
-    voiceless: このエージェントには声がないため、読み上げできません。
   action:
     listen: 再生
     mute: この端末でミュート

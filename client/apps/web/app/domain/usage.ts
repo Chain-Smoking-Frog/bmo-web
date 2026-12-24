@@ -169,15 +169,6 @@ export function usageGroups(view: Pick<UsageView, "active" | "roads" | "accounts
   ];
 }
 
-// The figures a screen hands a list of accounts or providers: every group the panel reads, the second the lengths are
-// counted from, and whether the first read is still under way.
-export interface UsageFiguresRead {
-  groups: UsageGroup[];
-  now: number;
-  initial: boolean;
-}
-
-/** The group of one account, by its id; none where the panel holds no figures for it. */
 /** The platform's supply as groups, for the administrator's platform screens: its slot, every account it lists and
  * each road that keeps a balance; none where the read carries no platform part, as a member's does not. */
 export function platformGroups(view: UsageView): UsageGroup[] {

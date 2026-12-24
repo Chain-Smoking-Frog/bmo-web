@@ -10,7 +10,6 @@
 const HANGUL = "\\p{Script=Hangul}";
 const BARE = new RegExp(`https?:\\/\\/[^\\s<>"'\`${HANGUL}]+`, "iuy");
 const SENTENCE_LETTER = new RegExp(`[\\s<>"'\`${HANGUL}]`, "u");
-const GLUED = new RegExp(`^[)\\]}.,;:!?]*[${HANGUL}]`, "u");
 const TRAILING = /[.,;:!?'"…。、」』》）]+$/;
 const BRACKETS = [
   ["(", ")"],
@@ -118,13 +117,6 @@ export function bareAddressAt(text: string, at: number): string | null {
   const url = addressAsWritten(match[0]);
 
   return url !== "" && isWebAddress(url) ? url : null;
-}
-
-// Whether the sentence runs on with no space after the address that ends at `end` — a Korean
-// letter straight after it, or after the closing brackets and punctuation it left behind — which a
-// chat app that reads addresses by its own rule would take into the address.
-export function gluedAfterAddress(text: string, end: number): boolean {
-  return GLUED.test(text.slice(end));
 }
 
 export interface FoundAddress {

@@ -87,7 +87,6 @@ common:
     translated_from: "{language}에서 번역됨"
     translated_in_part_from: "{language}에서 일부 번역됨"
     all: 전체
-    auto: 자동
     count: "{n}개"
     day_format: YYYY년 M월 D일 (ddd)
     days: "{d}일"
@@ -132,11 +131,6 @@ common:
     share_until: "{date}까지"
     short_day_format: YY.MM.DD
     size: 크기
-    span_1h: 1시간
-    span_24h: 24시간
-    span_30d: 30일
-    span_6h: 6시간
-    span_7d: 7일
     speaker_bmo: 채팅 에이전트
     speaker_owner: 소유자
     speed_normal: "{speed} 보통"
@@ -336,7 +330,6 @@ control:
 
 db:
   label:
-    cut_length: "전체 {n}자"
     json_list: "항목 {n}개"
     json_no: 아니요
     json_none: 없음
@@ -538,8 +531,6 @@ room:
     sent: 보냄
     session_loading: 세션 정보 불러오는 중…
     start_of_talk: 대화의 처음입니다.
-    sticker_none: 보낼 스티커 없음
-    stickers_loading: 스티커 불러오는 중…
     talk_loading: 대화 불러오는 중…
     waiting: 연결되면 보냄
     window_left: "{time} 남음"
@@ -590,7 +581,6 @@ room:
     bad_avatar_id: 프로필 사진 번호가 올바르지 않습니다.
     bad_avatar_kind: 프로필 사진 종류가 올바르지 않습니다.
     bad_chat_id: 방 번호가 올바르지 않습니다.
-    bad_instruction_id: 지시 번호가 올바르지 않습니다.
     bad_judgement_ids: 판정 번호가 올바르지 않습니다.
     bad_judgement_span: 판정을 읽을 시간 범위가 올바르지 않습니다.
     bad_message_id: 메시지 번호가 올바르지 않습니다.
@@ -630,8 +620,6 @@ room:
     carry_unreached: 메신저에 연결하지 못했습니다.
     carry_unsupported: 이 메신저가 지원하지 않습니다.
     sticker_empty: 보낼 스티커를 골라 주세요.
-    sticker_failed: 스티커를 보내지 못했습니다.
-    stickers_read_failed: 스티커를 불러오지 못했습니다.
     unknown_sticker: 기록이 모르는 스티커입니다.
     file_empty_named: "{name} 파일이 비어 있어 보내지 않았습니다."
     file_not_found: 파일을 찾을 수 없습니다.
@@ -642,7 +630,6 @@ room:
     file_refused_unsupported: "{name} 파일은 이 방의 메신저가 받을 수 없는 종류라 보내지 못했습니다."
     file_refused_not_ready: "메신저가 아직 준비되지 않아 {name} 파일을 보내지 못했습니다."
     file_refused_failed: "{name} 파일을 방에 보관하다가 실패해 보내지 못했습니다."
-    file_with_voice: 음성 메모를 보내기 전에는 파일을 첨부할 수 없습니다.
     forward_failed: 메시지를 전달하지 못했습니다.
     forward_room: 전달할 방을 골라 주세요.
     forward_same_room: 지금 방으로는 전달할 수 없습니다.
@@ -678,9 +665,6 @@ room:
     removal_seeded_room: 감독관 설정이 정해 둔 방이라 지울 수 없습니다.
     reply_missing: 답장할 메시지가 기록에 없습니다.
     voice_denied: 마이크를 쓸 수 없습니다. 브라우저에서 마이크 권한을 허용해 주세요.
-    voice_empty: 녹음된 소리가 없습니다. 다시 녹음해 주세요.
-    voice_unsupported: 이 브라우저에서는 음성 메모를 녹음할 수 없습니다.
-    voice_with_files: 음성 메모는 파일과 함께 보낼 수 없습니다.
     say_empty: 보낼 메시지를 입력해 주세요.
     no_account: 계정으로 로그인해야 합니다.
     private_room: 다른 사람의 개인 대화방은 바꿀 수 없습니다.
@@ -736,7 +720,6 @@ room:
     attach_file: 파일 첨부
     attach_media: 사진·동영상
     overlay: 내 감독관과 따로 말하기
-    cancel_recording: 녹음 취소
     cancel_reply: 답장 취소
     choose_messages: 메시지 선택
     clear_record: 대화 기록 초기화
@@ -756,8 +739,6 @@ room:
     resend: 다시 보내기
     select: 선택
     show_in_message: 메시지에서 보기
-    sticker: 스티커
-    stop_recording: 녹음 끝내기
     voice_play: "음성 메시지 재생"
     voice_stop: "음성 메시지 정지"
     spoiler_show: 스포일러 표시
@@ -830,11 +811,6 @@ room:
     hour: "{n}시"
     hour_count: "{hour}시 · {n}개"
     hour_of_day: 시간대
-    judgement_applies: 적용
-    judgement_no: 아니요
-    judgement_spent: 사용
-    judgement_unread: 읽지 못함
-    judgement_yes: 예
     last_answer: 마지막 응답
     last_talk: 마지막 대화
     location: 위치
@@ -844,9 +820,6 @@ room:
     no_speakers: 아직 메시지를 보낸 사람 없음
     not_yet: 아직 없음
     open_sessions: 열린 세션
-    outcome_answered: 답함
-    outcome_read_with: 함께 읽음
-    outcome_waiting: 기다림
     paste_open: "붙여넣은 글 전체 보기"
     paste_size: "{n}자"
     paste_title: "붙여넣은 글"
@@ -863,13 +836,11 @@ room:
     pinned_at: "{time}에 고정됨"
     pinned_count: "고정된 메시지 {n}개"
     pinned_of: "고정된 메시지 {at}/{n} · {words}"
-    quiet_instruction: 조용한 지시
     quote_file: 파일
     quote_picture: 사진
     quote_sticker: 스티커
     quote_video: 동영상
     recent_answer: 최근 응답
-    recording: "녹음 중 {time}"
     removal_copies: 아티팩트 사본
     removal_documents: brain 문서
     removal_failures: 삭제하지 못함
@@ -923,27 +894,6 @@ room:
     runs_last: "{n}회 · 마지막 {time}"
     session_of: "{name} 세션"
     share_people: 사람
-    sort_browse: 브라우징
-    sort_console_talk: 콘솔 대화
-    sort_document_reload: 문서 갱신
-    sort_impact_mismatch: 협업 근거 차이
-    sort_notice: 알림
-    sort_overtime: 실행 연장
-    sort_raised_row: 새 항목
-    sort_random_draw: 추첨
-    sort_relay: 답 전달
-    sort_reminder: 리마인더
-    sort_remote_browser: 원격 브라우저
-    sort_resume_condition: 재개 조건
-    sort_run_failure: 실행 실패
-    sort_run_state: 실행 상태
-    sort_say: 전달
-    sort_search: 검색 결과
-    sort_song: 노래
-    sort_supervisor_cut: 감독관 중단
-    sort_unfinished: 미결
-    sort_watch: 워치
-    sort_other: "기타 지시"
     span_days: "{n}일째"
     span_months: "{n}개월째"
     span_speakers: "{span} · 참여자 {n}명"
@@ -971,25 +921,7 @@ room:
     unknown_message: 기록에 없는 메시지
     file_awaited: 파일 준비 중
     unreceivable: 받을 수 없음
-    verdict_clean: 이상 없음
-    verdict_defused: 무력화
-    verdict_failed: 실패
-    verdict_folded: 일부 축소
-    verdict_no_answer: 답 없음
-    verdict_no_candidates: 후보 없음
-    verdict_none: 선택 없음
-    verdict_open: 축소 없음
-    verdict_passed: 통과
-    verdict_picked: 선택
-    verdict_rewritten: 고쳐 씀
-    verdict_sent: 보냄
-    verdict_sent_parts: "{n}개로 나눠 보냄"
-    verdict_situation: "적용 {applies} · 사용 {spent}"
-    verdict_skipped: 건너뜀
-    verdict_unknown: 알 수 없는 판정
-    verdict_unreadable: 답을 읽지 못함
     voice_message: 음성 메시지
-    voice_note: 음성 메모
     voice_failed: 듣지 못함
     quote_send_hint: Ctrl+Enter
     invite_code: "초대 코드"
@@ -1070,8 +1002,6 @@ room:
     pinned_open: "고정된 메시지 {n}개"
     presence_open: "{state}, 대화상대 보기"
     reaction: "{emoji} {n}명"
-    remove_named: "{name} 삭제"
-    sticker_send: "{emoji} 스티커 보내기"
     quote_panel: 고른 부분 인용
     quote_note: 인용에 덧붙일 말
     quote_chips: 메시지에 추가한 인용
@@ -3451,10 +3381,8 @@ agents:
     settings_of: "{name} 설정"
     supervisor_rooms: "{name}이(가) 답한 방"
     warming_of: "{name} {provider} 캐시 유지"
-    choose_model: 모델 선택
     prefix_document_path: "먼저 읽을 문서 경로"
     prefix_document_remove: "{path} 삭제"
-    provider_of: "{name} 공급자"
     search_depth: 검색 깊이
     vitals: 에이전트 지표
   error:
@@ -3515,13 +3443,11 @@ agents:
     launch_empty: 작업 지시를 입력해 주세요.
     launch_failed: 실행하지 못했습니다.
     log_read_failed: 로그를 읽지 못했습니다. 잠시 뒤 다시 시도해 주세요.
-    models_load_failed: 모델 목록을 불러오지 못했습니다.
     no_such_agent: 에이전트를 찾을 수 없습니다.
     no_such_job: Job을 찾을 수 없습니다.
     notice_switches_read_failed: "알림 설정을 불러오지 못했습니다."
     pick_account: 계정을 선택해 주세요.
     account_unit_bad: 소유로 고른 조직이 올바르지 않습니다.
-    provider_off: 꺼진 공급자입니다. 자동 또는 켜진 공급자를 선택해 주세요.
     registry_read_failed: 등록 모델을 불러오지 못했습니다.
     registry_value: 등록 모델의 이름과 모델을 보내 주세요.
     rest_end_failed: "휴식을 끝내지 못했습니다."
@@ -3624,7 +3550,6 @@ agents:
     room_title: 방 이름
     account_kind_directory: 설정 디렉터리
     account_kind_token: 토큰 파일
-    account_off: 꺼져 있음
     bundle_graph_read: 그래프
     bundle_queue_read: TODO 읽기
     bundle_room_chat: 기억 · 메모 · TODO
@@ -4146,18 +4071,6 @@ live:
     last_check_met: "마지막 확인 {ago} 전 · 충족"
     last_check_timed_out: "마지막 확인 {ago} 전 · 시간 초과"
     last_check_unmet: "마지막 확인 {ago} 전 · 미충족 (종료 {code})"
-    outcome_blocked: 사용자 응답을 기다리다 멈춤
-    outcome_cut_short: 상한 도달로 중단
-    outcome_died: 보고 없이 종료됨
-    outcome_done: 완료
-    outcome_error: 실행 오류
-    outcome_failed: 실패
-    outcome_limit: 한도 도달
-    outcome_live_tasks: 하위 작업이 실행 중이라 거부됨
-    outcome_stopped: 사용자가 중지
-    outcome_unanswered: 응답 실패 보고
-    outcome_unclosed: 작업을 닫지 않아 거부됨
-    outcome_work_step: 단계 완료
     remaining: "{time} 남음"
     run_item: "#{id}"
     slot_source_ask: 요청
@@ -5129,18 +5042,13 @@ documents:
     talk: 대화
 briefing:
   error:
-    untranslated: "보이스브리핑 언어로 번역하지 못해 읽어 드릴 수 없습니다."
     bad_id: 보이스브리핑 번호가 올바르지 않습니다.
-    engine_unreachable: 보이스 엔진에 연결되지 않아 읽어 드릴 수 없습니다.
-    line_not_found: 읽을 줄을 찾지 못했습니다.
     no_engine: 이 콘솔에는 보이스 엔진이 설정되어 있지 않습니다.
     not_found: 그 보이스브리핑을 찾을 수 없습니다.
     one_switch: 스위치는 한 번에 하나만 바꿀 수 있습니다.
     play_failed: 보이스브리핑을 재생하지 못했습니다.
     settings_read_failed: 보이스브리핑 설정을 읽지 못했습니다.
     settings_write_failed: 보이스브리핑 설정을 바꾸지 못했습니다.
-    switched_off: 보이스브리핑이 꺼져 있어 읽어 드릴 수 없습니다.
-    voiceless: 이 에이전트에는 목소리가 없어 읽어 드릴 수 없습니다.
   action:
     listen: 재생
     mute: 이 기기 음소거

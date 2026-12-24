@@ -1,8 +1,7 @@
 import { accountName } from "./nodes";
 import { countText } from "./numbers";
 
-import type { GatewayMember, PersonalSupplyKey, SupplyMe, SupplyReason, SupplySource, SupplyUnit } from "#shared/supply";
-import type { ClaudeAccountView } from "#shared/types";
+import type { GatewayMember, SupplyMe, SupplyReason, SupplySource, SupplyUnit } from "#shared/supply";
 import type { Translate } from "#shared/wording";
 import type { ComputedRef } from "vue";
 
@@ -15,9 +14,6 @@ const SOURCE_LABELS: Readonly<Record<SupplySource, string>> = {
   organisation: "supply.label.source_organisation",
   stop: "supply.label.source_stop"
 };
-
-/** The sources, in the order a run walks them and the screens list them; `stop` always last. */
-export const SUPPLY_SOURCES: readonly { value: SupplySource; label: string }[] = (["personal", "organisation", "stop"] as const).map((value) => ({ value, label: SOURCE_LABELS[value] }));
 
 /** The provider names a person's own supply stands under: the gateway roads' products, as they name themselves. */
 export const SUPPLY_ROADS: readonly { value: string; label: string }[] = [

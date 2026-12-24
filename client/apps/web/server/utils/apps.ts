@@ -41,11 +41,6 @@ export async function declaredAppKinds(): Promise<Map<string, Map<AppSetting, Ch
   return apps;
 }
 
-/** Every app whose kinds the chain holds, each with the settings declared for it. */
-export async function declaredApps(): Promise<Map<string, Set<AppSetting>>> {
-  return new Map([...(await declaredAppKinds())].map(([app, kinds]) => [app, new Set(kinds.keys())]));
-}
-
 /** The company whose catalogue a shared app stands in, read off its key, `shared-<company>-…` (bmo-pocket's
  * `docs/catalogue.md`, 「The app on the delegation chain」); none for a platform app. */
 export function sharedAppCompany(app: string): number | null {

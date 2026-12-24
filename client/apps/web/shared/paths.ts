@@ -67,17 +67,10 @@ function positiveQueryId(value: unknown): number | null {
   return Number.isSafeInteger(id) ? id : null;
 }
 
-// One message in a room. The room reads the number off the address and carries the screen to
-// that row, which is how a notification or the playing bar sends them back to where a thing was
-// said rather than to the foot of the conversation.
-export function messagePath(baseURL: string, chatId: number, messageId: ExactMessageId): string {
-  return `${roomPath(baseURL, chatId)}?at=${messageId}`;
-}
-
 // The same room as a route inside the app rather than as an address. The router already works
 // below the console's own base, so handing it a path that carries the base puts it on twice and
 // the screen lands nowhere. Anything outside the app — a notification the browser opens — wants
-// the full address instead, which is what the two above are for.
+// the full address instead, which is what the one above is for.
 export function roomRoute(chatId: number): string {
   return `/rooms/${chatId}`;
 }

@@ -183,7 +183,6 @@ import {
 } from "~/domain/documents";
 import { failureText } from "bmo-ui/app/domain/errors";
 import { useLiveRefresh } from "~/domain/events";
-import { useIsland } from "bmo-ui/app/domain/island";
 import { FULL_SHEET, SPLIT_HANDLE } from "bmo-ui/app/domain/side-parts";
 import { useNarrow } from "bmo-ui/app/domain/screen";
 import { useKeptTabs } from "~/domain/tab-state";
@@ -212,7 +211,6 @@ const route = useRoute();
 const router = useRouter();
 const narrow = useNarrow(`(max-width: ${DOCUMENT_VIEW.tabsMaxPx}px)`);
 const { t } = useI18n();
-const island = useIsland(t);
 
 const list = ref<DocumentList | null>(null);
 const listLoading = ref(false);

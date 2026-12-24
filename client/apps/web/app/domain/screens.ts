@@ -224,11 +224,6 @@ export function searchOrder(t: Translate, screens: readonly Screen[]): Screen[] 
   return [...sidebarOrder(t, screens), ...accountScreens(t, screens)];
 }
 
-/** The screens units bring alone, as a member's shell lists them. */
-export function broughtScreens(bundles: readonly ConsoleScreen[]): Screen[] {
-  return screensWithBundles(bundles).filter((screen) => screen.brought === true);
-}
-
 export function isScreenActive(screen: Screen, path: string): boolean {
   return path === screen.to || (screen.nested && path.startsWith(`${screen.to}/`));
 }

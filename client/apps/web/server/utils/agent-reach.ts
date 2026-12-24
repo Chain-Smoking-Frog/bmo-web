@@ -2,7 +2,6 @@ import { signedInUser } from "./accounts";
 import { agency, agencyCall } from "./agency";
 import { filedAccount, rowOwner, supervisorOwner } from "./agent-ownership";
 
-import type { SignedIn } from "./accounts";
 import type { components } from "@agency/client/schema";
 import type { H3Event } from "h3";
 

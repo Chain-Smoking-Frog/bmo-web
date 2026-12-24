@@ -1,4 +1,3 @@
-import { shortModel } from "./model-short";
 
 import type { RanOn } from "./types";
 
@@ -24,9 +23,4 @@ export function ranModel(requested: string, ran: RanOn | null | undefined): RanM
  */
 export function itemRanModel(requested: string | null, ran: RanOn | null): RanModel | null {
   return requested === null && ran === null ? null : ranModel(requested ?? "", ran);
-}
-
-/** The model as a line names it: short in a compact line (docs/web.md, 「Model names where room is short」), else whole. */
-export function ranModelText(model: RanModel, short: boolean): string {
-  return short ? shortModel(model.shown) : model.shown;
 }

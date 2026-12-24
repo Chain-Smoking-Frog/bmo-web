@@ -8,13 +8,11 @@ import { roomLabel } from "../../../apps/web/shared/config";
 import {
   agentGroups,
   agentIcon,
-  agentKind,
   agentLabel,
   agentMetaOf,
   catalogueLabel,
   chatAgentMeta,
   chatIdOf,
-  groupAgents,
   groupIcon,
   holdCatalogue,
   isAgentRunning,
@@ -87,6 +85,8 @@ function meta(name: string): AgentMeta {
   return agentMetaOf(wording, name, CATALOGUE, []);
 }
 
+const branch = (key: string) => agentGroups(wording, CATALOGUE, []).find((group) => group.key === key)!.agents;
+
 describe("the agent list's branches", () => {
   test("a branch with nothing in it does not stand", () => {
     expect(agentGroups(wording, CATALOGUE.filter((agent) => agent.kind !== "role"), []).map((group) => group.key)).toEqual(["supervisor", "repository"]);
@@ -94,19 +94,13 @@ describe("the agent list's branches", () => {
   });
 
   test("the default answerer stands first among the supervisors, the others after it in the agency's order", () => {
-    expect(groupAgents(wording, CATALOGUE, "supervisor").map((agent) => agent.name)).toEqual(["agent-a", "agent-b"]);
+    expect(branch("supervisor").map((agent) => agent.name)).toEqual(["agent-a", "agent-b"]);
   });
 
   test("an entry the owner adds stands in its branch under its own label, or its name where it has none", () => {
-    expect(groupAgents(wording, CATALOGUE, "repository").map((agent) => agent.label)).toEqual(["Repository A", "repo-b"]);
+    expect(branch("repository").map((agent) => agent.label)).toEqual(["Repository A", "repo-b"]);
   });
 
-  test("which branch a name stands in is the list's answer, and an unknown name's nowhere", () => {
-    expect(agentKind("agent-a")).toBe("supervisor");
-    expect(agentKind("worker")).toBe("role");
-    expect(agentKind("repo-a")).toBe("repository");
-    expect(agentKind("nobody")).toBeNull();
-  });
 });
 
 describe("a role's runs", () => {

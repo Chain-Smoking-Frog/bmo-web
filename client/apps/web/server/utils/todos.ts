@@ -4,7 +4,7 @@ import { waitedItems } from "#shared/queue-standing";
 import { filterRecords } from "bmo-ui/shared/search";
 import { FROM_TODO_LABEL, noteStrands, sourcesOf } from "#shared/raised-from";
 import { wording } from "#shared/wording";
-import { byQueueOrder, NO_CONDITIONS, NO_ROOM, todoSearchFields, unfinishedState } from "../../app/domain/todos";
+import { byQueueOrder, NO_CONDITIONS, todoSearchFields, unfinishedState } from "../../app/domain/todos";
 import { agency, agencyCall, agencyRoute, isJobUnderWay } from "./agency";
 import { job, jobCall, ownersWaitingQuestions } from "./job";
 import { reviewOf, seatOf } from "./job-stages";
@@ -13,7 +13,7 @@ import { heldKindOf, heldWaitsItself } from "./todo-hold";
 import { ACCOUNT_LABEL, itemOfAccount } from "./todo-reach";
 
 import type { components, Note, Item, Report, Queue } from "bmo-job-client";
-import type { DeployHold, ItemPlace, ItemWait, StandingNote, TodoBoard, TodoBoardRow, TodoChoices, TodoItem, TodoNote, TodoReport, TodoReview, TodoStanding, WaitedItem, JobStageSeat } from "#shared/types";
+import type { DeployHold, ItemPlace, StandingNote, TodoBoard, TodoBoardRow, TodoChoices, TodoItem, TodoNote, TodoReport, TodoReview, TodoStanding, JobStageSeat } from "#shared/types";
 import type { TodoConditions } from "../../app/domain/todos";
 
 type Hold = components["schemas"]["Hold"];

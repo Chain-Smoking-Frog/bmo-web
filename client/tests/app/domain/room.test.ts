@@ -7,7 +7,6 @@ import {
   archivedRows,
   botAvatar,
   botSpeaker,
-  buildDays,
   copyItemOf,
   deletedBody,
   feedReads,
@@ -50,6 +49,7 @@ import KO from "../../fixtures/app/domain/room.test.ko.json";
 import marks from "../../../apps/web/i18n/data/ko.yaml";
 import { registerChatAgent } from "../../../apps/web/shared/agent-names";
 import { registerDeployedChatAgent } from "../../support/chat-agent";
+import { feedDays } from "../feed-days";
 import { globalsRestoredAfter } from "../../support/globals";
 
 // The chat agent as the deployment's settings name it, which a room falls back to where no agent has spoken.
@@ -95,7 +95,7 @@ describe("an album of pictures", () => {
   }
 
   test("stands as one row, its caption on it and every picture in the order they went", () => {
-    const rows = buildDays(wording, [archived(1, KO.line_82), picture(-2, -2, KO.line_82_2), picture(-3, -2), picture(-4, -2), archived(5, KO.line_82_3)], new Map(), imageUrl, avatars)
+    const rows = feedDays(wording, [archived(1, KO.line_82), picture(-2, -2, KO.line_82_2), picture(-3, -2), picture(-4, -2), archived(5, KO.line_82_3)], new Map(), imageUrl, avatars)
       .flatMap((day) => day.items);
 
     expect(rows.map((row) => row.messageId)).toEqual(["1", "-2", "5"]);
@@ -104,14 +104,14 @@ describe("an album of pictures", () => {
   });
 
   test("pictures sent one at a time stay rows of their own, however close together", () => {
-    const rows = buildDays(wording, [picture(7, null, KO.line_91), picture(8, null, KO.line_91_2)], new Map(), imageUrl, avatars).flatMap((day) => day.items);
+    const rows = feedDays(wording, [picture(7, null, KO.line_91), picture(8, null, KO.line_91_2)], new Map(), imageUrl, avatars).flatMap((day) => day.items);
 
     expect(rows.map((row) => row.messageId)).toEqual(["7", "8"]);
     expect(rows.every((row) => row.album === undefined)).toBe(true);
   });
 
   test("one message of several pictures stands as an album of each by its place, in a bubble", () => {
-    const rows = buildDays(wording, [{ ...picture(20, null, "Both trips."), pictureCount: 3 }], new Map(), imageUrl, avatars).flatMap((day) => day.items);
+    const rows = feedDays(wording, [{ ...picture(20, null, "Both trips."), pictureCount: 3 }], new Map(), imageUrl, avatars).flatMap((day) => day.items);
 
     expect(rows).toHaveLength(1);
     expect(rows[0]!.album).toEqual([0, 1, 2].map((place) => ({ messageId: "20", place, src: imageUrl(ROOM_ID, "20", place) })));
@@ -119,7 +119,7 @@ describe("an album of pictures", () => {
   });
 
   test("two albums side by side are two rows", () => {
-    const rows = buildDays(wording, [picture(10, 10), picture(11, 10), picture(12, 12), picture(13, 12)], new Map(), imageUrl, avatars).flatMap((day) => day.items);
+    const rows = feedDays(wording, [picture(10, 10), picture(11, 10), picture(12, 12), picture(13, 12)], new Map(), imageUrl, avatars).flatMap((day) => day.items);
 
     expect(rows.map((row) => [row.messageId, row.album?.length])).toEqual([["10", 2], ["12", 2]]);
   });
@@ -133,7 +133,7 @@ describe("a message a round ended on in silence", () => {
 
   test("stays in its sender's run and keeps the ending for a copy to carry", () => {
     const judgements = new Map([["2", [judged(1, "chat"), judged(2, "skipped")]]]);
-    const rows = buildDays(wording, [archived(1, KO.line_117), archived(2, KO.line_117_2), archived(3, KO.line_117_3)], judgements, imageUrl, avatars)
+    const rows = feedDays(wording, [archived(1, KO.line_117), archived(2, KO.line_117_2), archived(3, KO.line_117_3)], judgements, imageUrl, avatars)
       .flatMap((day) => day.items);
 
     expect(senderRuns(rows, "day:1").map((run) => run.rows.map((row) => row.messageId))).toEqual([["1", "2", "3"]]);
@@ -145,25 +145,25 @@ describe("a message a round ended on in silence", () => {
 // the voice message never stands by itself, whether or not the line was read with it.
 describe("a briefing of a line", () => {
   const sound = { id: 5, kind: "audio" as const, name: "voice.ogg", bytes: 12_000, type: "audio/ogg", available: true };
-  const rowsOf = (messages: ArchivedMessage[]) => buildDays(wording, messages, new Map(), imageUrl, avatars).flatMap((day) => day.items).map((row) => row.messageId);
+  const rowsOf = (messages: ArchivedMessage[]) => feedDays(wording, messages, new Map(), imageUrl, avatars).flatMap((day) => day.items).map((row) => row.messageId);
 
   test("stands on the line it speaks, and the voice message is not a row", () => {
     const line = { ...archived(-41, KO.line_147, "agent-a"), briefing: { state: "ready" as const, source: "voice" as const, voiceMessageId: "9147", sound } };
     const voice = { ...archived(9147, KO.line_148, "agent-a"), briefs: "-41" };
-    const rows = buildDays(wording, [archived(1, KO.line_149), line, voice], new Map(), imageUrl, avatars).flatMap((day) => day.items);
+    const rows = feedDays(wording, [archived(1, KO.line_149), line, voice], new Map(), imageUrl, avatars).flatMap((day) => day.items);
 
     expect(rows.map((row) => row.messageId)).toEqual(["1", "-41"]);
   });
 
   test("a voice message whose line is not among the rows read stands nothing until it is", () => {
     const voice = { ...archived(9147, KO.line_157, "agent-a"), briefs: "-41" };
-    const rows = buildDays(wording, [voice, archived(2, KO.line_158)], new Map(), imageUrl, avatars).flatMap((day) => day.items);
+    const rows = feedDays(wording, [voice, archived(2, KO.line_158)], new Map(), imageUrl, avatars).flatMap((day) => day.items);
 
     expect(rows.map((row) => row.messageId)).toEqual(["2"]);
   });
 
   test("a voice message that speaks no line stands as its own row", () => {
-    const rows = buildDays(wording, [{ ...archived(9148, KO.line_164, "agent-a"), briefs: null }], new Map(), imageUrl, avatars).flatMap(
+    const rows = feedDays(wording, [{ ...archived(9148, KO.line_164, "agent-a"), briefs: null }], new Map(), imageUrl, avatars).flatMap(
       (day) => day.items
     );
 
@@ -200,7 +200,7 @@ describe("the row that stands while the chat agent is working", () => {
   test("wears the very picture the answer it waits for will wear", () => {
     const messages = [archived(1, KO.line_199), bmo(2)];
     const waiting = botAvatar(messages, face);
-    const answered = buildDays(wording, messages, new Map(), imageUrl, face)
+    const answered = feedDays(wording, messages, new Map(), imageUrl, face)
       .flatMap((day) => day.items)
       .find((item) => item.senderName === "agent-a");
 
@@ -288,7 +288,7 @@ describe("an answer sent in the owner's own account", () => {
   test("wears the agent's label from the agents table and its face, and names the account it went out in", () => {
     holdCatalogue([catalogueRow("agent-a", "chat", "Agent A")]);
 
-    const [row] = buildDays(wording, [voiced(1)], new Map(), imageUrl, avatars).flatMap((day) => day.items);
+    const [row] = feedDays(wording, [voiced(1)], new Map(), imageUrl, avatars).flatMap((day) => day.items);
 
     expect(row).toMatchObject({ senderName: "Agent A", voice: "person-owner", senderId: owner });
     expect(row?.look).toMatchObject({ role: "assistant", avatar: { text: "A", alt: "Agent A" } });
@@ -303,7 +303,7 @@ describe("an answer sent in the owner's own account", () => {
   });
 
   test("an answer filed under its own name wears no account mark", () => {
-    const [row] = buildDays(wording, [{ ...archived(2, KO.line_195, "agent-a"), round: "round:2" }], new Map(), imageUrl, avatars).flatMap((day) => day.items);
+    const [row] = feedDays(wording, [{ ...archived(2, KO.line_195, "agent-a"), round: "round:2" }], new Map(), imageUrl, avatars).flatMap((day) => day.items);
 
     expect(row?.voice).toBeUndefined();
     expect(row?.senderName).toBe("agent-a");
@@ -326,7 +326,7 @@ describe("an agent's row read without the agents table", () => {
     holdCatalogue([]);
 
     const labelled = answer({ speakerLabel: "Person B's BMO" });
-    const [row] = buildDays(wording, [labelled], new Map(), imageUrl, avatars).flatMap((day) => day.items);
+    const [row] = feedDays(wording, [labelled], new Map(), imageUrl, avatars).flatMap((day) => day.items);
 
     expect(messageSenderName(labelled)).toBe("Person B's BMO");
     expect(row).toMatchObject({ senderName: "Person B's BMO" });
@@ -342,7 +342,7 @@ describe("an agent's row read without the agents table", () => {
 
 describe("which side a row is laid out from", () => {
   test("every kind of row takes the side it stands on", () => {
-    const days = buildDays(
+    const days = feedDays(
       wording,
       [archived(1, KO.line_257), archived(2, KO.line_257_2, "agent-a")],
       new Map(),
@@ -359,7 +359,7 @@ describe("which side a row is laid out from", () => {
 
   // The console is read by the owner, so the right is their own side and nothing else earns it.
   test("only the owner's own messages stand on the right, in a group as in their own chat", () => {
-    const rows = buildDays(
+    const rows = feedDays(
       wording,
       [bySomeoneElse(1, KO.line_274), archived(2, KO.line_274_2), archived(3, KO.line_274_3, "agent-a")],
       new Map(),
@@ -374,7 +374,7 @@ describe("which side a row is laid out from", () => {
 
   test("every sender linked to the signed-in person is theirs, in a room a chat service carries or one the console made", () => {
     const linked = 4_218_991;
-    const rows = buildDays(
+    const rows = feedDays(
       wording,
       [bySomeoneElse(1, "words from a linked sender"), archived(2, "words under the owner's sender"), { ...archived(3, "a record room's agent", "agent-a"), senderId: null }],
       new Map(),
@@ -395,7 +395,7 @@ describe("which side a row is laid out from", () => {
       { ...archived(2, "the agent's answer through his account", "sent-as"), agent: true, voicedBy: "agent-a", speaker: "agent-a", speakerLabel: "Agent A" },
       archived(3, "the owner's next line")
     ];
-    const rows = buildDays(wording, said, new Map(), imageUrl, faces, [], [owner]).flatMap((day) => day.items);
+    const rows = feedDays(wording, said, new Map(), imageUrl, faces, [], [owner]).flatMap((day) => day.items);
 
     expect(rows.map((row) => [row.look.side, row.senderName])).toEqual([
       ["right", "owner"],
@@ -406,28 +406,28 @@ describe("which side a row is laid out from", () => {
     expect(rows[0]?.look.avatar).not.toMatchObject({ src: "/api/avatars/agent-a.jpg" });
 
     // Read by someone else, every line stands on the left, and the agent's answer still never joins the owner's run.
-    const elsewhere = buildDays(wording, said, new Map(), imageUrl, faces, [], [4_218_991]).flatMap((day) => day.items);
+    const elsewhere = feedDays(wording, said, new Map(), imageUrl, faces, [], [4_218_991]).flatMap((day) => day.items);
 
     expect(senderRuns(elsewhere, "day:1").map((run) => run.rows.map((row) => row.messageId))).toEqual([["1"], ["2"], ["3"]]);
   });
 
   test("an agent's words wear its own face, wherever they stand under no number of their own", () => {
     const faces: AvatarIndex = new Map([["agent:agent-a", "/api/avatars/agent-a.jpg"]]);
-    const [row] = buildDays(wording, [{ ...archived(1, "an answer on the record road", "agent-a"), senderId: null, speaker: "agent-a" }], new Map(), imageUrl, faces, [], [owner])
+    const [row] = feedDays(wording, [{ ...archived(1, "an answer on the record road", "agent-a"), senderId: null, speaker: "agent-a" }], new Map(), imageUrl, faces, [], [owner])
       .flatMap((day) => day.items);
 
     expect(row?.look.avatar).toMatchObject({ src: "/api/avatars/agent-a.jpg" });
   });
 
   test("an agent's words under no number of their own stand under that agent's name, whatever name they were filed with", () => {
-    const [row] = buildDays(wording, [{ ...archived(1, "another supervisor's answer", "BMO"), agent: true, senderId: null, speaker: "agent-a" }], new Map(), imageUrl, avatars, [], [owner])
+    const [row] = feedDays(wording, [{ ...archived(1, "another supervisor's answer", "BMO"), agent: true, senderId: null, speaker: "agent-a" }], new Map(), imageUrl, avatars, [], [owner])
       .flatMap((day) => day.items);
 
     expect(row?.senderName).not.toBe("BMO");
   });
 
   test("a side is decided by who sent it and never by the look the bubble wears", () => {
-    const rows = buildDays(wording, [bySomeoneElse(1, KO.line_286)], new Map(), imageUrl, avatars, [], [owner])
+    const rows = feedDays(wording, [bySomeoneElse(1, KO.line_286)], new Map(), imageUrl, avatars, [], [owner])
       .flatMap((day) => day.items);
 
     // Another person is still a person: the bubble and the plain characters are what the chat agent's own
@@ -436,7 +436,7 @@ describe("which side a row is laid out from", () => {
   });
 
   test("with no owner to know, the whole room reads down the left rather than guessing", () => {
-    const rows = buildDays(wording, [archived(1, KO.line_295)], new Map(), imageUrl, avatars, [], [])
+    const rows = feedDays(wording, [archived(1, KO.line_295)], new Map(), imageUrl, avatars, [], [])
       .flatMap((day) => day.items);
 
     expect(rows.map((row) => row.look.side)).toEqual(["left"]);
@@ -445,7 +445,7 @@ describe("which side a row is laid out from", () => {
   });
 
   test("only what the server says an agent sent stands as markdown, whatever the agent is called", () => {
-    const days = buildDays(
+    const days = feedDays(
       wording,
       [archived(1, KO.line_306), { ...archived(2, KO.line_306_2, KO.line_306_3), agent: true }],
       new Map(),
@@ -458,7 +458,7 @@ describe("which side a row is laid out from", () => {
   });
 
   test("only what the server says the bot sent as the service stands as a system notice", () => {
-    const days = buildDays(
+    const days = feedDays(
       wording,
       [{ ...archived(1, KO.line_319, "agent-a"), agent: true, notice: true }, { ...archived(2, KO.line_319_2, KO.line_319_3), agent: true }],
       new Map(),
@@ -507,16 +507,12 @@ describe("a message that is still on its way", () => {
     expect(rows.map((row) => [row.album?.length, row.pending?.state])).toEqual([[1, "sending"], [undefined, "failed"]]);
   });
 
-  test("stands a file the browser cannot draw as an awaited file line, a voice note as a sound's", () => {
+  test("stands a file the browser cannot draw as an awaited file line", () => {
     const file = { key: "k", file: new File(["x"], KO.line_367, { type: "application/pdf" }), previewUrl: null };
-    const voice = { key: "v", file: new File(["xx"], "note.ogg", { type: "audio/ogg" }), previewUrl: "blob:v", voice: { seconds: 2 } };
     const [row] = pendingItems(outboxOf("", [file], 1), speaker, avatars);
-    const [note] = pendingItems(outboxOf("", [voice], 1), speaker, avatars);
 
     expect(row?.attachments).toEqual([{ id: 0, kind: "document", name: KO.line_370, bytes: 1, type: "application/pdf", available: false, awaiting: true }]);
     expect(row?.imageUrl).toBeNull();
-    expect(note?.attachments).toEqual([{ id: 0, kind: "audio", name: "note.ogg", bytes: 2, type: "audio/ogg", available: false, awaiting: true }]);
-    expect(note?.imageUrl).toBeNull();
   });
 
   test("the pictures and the other files of one press stand as one row, the words once on it", () => {
@@ -545,21 +541,21 @@ describe("a message that is still on its way", () => {
     const marks = [items, withChecking(items, key), withSent(items, key, "9"), withFailed(items, key, KO.line_384)].map(
       (held) => sendMark(pendingItems(held, speaker, avatars)[0]!)
     );
-    const days = buildDays(wording, [archived(1, KO.line_387), archived(2, KO.line_387_2, "agent-a")], new Map(), imageUrl, avatars, [], [owner]);
+    const days = feedDays(wording, [archived(1, KO.line_387), archived(2, KO.line_387_2, "agent-a")], new Map(), imageUrl, avatars, [], [owner]);
 
     expect(marks).toEqual(["sending", "checking", "sent", "failed"]);
     expect(days.flatMap((day) => day.items).map(sendMark)).toEqual(["sent", null]);
 
     const refused = { ...archived(1, KO.line_387), undelivered: [{ provider: "telegram", reason: "refused", code: "read-only" }] };
 
-    expect(buildDays(wording, [refused], new Map(), imageUrl, avatars, [], [owner]).flatMap((day) => day.items).map(sendMark)).toEqual(["undelivered"]);
+    expect(feedDays(wording, [refused], new Map(), imageUrl, avatars, [], [owner]).flatMap((day) => day.items).map(sendMark)).toEqual(["undelivered"]);
   });
 
   test("marks a message as being sent again only while no chat service holds it for its writer", () => {
     const mark = (...states: ("waiting" | "sending" | "held")[]) => {
       const one = { ...archived(1, KO.line_387), undelivered: states.map((state) => ({ provider: "telegram", reason: "refused", state })) };
 
-      return buildDays(wording, [one], new Map(), imageUrl, avatars, [], [owner]).flatMap((day) => day.items).map(sendMark);
+      return feedDays(wording, [one], new Map(), imageUrl, avatars, [], [owner]).flatMap((day) => day.items).map(sendMark);
     };
 
     expect([mark("waiting", "sending"), mark("waiting", "held")]).toEqual([["resending"], ["undelivered"]]);
@@ -567,21 +563,21 @@ describe("a message that is still on its way", () => {
 
   test("turns a sent message read once anyone but its sender read it, and keeps it sent where nobody did or none told", () => {
     const told = [{ ...archived(1, KO.line_387), readCount: 1 }, { ...archived(2, KO.line_387), readCount: 0 }, archived(3, KO.line_387)];
-    const items = buildDays(wording, told, new Map(), imageUrl, avatars, [], [owner]).flatMap((day) => day.items);
+    const items = feedDays(wording, told, new Map(), imageUrl, avatars, [], [owner]).flatMap((day) => day.items);
 
     expect(items.map(sendMark)).toEqual(["read", "sent", "sent"]);
     expect(items[0]?.readCount).toBe(1);
 
     const refused = { ...archived(4, KO.line_387), readCount: 3, undelivered: [{ provider: "telegram", reason: "refused", code: "read-only" }] };
 
-    expect(buildDays(wording, [refused], new Map(), imageUrl, avatars, [], [owner]).flatMap((day) => day.items).map(sendMark)).toEqual(["undelivered"]);
+    expect(feedDays(wording, [refused], new Map(), imageUrl, avatars, [], [owner]).flatMap((day) => day.items).map(sendMark)).toEqual(["undelivered"]);
   });
 
   // The news that one message changed re-reads that message alone and hands it to the line the room already holds,
   // so a message the room held unread can turn read without the feed moving around it.
   test("turns a message it holds read when that message comes back with a count, and keeps every line where it stands", () => {
     const held = [archived(1, KO.line_387), archived(2, KO.line_387), archived(3, KO.line_387)];
-    const feed = (messages: ArchivedMessage[]) => buildDays(wording, messages, new Map(), imageUrl, avatars, [], [owner]).flatMap((day) => day.items);
+    const feed = (messages: ArchivedMessage[]) => feedDays(wording, messages, new Map(), imageUrl, avatars, [], [owner]).flatMap((day) => day.items);
     const before = feed(held);
     const after = feed(mergedMessages(held, [{ ...held[1]!, readCount: 1 }], "newer"));
 
@@ -596,14 +592,14 @@ describe("a message that is still on its way", () => {
 describe("the feed the room walks", () => {
   test("puts what is on its way after what the archive holds", () => {
     const pending = pendingItems(outboxOf(KO.line_396, [], 1_788_000_100), speaker, avatars);
-    const days = buildDays(wording, [archived(1, KO.line_397)], new Map(), imageUrl, avatars, pending);
+    const days = feedDays(wording, [archived(1, KO.line_397)], new Map(), imageUrl, avatars, pending);
     const items = days.flatMap((day) => day.items);
 
     expect(items.map((item) => item.text)).toEqual([KO.line_400, KO.line_400_2]);
   });
 
   test("marks nothing the archive holds as on its way", () => {
-    const days = buildDays(wording, [archived(1, KO.line_404), archived(2, KO.line_404_2, "agent-a")], new Map(), imageUrl, avatars);
+    const days = feedDays(wording, [archived(1, KO.line_404), archived(2, KO.line_404_2, "agent-a")], new Map(), imageUrl, avatars);
 
     expect(days.flatMap((day) => day.items).every((item) => item.pending === null)).toBe(true);
   });
@@ -690,7 +686,7 @@ describe("a reply and the message it answers", () => {
     const quote = { messageId: "1", scope: "message" as const, senderName: KO.line_513, text: KO.line_513_2 };
     const reply = { ...archived(2, KO.line_514), replyToMessageId: "1", replyQuote: quote };
     const pending = pendingItems(outboxOf(KO.line_515, [], 1_788_000_100, quote), speaker, avatars);
-    const rows = buildDays(wording, [archived(1, KO.line_516), reply], new Map(), imageUrl, avatars, pending).flatMap((day) => day.items);
+    const rows = feedDays(wording, [archived(1, KO.line_516), reply], new Map(), imageUrl, avatars, pending).flatMap((day) => day.items);
 
     expect(rows.map((row) => row.quote?.messageId ?? null)).toEqual([null, "1", "1"]);
     expect(quoteText(wording, quote)).toEqual({ name: KO.line_519, words: KO.line_519_2, media: null });
@@ -793,7 +789,7 @@ describe("the mark a kept file or picture leaves in the words", () => {
 
   test("the row stands the words without it and copies the words as the archive holds them", () => {
     const message = { ...archived(3, KO.line_594), attachments: [document] };
-    const [row] = buildDays(wording, [message], new Map(), imageUrl, avatars).flatMap((day) => day.items);
+    const [row] = feedDays(wording, [message], new Map(), imageUrl, avatars).flatMap((day) => day.items);
 
     expect(row?.shownText).toBe("");
     expect(row === undefined ? null : copyItemOf(row).text).toBe(KO.line_598);
@@ -805,7 +801,7 @@ describe("a message that is only what it carried", () => {
   const sticker = { id: 2, kind: "sticker" as const, name: "sticker.webp", bytes: 3, type: null, available: true };
 
   function rowOf(message: ArchivedMessage) {
-    return buildDays(wording, [message], new Map(), imageUrl, avatars, [], [owner]).flatMap((day) => day.items)[0];
+    return feedDays(wording, [message], new Map(), imageUrl, avatars, [], [owner]).flatMap((day) => day.items)[0];
   }
 
   test("stands a file in a bubble, and a sticker or a picture sent alone with none", () => {
@@ -836,7 +832,7 @@ describe("a message that is only what it carried", () => {
     expect(rowOf({ ...archived(6, ""), imagePath: "/kept/6.jpg", forwardedFrom: forwarded })?.look.variant).toBe("soft");
     expect(rowOf({ ...archived(7, ""), imagePath: "/kept/7.jpg", attachments: [document] })?.look.variant).toBe("soft");
 
-    const album = buildDays(wording, [8, 9].map((id) => ({ ...archived(id, ""), imagePath: `/kept/${id}.jpg`, album: "8" })), new Map(), imageUrl, avatars, [], [owner])
+    const album = feedDays(wording, [8, 9].map((id) => ({ ...archived(id, ""), imagePath: `/kept/${id}.jpg`, album: "8" })), new Map(), imageUrl, avatars, [], [owner])
       .flatMap((day) => day.items);
 
     expect(album).toHaveLength(1);
@@ -1073,7 +1069,7 @@ describe("what a row hands over when it is copied", () => {
 
   test("who said it, when, which message, its words and every judgement on it", () => {
     const byMessage = new Map([["1", [judgement]]]);
-    const [item] = buildDays(wording, [archived(1, KO.line_660)], byMessage, imageUrl, avatars).flatMap((day) => day.items);
+    const [item] = feedDays(wording, [archived(1, KO.line_660)], byMessage, imageUrl, avatars).flatMap((day) => day.items);
 
     expect(item === undefined ? null : copyItemOf(item)).toEqual({
       senderName: "owner",
@@ -1159,7 +1155,7 @@ describe("what the news of messages is worth reading", () => {
 // A line on its way stands at the feed's foot (docs/web.md, 「The line's day」).
 describe("the rows standing at the feed's foot", () => {
   test("stand in their own day, or the last day where that is later", () => {
-    const days = buildDays(wording, [archived(1, "hello")], new Map(), imageUrl, avatars, [], [owner]);
+    const days = feedDays(wording, [archived(1, "hello")], new Map(), imageUrl, avatars, [], [owner]);
     const said = days[0]!.items[0]!.sentAt;
     const today = pendingItems(outboxOf("today", [], said), speaker, avatars)[0]!;
     const earlier = pendingItems(outboxOf("earlier", [], said - 86_400), speaker, avatars)[0]!;
@@ -1174,7 +1170,7 @@ describe("the rows standing at the feed's foot", () => {
 
 // A message said aloud keeps its recording apart for the bubble's chip.
 describe("a voice message", () => {
-  const rows = (messages: ArchivedMessage[]) => buildDays(wording, messages, new Map(), imageUrl, avatars, [], [owner]).flatMap((day) => day.items);
+  const rows = (messages: ArchivedMessage[]) => feedDays(wording, messages, new Map(), imageUrl, avatars, [], [owner]).flatMap((day) => day.items);
   const sound = (over: Partial<NonNullable<ArchivedMessage["attachments"]>[number]> = {}) => ({
     attachments: [{ id: 1, kind: "audio" as const, name: "", bytes: null, type: "audio/ogg", available: true, ...over }]
   });
@@ -1208,7 +1204,7 @@ describe("a voice message", () => {
 
 // One sender's messages one after another stand as one block beside one photo.
 describe("a sender's run", () => {
-  const rows = (messages: ArchivedMessage[]) => buildDays(wording, messages, new Map(), imageUrl, avatars, [], [owner]).flatMap((day) => day.items);
+  const rows = (messages: ArchivedMessage[]) => feedDays(wording, messages, new Map(), imageUrl, avatars, [], [owner]).flatMap((day) => day.items);
 
   test("gathers one sender's messages in a row and parts at the next sender or a notice", () => {
     const said = rows([archived(1, KO.line_836), archived(2, KO.line_836_2), { ...archived(3, KO.line_836_3, "agent-a"), agent: true }, archived(4, KO.line_836_4)]);
@@ -1225,8 +1221,8 @@ describe("a sender's run", () => {
   test("keeps a row above out of the last place while the sent line turns into the archived one", () => {
     const first = archived(1, KO.line_836);
     const sent = pendingItems(outboxOf(KO.line_836_2, [], 1_788_000_100), speaker, avatars);
-    const sending = buildDays(wording, [first], new Map(), imageUrl, avatars, sent, [owner]).flatMap((day) => day.items);
-    const kept = buildDays(wording, [first, { ...archived(2, KO.line_836_2), sentAt: 1_788_000_100 }], new Map(), imageUrl, avatars, [], [owner]).flatMap((day) => day.items);
+    const sending = feedDays(wording, [first], new Map(), imageUrl, avatars, sent, [owner]).flatMap((day) => day.items);
+    const kept = feedDays(wording, [first, { ...archived(2, KO.line_836_2), sentAt: 1_788_000_100 }], new Map(), imageUrl, avatars, [], [owner]).flatMap((day) => day.items);
 
     for (const said of [sending, kept]) {
       expect(senderRuns(said, "day:1").map((run) => run.rows.length)).toEqual([2]);
@@ -1399,7 +1395,7 @@ describe("what was done to a message", () => {
 // A person the console knows by one account stands as one sender, whichever chat service their words came in on
 // (docs/web.md, 「Profile photos」).
 describe("one account's person in the room's line", () => {
-  const rows = (messages: ArchivedMessage[]) => buildDays(wording, messages, new Map(), imageUrl, avatars, [], [owner]).flatMap((day) => day.items);
+  const rows = (messages: ArchivedMessage[]) => feedDays(wording, messages, new Map(), imageUrl, avatars, [], [owner]).flatMap((day) => day.items);
 
   test("joins one run and wears one name and one colour though their numbers are two", () => {
     const here = { ...bySomeoneElse(1, KO.line_836), personKey: "a7" };

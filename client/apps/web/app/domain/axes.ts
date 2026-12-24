@@ -116,11 +116,6 @@ export function isDefaultThreshold(percent: number | null, fallback: number | nu
   return percent !== null && fallback !== null && percent === percentOf(fallback);
 }
 
-/** A compaction threshold as a whole percent, marked as the default where it is its road's provider's declared one. */
-export function thresholdText(t: Translate, threshold: number, fallback: number | null): string {
-  return markedDefault(t, `${percentOf(threshold)}%`, isDefaultThreshold(percentOf(threshold), fallback));
-}
-
 /** The thinking default the model a road names declares, from its provider's catalogue; none where it declares none
  * or the catalogue has not been read. */
 export function thinkingDefault(models: ProviderModelsView | null, model: string): boolean | null {

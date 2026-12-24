@@ -1,5 +1,5 @@
 import { MEDIA_LABELS, mediaMark, withoutMark } from "#shared/text-marks";
-import { NAMED_MESSAGES_AT_ONCE, PAGING, POLL_INTERVAL_MS } from "#shared/config";
+import { NAMED_MESSAGES_AT_ONCE, PAGING } from "#shared/config";
 import { chatAgent } from "#shared/agent-names";
 import { agentNameLabel, agentRowName, bmoLabel, otherAnswererOf, defaultAnswererName } from "./agents";
 import { agentKey, avatarFor, hueOf, pictureMark } from "./avatars";
@@ -1130,7 +1130,6 @@ export function useRoomFeed(t: Translate, chatId: number, onMissing: () => void 
   };
 }
 
-
 // Two judgements stand in the same place when they are the same stage's word about the same
 // message; that is what tells a live row from the archived row it was standing in for.
 function placeOf(judgement: JudgementMark): string {
@@ -1285,10 +1284,9 @@ export function pendingItems(outbox: readonly OutboxItem[], speaker: Speaker, av
   return rows;
 }
 
-// Whether a line on its way stands in its send's one row: a file going, never a voice, which goes on its own, nor one
-// that failed.
+// Whether a line on its way stands in its send's one row: a file going, never one that failed.
 function gathers(held: OutboxItem): boolean {
-  return held.state !== "failed" && held.file !== null && held.file.voice === undefined;
+  return held.state !== "failed" && held.file !== null;
 }
 
 // A send's row with one more of its files: a picture joins its album, any other file stands on a file line. The row is a
@@ -1318,7 +1316,7 @@ function joinSend(row: FeedItem, held: OutboxItem): void {
 function goingFile(picked: PickedFile, place: number): MessageAttachment {
   return {
     id: place,
-    kind: picked.voice === undefined ? "document" : "audio",
+    kind: "document",
     name: picked.file.name,
     bytes: picked.file.size,
     type: picked.file.type || null,
@@ -1328,8 +1326,7 @@ function goingFile(picked: PickedFile, place: number): MessageAttachment {
 }
 
 function pendingItem(held: OutboxItem, speaker: Speaker, avatars: AvatarIndex): FeedItem {
-  const voice = held.file?.voice !== undefined;
-  const imageUrl = voice ? null : (held.file?.previewUrl ?? null);
+  const imageUrl = held.file?.previewUrl ?? null;
   // A picture sent with no words stands alone on its way, as the archived message taking its place will.
   const bare = bareMedia(held.text.trim(), carriedKinds(imageUrl === null ? null : "picture", []), held.reply !== null);
 
@@ -1442,21 +1439,6 @@ export function roundAnswer(run: RunState, senderId: number | null, messages: re
       message.sentAt >= run.startedAt &&
       (message.speaker === undefined ? senderId !== null && message.senderId === senderId : message.speaker === agent)
   );
-}
-
-// The feed as the view walks it: one entry per day, each carrying its messages already
-// paired with the judgements made about them. What is still on its way stands after them, in
-// the day it was sent.
-export function buildDays(
-  t: Translate,
-  messages: ArchivedMessage[],
-  judgements: Map<ExactMessageId, JudgementMark[]>,
-  imageUrlFor: ImageUrlFor,
-  avatars: AvatarIndex,
-  pending: readonly FeedItem[] = [],
-  mine: readonly number[] = []
-): DayGroup[] {
-  return groupDays(t, [...archivedRows(messages, judgements, imageUrlFor, avatars, mine), ...pending]);
 }
 
 // The archive's messages as the feed's rows, each paired with the judgements made about them. They

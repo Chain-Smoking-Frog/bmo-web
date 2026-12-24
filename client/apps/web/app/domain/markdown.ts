@@ -6,7 +6,7 @@ import { addressAsWritten, isWebAddress } from "../../shared/web-address";
 import { isDiagram } from "bmo-ui/app/domain/diagram";
 
 import type { Translate } from "../../shared/wording";
-import type { Token, TokenizerAndRendererExtension, TokenizerObject, Tokens } from "marked";
+import type { Token, TokenizerObject, Tokens } from "marked";
 
 // Markdown written to be read, turned into the HTML that stands for it. Every place the console
 // shows such a text builds it here — the code panel's documents and the archive's words alike —

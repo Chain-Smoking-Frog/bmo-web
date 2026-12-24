@@ -8,7 +8,6 @@ import { holdCatalogue } from "../../../apps/web/app/domain/agents";
 import {
   modeLabel,
   modelLabel,
-  outcomeLabel,
   uptimeClock,
 } from "../../../apps/web/app/domain/status";
 
@@ -85,18 +84,3 @@ describe("uptime, as a clock reads it", () => {
 // the rows whose agent is of its own kind and leaves the rest alone.
 describe("which block a finished run stands in", () => {
 });
-
-// Every way a job can end, as bmo-job records its runs, is named for a person on this console. An ending
-// forgotten here would reach the board as its own raw slug wearing no tone at all — which is what a reader sees
-// the first time a new ending happens, and the one time it matters most — so the console is held to the list.
-describe("the endings the board has a word for", () => {
-  const endings = ["done", "failed", "live-tasks", "unclosed", "limit", "error", "died", "blocked"];
-
-  test("every one of them reads as words rather than as its own slug", () => {
-    for (const ending of endings) {
-      expect({ ending, label: outcomeLabel(wording, ending) }).not.toEqual({ ending, label: ending });
-    }
-  });
-
-});
-

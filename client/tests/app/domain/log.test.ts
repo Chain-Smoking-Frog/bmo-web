@@ -5,7 +5,7 @@ import { AGENT_LOG_OPENING_SIZE, AGENT_LOG_PAGE_SIZE } from "../../../apps/web/s
 
 import { computed, ref } from "vue";
 
-import { answerText, buildLog, GENERIC_TOOL_ICON, kindLook, knownKind, logFigures, lineLook, resultPreview, reviewWords, scopeOfPlace, toolArguments, toolCall, toolChip, useAgentLog } from "../../../apps/web/app/domain/log";
+import { answerText, buildLog, GENERIC_TOOL_ICON, kindLook, knownKind, logFigures, lineLook, reviewWords, scopeOfPlace, toolCall, toolChip, useAgentLog } from "../../../apps/web/app/domain/log";
 
 import type { AgentLogKind, AgentLogLine, AgentLogPage, AgentLogState } from "../../../apps/web/shared/types";
 import KO from "../../fixtures/app/domain/log.test.ko.json";
@@ -241,116 +241,6 @@ describe("what a tool call shows on its own row", () => {
   test("a call with nothing readable in it leaves the row to the fold", () => {
     expect(toolCall("Bash", "{}")).toEqual({ head: "", description: null });
     expect(toolCall(null, "not json at all")).toEqual({ head: "", description: null });
-  });
-});
-
-describe("what a call's fold reads out of it", () => {
-  const input = (fields: Record<string, unknown>): string => JSON.stringify(fields);
-
-  const value = (text: string, name: string): string =>
-    toolArguments(text).args.find((argument) => argument.name === name)?.value ?? "";
-
-  test("a command written over several lines stands exactly as it was sent", () => {
-    const command = "cd /repo\n  bun test\n\tbunx tsc --noEmit";
-
-    expect(value(input({ command, description: KO.line_236 }), "command")).toBe(
-      "cd /repo\n  bun test\n\tbunx tsc --noEmit"
-    );
-  });
-
-  test("a value with a newline in it, or a long one, takes a block of its own", () => {
-    const { args } = toolArguments(input({ file_path: "/repo/web/app.vue", old_string: "a\nb" }));
-
-    expect(args.map((argument) => [argument.name, argument.block])).toEqual([
-      ["file_path", false],
-      ["old_string", true]
-    ]);
-    expect(toolArguments(input({ query: "x".repeat(200) })).args[0]?.block).toBe(true);
-  });
-
-  test("a value that is no string reads as its named fields and rows, never as JSON", () => {
-    expect(value(input({ pages: { from: 1, to: 3 } }), "pages")).toBe("from: 1\nto: 3");
-    expect(value(input({ ws: ["a", "b"] }), "ws")).toBe("- a\n- b");
-    expect(value(input({ max_chars: 1200, deep: true, none: null }), "max_chars")).toBe("1200");
-  });
-
-  test("a value past the line bound is clipped there and says so", () => {
-    const command = Array.from({ length: 30 }, (_, at) => `echo ${at}`).join("\n");
-    const argument = toolArguments(input({ command })).args[0];
-
-    expect(argument?.value.split("\n")).toHaveLength(20);
-    expect(argument?.value.endsWith("echo 19")).toBe(true);
-    expect(argument?.cut).toBe(true);
-  });
-
-  test("a value past the character bound is clipped there and says so", () => {
-    const argument = toolArguments(input({ prompt: KO.line_267.repeat(2000) })).args[0];
-
-    expect(argument?.value).toHaveLength(1500);
-    expect(argument?.cut).toBe(true);
-  });
-
-  test("a value under both bounds stands whole and is not marked", () => {
-    const argument = toolArguments(input({ command: "bun test" })).args[0];
-
-    expect(argument).toEqual({ name: "command", value: "bun test", block: false, cut: false });
-  });
-
-  test("a line the writer cut yields what it can, with its newlines kept, and says it is short", () => {
-    const cut = KO.line_280;
-    const { args, whole } = toolArguments(cut);
-
-    expect(whole).toBe(false);
-    expect(args.map((argument) => argument.name)).toEqual(["description", "script"]);
-    expect(args[1]?.value).toBe("export const meta = {\n  name: 'review-changes',");
-  });
-
-  test("a backslash of the value's own is read as one, not as the mark of a line break", () => {
-    // The cut line is where the escapes are read by hand, and a value carrying a backslash
-    // before an n — a Windows path, a regexp, a shell escape — is the case that tells whether
-    // they are read one pass or one mark at a time.
-    // The stored line, as the archive holds it: a pattern of a backslash, an n, a tab and ab,
-    // written out as JSON and cut before its closing quote.
-    const cut = '{"pattern":"\\\\n\\tab';
-
-    expect(toolArguments(cut).args[0]?.value).toBe("\\n\tab");
-    // And the row's own line still levels the tab into a space, because levelling is the line's
-    // own doing and not the reader's.
-    expect(toolCall("Grep", cut).head).toBe("\\n ab");
-  });
-
-  test("a line that survived whole says so", () => {
-    expect(toolArguments(input({ command: "bun test" })).whole).toBe(true);
-  });
-
-  test("a call sent with no arguments has nothing to draw", () => {
-    expect(toolArguments("{}")).toEqual({ args: [], whole: true });
-    expect(toolArguments("   ")).toEqual({ args: [], whole: true });
-  });
-
-  test("a stored text that is no object stands whole under no name", () => {
-    expect(toolArguments(KO.line_312).args).toEqual([
-      { name: "", value: KO.line_313, block: false, cut: false }
-    ]);
-    expect(toolArguments("[1, 2]").args[0]?.value).toBe("- 1\n- 2");
-    expect(toolArguments("not json at all")).toEqual({
-      args: [{ name: "", value: "not json at all", block: false, cut: false }],
-      whole: false
-    });
-  });
-});
-
-describe("what a result shows before it is opened", () => {
-  test("its first line with something in it, and how long the whole is", () => {
-    expect(resultPreview(KO.line_325)).toEqual({ head: KO.line_325_2, lines: 5 });
-    expect(resultPreview(KO.line_326)).toEqual({ head: KO.line_326, lines: 1 });
-    expect(resultPreview("")).toEqual({ head: "", lines: 1 });
-  });
-
-  test("a result that ends where its last line ends is counted as it reads", () => {
-    // Command output and file reads end with a newline; that ending is not another line.
-    expect(resultPreview("abc\n")).toEqual({ head: "abc", lines: 1 });
-    expect(resultPreview(KO.line_333)).toEqual({ head: KO.line_333_2, lines: 2 });
   });
 });
 

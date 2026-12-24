@@ -218,17 +218,6 @@ export function agentRowName(name: string, catalogue: readonly AgentSummary[] = 
   return name === defaultAnswererName(catalogue) ? chatAgent().label : name;
 }
 
-// Which branch an entry stands in, out of the catalogue in hand. The agency's answer and nothing else: a name the list
-// says nothing about comes back as nothing rather than as a guess.
-export function agentKind(name: string, catalogue: readonly AgentSummary[] = held.value): AgentGroupKey | null {
-  return catalogue.find((agent) => agent.name === name)?.kind ?? null;
-}
-
-// The entries of one branch, in the order the agency listed them.
-export function groupAgents(t: Translate, reported: readonly AgentSummary[], key: AgentGroupKey, rooms: RoomSummary[] = []): readonly AgentMeta[] {
-  return agentGroups(t, [...reported], rooms).find((group) => group.key === key)?.agents ?? [];
-}
-
 // An entry's mark is the one the agency answers for it; its branch's own stands for one it answers none for.
 export function agentIcon(name: string, catalogue: readonly AgentSummary[] = held.value): string {
   const found = catalogue.find((agent) => agent.name === name);

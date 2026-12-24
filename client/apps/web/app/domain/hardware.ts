@@ -392,7 +392,6 @@ export function spanPollMs(span: HistorySpan): number {
   return Math.min(HISTORY_POLL_MOST_MS, Math.max(LIVE_PERIOD_MS, HISTORY_SPANS[span].pointSeconds * 1_000));
 }
 
-
 export type ReadStatus = "idle" | "pending" | "success" | "error";
 
 // One address read again at an interval while the screen stands and its tab is visible. The last

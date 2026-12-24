@@ -86,7 +86,6 @@ common:
     translated_from: "Translated from {language}"
     translated_in_part_from: "Partly translated from {language}"
     all: All
-    auto: Auto
     count: "{n}"
     day_format: "ddd, MMM D, YYYY"
     days: "{d}d"
@@ -131,11 +130,6 @@ common:
     share_until: "Until {date}"
     short_day_format: YY.MM.DD
     size: Size
-    span_1h: 1 hour
-    span_24h: 24 hours
-    span_30d: 30 days
-    span_6h: 6 hours
-    span_7d: 7 days
     speaker_bmo: Chat agent
     speaker_owner: Owner
     speed_normal: "{speed} Normal"
@@ -333,7 +327,6 @@ control:
     unreachable: "Couldn't load API"
 db:
   label:
-    cut_length: "{n} characters in total"
     json_list: "{n} items"
     json_no: "No"
     json_none: None
@@ -531,8 +524,6 @@ room:
     sent: Sent
     session_loading: Loading session details…
     start_of_talk: This is the start of the conversation.
-    sticker_none: No stickers to send
-    stickers_loading: Loading stickers…
     talk_loading: Loading conversation…
     waiting: Sends when connected
     window_left: "{time} left"
@@ -583,7 +574,6 @@ room:
     bad_avatar_id: "The profile photo number isn't valid."
     bad_avatar_kind: "The profile photo type isn't valid."
     bad_chat_id: "The room number isn't valid."
-    bad_instruction_id: "The instruction number isn't valid."
     bad_judgement_ids: "The verdict numbers aren't valid."
     bad_judgement_span: "The time range for reading verdicts isn't valid."
     bad_message_id: "The message number isn't valid."
@@ -623,8 +613,6 @@ room:
     carry_unreached: Couldn't reach the messenger.
     carry_unsupported: This messenger doesn't support it.
     sticker_empty: Choose a sticker to send.
-    sticker_failed: "Couldn't send the sticker."
-    stickers_read_failed: "Couldn't load stickers."
     unknown_sticker: "The records don't know this sticker."
     file_empty_named: "{name} is empty, so it wasn't sent."
     file_not_found: File not found.
@@ -635,7 +623,6 @@ room:
     file_refused_unsupported: "This room's messenger can't take a file like {name}, so it wasn't sent."
     file_refused_not_ready: "The messenger isn't ready yet, so {name} wasn't sent."
     file_refused_failed: "Keeping {name} in the room failed, so it wasn't sent."
-    file_with_voice: "You can't attach files until the voice memo is sent."
     forward_failed: "Couldn't forward the message."
     forward_room: Choose a room to forward to.
     forward_same_room: "You can't forward to the current room."
@@ -671,9 +658,6 @@ room:
     removal_seeded_room: "This room is set by a supervisor's configuration, so it can't be deleted."
     reply_missing: "The message to reply to isn't in the records."
     voice_denied: "The microphone can't be used. Allow microphone access in your browser."
-    voice_empty: Nothing was recorded. Record again.
-    voice_unsupported: "This browser can't record voice memos."
-    voice_with_files: "Voice memos can't be sent with files."
     say_empty: Enter a message to send.
     no_account: You need to sign in with an account.
     private_room: "You can't change another person's private room."
@@ -729,7 +713,6 @@ room:
     attach_file: Attach file
     attach_media: "Photos & videos"
     overlay: Talk to my supervisor privately
-    cancel_recording: Cancel recording
     cancel_reply: Cancel reply
     choose_messages: Select messages
     clear_record: Clear chat history
@@ -749,8 +732,6 @@ room:
     resend: Resend
     select: Select
     show_in_message: Show in message
-    sticker: Stickers
-    stop_recording: Stop recording
     voice_play: "Play voice message"
     voice_stop: "Stop voice message"
     spoiler_show: Show spoiler
@@ -823,11 +804,6 @@ room:
     hour: "{n}:00"
     hour_count: "{hour}:00 · {n}"
     hour_of_day: Time of day
-    judgement_applies: Applies
-    judgement_no: "No"
-    judgement_spent: Used
-    judgement_unread: "Couldn't read"
-    judgement_yes: "Yes"
     last_answer: Last reply
     last_talk: Last conversation
     location: Location
@@ -837,9 +813,6 @@ room:
     no_speakers: No one has sent a message yet
     not_yet: None yet
     open_sessions: Open sessions
-    outcome_answered: Answered
-    outcome_read_with: Read along
-    outcome_waiting: Waited
     paste_open: "Show the whole pasted text"
     paste_size: "{n} characters"
     paste_title: "Pasted text"
@@ -856,13 +829,11 @@ room:
     pinned_at: "Pinned at {time}"
     pinned_count: "{n} pinned messages"
     pinned_of: "Pinned message {at}/{n} · {words}"
-    quiet_instruction: Quiet instruction
     quote_file: File
     quote_picture: Photo
     quote_sticker: Sticker
     quote_video: Video
     recent_answer: Recent reply
-    recording: "Recording {time}"
     removal_copies: Artifact copies
     removal_documents: brain documents
     removal_failures: "Couldn't delete"
@@ -916,27 +887,6 @@ room:
     runs_last: "{n} times · last {time}"
     session_of: "{name} session"
     share_people: People
-    sort_browse: Browsing
-    sort_console_talk: Console conversation
-    sort_document_reload: Document refresh
-    sort_impact_mismatch: Collaboration basis mismatch
-    sort_notice: Notice
-    sort_overtime: Run extension
-    sort_raised_row: New item
-    sort_random_draw: Draw
-    sort_relay: Answer relay
-    sort_reminder: Reminder
-    sort_remote_browser: Remote browser
-    sort_resume_condition: Resume condition
-    sort_run_failure: Run failure
-    sort_run_state: Run status
-    sort_say: Relay
-    sort_search: Search results
-    sort_song: Song
-    sort_supervisor_cut: Supervisor stop
-    sort_unfinished: Open issues
-    sort_watch: Watch
-    sort_other: "Other instruction"
     span_days: "Day {n}"
     span_months: "Month {n}"
     span_speakers: "{span} · {n} participants"
@@ -964,25 +914,7 @@ room:
     unknown_message: Message not in the records
     file_awaited: File not ready yet
     unreceivable: "Can't receive"
-    verdict_clean: No issues
-    verdict_defused: Defused
-    verdict_failed: Failed
-    verdict_folded: Partly folded
-    verdict_no_answer: No answer
-    verdict_no_candidates: No candidates
-    verdict_none: Nothing selected
-    verdict_open: Not folded
-    verdict_passed: Passed
-    verdict_picked: Selected
-    verdict_rewritten: Rewritten
-    verdict_sent: Sent
-    verdict_sent_parts: "Sent in {n} parts"
-    verdict_situation: "Applies {applies} · used {spent}"
-    verdict_skipped: Skipped
-    verdict_unknown: Unknown verdict
-    verdict_unreadable: "Couldn't read the answer"
     voice_message: Voice message
-    voice_note: Voice memo
     voice_failed: "Couldn't hear"
     quote_send_hint: Ctrl+Enter
     invite_code: "Invite code"
@@ -1062,8 +994,6 @@ room:
     pinned_open: "{n} pinned messages"
     presence_open: "{state}, view participants"
     reaction: "{emoji} {n} people"
-    remove_named: "Remove {name}"
-    sticker_send: "Send {emoji} sticker"
     quote_panel: Quote the selection
     quote_note: Words added to the quote
     quote_chips: Quotes added to the message
@@ -3433,10 +3363,8 @@ agents:
     settings_of: "{name} settings"
     supervisor_rooms: "Rooms {name} answered"
     warming_of: "Keep {name} {provider} cache warm"
-    choose_model: Choose model
     prefix_document_path: "Path of a document read first"
     prefix_document_remove: "Remove {path}"
-    provider_of: "{name} provider"
     search_depth: Search depth
     vitals: Agent metrics
   error:
@@ -3497,13 +3425,11 @@ agents:
     launch_empty: Enter a work order.
     launch_failed: "Couldn't run."
     log_read_failed: "Couldn't read the log. Try again in a moment."
-    models_load_failed: "Couldn't load the model list."
     no_such_agent: Agent not found.
     no_such_job: Job not found.
     notice_switches_read_failed: "Couldn't load the notice settings."
     pick_account: Choose an account.
     account_unit_bad: The unit chosen as the owner isn't valid.
-    provider_off: "This provider is off. Choose Auto or a provider that's on."
     registry_read_failed: "Couldn't load registered models."
     registry_value: "Send the registered model's name and model."
     rest_end_failed: "Couldn't end the rest."
@@ -3606,7 +3532,6 @@ agents:
     room_title: Room name
     account_kind_directory: Config directory
     account_kind_token: Token file
-    account_off: "Off"
     bundle_graph_read: Graph
     bundle_queue_read: Read TODO
     bundle_room_chat: Memories · notes · TODO
@@ -4128,18 +4053,6 @@ live:
     last_check_met: "Last checked {ago} ago · met"
     last_check_timed_out: "Last checked {ago} ago · timed out"
     last_check_unmet: "Last checked {ago} ago · not met (exit {code})"
-    outcome_blocked: Stopped waiting for a user reply
-    outcome_cut_short: Cut short at the cap
-    outcome_died: Ended without a report
-    outcome_done: Done
-    outcome_error: Run error
-    outcome_failed: Failed
-    outcome_limit: Limit reached
-    outcome_live_tasks: "Refused: subtasks still running"
-    outcome_stopped: Stopped by user
-    outcome_unanswered: Reported no answer
-    outcome_unclosed: "Refused: work not closed"
-    outcome_work_step: Step done
     remaining: "{time} left"
     run_item: "#{id}"
     slot_source_ask: Request
@@ -5111,18 +5024,13 @@ documents:
     talk: Conversation
 briefing:
   error:
-    untranslated: "It couldn't be translated into the voice briefing language, so it can't be read aloud."
     bad_id: "The voice briefing number isn't valid."
-    engine_unreachable: "Couldn't connect to the voice engine, so it can't be read aloud."
-    line_not_found: "Couldn't find the line to read."
     no_engine: No voice engine is set up for this console.
     not_found: "That voice briefing can't be found."
     one_switch: Only one switch can be changed at a time.
     play_failed: "Couldn't play the voice briefing."
     settings_read_failed: "Couldn't read voice briefing settings."
     settings_write_failed: "Couldn't change voice briefing settings."
-    switched_off: "Voice briefing is turned off, so it can't be read aloud."
-    voiceless: "This agent has no voice, so it can't be read aloud."
   action:
     listen: Play
     mute: Mute on this device

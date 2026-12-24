@@ -39,10 +39,3 @@ export function permissionLines(t: Translate, permissions: AppPermissions, reach
 
   return lines;
 }
-
-/** The same lines as plain text, one a line, for a question that asks before an install or an update. */
-export function permissionText(t: Translate, permissions: AppPermissions, reach: PermissionReach): string {
-  return permissionLines(t, permissions, reach)
-    .map((line) => [line.text, line.values.join(", ")].filter((part) => part !== "").join(" "))
-    .join("\n");
-}

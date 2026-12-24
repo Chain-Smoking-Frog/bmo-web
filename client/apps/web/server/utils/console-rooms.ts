@@ -1,4 +1,3 @@
-import { memberMuteKey } from "#shared/member-mute";
 import { wording } from "#shared/wording";
 
 import { linkSender, listUsers, shownName, userOf } from "./account-service";
@@ -173,8 +172,7 @@ export interface RoomMuteRead {
 const MUTES = { ...CHANGES, codes: { "not-room-leader": "members.error.mute_forbidden", "owner-not-muted": "members.error.mute_owner" } };
 
 /** One member's mute, whether the receiver mutes that member at all (a member it does not say of is mutable), and
- * whether `by` may write mutes in the room, read at the receiver's route the caller names (`roomMuteRoute` gives
- * it). */
+ * whether `by` may write mutes in the room, read at the receiver's route the caller names. */
 export async function roomMute(at: string, by: string): Promise<RoomMuteRead> {
   const said = await receiverRoute<{ muted?: unknown; mutable?: unknown; mayWrite?: unknown } | null>(`${at}?${new URLSearchParams({ by })}`);
 
@@ -194,14 +192,6 @@ export async function muteRoomMember(at: string, by: string): Promise<boolean> {
  * does for a membership. */
 export function unmuteRoomMember(at: string, by: string): Promise<void> {
   return receiverRoute(`${at}?${new URLSearchParams({ by })}`, { method: "DELETE" }, MUTES);
-}
-
-/** Where the receiver keeps one member's mute in a room, none where the member has no number of their own to mute
- * (`#shared/member-mute` says which number that is). */
-export function roomMuteRoute(room: number, member: { account: string | null; person: number | null }): string | null {
-  const key = memberMuteKey(member);
-
-  return key === null ? null : `/rooms/${room}/${key.family}/${key.key}/mutes`;
 }
 
 /** A room on the record alone, opened by an account: titled as asked, answered by the supervisors named, none handing

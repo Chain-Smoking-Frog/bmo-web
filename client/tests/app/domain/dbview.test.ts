@@ -7,9 +7,6 @@ import {
   cellText,
   jsonFields,
   jsonSummary,
-  clampPage,
-  cutNote,
-  isCut,
   isDbMode,
   isNull,
   lengthNote,
@@ -61,12 +58,6 @@ describe("where in a table the reader is", () => {
     expect(pageLabel(wording, 1, 0, 50)).toBe(wording("db.label.page", { page: "1", pages: "1", total: "0" }));
   });
 
-  test("never runs past either end, however it is asked for", () => {
-    expect(clampPage(0, 500, 50)).toBe(1);
-    expect(clampPage(99, 500, 50)).toBe(10);
-    expect(clampPage(3, 500, 50)).toBe(3);
-  });
-
   test("reads as which page of how many, and of how many rows", () => {
     expect(pageLabel(wording, 3, 113_953, 50)).toBe(wording("db.label.page", { page: "3", pages: "2,280", total: "113,953" }));
   });
@@ -79,22 +70,6 @@ describe("one value on the screen", () => {
     expect(cellText(null)).toBe("NULL");
   });
 
-  test("a value with the whole of it in hand is not marked as cut", () => {
-    const whole = { text: KO.line_88, cut: false, length: 2 };
-
-    expect(isCut(whole)).toBe(false);
-    expect(cutNote(wording, whole)).toBe("");
-    expect(cellPreview(wording, whole)).toBe(KO.line_92);
-  });
-
-  test("a value the screen holds only the head of says how much there is", () => {
-    const cut = { text: KO.line_96.repeat(400), cut: true, length: 4_120 };
-
-    expect(isCut(cut)).toBe(true);
-    expect(cutNote(wording, cut)).toBe(wording("db.label.cut_length", { n: "4,120" }));
-    expect(cellPreview(wording, cut).endsWith("…")).toBe(true);
-  });
-
   test("reads as one line in a list, however many the value had", () => {
     expect(oneLine(KO.line_104)).toBe(KO.line_104_2);
     expect(cellPreview(wording, { text: KO.line_105, cut: false, length: 3 })).toBe(KO.line_105_2);
@@ -104,6 +79,13 @@ describe("one value on the screen", () => {
     expect(lengthNote(wording, null)).toBe("");
     expect(lengthNote(wording, { text: KO.line_110, cut: false, length: 2 })).toBe("");
     expect(lengthNote(wording, { text: KO.line_111, cut: false, length: 5_000 })).toBe(KO.line_111_2);
+  });
+
+  test("a value in hand previews whole, and one held only by its head ends in an ellipsis", () => {
+    const whole = { text: KO.line_88, cut: false, length: 2 };
+    expect(cellPreview(wording, whole)).toBe(KO.line_92);
+    const cut = { text: KO.line_96.repeat(400), cut: true, length: 4_120 };
+    expect(cellPreview(wording, cut).endsWith("…")).toBe(true);
   });
 });
 

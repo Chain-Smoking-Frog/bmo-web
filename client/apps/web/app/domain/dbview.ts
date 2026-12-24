@@ -47,10 +47,6 @@ export function pageCount(total: number, pageSize: number = DB_VIEW.pageSize): n
   return Math.max(1, Math.ceil(total / Math.max(1, pageSize)));
 }
 
-export function clampPage(page: number, total: number, pageSize: number = DB_VIEW.pageSize): number {
-  return Math.min(Math.max(1, Math.floor(page)), pageCount(total, pageSize));
-}
-
 // Where the reader is: which page of how many, and how many rows there are altogether under
 // whatever search is on.
 export function pageLabel(t: Translate, page: number, total: number, pageSize: number = DB_VIEW.pageSize): string {
@@ -65,16 +61,6 @@ export function isNull(value: DbValue): boolean {
 
 export function cellText(value: DbValue): string {
   return value === null ? "NULL" : value.text;
-}
-
-// Whether the screen is holding the head of a value rather than the value. What is said about
-// it says how much there is, since a cut with no length reads as the whole of a short value.
-export function isCut(value: DbValue): boolean {
-  return value !== null && value.cut;
-}
-
-export function cutNote(t: Translate, value: DbValue): string {
-  return isCut(value) ? t("db.label.cut_length", { n: countText((value as DbCell).length) }) : "";
 }
 
 // One line under a value in the one-row view: how long it is, and nothing at all when it is

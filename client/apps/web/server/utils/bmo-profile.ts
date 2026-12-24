@@ -10,7 +10,7 @@ import { avatarRows, receiverNamed, receiverPicture } from "./avatars";
 import { ownerHeaders } from "./owner-key";
 import { receiver, receiverCall, receiverRoute } from "./receiver";
 
-import type { OwnBmoView, ProfileSource } from "#shared/bmo-profile";
+import type { ProfileSource } from "#shared/bmo-profile";
 import type { components } from "@agency/client/schema";
 
 type Schemas = components["schemas"];

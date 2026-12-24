@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 
-import { consoleBase, messagePath, ownerRoomPath, roomPath, routeOf, todoOfQuery, todoPath } from "../../apps/web/shared/paths";
+import { consoleBase, ownerRoomPath, roomPath, routeOf, todoOfQuery, todoPath } from "../../apps/web/shared/paths";
 
 // Every address a notification or a message link opens stands under the base path its caller reads
 // from the console's configuration, and a window takes that same base off again for its router.
@@ -12,7 +12,6 @@ describe("the addresses a notification opens", () => {
       expect(ownerRoomPath(base, null)).toBe(base);
       expect(todoPath(base, 42, 90)).toBe(`${base}rooms/42?todo=90`);
       expect(todoPath(base, null, 90)).toBe(`${base}?todo=90`);
-      expect(messagePath(base, -7, "3")).toBe(`${base}rooms/-7?at=3`);
     });
 
     test(`under ${base} become the router's route again, and an address outside it stays as it is`, () => {

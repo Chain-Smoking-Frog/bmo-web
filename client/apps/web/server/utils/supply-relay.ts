@@ -1,7 +1,7 @@
 import { withoutBase } from "ufo";
 
 import { supplyCredentials } from "./supply-credentials";
-import { fallbackViewOf, sourceOwner, sourceScope, supplyAgency, supplyService, textValue, wholeValue } from "./supply";
+import { fallbackViewOf, sourceOwner, supplyAgency, supplyService, textValue, wholeValue } from "./supply";
 import { signedInUser } from "./accounts";
 import { carryOwnOnto } from "./own-road";
 import { keepLocalAi, localAiAsked, localAiIncomplete, localAis, removeLocalAi, switchLocalAi, tryLocalAi } from "./local-ai";

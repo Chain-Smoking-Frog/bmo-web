@@ -40,13 +40,6 @@ interface BubblePlan {
   remeasure: { words: HTMLElement; reserve: { width: number; top: number } } | null;
 }
 
-// Holds each bubble to its widest line, or lets it take its own width where what it holds is not
-// lines alone. Every bubble is let go first and every one read before any is held, so the page is
-// laid out once for all of them rather than once for each.
-export function fitBubbles(bubbles: readonly HTMLElement[]): void {
-  fit(bubbles.map((bubble) => ({ bubble, fitted: true })));
-}
-
 // The bubbles waiting to be fitted, each with what it does once fitted. A room opening puts in all
 // of its rows in one update, so they are fitted together in the microtask after it: still before the
 // page is painted, and before a flight that waited for that update reads the bubble it flies into.

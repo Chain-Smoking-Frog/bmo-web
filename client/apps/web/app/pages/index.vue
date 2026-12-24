@@ -93,7 +93,7 @@
 <script setup lang="ts">
 import { useInitialRead } from "bmo-ui/app/domain/loading";
 import { POLL_INTERVAL_MS } from "#shared/config";
-import { controlLine, controlLink } from "~/domain/control";
+import { controlLine } from "~/domain/control";
 import { agentNameLabel, defaultAnswererName, metaOf } from "~/domain/agents";
 import { useAgentCatalogue } from "~/domain/catalogue";
 import { roomFace, useAgentAvatars } from "~/domain/agent-face";
@@ -134,7 +134,6 @@ const usageInitial = useInitialRead(usageStatus);
 // read their lines wait on has, so the placeholder turns into the rows in one step rather than
 // into rows still holding placeholders of their own.
 // The catalogue carries whether the bot answered; before it has come back nothing is known.
-const agentsLink = computed(() => controlLink(agentsInitial.value ? null : agents.value.reachable));
 const roomsShown = computed(() => roomsLoaded.value && !usageInitial.value && !agentsInitial.value);
 
 const agents = computed<AgentList>(() => agentData.value);

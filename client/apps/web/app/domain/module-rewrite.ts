@@ -1,7 +1,5 @@
 import { init, parse } from "es-module-lexer";
 
-import { bare } from "#shared/bare-specifier";
-
 // The text of a console bundle's module as the console rewrites it before the browser runs it (docs/web.md,
 // 「Screens a unit brings」): where each import of a shared library points, how a dynamic import reaches the
 // loader, and what the module's own `import.meta` holds. The loader (`bundle-loader.ts`) supplies the addresses.

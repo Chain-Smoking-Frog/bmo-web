@@ -1,23 +1,11 @@
 import { watchName } from "~/domain/watch-name";
 import { spanClock } from "bmo-ui/app/domain/time";
 
-import type { LiveRun, WatchView } from "#shared/types";
+import type { WatchView } from "#shared/types";
 import type { Translate } from "#shared/wording";
 
 // The exit a watch's check is recorded with when it was cut off rather than ended.
 const TIMED_OUT_EXIT = -1;
-
-// The watch a run holds: the standing one whose row names the run's unit.
-export function watchOfRun(watches: readonly WatchView[], run: Pick<LiveRun, "unit">): WatchView | null {
-  return run.unit === null ? null : (watches.find((watch) => watch.unit === run.unit) ?? null);
-}
-
-// The standing watches no running line shows: every timer, and a check between two runs.
-export function unheldWatches(watches: readonly WatchView[], runs: readonly Pick<LiveRun, "unit">[]): WatchView[] {
-  const units = new Set(runs.flatMap((run) => (run.unit === null ? [] : [run.unit])));
-
-  return watches.filter((watch) => watch.unit === null || !units.has(watch.unit));
-}
 
 // The watch's number and its short name; the rest opens with the whole of what it promised.
 export function watchTitle(t: Translate, watch: WatchView): string {

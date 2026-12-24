@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 
-import { ADVISOR_NONE, advisorChoices, advisorElsewhere, advisorPicked, advisorShown, ceilingDefault, defaultThreshold, markedDefault, roadText, SUBAGENT_MODEL_NONE, subagentModelChoices, subagentModelPicked, subagentModelShown, thinkingDefault, thresholdText } from "../../../apps/web/app/domain/axes";
+import { ADVISOR_NONE, advisorChoices, advisorElsewhere, advisorPicked, advisorShown, ceilingDefault, defaultThreshold, markedDefault, roadText, SUBAGENT_MODEL_NONE, subagentModelChoices, subagentModelPicked, subagentModelShown, thinkingDefault, isDefaultThreshold } from "../../../apps/web/app/domain/axes";
 import { headOffset, sticksToBox } from "../../../apps/web/app/domain/held-heads";
 import { wording } from "../../../apps/web/shared/wording";
 
@@ -28,15 +28,15 @@ describe("a compaction threshold", () => {
     const fallback = defaultThreshold(providers, "provider-b");
 
     expect(fallback).toBe(0.6);
-    expect(thresholdText(t, 0.6, fallback)).toBe(wording("agents.label.default_marked", { value: "60%" }));
-    expect(thresholdText(t, 0.85, fallback)).toBe("85%");
+    expect(isDefaultThreshold(60, fallback)).toBe(true);
+    expect(isDefaultThreshold(85, fallback)).toBe(false);
   });
 
   test("is marked nowhere while its road's provider has not been read or declares none, or it names no road", () => {
     expect(defaultThreshold(undefined, "provider-a")).toBeNull();
     expect(defaultThreshold([provider("provider-a", null)], "provider-a")).toBeNull();
     expect(defaultThreshold([provider("provider-a", 0.85)], null)).toBeNull();
-    expect(thresholdText(t, 0.85, null)).toBe("85%");
+    expect(isDefaultThreshold(85, null)).toBe(false);
   });
 });
 
