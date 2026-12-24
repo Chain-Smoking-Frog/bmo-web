@@ -56,7 +56,7 @@ describe("a pressed link", () => {
 
   test("is read at the origin it is followed from, whichever of the console's addresses names it", () => {
     expect(linkDecision(press(`${PUBLIC}/rooms/2?todo=3#end`), page())).toEqual({ way: "go", href: at("/rooms/2?todo=3#end"), path: "/rooms/2", to: "/rooms/2?todo=3#end" });
-    expect(consoleAddress(PUBLIC, [PUBLIC], ORIGIN, "/base/")?.path).toBe("/");
+    expect(consoleAddress(PUBLIC, ["not an address", PUBLIC], ORIGIN, "/base/")?.path).toBe("/");
   });
 
   test("goes there in this window where it would open a new one, and as it says where it would not", () => {
@@ -87,7 +87,7 @@ describe("a pressed link", () => {
   test("opens an address below a tabbed screen in the side panel only while a tab that reads shares is lent", () => {
     const lent = { lent: [tab(true)] };
 
-    expect([way(at("/unit-b/one"), {}, lent), way(at("/unit-b"), {}, lent), way(at("/unit-a/one"), {}, lent), way(at("/unit-b/one"))]).toEqual(["side", "go", "go", "go"]);
+    expect([way(at("/unit-b/one"), {}, lent), way(at("/unit-b"), {}, lent), way(at("/unit-b/"), {}, lent), way(at("/unit-a/one"), {}, lent), way(at("/unit-b/one"))]).toEqual(["side", "go", "go", "go", "go"]);
   });
 
   test("falls to the next rule where the side panel has no place for it", () => {

@@ -70,6 +70,7 @@ export function consoleAddress(href: string, bases: readonly string[], origin: s
 
   // The longest base path holding the address, where one base stands below another.
   const root = bases
+    .filter((base) => URL.canParse(base))
     .map((base) => new URL(base))
     .filter((own) => own.origin === url.origin)
     .map((own) => own.pathname.replace(/\/*$/, "/"))
@@ -106,7 +107,7 @@ export function linkDecision(press: LinkPress, page: LinkPage): LinkDecision {
   if (page.framed) return press.target === "" && address.path === page.path ? LEAVE : { way: "up", ...address };
 
   const lentShares = page.lent?.some((tab) => tab.shares === true) === true;
-  const below = screen?.tabbed === true && address.path !== screen.screenPath;
+  const below = screen?.tabbed === true && address.path.replace(/\/+$/, "") !== screen.screenPath;
 
   // Lent tabs none of which reads shares leave the panel no place for a page.
   if (page.opener && (page.lent === null || lentShares) && (share || press.opensInSide || (lentShares && below))) {
