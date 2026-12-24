@@ -1476,7 +1476,7 @@ writing the words. A wording fix is an edit to the packs alone, once the guide b
   added that answers usage in the agency's fixed form (the agency's `docs/usage-sources.md`); the platform knows no
   service behind it. Each stands as a group under its name, in the order added: every meter its last reading states
   as what is left with a bar where it states a limit, what was used of the limit, and how long until it resets. A
-  failed read keeps the last figures and says `읽지 못함 · {ago} 전` under the name; one switched off says 꺼짐. The
+  failed read keeps the last figures and says `불러오지 못함 · {ago} 전` under the name; one switched off says 꺼짐. The
   heading carries an add icon, 사용량 항목 추가, and each group's menu 편집 and 삭제; the dialog asks the name, the address and, where the
   address wants a key, one of the reader's own secrets by name. A reader sees their own items alone, read through
   `/api/usage-sources` as that reader. A folded icon takes the loudest of what is pinned, and with nothing pinned of the windows and the items.
@@ -1638,7 +1638,7 @@ writing the words. A wording fix is an edit to the packs alone, once the guide b
     one still to come quieter again, each still reading at 4.5:1 in both themes.
   - Once the run has ended or been cut off, nothing still to come stands: only what happened.
 - **A deployment's hold on the queue stands in the same place** while no run is under way, in the warning
-  colour: 「배포 대기 · #1389 끝나면 올라감」, the items whose Jobs must end before the batch goes up, or how
+  colour: 「배포 대기 · #1389 종료 후 배포」, the items whose Jobs must end before the batch goes up, or how
   many Jobs where their items could not be read. The hold is one queue's hold — the first among the queues'
   holds, read from `GET /queues` as the TODO panel reads them. How long it may wait is not a time the
   deployment ends, so the mark never says it.
@@ -1763,7 +1763,7 @@ writing the words. A wording fix is an edit to the packs alone, once the guide b
   its reports-to, a move's destination and a post's unit, both in the list and on the control showing the unit
   chosen, and a unit's row of BMO 설정 권한. Where a unit keeps none it stands as its mark: a company's building, a
   unit's people.
-  Each is one shape: the picture standing now, 사진 고르기 picking a file, the picked one shown in its place with
+  Each is one shape: the picture standing now, 사진 선택 picking a file, the picked one shown in its place with
   저장 and 취소, and the way back (the keeping service's `DELETE`): for a room 제공자 사진으로 되돌리기, which drops the
   console's picture so the provider's stands again; for an agent and one's own 사진 삭제, offered only while a picture
   stands, after which the face stands as its letter, since nothing stands in for it. A refusal is said in the pack's words for its code — too large, not a picture, an agent
@@ -2994,7 +2994,7 @@ measure, and the two differ.
 - **정리 중** — while a digest's or person-book writer's run runs.
 - **작업 중** — while a worker's job runs.
 - **판정 중** — while a gate judges.
-- **생각 중 · 답 쓰는 중 · 〈툴 이름〉 사용 중** — while a room's chat agent answers. Which phase is as that run's
+- **생각 중 · 답변 작성 중 · 〈툴 이름〉 사용 중** — while a room's chat agent answers. Which phase is as that run's
   stream itself says, and the tool is named by the word a person calls it by rather than by the name the CLI
   sends — the same word the room's own line uses, so one state does not read two ways on two screens. A phase
   the stream gave no tool name to stands 툴 사용 중.
@@ -3347,7 +3347,7 @@ archive and this week's tokens remain. That is all that can actually be known th
   colour, 개인 노드는 모니터링하지 않습니다, in the cards' place, titled by the node's label. A machine that stops
   being one while its screen is open — the node service answers it `not-found`, as it does a node no longer
   monitored — stands the same way once that answer comes: its asking stops, the node list is read again, and its
-  cards give way to the line, a personal node's, or 그런 기기가 없습니다 for any other.
+  cards give way to the line, a personal node's, or 기기를 찾을 수 없습니다 for any other.
 - **A node's name is set at the foot of its own screen,** by the administrator: an 이름 section above 소유, holding the
   node service's label and a 변경 button that opens a dialog of one field, 노드 이름. 저장 sends the console's
   `PUT /api/nodes/{name}/label`, which sends the node service's `PATCH /nodes/{nodeName}` with `label`. A refusal
@@ -3384,7 +3384,7 @@ archive and this week's tokens remain. That is all that can actually be known th
   `docs/hardware.md`, 「History」). The console keeps no copy of either.
 - **The live drawing goes by the console's clock, never the browser's.** Every instant a reading and the record
   carry is stamped by the machines' side, and a browser's clock may stand minutes off it, which would put every
-  reading outside the last minute and leave every use and temperature 읽지 못함. So the console's live answer
+  reading outside the last minute and leave every use and temperature 불러오지 못함. So the console's live answer
   carries its own clock as it answered; the screen reckons the last minute, where its charts end and which
   readings it keeps, by that clock, carried on by the time passed since; and a first fill asks for the last minute
   as the console counts it, a later one for what came after the last reading kept, so no instant of the browser's
@@ -3394,7 +3394,7 @@ archive and this week's tokens remain. That is all that can actually be known th
   and a fill, a use never. The bars of one card stand as one group: the names in a column, the bars starting on
   one line and the figures ending on one. A figure is written in its physical unit, and a share stands after it
   rather than in its place (bmo-node's `docs/hardware.md`, 「Units」).
-- Every figure that ticks stands in tabular figures, and a value the machine did not answer reads 읽지 못함 rather
+- Every figure that ticks stands in tabular figures, and a value the machine did not answer reads 불러오지 못함 rather
   than nought.
 
 ### The node list
@@ -3445,12 +3445,12 @@ archive and this week's tokens remain. That is all that can actually be known th
     has more than one — with the service's memory on that card, and the kind from the rules (상시, 요청 시, 채움)
     and where its units are — 로드됨, RAM, NVMe, 일부, or 대기 중 for a unit a waiting ticket asks for that no card
     holds — said once for the card where its units agree; the units the rules name exactly that no card holds and
-    no ticket asks for stand under a row of their own, 카드 밖, each as 언로드됨 with the size the rules measured;
+    no ticket asks for stand under a row of their own, 카드 외부, each as 언로드됨 with the size the rules measured;
   - under each card's row, its units, never naming the node again: the part with its pattern, under it what the
     service says the unit holds where it says — 블록 0~17, 풀 어텐션 블록 4개, MTP, 출력층 — its memory, and its
     kind and place where they differ from the other units of the card; then the memory the service's processes
     take on the card past its units, as CUDA 컨텍스트 with the processes' names;
-  - after the services, 서비스 밖: for each card, every process no service is known for by its name, and what the
+  - after the services, 서비스 외: for each card, every process no service is known for by its name, and what the
     driver keeps that no process accounts for, 드라이버 예약; where the processes cannot be read, the memory past
     the units stands as one share, 드라이버·컨텍스트;
   - the waiting tickets of every card: the service, the node, the unit asked for, the place, how long it has
@@ -3483,7 +3483,7 @@ archive and this week's tokens remain. That is all that can actually be known th
     on the console.
 - **The events** stand last, newest first: what the master saw change and what it ordered, in its own words.
 - Every figure carries thousands separators and stands in tabular figures, and a value the master could not read
-  reads 읽지 못함.
+  reads 불러오지 못함.
 
 ### Monitor's logs tab
 
@@ -3571,7 +3571,7 @@ archive and this week's tokens remain. That is all that can actually be known th
     전체 중지 while any runs, 전체 재개 once none does.
   - Each category stands as a block in the order the unit names them: its name, its state as a chip (실행 중 or
     중지됨, and 보류 beside it while a hold names it), its purpose, and its figures — its shape (매뉴얼·조사, 보안
-    권고 or 브리핑), its waiting and running items, how many of its items are stuck (막힘, in the
+    권고 or 브리핑), its waiting and running items, how many of its items are stuck (진행 불가, in the
     error colour while any is), how often its sources are read, for a brief how often it gathers, and its road,
     the provider and model it names, or 기본 경로 where the settings' road stands — with a 중지 or 재개 button that
     changes that category alone.
@@ -3582,7 +3582,7 @@ archive and this week's tokens remain. That is all that can actually be known th
     refusal is said in a notice.
 - **대기열** stands under it.
   - Its head carries two choices, the category (전체 분류, then each category) and the state (전체 상태, then
-    each of the eight: 대기, 실행 중, 마무리 중, 보고됨, 검토 요청, 막힘, 처리됨, 제외됨), which the unit narrows the queue by.
+    each of the eight: 대기, 실행 중, 마무리 중, 보고됨, 검토 요청, 진행 불가, 처리됨, 제외됨), which the unit narrows the queue by.
   - The items stand in the queue's order: every running item first, in the order they started; then every stuck
     item, the oldest made first, so what needs the owner's eye stands near the top; then every item no longer
     waiting, running or stuck — 마무리 중, 보고됨, 검토 요청, 처리됨, 제외됨 and any state the unit adds — the one whose state
@@ -3613,7 +3613,7 @@ archive and this week's tokens remain. That is all that can actually be known th
     been told of it yet. Its state chip is 마무리 중 in the colour 실행 중 wears, since the unit is still at work on it.
   - **A stuck item** is one whose failed tries passed the unit's retries. The unit keeps asking it on its retry
     wait and has filed a repair job for the helper; only the owner's dismissal takes it out of the queue. Its
-    state chip is 막힘 in the error colour, and two buttons stand on it beside 제외: **다시 요청**, which asks it
+    state chip is 진행 불가 in the error colour, and two buttons stand on it beside 제외: **다시 요청**, which asks it
     again afresh once its cause is fixed — it waits with its tries counted from none, no retry wait and no repair
     job — and **맨 앞으로**, which makes it its category's next, its retry wait cleared. Each goes as it is pressed,
     with no dialog, its button spinning while it goes; the item stands as the unit answers it and the queue is read
@@ -3625,7 +3625,7 @@ archive and this week's tokens remain. That is all that can actually be known th
     item stands as the unit answers it; a refusal is said in a notice.
 - **항목 요청** opens a dialog asking the unit for one thing by its category, its name and the address of its maker's
   page; the category is chosen from the unit's, its first one chosen as the dialog opens. Under them an optional
-  box, 왜/무엇을 알고 싶은지, takes the owner's words, which the ask carries as why it is made, and an ask sent with
+  box, 알고 싶은 내용과 이유, takes the owner's words, which the ask carries as why it is made, and an ask sent with
   the box empty carries none. The unit queues it at once, ahead of what a scan took in, and the queue is read
   again. A refusal stands under the dialog in the pack's words: a name or an address it did not take, a category
   it does not hold, or the same thing already waiting, running or stuck.
@@ -3722,7 +3722,7 @@ archive and this week's tokens remain. That is all that can actually be known th
   - **키별 한도** — a research line to a row, the voyager's and the seeker's: **브랜치**, how many pooled branches a
     run of it may open, and **시간**, for how many minutes its web tools stay open.
   - **가져오기** — one row of the four settings every line shares: **브랜치 역할**, the role a search's branches go out
-    as, chosen from the roles the agency lists that have an agent switched on; **가져오기 전략**, one of 직접 먼저, 브라우저 먼저 and 직접만;
+    as, chosen from the roles the agency lists that have an agent switched on; **가져오기 전략**, one of 직접 접속 우선, 브라우저 우선 and 직접 접속만;
     and **호스트 간격** and **엔진 간격**, the milliseconds between two direct requests to one host and between two
     requests to one search engine, each an emptied box standing for the web tools' own value, read as 「The default
     among choices」 says.
@@ -3903,14 +3903,14 @@ it is handed and is lent to unit screens (「Lent editors」).
   row's settings and asking once before a removal. The
   research settings alone keep cells that edit their own value, in a dropdown aligned to the cell (「the research
   settings」).
-- **A supervisor's own settings hold its 이름표** (the agency's `docs/supervisors.md`, 「Its name tag」): the words its
+- **A supervisor's own settings hold its 이름 표시** (the agency's `docs/supervisors.md`, 「Its name tag」): the words its
   answers carry before them where they go out in its owner's own account, an emoji in it as written, one line of
   at most forty characters. The field stands empty where none is set, its placeholder the default the receiver
   makes of the label, `🤖 <label>`, and a line under it says what it is for; emptied and saved, it goes back to that
   default.
 - **A supervisor's own settings hold its 리서치 모델** (the agency's `docs/supervisors.md`, 「The road its
-  researches take」): the road the researches it asks go out on, one of 리서치 에이전트를 따름 (기본값), the research
-  role's agents on their own roads; 감독관을 따름, this supervisor's own roads in their order; or 따로 설정, which
+  researches take」): the road the researches it asks go out on, one of 리서치 에이전트 설정 사용 (기본값), the research
+  role's agents on their own roads; 감독관 설정 사용, this supervisor's own roads in their order; or 개별 설정, which
   opens a provider and a model under it as a road does. It waits for the form's one save with the rest, sent
   through `PATCH /supervisors/{name}` as `researchRoad`, and a refusal stands under it.
 - **A supervisor's own settings hold its 봇 계정** (the agency's `docs/supervisors.md`, 「Its accounts on chat
@@ -3926,7 +3926,7 @@ it is handed and is lent to unit screens (「Lent editors」).
   platform's space, an administrator's, and `users/<user>/<name>` in anyone else's. No answer carries the value,
   and the agency's name is not shown: a held account's value field stands empty under 바꿀 때만 입력, and a
   value is typed only to change it. A room whose 대화상대 hold one of the accounts is answered through it, and one
-  holding none in the owner's own account behind the 이름표 (「대화상대」).
+  holding none in the owner's own account behind the 이름 표시 (「대화상대」).
   - **The account's dialog saves by itself,** apart from the settings dialog's save, and asks before a change in it
     is thrown away. A new account needs both fields and is stood (`PUT`, `number` and `value`); a held one sends only
     a number that changed or a value typed anew (`PATCH`); its 삭제 button asks first and removes it (`DELETE`). A
@@ -4006,7 +4006,7 @@ it is handed and is lent to unit screens (「Lent editors」).
   - **An agent resting for its provider's peak hours** (the agency's `docs/peak-hours.md`) reads 자동 휴식 with
     when it is free, after the deployment's rest, from `GET /api/peak-rest`, read again every thirty seconds and after
     a change of an agent. It answers the administrator every resting agent and anyone else those filed under their
-    account. On 내 에이전트 that cell also holds 지금 일하기, which sends `peakWork`.
+    account. On 내 에이전트 that cell also holds 지금 작업하기, which sends `peakWork`.
 - **No introduction stands above a section.** What a setting does is its label and its place; the reasons behind
   the settings are in the agency's documents named here, not on the screen.
 - **A supervisor's, a role's and a repository's settings are also opened on their own screens** (「Agent screen」),
@@ -4034,8 +4034,8 @@ table.
   effort, thinking, answer ceiling and advisor, in a road field whose provider is held fixed, and under it the account
   select where the provider has credentials to name (`GET /api/credentials`, `?account=` for
   the supervisor's owner, read as that person's whoever opens it; the agency's `docs/supply.md`, 「A road naming a
-  credential」): 공급에 맡김, naming none, first, then
-  that provider's subscription logins and API keys grouped under 나, the unit and 주인 없음, each by its label, one that is
+  credential」): 공급 순서에 따라 자동 선택, naming none, first, then
+  that provider's subscription logins and API keys grouped under 나, the unit and 소유자 없음, each by its label, one that is
   not open or that the reader's supply keeps them off disabled with its reason in its words. A road names a
   Claude account by its id and a key as `key:<id>`; the agency's refusal `road-choice-withheld` stands in the pack's
   words. The form has 취소 and 저장; while
@@ -4061,8 +4061,8 @@ table.
   memories with (the agency's `docs/supervisors.md`, 「Sharing memories」, `GET` and `PUT
   /supervisors/{supervisorName}/memory-shares`); 실시간 대화, whether its live talk is
   on, which session answers it and, for a separate one, its model and whether the two sessions talk to each other
-  (「Live talk」); 출력 언어, the language its 글 메시지, its 음성 메시지 and its 보이스브리핑 are each held to, a select
-  apiece offering 지금처럼 상대에 맞춤 and the languages the agency offers for that kind, under a line that always says a
+  (「Live talk」); 출력 언어, the language its 텍스트 메시지, its 음성 메시지 and its 보이스브리핑 are each held to, a select
+  apiece offering 상대방 언어에 맞춤 and the languages the agency offers for that kind, under a line that always says a
   language chosen here comes before the other person's and the account's, the account's being for the console's
   screens, notices and mail alone (the agency's `docs/supervisors.md`, 「Its settings」);
   and, for a supervisor whose sends its settings'
@@ -4111,19 +4111,19 @@ table.
   역할 프롬프트, 있음 or 없음, with where that prompt stands against the release (「A prompt that follows the release」
   below) and, where any of its provider prompts holds a person's own text, how many; and 에이전트, how many of its agents are switched on with how many of its
   runs go, are kept by a reservation and wait beside it — `2/3 실행 · 1 예약 · 1 대기`, each part after the first
-  standing only where it is not nought, the reservations read from the agency's `GET /slots` — and 막힘 where none
+  standing only where it is not nought, the reservations read from the agency's `GET /slots` — and 실행 불가 where none
   is. Nothing in the table is pressed but the
   role's name and its more-menu, and the counts are read again every few seconds while the tab stands.
 - **Pressing a row's name opens the role's dialog,** one form with one 저장 at its foot: 이름 (fixed once made,
   and the label the agency keeps for its log as the role is added), 설명, 실행 라인 — a choice of the lines the agency
-  names — 요청한 감독관을 따름, the switch saying whether its agents follow the supervisor that asks a run of them,
+  names — 요청한 감독관 설정 사용, the switch saying whether its agents follow the supervisor that asks a run of them,
   each agent's own choice standing over it, 기능 묶음 as a checkbox for every bundle the agency declares, 스킬, and
   역할 프롬프트, a text area as tall as its
   text, which every run of the role opens with, empty for none; and 공급자별 프롬프트, a text area for every
   provider whose program carries the role's line, each under the provider's word and as tall as its text, which a run
   of the role on that provider carries after the role's prompt, empty for none (the agency's `docs/agent-roles.md`,
   「A role's provider prompts」). A provider the role holds a text for that no longer carries its line stands too, so
-  the text can be emptied. 스킬 is a switch, 스킬 직접 고르기, off while the
+  the text can be emptied. 스킬 is a switch, 스킬 직접 선택, off while the
   role names none — its runs then carry the whole plugin the release places for it — and, switched on, a checkbox
   for every skill a plugin of the agency's release carries, each by its name; an agent that names skills of its own
   carries those in place of the role's. The save sends what changed; an emptied prompt or
@@ -4150,13 +4150,13 @@ table.
 
 - **A prompt the agency's release gives follows it or is a person's own** (the agency's `docs/agent-roles.md` and
   `docs/base-prompts.md`, 「The text follows the release」): a role's prompt, a role's prompt on one provider and a
-  base prompt each. Every screen showing one marks it the same way: 배포 버전을 따름 for a text the release writes
-  again at every start; 직접 수정함 · 배포 버전과 다름, in the warning colour, for a person's own text that differs from
-  what the release gives now; and 직접 수정함 for a person's own text equal to the release's or one the release gives
+  base prompt each. Every screen showing one marks it the same way: 배포 버전 사용 for a text the release writes
+  again at every start; 수정됨 · 배포 버전과 다름, in the warning colour, for a person's own text that differs from
+  what the release gives now; and 수정됨 for a person's own text equal to the release's or one the release gives
   no text for.
 - **배포 버전으로 되돌리기 stands beside the second alone,** asked first in a dialog saying the release's text takes the
   edited one's place and every later release brings its new version. The agency writes the release's text at once
-  and the mark turns to 배포 버전을 따름; a refusal says the pack's sentence for the agency's code.
+  and the mark turns to 배포 버전 사용; a refusal says the pack's sentence for the agency's code.
 
 #### 기본 프롬프트
 
@@ -4921,7 +4921,7 @@ Four bounds keep it from growing forever.
 ### Live talk
 
 - **A voice that was not the sender's stands as a chip under the sender's name** on the message a live talk kept: 목소리 with
-  the shown name of the account it sounded like, or 모르는 사람 with its number among several voices. The receiver sets
+  the shown name of the account it sounded like, or 알 수 없는 사람 with its number among several voices. The receiver sets
   `heardSpeaker` and `heardUnknown` on the message. The socket's `part` carries `speaker`, the message's
   `heardSpeaker`, and `unknown`, the voice engine's number of an unknown voice where the talk has heard several. The
   name above stays the sender's, and a recognised voice grants nothing.
@@ -6250,7 +6250,7 @@ supervisor's waits, and lets the talk go (`DELETE`) with the last socket of it. 
   the order they were written. A press of words with files is one send, as it always was.
 - **대기** — the input box and its send button never close for the bot or this app being away: a deployment
   restarting both, a bot stopped, a browser offline. What is sent meanwhile stands at the end as ever, its mark
-  the clock and its tooltip 「연결되면 보냄」, and waits. A send that met no answer at all, this app's own 503 — a bot
+  the clock and its tooltip 「연결되면 전송」, and waits. A send that met no answer at all, this app's own 503 — a bot
   that did not take the call, or one whose reader is not connected — or a 5xx the proxy in front of a stopped
   app answered in place of this app is no failure: the same
   send is tried again after a second, then after longer each time up to fifteen seconds, and at once when the
@@ -6397,7 +6397,7 @@ supervisor's waits, and lets the talk go (`DELETE`) with the last socket of it. 
     stands, and the bubble's inner room, so its words start where an answer's do. Its title is what the supervisor
     is doing now, with a light passing over that word, and faint after it the time since the loop began and the
     tokens put out. Two or more supervisors share the one line: two faces in the photo's place, their names before
-    the word, 일하는 중 where they do different things, the time since the earliest began and their tokens summed.
+    the word, 작업 중 where they do different things, the time since the earliest began and their tokens summed.
   - **Its body is what is being done now,** open until the reader folds it and then folded until they open it: the
     progress text the work says, and each tool it calls as Nuxt UI's tool row, with a passing light while it runs.
     A new text or call takes the old one's place, and nothing earlier stands. A line with neither has no arrow and
@@ -6755,8 +6755,8 @@ supervisor's waits, and lets the talk go (`DELETE`) with the last socket of it. 
   listed at all stands as a row of its own, as every account let into the room in the console does.
 - **A member the platform does not know stands as a member alone:** their face, name and status line, with no
   mark and nothing guessed from their name or anything else.
-- **A do-not-wake switch stands under each member's row**, on the member's own column, wearing the words 이 사용자의
-  메시지로는 깨우지 않기. It is the receiver's mute of that member in that room: while it stands, the receiver wakes no
+- **A do-not-wake switch stands under each member's row**, on the member's own column, wearing the words 이 사용자
+  메시지에 자동 응답 안 함. It is the receiver's mute of that member in that room: while it stands, the receiver wakes no
   supervisor on the member's words there, though the words are still kept and read (the receiver's `docs/rooms.md`,
   「Mute」). A row holding several numbers of one person is read for every one of them and stands thrown while any
   one is held back; the press writes the number the row stands under, and the receiver keeps each number's mute
@@ -6782,13 +6782,13 @@ supervisor's waits, and lets the talk go (`DELETE`) with the last socket of it. 
   goes. The owner is muted nowhere, and a writing aimed at him is refused.
 - **A refusal stands in the tab's error band,** with the refresh that reads again, and the room stands as it
   was. The receiver's `members-unheld`, a chat service that could not read the room's members, is said by the pack's
-  own sentence, 채팅 서비스에서 이 방의 대화상대를 읽지 못했습니다; every other code by the sentence every receiver
+  own sentence, 채팅 서비스에서 이 방의 대화상대를 불러오지 못했습니다; every other code by the sentence every receiver
   route says it in. Where the account service cannot answer, the band says that whether each member is a console
   user could not be told, and no list stands in its place, so no console user is shown as unknown.
 - **A room with no chat-service members is no refusal:** the receiver's `record-only-room`, a room no chat service
   carries, and its `members-unlisted`, a chat service that lists no members, leave the console members standing
   alone. A room with no members at all says 대화상대 없음, and under it one line on why where the chat service gave
-  none: 채팅 서비스가 없는 방입니다 for a room no chat service carries, 채팅 서비스가 대화상대 목록을 주지 않습니다 for
+  none: 채팅 서비스가 없는 방입니다 for a room no chat service carries, 채팅 서비스가 대화상대 목록을 제공하지 않습니다 for
   one whose chat service lists none. A room whose chat service read no members says 대화상대 없음 alone.
 
 #### 방 만들기와 대화상대 추가
@@ -7088,7 +7088,7 @@ supervisor's waits, and lets the talk go (`DELETE`) with the last socket of it. 
 - **A voice note stands what was heard in it.** The record keeps the recording's length, the words heard in it and
   whether it could be heard at all (the receiver's `docs/messages.md`), and the bubble stands all three: the length
   on the chip beside the time, and the words as its own paragraph, in the room's reading and wrapping as words do. A
-  recording that could not be heard stands one muted line, 듣지 못함, where the words would have stood, and the chip
+  recording that could not be heard stands one muted line, 음성 인식 실패, where the words would have stood, and the chip
   plays it all the same. A sound that is not said aloud — an audio file, a briefing sent as a file — keeps its player
   alone. The words are the bubble's own to find: 검색 matches them as it matches the message's text. The
   meta line stands at the bubble's trailing foot on the blank kept beside the last line of the heard words or the
@@ -7294,7 +7294,7 @@ supervisor's waits, and lets the talk go (`DELETE`) with the last socket of it. 
   question's, or the check's item's), **its item as a link** that turns the panel to TODO and opens the item's job
   window through `?todo=`, **and a reply button:** it opens the reader's own room with a line naming the notice at
   the head of the box (a pack sentence, `side.message.reply_*`), the keyboard after it, so the words the reader adds go out
-  under the notice they answer. **The held items follow,** under their own heading, 기다리는 항목, each with its number and title
+  under the notice they answer. **The held items follow,** under their own heading, 대기 중인 항목, each with its number and title
   as the same link, a chip of the kind of its hold (보류 for the owner's own, 후속 대기 for one waiting on an item not ended, 확인 대기 for any other), its hold's reason and the moments the hold waits for as the job service records them, each a
   link to the item waited on and marked once it came or can no longer come; a member reads the holds of their own
   items alone. A held item is no question and carries no reply button. **Each notice not yet read wears a dot,** and the count
@@ -7534,7 +7534,7 @@ functions of its own routes; the component asks none of the console's pipeline o
     and the question badge beside it, left at the head's left edge, the same at every width; where the row is narrow
     the chips stand one under another. The rows of the head stand in this order: the title row, then the state row,
     then what the item waits for — the job's waiting line and, where the item was set to wait for something, its
-    **기다리는 조건** on a line of its own and the note left under **적어 둔 사정** (below, under that name) — because
+    **대기 조건** on a line of its own and the note left under **남긴 메모** (below, under that name) — because
     the state says what the item is now and the waits say what holds it; and last the item's facts.
   - **The item's facts read as one head:** each name stands beside its value with no box round any of them, written
     as the wait and stop lines are. First the **실행 기록** line: its title as the name and what
@@ -7547,7 +7547,7 @@ functions of its own routes; the component asks none of the console's pipeline o
     latest recommendation, standing only on an item that carries one, in its own colour and with a tooltip saying it
     is not an approval, which a tap opens on a touch screen; 결재 the latest approval, or where none is recorded
     결재 대기, in the warning colour, for an item awaiting it (its state alone reads 결재), 결재됨 for an approved
-    one, and 결재 없이 열림 for one its labels opened unattended. While the approvals are read the pairs waiting on
+    one, and 결재 없이 진행됨 for one its labels opened unattended. While the approvals are read the pairs waiting on
     them stand as bars.
   - **The assignment's pairs** are **에이전트**, **저장소**, **모델** and, while the item is unfinished, **우선순위**.
     모델 stands 미지정 where no road is named yet, as 에이전트 does. On an unfinished item the agent and the worker
@@ -7755,7 +7755,7 @@ functions of its own routes; the component asks none of the console's pipeline o
   is one line: how it stands as a mark (실행 중, 끝남 or 중지됨), its run's name (`job-<번호>`), the agent that did the
   work, when it started and how long it ran, the time standing under the name where the row is too narrow for both.
   Pressing a line opens that job's log at the job (「Where the log comes from」), the same dialog the line's Job 로그
-  opens. An item no job has carried says 아직 실행된 Job 없음, and where the jobs cannot be read the list says 읽지 못함
+  opens. An item no job has carried says 아직 실행된 Job 없음, and where the jobs cannot be read the list says 불러오지 못함
   with 새로고침.
   Over the lines stand the **진행 단계** of the newest job alone, where its answer holds two or more of them, drawn as
   the work view draws them and re-read while the job runs, with **시간 통계** (「Stage time statistics」) and **전체
@@ -7808,12 +7808,12 @@ functions of its own routes; the component asks none of the console's pipeline o
     launch whose agent is busy reads 대기 from the lease on, never 진행 중 first.
     The first line under a title is **why the item waits**, where the item is in the queue with no job of it under way
     (its `docs/api.md`, 「item states」; the job service's docs, "Its waiting reason"): one quiet line in muted type
-    with the hourglass, the note whoever ordered the item left under `적어 둔 사정` standing as it was written, and
+    with the hourglass, the note whoever ordered the item left under `남긴 메모` standing as it was written, and
     where it left none, the reason the job service keeps on the item itself, worded by the console's own pack per the
-    code the agency answers as a `waiting` item's `waitReason`: `새로 올려짐` where the raise opened it,
-    `결재되어 대기 중` where an approval opened it, `마지막 Job이 중지됨` where a job ended any other way and the item went back to the queue
-    for a rerun, `보류 해제됨` where this console took the item off its hold and back to the queue, `임대가 반납됨`
-    or `임대가 만료됨` where its lease was given back or ran out, and `순서를 기다리는 중` where the item stood in
+    code the agency answers as a `waiting` item's `waitReason`: `새로 등록됨` where the raise opened it,
+    `결재 완료, 대기 중` where an approval opened it, `마지막 Job이 중지됨` where a job ended any other way and the item went back to the queue
+    for a rerun, `보류 해제됨` where this console took the item off its hold and back to the queue, `작업 배정 해제됨`
+    or `작업 배정 만료됨` where its lease was given back or ran out, and `순서 대기 중` where the item stood in
     the queue before its reason was kept. The reason is kept on the item at the moment the event that put it in the
     queue happened, so the line stands as soon as the board reads the item again and no clock's look is waited on;
     the agency's own sentence is never shown, and a code the console has no words for yet is left unsaid. The board's
@@ -7923,17 +7923,17 @@ functions of its own routes; the component asks none of the console's pipeline o
     item's page and the board's search say one thing in one language, and the
     label's own words are split nowhere else. A part naming an item says its number, its title and where it stands,
     in the state words the row of that item wears, and its number is pressed for the item itself; an item the job
-    service holds none of says `없음`, which is an item gone, and `읽지 못함` is an item this read could not reach,
+    service holds none of says `없음`, which is an item gone, and `불러오지 못함` is an item this read could not reach,
     which is a different saying and never read as gone. The items a wait names are read beside every row that is about
     to be drawn, not for the window alone, in one read of their titles and one of where each stands for the whole set
     of rows, so the item's window and the board's search say one item in one way and a row waiting on no item costs no
-    read at all. A part naming a seat says 「<seat> 자리 비기」, the seat by the
+    read at all. A part naming a seat says 「<seat> 사용 가능 시」, the seat by the
     name the agency gives it. A part naming a moment says that moment in the reader's own date and clock. A part
     written in no form the agency knows says 「알 수 없는 조건」 with the words it was written in, and never whether it
     has come, there being nothing such a part names that could. Where every part has come and the queue has yet to
-    take the item up, one line under the parts says 「조건은 모두 이루어졌고 아직 시작되지 않음」; where some have, each of
-    those carries 「이루어짐」 on its own line. A wait with nothing named says 「조건이 적히지 않음」. The note whoever set
-    the item waiting left stands under **적어 둔 사정** as it was written, in the orderer's own language and never in
+    take the item up, one line under the parts says 「조건은 모두 충족됨 · 아직 시작 전」; where some have, each of
+    those carries 「충족됨」 on its own line. A wait with nothing named says 「지정된 조건 없음」. The note whoever set
+    the item waiting left stands under **남긴 메모** as it was written, in the orderer's own language and never in
     the agency's sentence. An agency that answers no parts, being older than the list, leaves that note to stand
     alone. On a row the note stands on the row's own line under the title, and the parts stand in the item's window alone.
   - **A running line says what its job under way waits for,** read of the kind the agency answers beside where the item
@@ -7944,7 +7944,7 @@ functions of its own routes; the component asks none of the console's pipeline o
     console's own word for each of the ten kinds the agency names: its own background work left running, the shell
     commands its send holds open, an answer owed it (and, where it gave its checkout up while that answer waits, that
     beside it), a seat, a road, a card, a supply, a checkout, room on the machine, and a review (a report standing before its
-    supervisor for a check, said 감독관 검토를 기다리는 중 with the supervisor's name; the send a review owes where no check
+    supervisor for a check, said 감독관 검토 대기 중 with the supervisor's name; the send a review owes where no check
     stands, the merge or the live check; and, where the job gave its checkout up, that beside it). A seat wait is worded by
     the `reason` the agency answers with it: that it waits for a seat to free only where the seats are taken or no reason
     is told; the supervisor's answer or condition, a free agent holding another ask, or an agent still to be given; and
@@ -7968,8 +7968,8 @@ functions of its own routes; the component asks none of the console's pipeline o
   - **A running line says a job that makes no progress,** under the wait line, in the warning tone behind a warning
     glyph, so it is told from a plain wait by both and never by colour alone (the component
     `JobStuckLine`, the opened item holding the same line under its wait). Where the agency answers `jobLooping`, the
-    sharper telling stands: 「같은 검사가 고친 것 없이 <n>번 실패 · <명령> · 마지막 실행 <m>개 실패 · <시각>부터 · 체크아웃 마지막 변경
-    <시각>」, the failed count left out where the runner counts none. Else, where it answers `jobStalled`, 「진척 없음 · <시각>부터 ·
+    sharper telling stands: 「수정 없이 같은 검사 <n>번 연속 실패 · <명령> · 마지막 실행 <m>개 실패 · <시각>부터 · 체크아웃 마지막 변경
+    <시각>」, the failed count left out where the runner counts none. Else, where it answers `jobStalled`, 「진행 없음 · <시각>부터 ·
     <경과>」. The command is cut at three lines, and what comes after it stands whole; in the opened
     item 확장 / 축소 unfolds and folds it. Neither mark stands on a job that moves, and an agency older than the telling answers neither. The words are
     `todo.label.job_stalled`, `job_looping*` and `job_wait_since`; the line is searched like every other word on the row.
@@ -8053,7 +8053,7 @@ functions of its own routes; the component asks none of the console's pipeline o
   still stands the panel says so with what it waits for.
 - **A deployment's hold stands in a band of its own.** While a backlog deployment holds the queue for a schema move older
   runners cannot survive (the testbed's `docs/deploy.md`), a band under the header reads what the title bar's mark reads — 「배포 대기 ·
-  #1389 끝나면 올라감」 — and a folded panel carries the word too. Pressing the band opens the title bar's deployment
+  #1389 종료 후 배포」 — and a folded panel carries the word too. Pressing the band opens the title bar's deployment
   popover, the one place the hold stands whole; the panel keeps no window of its own repeating it, and a panel standing
   as a drawer steps aside for the popover. The popover's 해제 button asks first in a dialog what letting it go does — the deployment deploys nothing and the commits
   stay waiting, since restarting now could break the jobs running across the restart — and then goes to bmo-job. The hold
@@ -8239,7 +8239,7 @@ functions of its own routes; the component asks none of the console's pipeline o
   question, the choices and the recommended one, one line why, the time left and the box for an answer the choices do
   not hold. The answering is one card and one press, through the same route a reply from the room takes; a settled
   question stands under it in the words it was settled on, read from bmo-job as the item opens and again when bmo-job
-  says a question or a reply moved, with what settled it: 소유자가 답함, or 시간 초과 · 추천 답으로 결정 where its time
+  says a question or a reply moved, with what settled it: 소유자 답변, or 시간 초과 · 추천 답으로 결정 where its time
   ran out on the recommendation.
 - **The question bar says it over every administrator screen.** While a question waits, a band in the warning colour
   stands over the screen with the question waiting longest — its item, its words on one line, its time left and what
@@ -8248,7 +8248,7 @@ functions of its own routes; the component asks none of the console's pipeline o
   its hover and press colour the button's own rounded shape, never the band. Its items share one centre line.
   - **열기 opens the window every time it is pressed.** It reads the questions again first; where one still waits it
     unfolds the window, folded or not, and goes to the owner's own room where the screen stands elsewhere, and where
-    none waits any longer the message pill says 기다리는 질문이 없습니다 and the band goes.
+    none waits any longer the message pill says 답변할 질문이 없습니다 and the band goes.
   - **A question asked with no item names itself by its own number.** The band then says 「Job의 질문」 before the
     question, with no item, and the window's card heads with 질문 #{number}, so two questions with the same words are
     told apart.
@@ -8259,10 +8259,10 @@ functions of its own routes; the component asks none of the console's pipeline o
   console matches a choice word for word and guesses at nothing: bmo-job refuses a recommendation that is a choice with
   other words beside it (bmo-job's `docs/api.md`, 「The recommendation」). The wait the question has is the service's due
   time, read as the countdown, and the line beside it says what the silence settles: 추천 {number}번 or 추천 답 where a
-  recommendation stands, 사람의 답을 기다림 where none does. The countdown is the `dueAt` bmo-job holds for that
+  recommendation stands, 직접 답변 필요 where none does. The countdown is the `dueAt` bmo-job holds for that
   question, rounded up to the second so it never reaches nothing before bmo-job's own due time, and nothing of the
   console's own: a question open with no due time, which nothing settles in
-  his place, counts nothing and says 사람의 답을 기다림 alone, never that its time ran out; having no clock, it offers no
+  his place, counts nothing and says 직접 답변 필요 alone, never that its time ran out; having no clock, it offers no
   「타이머 정지」 either.
 - **Its time running out settles it on the recommendation.** Where nobody has answered by the due time, bmo-job settles
   a question that carries a recommendation with it (bmo-job's `docs/api.md`, 「When the due time passes」): the card and
@@ -8273,7 +8273,7 @@ functions of its own routes; the component asks none of the console's pipeline o
   the questions again two seconds after a countdown reaches nothing as well as on bmo-job's news, so the card leaves on
   the settling even where the news is lost. An answer he sends after that is refused by bmo-job, and the card says the
   question was settled on its recommendation in the meantime, with the answer. Only a question with no recommendation stays open once its time has
-  run out, its card standing where it stood and saying 시간 초과 · 사람의 답을 기다림 until he answers it or its job takes
+  run out, its card standing where it stood and saying 시간 초과 · 직접 답변 필요 until he answers it or its job takes
   it back.
 - **Choosing and sending are different presses.** Pressing a choice only chooses it, not sends. A chosen one stands in a full
   colour so what is on the line is read on screen, and the button below says by name what will be sent, like 「2번으로 답하기」. Only
@@ -8507,7 +8507,7 @@ functions of its own routes; the component asks none of the console's pipeline o
   whether its work may begin (bmo-job's `docs/api.md`, 「States and moves」): a `draft` stands among 결재, and an item in any
   other state is past approval — in the queue, running, held or ended. An item raised with an unattended label opens at once
   with no approval recorded (bmo-job's `docs/api.md`, 「Unattended labels」), so it stands in the queue and its line reads 결재 없이
-  열림 rather than 결재됨. The approvals an item carries say who approved or recommended it and nothing more: an
+  진행됨 rather than 결재됨. The approvals an item carries say who approved or recommended it and nothing more: an
   approval of the `approval` kind, which the console gives for the signed-in person — the console sends an approval with no name
   of its own, naming that person in `Acting-Account`, and bmo-job lets it through only where the account service says the person
   may edit the item (bmo-job's `docs/api.md`, 「Access」) — is what moves a `draft` to `open`, and
@@ -8759,12 +8759,12 @@ screen」). The dialog is no screen of its own: `/account` takes the reader home
     `/accounts/{account}/voices/{key}` (its `docs/api.md`) with the account set to the signed-in account's number and
     to nothing the request carries; `DELETE` takes the voice's `key` in its query, and no answer holds a print.
   - **메신저 계정 sets the messenger account the reader uses on each chat service** (docs/accounts.md, 「A person's
-    messenger accounts」): each chat service the receiver lists stands as a row under its name in the pack (「A chat road's name」), and after them each node service a unit declared (docs/accounts.md, 「Node services」) under the name it declares, read through a node alone and saying 내 PC에 이 프로그램이 설치돼 있고 로그인돼 있어야 해요. for what must stand there, each row saying the account set there, 정하지
-    않음 where none is, `내 로그인 · {handle}` or `{node}에 로그인된 계정`, the node by its label, and
+    messenger accounts」): each chat service the receiver lists stands as a row under its name in the pack (「A chat road's name」), and after them each node service a unit declared (docs/accounts.md, 「Node services」) under the name it declares, read through a node alone and saying 내 PC에 이 프로그램이 설치돼 있고 로그인돼 있어야 해요. for what must stand there, each row saying the account set there, 선택
+    안 함 where none is, `내 로그인 · {handle}` or `{node}에 로그인된 계정`, the node by its label, and
     `{node}에 로그인된 계정 · 사용할 수 없는 노드` where the account names a node the reader no longer reaches; one their organisation does not let them use
     says 조직에서 허용하지 않음 and offers nothing; a node service the person set nothing on says the own PC its unit
     reads on then, marked (기본값). On one it does, a pencil icon named 변경 opens a dialog of its own, titled by the service,
-    which asks before a change is thrown away (「Forms」): 계정 방식, a choice of 정하지 않음 and the ways the service
+    which asks before a change is thrown away (「Forms」): 계정 방식, a choice of 선택 안 함 and the ways the service
     reads an account by, as it declares them (its `accountWays`, both where it names none): 내 로그인 with 계정 이름 (선택)
     under it, or 내 PC에 로그인된 계정, which says the messenger must be installed and signed in on their PC. A
     person's account is read on one node they reach, each node shown by its label (docs/accounts.md, 「A person's
@@ -8781,8 +8781,8 @@ screen」). The dialog is no screen of its own: `/account` takes the reader home
     account to work there — the pack's own for the service where it holds one, named after the service, and the
     general one else, which says the messenger is installed and signed in there. A service that declares an app registration says under the choice that the
     registration comes first, where it is made and which values it gives, to be kept in the reader's secrets. A service that signs a
-    person's own account in itself (its `signIn`, bmo-chat's `docs/contract.md`) asks, under a way other than 정하지
-    않음, for each field it declares, the pack's word for the field where the pack holds one and its name else, a
+    person's own account in itself (its `signIn`, bmo-chat's `docs/contract.md`) asks, under a way other than 선택
+    안 함, for each field it declares, the pack's word for the field where the pack holds one and its name else, a
     field naming a password or a token masked: a line above them says what the service does with them, in the pack's
     own sentence for the service where it holds one, named after the service, and else the general one, which says
     BMO signs in as the reader with them and keeps them in the reader's own secrets alone; once kept, the same pair
@@ -8797,7 +8797,7 @@ screen」). The dialog is no screen of its own: `/account` takes the reader home
     and a service that asks for one value later, a login code, takes it typed alone; with no field given nothing is
     written. The
     console never reads a value back, only whether the name stands among the secrets of the reader's own folder. 저장 in the
-    footer sets the account, 정하지 않음 taking it away, and a refusal of the account service stands under the form in the
+    footer sets the account, 선택 안 함 taking it away, and a refusal of the account service stands under the form in the
     pack's words.
   - **대화 기록 stands under the rows for every reader with a user of the account service,** the administrator as
     anyone: whether the messages of the rooms their own messenger account reads on each chat service, of those that
@@ -8811,7 +8811,7 @@ screen」). The dialog is no screen of its own: `/account` takes the reader home
     as it is switched, the service's own showing where they set none. A service that lists its rooms also offers a
     settings icon named 설정, opening a dialog titled by the service listing the rooms of the reader's own messenger
     account on it (the receiver's `accountId`) that were never added, page by page with 더 보기, each a row under its
-    title, 이름 없는 방 where it has none, with a choice of 서비스 설정을 따름, 저장 or 저장 안 함 that takes effect as it
+    title, 이름 없는 방 where it has none, with a choice of 서비스 설정 사용, 저장 or 저장 안 함 that takes effect as it
     is made: the room's own choice, over the reader's and the service's, set only on a room the reader's account on
     that service lists, any other refused 403 as 내 메신저 계정에 없는 방이에요. A room added stands in no such list,
     since an added room is kept whatever is chosen. A reader who set no messenger account, and a login with no user
@@ -8923,7 +8923,7 @@ screen」). The dialog is no screen of its own: `/account` takes the reader home
   overwriting carries the 덮어쓰기 금지 badge in that place until a writer allows it again. 정보 추가 at the list's
   top opens a form of one 내용, several lines, its line saying that it holds only what the organisation may know,
   such as the reader's role, duties or how they prefer to be reached, and never their circumstances or health; 저장 is
-  open once it holds words. With none it says 공유한 정보 없음. A person in no unit is told 속한 조직이 없습니다.
+  open once it holds words. With none it says 공유한 정보 없음. A person in no unit is told 소속 조직이 없습니다.
 
 #### 기기
 
@@ -9012,7 +9012,7 @@ screen」). The dialog is no screen of its own: `/account` takes the reader home
 - **A switch takes effect as it is turned, and the channel as it is chosen,** the switch spinning, or the channel's
   choices held, until the app answers. A change the app refuses puts the switch or the channel back and says
   변경하지 못했습니다 under the row's name in the error colour, the app's reason under it in the monospace face.
-- **A settings file the app cannot read** says so at the section's head, 설정 파일을 읽을 수 없어 변경할 수 없습니다,
+- **A settings file the app cannot read** says so at the section's head, 설정 파일을 읽을 수 없습니다,
   the app's reason under it in the monospace face, and every switch and the channel stand off-limits.
 - While it is read, the rows' names stand and the switches wait as bars. A read that fails says so in the section
   with 새로고침.
@@ -9132,7 +9132,7 @@ account the reader's user is, so a reader reaches their own apps alone.
   muted lines, its kind, 앱 or MCP, as the agency's answer names it (an app where it names none), what its entry does, when
   it was put and its version in the monospace face; the name and what it does in another language than the reader's are
   read through the translator as the marketplace's text is (「App catalogue」), the name following the line over what it does; then what it may reach beyond its own
-  data, line by line as 「App catalogue」 words it — 자기 데이터만 사용 where it asks for nothing more.
+  data, line by line as 「App catalogue」 words it — 앱 데이터만 사용 where it asks for nothing more.
 - **공유** opens the marketplace's share dialog with that app picked (「App catalogue」); one muted line under the list
   then says it was shared.
 - **이전 버전으로** sends the app back to the version before the one in place, which the PC keeps; it is off where the PC
@@ -9156,8 +9156,8 @@ their own skills alone; whether they may make one is the delegation chain's `per
 
 - **One row per skill,** in the order of their names: the skill's icon and its title in the reader's locale where it
   carries one, else the maker's, else its name; under it, in muted lines, its summary or else its description, read
-  through the translator where it is in another language than the reader's, where it came from — 직접 만듦 or 마켓플레이스에서
-  설치 — and `붙인 에이전트: {agents}` where it is attached to any.
+  through the translator where it is in another language than the reader's, where it came from — 직접 만든 스킬 or 마켓플레이스에서
+  설치 — and `적용된 에이전트: {agents}` where it is attached to any.
 - **새 스킬**, an icon button at the group's head named by its tooltip, and **편집**, on a skill of the reader's own, open
   its form, a dialog of its own (「Forms」): 이름, for a new skill alone, a lower-case letter and then lower-case letters, digits and `-`, at most 64, a name
   off that alphabet or one the reader already holds said under the field; 설명, what the agent reads to know when to use
@@ -9259,7 +9259,7 @@ does (「공급자」, 「비밀 종류」, 「메일」, 「Agent management sc
 written here, at one link of the chain at a time: the tree at the screen's left holds exactly the links the reader
 may write — 전체 for the administrator, the companies and units they head, and 나, their own link, for every
 reader with a user — and the tab at its right shows the link chosen: each value, where it comes from (상위 조직 설정 사용 or
-따로 설정함), and a lock above it, which leaves the value standing and its control disabled. The same tab draws the same
+개별 설정), and a lock above it, which leaves the value standing and its control disabled. The same tab draws the same
 setting for every reader, one node at a time, and no list names the companies or units a value is set for; where
 another screen reaches the same setting it is a door to this one (「App catalogue」), and the settings dialog holds none
 (「Settings」). What this browser
@@ -9322,7 +9322,7 @@ settings on the research screen (「Research screen」).
   supervisor's row menu opens the agent's own detail at `/agents/<name>` for a reader who reads the supervisors; 저장소 — 저장소, at 나 the reader's own, and 내 저장소 in its place for a reader
   the table does not stand for, then the unit's own repository list with its add at a company or a unit; 조직 기억 — 기억, 제안 (검토 at 전체), 상위 조직의 기억 and 읽기 범위; 모델·공급 — 로그인·키, 공급자, 등록 모델, 모델 파일 and 크레딧 (the credits and the plans), and at 나 로그인·키, 공급 순서, 로컬 AI, 등록 모델 and 사용량;
   앱·도구·스킬 — 목록, and 플랫폼 앱 요청 at 전체; 아티팩트 저장; 메일 — 메일 서버 and 시스템 메일; 인증 — the second factor the people under the node must hold
-  (「보안」); 자격 증명 — 비밀 보관함 alone, no page at 전체; 로그인·키 stands on 모델·공급; 에이전트 정책 — 감독관 (those given at sign-up), 구성원 에이전트, 지침·권한, 감독관 설정 권한 at a company or a unit, 역할 and 기본 프롬프트, and at 나 받은 역할 and 내 역할; 사용 정책 — 모델 제공, 공급 규칙 (the organisation supply, the accounts' rule, the allowance and the platform's credit settings), 개인 앱, 조직 기억 쓰기 권한 and 비밀 종류; 배포·알림 — 배포, Job 알림 and 알림, at 전체 alone (「배포·알림」).
+  (「보안」); 자격 증명 — 비밀 보관함 alone, no page at 전체; 로그인·키 stands on 모델·공급; 에이전트 정책 — 감독관 (those given at sign-up), 구성원 에이전트, 지침·권한, 감독관 설정 권한 at a company or a unit, 역할 and 기본 프롬프트, and at 나 제공된 역할 and 내 역할; 사용 정책 — 모델 제공, 공급 규칙 (the organisation supply, the accounts' rule, the allowance and the platform's credit settings), 개인 앱, 조직 기억 쓰기 권한 and 비밀 종류; 배포·알림 — 배포, Job 알림 and 알림, at 전체 alone (「배포·알림」).
 - **The head row** stands over the page, as tall as a tab row: on a narrow screen the settings tree's button first,
   carrying the page's name, a name cut short reading whole in its tooltip; then the page's tabs where it holds two or
   more, else its name; the agent tabs' search where the page holds one of them; and the add of the tab open, where it
@@ -9374,9 +9374,9 @@ settings on the research screen (「Research screen」).
   for the administrator with no step of the history; the key names no tab a member opens, so a member asking it lands
   on the first tab they may, as any key naming no tab of theirs does.
 - **A lock above the node is said by who holds it.** Wherever a setting stands locked by a link above the node — a
-  row's line, a group's line — it reads 조직이 정함 · and the locking unit's name, which the console's server reads off
-  the account service for the link the lock stands at; 조직이 정함 alone where the unit cannot be named, and 전역 설정으로
-  정함 where the platform holds it. The control the lock holds stands disabled showing what the lock holds.
+  row's line, a group's line — it reads 조직에서 관리 · and the locking unit's name, which the console's server reads off
+  the account service for the link the lock stands at; 조직에서 관리 alone where the unit cannot be named, and 플랫폼에서
+  관리 where the platform holds it. The control the lock holds stands disabled showing what the lock holds.
 - **A key of a section that moved away leads to where it stands now,** so a link made before it moved still lands
   on it: `agent` and `policies` to 에이전트 정책, `own-agents` to 에이전트 and `plans` to 공급 (`credits`), each keeping the node the address named, `research` to the research
   screen's 설정 tab, `briefing` to the settings dialog's 보이스브리핑 over this screen. The address is replaced
@@ -9716,9 +9716,9 @@ account's rooms or agents (「Access」).
     had then — and under it when and by whom, muted; a change nobody stands behind names no one. 이력 없음 where
     nothing is kept.
 - **BMO:** the person's own BMO as its profile stands for them (「A person's BMO profile on the agency and the
-  receiver」): 이름, 부르는 이름, 프로필 사진 and 페르소나, each with where it came from, 따로 설정함 or 회사에서 정함, the
+  receiver」): 이름, 부르는 이름, 프로필 사진 and 페르소나, each with where it came from, 개별 설정 or 회사 설정, the
   deployment's wearing its `(기본값)` mark; 페르소나 reads its length in characters, and 보기 opens the text in a
-  dialog that only reads; BMO 설정 권한, 허용 or 막음 as it resolves for them, with what it follows; and 공급자 · 모델,
+  dialog that only reads; BMO 설정 권한, 허용 or 허용 안 함 as it resolves for them, with what it follows; and 공급자 · 모델,
   the road of their supervisor as the agency answers it, in the words of agent management's cell. A person with no BMO
   says BMO 없음.
 - **공급**, for a reader who manages the person's unit (`GET /api/supply/user/{user}`): 개인 공급, which providers the
@@ -9897,7 +9897,7 @@ Where a company's own words for its roles and its unit kinds are kept (`docs/acc
   its download step says the app cannot be downloaded yet and offers nothing to download, and its other two steps
   stand as ever. The tabs stand at the card's full width, a phone's among them, and each holds its steps as a numbered
   list. Both lead to the one wait and the one end: the page asks every few seconds whether the machine has attached,
-  설치했어요, 확인하기 asks at once, and attached, the account is ready and the page leads to the login, whichever
+  설치 확인 asks at once, and attached, the account is ready and the page leads to the login, whichever
   tab connected it.
   - **데스크탑 앱으로 시작** holds three steps. First the download: the release's installer for the reader's own
     platform, as the browser names it, as the primary button, and every other platform's first installer beside
@@ -10040,9 +10040,9 @@ it, are the account service's word.
 
 - **The unit is the node chosen in the tree,** the company where none is; the tab chooses none of its own.
 - **Every setting offers what the units below may do with it:** the choice of 상위 조직 설정 사용, 하위 조직 변경 허용 and 하위 조직 변경 금지, on a row 하위 조직 of its own or beside the setting's own control, written on the chain beside the unit's own
-  value. Under a lock above, a setting's controls stand disabled with 조직이 정함 · and the locking unit's name under its
+  value. Under a lock above, a setting's controls stand disabled with 조직에서 관리 · and the locking unit's name under its
   row (「System and organisation」), and a control the reader may not change stands disabled.
-- **가입하면 받는 감독관** is a settings table of the supervisors a person under the node is given as they sign up, a row
+- **가입 시 기본 감독관** is a settings table of the supervisors a person under the node is given as they sign up, a row
   a supervisor, every value of it a cell that shows it, so no setting of a supervisor stands in a group of its own: 감독관, its picture
   and 이름, the name its people's BMOs stand with, `BMO (기본값)` where none is set; 부르는 이름, the names that call one
   in a room, or —; 페르소나, the persona's choice (`agency.persona`), 상위 조직 설정 사용, 페르소나 사용 or 페르소나 없음, a row
@@ -10050,7 +10050,7 @@ it, are the account service's word.
   alone; 하위 조직, what the units below may do with that choice; and at the row's end its settings button. The name and the call
   names are the company's default (`docs/accounts.md`, 「A person's BMO profile」), set for the administrator and the
   company's own heads at the company; a unit below shows them as 상위 조직 설정 사용 and sets its persona alone. The
-  table may stand empty: the row's 가입 시 감독관 주지 않기 takes it out, the link's `agent-profile.given` written false
+  table may stand empty: the row's 가입 시 감독관 추가 안 함 takes it out, the link's `agent-profile.given` written false
   (`docs/accounts.md`, 「A person's BMO profile」), so a person here signs up with no BMO, and the table says 여기
   사람들은 가입할 때 감독관을 받지 않습니다 with 감독관 추가 at its head, which writes it true again; each is open to
   whoever writes that link, a head of the unit or the administrator. The row leads with the name's letter: a default
@@ -10060,9 +10060,9 @@ it, are the account service's word.
   persona's choice with what the units below may do with it; 저장 at the form's foot, open only while one differs,
   writes the name and the call names first and then the choices.
 - **BMO 설정 권한** is who under the node may personalise their BMO, for a reader the account service's relation rules let set it (the platform administrator and a head of the node): the unit's own row
-  first, then one row for each person standing in it, every row a choice of 허용, 막음 and 상위 조직 설정 사용 — 전역 설정 사용
+  first, then one row for each person standing in it, every row a choice of 허용, 허용 안 함 and 상위 조직 설정 사용 — 전역 설정 사용
   on a company, which follows the platform's word — a row that follows saying under its name what it comes to, 상위 조직 설정 사용
-  · 허용 or 상위 조직 설정 사용 · 막음, 전역 설정 사용 · 허용 or 막음 on a company. A unit below is set at its own node.
+  · 허용 or 상위 조직 설정 사용 · 허용 안 함, 전역 설정 사용 · 허용 or 허용 안 함 on a company. A unit below is set at its own node.
   A choice is saved as it is made and the rows read again; a refusal is said under the row, which goes back to what
   stood. A saved default, picture or choice is applied at once to the BMO of every person it reaches (「A person's
   BMO profile on the agency and the receiver」).
@@ -10071,19 +10071,19 @@ it, are the account service's word.
   hold any, since every agent serving a person here is given them all, the outermost first. 변경 opens the form of
   one text of several lines (「Forms」), whose 저장 is open only while it differs; an empty text leaves the unit
   saying none. Then its 하위 조직 row.
-- **구성원에게 주는 에이전트** is the unit's declarations (the agency's `docs/role-agents.md`, 「The agents an account
+- **구성원 기본 에이전트** is the unit's declarations (the agency's `docs/role-agents.md`, 「The agents an account
   is given」 and 「A person's own agents」): the agents the unit declares for its people, each person under it given one
   agent of each — which their 설정's 내 에이전트 shows as received —, a role the unit declares taking the place of what
   the units above and the platform declare of it unless a link above locks it, the topmost lock standing, and a role it
   declares none of left to them. A declaration made or changed reaches every person under the unit at once. A line
   says so above a
-  settings table in the same columns as 내 에이전트's: 에이전트, the declaration's name; 역할; 공급자 · 모델, 요청한 감독관을
-  따름 where it names none; 사용, 켬 or 끔, a role whose every declaration here is off standing off for the unit's people;
+  settings table in the same columns as 내 에이전트's: 에이전트, the declaration's name; 역할; 공급자 · 모델, 요청한 감독관
+  설정 사용 where it names none; 사용, 켬 or 끔, a role whose every declaration here is off standing off for the unit's people;
   구성원 수정 허용, which of its five groups of settings its people may change — 공급자 · 모델 (`roads`), 켜기·끄기
   (`switch`), 시스템 프롬프트 (`instructions`), 스킬·MCP (`extensions`) and 세션 (`settings`) —, 모두, 일부 or 없음, every group free on a new
   one, a group held fixed (`fixed`) being the unit's to change alone, each change of it laid on every agent given of it;
   하위 조직 잠금, 켬 or 끔 (`locked`), off on a new one, whose on refuses the units below a declaration or a change of
-  its role with 상위 조직에서 이 역할을 잠가 정하거나 바꿀 수 없습니다 (`declaration-locked`); and at its end its settings
+  its role with 상위 조직에서 잠근 역할이라 추가하거나 변경할 수 없습니다 (`declaration-locked`); and at its end its settings
   button and its delete press, the agents given of it staying their people's. The settings button opens the same form
   as 내 에이전트's, holding the road — its models every model the provider offers, whether a person's supply carries one
   being each person's own (`GET /api/organization/units/{unit}/declarations/models/{provider}`) — then 사용, one switch
@@ -10100,15 +10100,15 @@ it, are the account service's word.
   person's instructions」), one row each: 에이전트 추가·끄기 (`agency.own-agents`), adding agents of their own and switching a
   supplied one off; 공급자 · 모델 선택 (`agency.road-choice`); 내 지침 (`agency.personal-instructions`); and 스킬·MCP
   (`agency.agent-extensions`), which skills and MCP servers their agents use, built-ins among them. Each row holds
-  two choices side by side, its own — 상위 조직 설정 사용, 허용 or 막음, a row following above saying under its name 상위 조직 설정 사용 · 허용 or
-  상위 조직 설정 사용 · 막음 — and what the units below may do with it, 상위 조직 설정 사용, 하위 조직 변경 허용 or 하위 조직 변경 금지, both disabled with
-  조직이 정함 · and the locking unit's name under a lock above. Nothing set anywhere allows them all.
+  two choices side by side, its own — 상위 조직 설정 사용, 허용 or 허용 안 함, a row following above saying under its name 상위 조직 설정 사용 · 허용 or
+  상위 조직 설정 사용 · 허용 안 함 — and what the units below may do with it, 상위 조직 설정 사용, 하위 조직 변경 허용 or 하위 조직 변경 금지, both disabled with
+  조직에서 관리 · and the locking unit's name under a lock above. Nothing set anywhere allows them all.
 - **조직 저장소** is whether the unit's people add and change the repositories it owns, whose people's agents alone
   work on them (the agency's `docs/repositories.md`, 「An organisation's repository」). The rows themselves are a list
   and stand apart from this rule, as their own section of the 저장소 page, keyed `unit-repositories`, its add on its
   heading:
-  - **저장소 관리** (`repositories.manage`) is the unit's choice of 상위 조직 설정 사용, 허용 and 막음, a row following above saying
-    under its name 상위 조직 설정 사용 · 허용 or 상위 조직 설정 사용 · 막음, and its 하위 조직 row under it.
+  - **저장소 관리** (`repositories.manage`) is the unit's choice of 상위 조직 설정 사용, 허용 and 허용 안 함, a row following above saying
+    under its name 상위 조직 설정 사용 · 허용 or 상위 조직 설정 사용 · 허용 안 함, and its 하위 조직 row under it.
   - **One row per repository the unit owns,** by its 표시 이름, its name where it has none, with its path in the
     monospace face under it, its 설정 and — to the platform administrator alone, the agency letting no one else remove a
     repository — its 삭제, which goes through the same confirmed step the 저장소 tab's 삭제 takes (「Agent management
@@ -10140,14 +10140,14 @@ it, are the account service's word.
 - **With 플랫폼 전체 chosen, the groups are the platform's own link,** the administrator's: what every company stands on
   where it sets none, read and written on the console's platform routes (`GET` and `PUT
   /api/organization/platform/agent-settings`, `GET` and `PUT /api/organization/platform/agent`).
-  - **가입하면 받는 감독관**: its row's 이름 and 부르는 이름, changed in the same form as a company's, and its 페르소나; no
+  - **가입 시 기본 감독관**: its row's 이름 and 부르는 이름, changed in the same form as a company's, and its 페르소나; no
     picture stands at the platform, since a picture's bytes are kept under a unit. A saved default is applied at once to
     every person's BMO.
-  - **BMO 설정 권한**: one row, 자기 BMO 설정, a choice of 기본값 사용, 허용 and 막음, nothing set withholding it, with its
+  - **BMO 설정 권한**: one row, 자기 BMO 설정, a choice of 기본값 사용, 허용 and 허용 안 함, nothing set withholding it, with its
     하위 조직 row.
   - **조직 지침, 개인 설정 허용 and 저장소 관리** as a unit's groups stand, each choice's first word 기본값 사용 in
     place of 상위 조직 설정 사용, and no row saying what following comes to; the platform holds no repositories of its own.
-  - **구성원에게 주는 에이전트** as a unit's group stands, its declarations the platform's own: what a person is given of a
+  - **구성원 기본 에이전트** as a unit's group stands, its declarations the platform's own: what a person is given of a
     role no unit of their path declares, or of every role it locks, read and changed on
     `/api/organization/platform/declarations`.
 - **With 나 chosen, the groups are the reader's own link** (the agency's `docs/role-agents.md`, 「A person's own
@@ -10171,14 +10171,14 @@ it, are the account service's word.
   owns one, read as the dialog opens; for anyone else it stands not at all, and the console's routes behind it refuse
   with the pack's sentence for `personalize-withheld`.
 - **이름, 부르는 이름 and 페르소나** each stand as a row with what stands now and, muted under it, where it came from:
-  따로 설정함 or 회사에서 정함, nothing for the deployment's own, whose name wears its `(기본값)` mark. 변경 on the name's
+  개별 설정 or 회사 설정, nothing for the deployment's own, whose name wears its `(기본값)` mark. 변경 on the name's
   row opens one form of the three (「Forms」), the call names as on 기본 BMO and 페르소나 a text of several lines held to
   the agency's ceiling, its count shown as it nears it; 저장 is open only while one differs.
 - **페르소나 사용** follows them: whether the reader's BMO keeps its persona, the delegation chain's `agency.persona`
   at the reader's own link, read and written through the console's own routes (`GET` and `PUT
   /api/account/agent-persona`), which hand the account service the reader as the writer. Its switch is written as it
-  is turned; the line under it says 따로 설정함, with 되돌리기 before the switch taking the reader's word away, or 조직 설정
-  사용 where they set nothing; where a unit above locks it, 조직이 정함 · and the locking unit's name, the switch
+  is turned; the line under it says 개별 설정, with 되돌리기 before the switch taking the reader's word away, or 조직 설정
+  사용 where they set nothing; where a unit above locks it, 조직에서 관리 · and the locking unit's name, the switch
   disabled showing what the lock holds. Off, the BMO keeps its name and picture and is given no tone or character
   instruction, the persona above it standing kept and unread.
 - **프로필 사진** is set in the picture shape, its way back 사진 삭제, offered only while a picture stands, which
@@ -10200,10 +10200,10 @@ by the agency for them; the console decides none of it.
 - **자동 휴식 시간** is the page's third tab: one list of the reader's own windows and the platform's defaults that
   apply to them, each with the providers it is for; a default is marked (기본값) and only read. The title bar's add
   opens a new window on 전체 공급자, and each add, change and delete is saved by itself (`POST
-  /api/account/rest-hours`, `PUT` and `DELETE /api/account/rest-hours/{id}`). Above the list 기본값을 쓰지 않을 공급자
+  /api/account/rest-hours`, `PUT` and `DELETE /api/account/rest-hours/{id}`). Above the list 기본값을 사용하지 않을 공급자
   takes defaults away by provider, saved as its list closes (`PUT /api/account/rest-hours`); a default for every
   provider stays and says whom it leaves out. `GET /api/account/rest-hours` reads them.
-- **자동 휴식 시간에 쉬기** is a switch of an agent's settings, off until the reader turns it on, sent as `peakRest`.
+- **자동 휴식 시간에 휴식** is a switch of an agent's settings, off until the reader turns it on, sent as `peakRest`.
 
 - **One setting, rendered by the reader's reach.** The agent settings are the same items at every link of the
   delegation chain, each link's view showing that link's values with where they came from and the locks above it: the
@@ -10211,14 +10211,14 @@ by the agency for them; the console decides none of it.
   view of a company or a unit, for the reader who heads it; and the platform's is the view of 플랫폼 전체, the
   administrator's alone.
 - **The model is the organisation's set and the person's layer over it.** What the reader's company and units supply —
-  the agents of each role and their roads, declared on 에이전트 정책 as 구성원에게 주는 에이전트, and their 조직 지침 — stands first,
+  the agents of each role and their roads, declared on 에이전트 정책 as 구성원 기본 에이전트, and their 조직 지침 — stands first,
   each item saying where it came from; what the reader changes stands over it and is taken back with 되돌리기, so the
   supplied value stands again. Each kind of change is allowed or withheld by the organisation, set by its heads on the
   same tab (개인 설정 허용), allowed where nobody set it, so with nothing set a person may make every change.
 - **에이전트** is one settings table of every agent of the reader's, which may stand empty: their own supervisors first,
   then their agents role by role, the seats supplied first. A row's cells are 에이전트 (a supervisor's picture and
   label, an agent's name), 역할 (감독관 for a supervisor, the role's label for an agent), 상태, what it is doing now
-  (「What each agent is doing now」), 출처, 공급자 · 모델 — 요청한 감독관을 따름 for an agent that names none —, 사용, 켬 or
+  (「What each agent is doing now」), 출처, 공급자 · 모델 — 요청한 감독관 설정 사용 for an agent that names none —, 사용, 켬 or
   끔, 내 지침, the reader's own instruction to that agent, its first line or 지침 없음, and the row's presses at its end,
   its settings button first. Every cell shows its value and is not pressed (「Agent management screen」) but 상태, whose
   press opens the agent's log. The table fits its panel and never scrolls sideways: where its columns are wider than
@@ -10228,8 +10228,8 @@ by the agency for them; the console decides none of it.
   dialog (「내 BMO」), its road there as on the agent management screen and the reader's own instruction to it under
   its fields, and its more-menu holds 스킬·MCP (below), 세션 넘기기 and 세션 초기화 (「A supervisor's session handed over or
   reset」). An
-  agent's 출처 says where it came from: 받은 에이전트 · and the unit that supplied it, 받은 에이전트 · 기본 for the platform's own rule, 따로 설정함 for a
-  seat the reader changed (`· 꺼짐` where they switched it off), 받은 에이전트 · 지금 없음 for a seat that no longer stands,
+  agent's 출처 says where it came from: 제공된 에이전트 · and the unit that supplied it, 제공된 에이전트 · 기본 for the platform's own rule, 개별 설정 for a
+  seat the reader changed (`· 꺼짐` where they switched it off), 제공된 에이전트 · 현재 없음 for a seat that no longer stands,
   and 직접 추가 for an agent of their own. Its controls:
   - **되돌리기**, an icon button on a seat the reader changed or that no longer stands, which puts it back as supplied;
   - **its settings button**, which opens the agent's settings: one dialog of four tabs with one 저장 that sends what
@@ -10239,22 +10239,22 @@ by the agency for them; the console decides none of it.
     `takesSubagentModel` also takes its 서브에이전트 모델 (`지정 안 함 (기본값)`, the provider's `subagentModelWords`, then
     its catalogue). The list puts no road in use: a run goes out on the first road from the top that can answer, and a
     list emptied leaves the agent following its asker. A provider or model closed to the reader stands disabled with
-    why, and a list whose roads they may not change stands disabled with who decided it. 일반 holds too 요청한 감독관을 따름, and the switches 사용,
+    why, and a list whose roads they may not change stands disabled with who decided it. 일반 holds too 요청한 감독관 설정 사용, and the switches 사용,
     프로젝트 사용 and 자동 휴식 시간에 쉬기; a supplied agent switched off is the reader's own change, so 사용 stands
     disabled while on where the organisation withholds 에이전트 추가·끄기. **세션** holds 세션, 캐시 유지 and 압축 기준.
     **시스템 프롬프트** holds 에이전트 프롬프트, a prompt for each provider whose program carries the role's line, and the
     reader's 내 지침 to it. **기능** holds 기능 묶음, 스킬 and 빌트인 MCP.
-    A setting the role holds a value for (요청한 감독관을 따름, the prompts, 기능 묶음, 스킬) shows the role's value,
-    disabled, until its 따로 설정 switch is on, and switching it off follows the role again. One the role holds none for
+    A setting the role holds a value for (요청한 감독관 설정 사용, the prompts, 기능 묶음, 스킬) shows the role's value,
+    disabled, until its 개별 설정 switch is on, and switching it off follows the role again. One the role holds none for
     (세션, 캐시 유지, 압축 기준, 빌트인 MCP) stands at its default, its value marked (기본값) where one is shown, and takes
-    it back with 기본값으로 되돌리기. Each says what it stands as: 역할을 따름, 조직이 준 값, 따로 설정함, or 조직이 고정함. A setting a
+    it back with 기본값으로 되돌리기. Each says what it stands as: 역할 설정 사용, 조직 설정, 개별 설정, or 조직에서 관리. A setting a
     declaration holds fixed, or whose change the delegation chain withholds (the prompts and 기능 묶음 by the reader's
     own roles, 스킬 and 빌트인 MCP by 스킬·MCP, the roads by 공급자 · 모델 선택), stands disabled with why. A blank
     agent prompt follows the role, and a blank provider prompt adds none. An agent that stands no longer shows its road
     and 내 지침 alone.
   - **삭제**, on an agent of the reader's own alone, asked first and disabled while the agent carries a run.
   An agent given of a declaration that holds groups of its settings fixed (the agency's `docs/role-agents.md`, 「The
-  agents an account is given」) adds · 조직이 고정함 to where it came from, or · 조직이 일부 고정함 where some groups stay
+  agents an account is given」) adds · 조직에서 고정 to where it came from, or · 조직에서 일부 고정 where some groups stay
   free; in its settings each fixed group stands disabled; the agency
   refuses a change of a fixed group 403 `declared-fixed`, said in the pack's sentence.
   **에이전트 추가** at the group's heading is the one add, a window where the reader first chooses what the agent stands
@@ -10268,8 +10268,8 @@ by the agency for them; the console decides none of it.
   the own BMO's name, the skills and MCP servers — could not be saved and why, and every list is read again. A role
   the organisation turned off stands as a row of its own, 쓸 수 없는 역할 · and who decided it.
 - **A change the organisation withholds** stands disabled, and a line at the group's head says which and who decided
-  it, as 내 BMO's rows do: `에이전트 추가·끄기: 조직이 정함 · {unit}`, `공급자 · 모델 선택: 조직이 정함 · {unit}`, 조직이 정함
-  alone where the unit cannot be named and 전역 설정으로 정함 for the platform.
+  it, as 내 BMO's rows do: `에이전트 추가·끄기: 조직에서 관리 · {unit}`, `공급자 · 모델 선택: 조직에서 관리 · {unit}`, 조직에서 관리
+  alone where the unit cannot be named and 플랫폼에서 관리 for the platform.
 - **조직 지침** follows, read only: every text the organisations above the reader hold, outermost first, each under who
   set it, and a line saying they apply before the reader's own; 조직 지침 없음 where none stands.
 - **The reader's own BMO is taken away and made again by the reader** where their organisation lets them personalise
@@ -10289,21 +10289,21 @@ by the agency for them; the console decides none of it.
 - **지침** is the page's second tab, the organisation's instructions read only and then **내 지침**: 모든 에이전트, the text every agent of the reader's is given, 지침 없음 where none stands, changed by
   변경; each agent's own text stands in its row's 내 지침 cell and is changed in that row's settings. Each is one text of
   several lines held to the agency's ceiling, its count shown under it, and its save writes the instructions whole. Withheld, the row and the cells stand
-  disabled and a line saying `내 지침: 조직이 정함 · {unit}`; what the
+  disabled and a line saying `내 지침: 조직에서 관리 · {unit}`; what the
   reader wrote stays kept and is given to no agent until it is allowed again.
 - **스킬·MCP**, on each of the reader's supervisors and each agent they hold, opens what that agent is given beyond its
   line, read as the view opens through the console's `GET /api/account/attachments` (the agency's `docs/api.md`,
   「attachments」): a dialog of two groups of boxes, 스킬 and MCP 서버, each the reader's own and installed items by their
-  title in the reader's locale, else the maker's, else the name, with 직접 만듦 or 마켓플레이스에서 설치 under each, checked where
+  title in the reader's locale, else the maker's, else the name, with 직접 만든 스킬 or 마켓플레이스에서 설치 under each, checked where
   the agent holds it. On a supervisor each group opens on what the system hands it itself (`builtIn`), each box marked
   빌트인 and checked where it uses it; these stand even where the line takes no attached item of the kind. A role
   agent's built-ins are set in its settings, and its write names none. A group
   the agent's line takes none of (`takes`) holds its attachable items disabled with one line saying so, `이
-  에이전트에는 스킬을 붙일 수 없습니다.` or its MCP 서버 sentence. 저장소에서 설치 opens the marketplace's GitHub install
+  에이전트에는 스킬을 적용할 수 없습니다.` or its MCP 서버 sentence. 저장소에서 설치 opens the marketplace's GitHub install
   dialog, and the item it installs is read back checked in its group. Where the delegation chain's
   `agency.agent-extensions` withholds the change (`may`), every box and the install stand disabled under the line
   `스킬·MCP 변경: {decided}`; where the declaration the agent is given of holds its 스킬·MCP group fixed
-  (`builtInFixed`), the built-in boxes alone stand disabled under `빌트인: 조직이 고정함`. 저장 writes both groups, and a
+  (`builtInFixed`), the built-in boxes alone stand disabled under `빌트인: 조직에서 고정`. 저장 writes both groups, and a
   supervisor's built-ins, whole through `PUT /api/account/attachments/{kind}/{name}`, `kind` `supervisor` or `agent`, and closes
   the dialog; the agency's refusals — a line taking none of a kind, the chain withholding the change, a fixed
   declaration — are said in the form by their sentences, the choice kept. An agent the agency names no holder for
@@ -10313,7 +10313,7 @@ by the agency for them; the console decides none of it.
   none, with its path in the monospace face under it, 내 저장소 없음 where there is none, read through `GET
   /api/account/own-repositories`, which answers the rows and whether the delegation chain's 저장소 관리
   (`repositories.manage`) stands allowed for the reader. **저장소 추가** at the heading's end stands open while it does,
-  disabled with 조직이 막음 under the heading where it does not, and opens the form 조직 저장소 추가 opens — 이름, 표시 이름
+  disabled with 조직에서 허용 안 함 under the heading where it does not, and opens the form 조직 저장소 추가 opens — 이름, 표시 이름
   and 경로 — whose 추가 asks the agency in the reader's name, through `POST /api/account/own-repositories`, to add it
   under their account; the agency judges whether the chain lets them, its refusal said in the form. A head allows or
   withholds it for a unit and for each person below it with that unit's 저장소 관리 (「System and organisation」, the
@@ -10328,8 +10328,8 @@ reading column, without the platform table's search. The console reads and chang
 /api/account/own-roles` and `PATCH` and `DELETE /api/account/own-roles/{name}`, which ask the agency for the account the
 reader's user is.
 
-- **받은 역할** is each supplied role with what stands over it. Its dialog shows the description, prompt, function bundles
-  and skills, each the value above until **따로 설정** takes it as the reader's own; its switch 사용 안 함 turns the role
+- **제공된 역할** is each supplied role with what stands over it. Its dialog shows the description, prompt, function bundles
+  and skills, each the value above until **개별 설정** takes it as the reader's own; its switch 사용 안 함 turns the role
   off for the reader, and 되돌리기 drops everything they laid over it. A role a unit locks or turns off, a field a
   declaration holds fixed and a role the reader's jobs run on stand disabled with the reason.
 - **내 역할** is the roles the reader made, added by the tab row's 역할 추가, changed in the same dialog and deleted
@@ -10357,8 +10357,8 @@ through routes of the same set naming the platform in the unit's place, the admi
   the company's own shared apps, never another company's (`docs/accounts.md`, 「An app's two settings」): the app's
   icon and its name — the title its screen's bundle gives, else the app's key in the monospace face — with one muted
   line under it saying how it stands for the node, and its controls at the row's end, under the name where they do not fit beside it.
-  - **The state line:** 따로 설정함 where the node sets it; 상위 조직 설정 사용 · 켬 or 끔 where it follows the unit above, and
-    전역 설정 사용 · 켬 or 끔 on a company's own row; 조직이 정함 · and the locking unit's name where a link above locks
+  - **The state line:** 개별 설정 where the node sets it; 상위 조직 설정 사용 · 켬 or 끔 where it follows the unit above, and
+    전역 설정 사용 · 켬 or 끔 on a company's own row; 조직에서 관리 · and the locking unit's name where a link above locks
     it (「System and organisation」); 제공되지 않음
     where the app is not offered to the node, its controls disabled.
   - **켬, 끔 or 상위 조직 설정 사용** (전역 설정 사용 on a company) is the node's own word, a choice saved as it is made.
@@ -10391,10 +10391,10 @@ through routes of the same set naming the platform in the unit's place, the admi
   answer about the reader's link that says which rows are theirs. An app not offered to them, and another company's
   shared app, stands nowhere in it. A row is the app's icon and name with one muted line saying where its state comes
   from, and its switch at the row's end:
-  - **따로 설정함** where the reader's own word is what stands, with 되돌리기, an icon button before the switch, that takes
+  - **개별 설정** where the reader's own word is what stands, with 되돌리기, an icon button before the switch, that takes
     the reader's own word away so what stands above them stands again; **조직 설정 사용** where they set nothing and the
     row is still theirs — an organisation's word for off, or nothing said and the app's own default standing on;
-    **조직이 정함 ·** and the deciding unit's name, or 전역 설정으로 정함 where the platform's own link decided, where a
+    **조직에서 관리 ·** and the deciding unit's name, or 플랫폼에서 관리 where the platform's own link decided, where a
     link above them decided the app — an app a unit or the platform switched on, or what a lock above holds — the
     switch standing disabled at the state that link holds, and 되돌리기 standing nowhere while their word has no
     effect. What they said of such an app stays kept and stands again when the links above let go.
@@ -10403,7 +10403,7 @@ through routes of the same set naming the platform in the unit's place, the admi
 - **With 플랫폼 전체 chosen, the app rows are every app the chain holds,** every company's shared apps among them, each the
   platform's own link: what the app is where no company, unit or person says otherwise, and its recall. The row has
   the same shape, its controls at its end:
-  - **The state line:** 따로 설정함 where the platform says its own word on either kind; 기본값 사용 where it says
+  - **The state line:** 개별 설정 where the platform says its own word on either kind; 기본값 사용 where it says
     none and the values its publisher declared stand; 긴급 회수됨, in the error colour, while the app is recalled.
   - **제공**, a switch, whether the app is offered where no rule says otherwise. Its publisher's declaration is the
     value standing with no word: turning the switch to that value takes the platform's own word away, so the
@@ -10465,11 +10465,11 @@ through routes of the same set naming the platform in the unit's place, the admi
   link) as the reader, so who may change a link and a lock above it are the account service's word:
   - 개인 앱 만들기 (`personal-apps.make`), 네트워크 사용 요청 (`personal-apps.network`), 비밀 사용 요청
     (`personal-apps.secrets`), 공유 버전 승인 (`personal-apps.share-review`) and 공유 앱 설치 (`personal-apps.install`):
-    each a choice of 상위 조직 설정 사용 — 기본값 사용 at the platform —, 허용 and 막음;
+    each a choice of 상위 조직 설정 사용 — 기본값 사용 at the platform —, 허용 and 허용 안 함;
   - 공유 대상 (`personal-apps.share-scope`): a choice of 상위 조직 설정 사용 or 기본값 사용, 팀, 팀과 상위 조직장 and 회사 전체, each
     naming whom an app may be shared with, the widest last;
-  - beside each, what the links below may do with it, 상위 조직 설정 사용, 하위 조직 변경 허용 or 하위 조직 변경 금지; under it 조직이 정함 · and
-    the locking unit's name where a lock above holds it, else what following comes to, 상위 조직 설정 사용 · 허용 or 막음;
+  - beside each, what the links below may do with it, 상위 조직 설정 사용, 하위 조직 변경 허용 or 하위 조직 변경 금지; under it 조직에서 관리 · and
+    the locking unit's name where a lock above holds it, else what following comes to, 상위 조직 설정 사용 · 허용 or 허용 안 함;
   - 네트워크 사용 요청 and 비밀 사용 요청 stay off until the platform opens them for a company, by a rule naming it at the
     platform's link: on a company's row the administrator finds a switch, `이 회사에 {setting} 제공`, before the choice.
     On a company that has not made him a head, these two rows stand for him all the same, each with that switch and
@@ -10495,7 +10495,7 @@ in a person's name, those waiting first. The administrator allows one or takes i
 - **저장 위치** says the place standing for the unit: its own, or 상위 조직 설정 사용 · `{place}` where it follows above, 이 서버 being
   what nothing set runs on. A place is shown by its word, 이 서버 for the local place and SharePoint for a SharePoint
   library, and by the name bmo-artifact gives it where the pack has no word. The settings of the place shown stand
-  under it, one row each — for SharePoint 폴더 and 토큰 계정, 문서 주인 where no account is named; 사이트 ID and
+  under it, one row each — for SharePoint 폴더 and 토큰 계정, 문서 소유자 where no account is named; 사이트 ID and
   드라이브 ID stand in the form alone.
 - **변경 on its row opens the form** (「Forms」): 저장 위치, 상위 조직 설정 사용 or one of the places bmo-artifact offers, and a field
   for each setting the place takes, marked 선택 where it may stay empty; 폴더 says under it that `{login}` becomes the
@@ -10504,7 +10504,7 @@ in a person's name, those waiting first. The administrator allows one or takes i
   on the chain in the reader's name; a refusal is said under the form. 변경 stands disabled where the reader may not
   write the unit's link now.
 - **하위 조직** is what the units below may do with it, 상위 조직 설정 사용, 하위 조직 변경 허용 or 하위 조직 변경 금지, saved as it is chosen on the
-  delegation chain; under a lock above both stand disabled with 조직이 정함 · and the locking unit's name.
+  delegation chain; under a lock above both stand disabled with 조직에서 관리 · and the locking unit's name.
 - **A saved place reaches the documents filed after it;** a document already filed stays where it was kept.
 
 #### 메일 서버
@@ -10538,8 +10538,8 @@ in a person's name, those waiting first. The administrator allows one or takes i
   disabled where the reader may not write the node's link now.
 - **하위 조직** is what the units below may do with it, 상위 조직 설정 사용, 하위 조직 변경 허용 or 하위 조직 변경 금지, saved as it is chosen on the
   delegation chain: a unit that locks it holds its servers for everyone under it, and the servers the units below
-  hold are offered to nobody while the lock stands. Under a lock above both stand disabled with 조직이 정함 · and the
-  locking unit's name, 전역 설정으로 정함 where the platform holds it.
+  hold are offered to nobody while the lock stands. Under a lock above both stand disabled with 조직에서 관리 · and the
+  locking unit's name, 플랫폼에서 관리 where the platform holds it.
 - **Where bmo-mail is not installed** the tab holds one muted line, 메일 서비스가 설치되어 있지 않습니다, and nothing else.
 
 #### 메일
@@ -10694,9 +10694,9 @@ write's standing from its answer (`docs/boundary.md`, 「Calls the console makes
   - **검토** lists the base's candidates (the brain's `docs/design.md`, 「Raising a memory to the base」), oldest first,
     its tab carrying how many: each the candidate's words, and under them, muted, its type, the model's reason and
     its source, the source brain's name and the memory's number, a link opening that memory on the brain's screen.
-    Three icon buttons stand at its end, each named by its tooltip: 전역으로, which raises it at once, the candidate
-    moved to `active`; `{brain}`에 남김, which keeps it in its source, the candidate moved to `invalidated` with the
-    reason `kept-in-source`; and 버림, in the error colour, which moves the source to `invalidated` in its own brain
+    Three icon buttons stand at its end, each named by its tooltip: 전역 기억으로 등록, which raises it at once, the candidate
+    moved to `active`; `{brain}`에 유지, which keeps it in its source, the candidate moved to `invalidated` with the
+    reason `kept-in-source`; and 버리기, in the error colour, which moves the source to `invalidated` in its own brain
     with the reason `dropped`, then the candidate the same way, and is refused where that source may not be
     overwritten, 덮어쓰기가 금지된 기억이라 바꾸지 않았습니다. The last two are asked first in a confirm dialog
     (「Messages」), saying what going through does. A decided candidate leaves the
@@ -10784,14 +10784,14 @@ secret value stands on it.
   groups above stand for whoever heads them. One row, its select 상위 조직 설정 사용, 제한 없음 or 크레딧 수로 제한, beside its
   select of what the units below may do with it; choosing 크레딧 수로 제한 opens a second row with a whole number of
   크레딧 and a save button, and a limit is only ever narrowed by the links below. One muted line says what stands, or
-  under a lock above 조직이 정함 and the locking unit's name, both selects disabled. It reads and writes `GET`/`PUT
+  under a lock above 조직에서 관리 and the locking unit's name, both selects disabled. It reads and writes `GET`/`PUT
   /api/organization/units/{unit}/supply/allowance`; the account service judges who may write the link, and a reader it
   refuses the link sees no group.
 - **조직 공급** is whether the people under the unit may run on their organisation's own supply (`docs/accounts.md`,
   「Organisation supply」), for the unit's heads and the administrator: one row, 조직 공급, its switch saying whether it
   stands open there and closing it at the unit, or opening it again to follow above, beside its select of what the
   units below may do with it, 상위 조직 설정 사용, 하위 조직 변경 허용 or 하위 조직 변경 금지; where the platform has not opened it the row says
-  제공되지 않음 and its switch stands disabled, and under a lock above both stand disabled with 조직이 정함 · and the
+  제공되지 않음 and its switch stands disabled, and under a lock above both stand disabled with 조직에서 관리 · and the
   locking unit's name. A unit only closes it: opening it where the links above close it is theirs. For the
   administrator on a company, a first row, 이 회사에 조직 공급 제공, opens organisation supply to the company or closes it
   again, a rule naming the company at the platform's link. On a company that has not made him a head, whose own link
@@ -10803,12 +10803,12 @@ secret value stands on it.
   「A person's local AI」), the delegation chain's `supply.personal-local-ai`, which the agency declares, on unless a
   link turns it off: one row in the same group, its switch saying whether it stands open there and closing it at the
   unit, or opening it again to follow above, beside its select of what the units below may do with it, as 조직 공급's
-  row stands; under a lock above both stand disabled with 조직이 정함 · and the locking unit's name. It stands on this
+  row stands; under a lock above both stand disabled with 조직에서 관리 · and the locking unit's name. It stands on this
   tab alone.
 - **개인 공급** is whether the people under the unit may run on their own supply beside the shared one, the delegation
   chain's `supply.accounts` (`docs/accounts.md`, 「The personal-account rule」): one row, 개인 공급 사용, its select
   상위 조직 설정 사용, 허용, 금지 or 개인 공급만, offering only the choices that narrow what the links above leave, beside its
-  select of what the units below may do with it; one muted line says what stands, or under a lock above 조직이 정함
+  select of what the units below may do with it; one muted line says what stands, or under a lock above 조직에서 관리
   and the locking unit's name, both selects disabled. It stands in a group of its own beneath the groups above, not
   inside them: it is a credit manager's, read from the chain whoever heads the unit's sources, and a reader the chain
   refuses sees no group. It reads and writes `GET`/`PUT /api/organization/units/{unit}/supply/accounts`; the
@@ -10816,15 +10816,15 @@ secret value stands on it.
 - **모델 제공** is which providers and which of their models the people under the unit may use (the agency's
   `docs/supply.md`, 「The sources a run walks」), for the unit's heads and the administrator, one table under its own
   heading, a row each provider the build carries, every value a cell that shows it (「Agent management screen」): 공급자,
-  its label, with 제공되지 않음 under it where a link above turns it off, or 조직이 정함 · and the locking unit's name
+  its label, with 제공되지 않음 under it where a link above turns it off, or 조직에서 관리 · and the locking unit's name
   under a lock above; 사용, 켬 or 끔, the delegation chain's `provider.<code>.offered`, which the agency declares, on
   unless a link turns it off; 하위 조직, what the units below may do with it, as 개인 로컬 AI's row says it; and 제외한
   모델, the models it withholds — those a link above withholds and the unit's own, the chain's
   `provider.<code>.withheld-models` at the unit's link — or 없음. The row's settings button opens one form of the three,
   saved at its foot: the switch, disabled where a link above turns it off or a lock above holds it; the choice of what
   the units below may do; and a select of several of the models it lists, read off the agency's `GET
-  /withheld-models` for the unit, where a model a link above withholds stands chosen and disabled with 조직이 정함 · and
-  that link's name (전역 설정으로 정함 for the platform's), since the links' lists add up and none below takes one back,
+  /withheld-models` for the unit, where a model a link above withholds stands chosen and disabled with 조직에서 관리 · and
+  that link's name (플랫폼에서 관리 for the platform's), since the links' lists add up and none below takes one back,
   and a list emptied follows above again. The save writes each part that changed through `PUT
   /api/organization/units/{unit}/supply/providers/{provider}`, stopping at a refusal, which stays in the form, and the
   table is read again; a provider of which the reader holds neither link, or one whose kinds the agency has not
@@ -10848,7 +10848,7 @@ reader's own rows, their units' and the shared ones their runs may name; a unit,
 its own logins and keys among them; 플랫폼 전체, the logins and keys no person owns, those given to a unit, and the key
 of each provider that reads a plain key file.
 
-- **A row** is its name, 종류 (구독 로그인 or API 키), 공급자, 주인, 상태, 남은 사용량, a settings button and a switch.
+- **A row** is its name, 종류 (구독 로그인 or API 키), 공급자, 소유자, 상태, 남은 사용량, a settings button and a switch.
   A login is named by the name its owner gave it, else by its number (「공급」 above); a key by the secret it is kept
   under, and a unit key whose secret the reader may not learn as `{공급자} API 키 {순서}`. 상태 carries `{source} 꺼짐`
   where the reader's supply order keeps them off it. 남은 사용량 is the row's own windows and balance as the title bar
@@ -10942,7 +10942,7 @@ a row shows of a key is the secret's name, and of a login the path it is reached
   /api/supply/local-ai`, relayed to the agency's `/personal-models` in the reader's name.
 - **공급 순서** stands the sources a run of the reader's goes out on, in the order a run walks them: 개인 공급 first, then
   조직 공급 where it stands open for them, and under them, greyed, a source a layer closed with its reason in one line —
-  조직에서 막힘 or 플랫폼 관리자가 막힘. 조직 공급 stands only where the platform offers it to the reader's company. Nothing
+  조직에서 허용 안 함 or 플랫폼 관리자가 허용 안 함. 조직 공급 stands only where the platform offers it to the reader's company. Nothing
   here is switched or carried: whether the reader runs on their own supply is the personal-account rule's, and
   whether on their organisation's is the chain's (`docs/accounts.md`, 「How an order is resolved」).
 - **이번 달 사용량** lists what went out this month, one row per source with its credits and its cost. No top-up
@@ -11088,13 +11088,13 @@ a row shows of a key is the secret's name, and of a login the path it is reached
 
 The section of the 인증 page, its one section.
 
-- **2단계 인증 요구** — one row with its choice, 상위 조직 설정 사용, 요구함 or 요구 안 함, at every link (at the platform's own link 상위 조직 설정 사용 is
+- **2단계 인증 요구** — one row with its choice, 상위 조직 설정 사용, 필수 or 필수 아님, at every link (at the platform's own link 상위 조직 설정 사용 is
   the default the chain resolves with none set):
   whether the people under the node chosen must hold a second factor,
   the chain's kind `account.second-factor-required` (`docs/accounts.md`, 「The second factor」). It stands at a
   company or a unit for the administrator and its heads, and at 플랫폼 전체 for the administrator alone — the tab
   declares that link's view and no view of 나, so it stands nowhere at 나. The row's line says 상위 조직 설정 사용 with what the
-  links above come to, or 따로 설정함,
+  links above come to, or 개별 설정,
   and a lock above it as every tab says one, its choice disabled. A second row, 하위 조직, sets the link's delegation
   as 아티팩트 저장's does. A change is saved as it is made, through `GET`/`PUT /api/organization/security`, the node in
   `unit=` or `link=platform`.
@@ -11112,7 +11112,7 @@ administrator reads their home company's marketplace like any member and shares 
 address is read with no share offered.
 
 - **The list** is a grid of cards, one per plugin: its mark, title, state icons, description, what it holds counted
-  by kind, who stands behind it and its install count. A search and the choices of 카테고리, 담긴 것, 공유 대상 and 정렬
+  by kind, who stands behind it and its install count. A search and the choices of 카테고리, 구성 항목, 공유 대상 and 정렬
   narrow and order it; notices stand above it; 저장소에서 설치, 레지스트리에서 설치 and 플러그인 공유 are its doors.
 - **A plugin's page,** `/marketplace/<id>`, has its mark, name, description and acts, then three tabs: 세부 정보
   (properties, links, the detailed description, what it holds with what each item asks for, what is left out of an
@@ -11122,7 +11122,7 @@ address is read with no share offered.
 - **Install and update ask first,** in one dialog opened by the page and by the installs from outside: every item the
   plugin holds with what it asks for, the lessons it carries, what is left out (a hook warned of), and for an update
   what is added, removed and asks for more than the reader's version.
-- **Sharing** is one dialog in three tabs: 담긴 것 picks among the reader's own apps, MCP servers and skills; 소개 is
+- **Sharing** is one dialog in three tabs: 구성 항목 picks among the reader's own apps, MCP servers and skills; 소개 is
   the key, given on the first share only, and the listing (name, description, category, details, SVG icon, links);
   공유 대상 is the scopes the organisation allows, people, groups and units already named being kept. A share under a
   key the reader already uses is a new version of that plugin and opens with what the last one held. Only the listing
@@ -12334,7 +12334,7 @@ reader (bmo-ui's `docs/console-bundles.md`, 「A bundle that differs per reader�
   told by the referrer as for every bundle; its page reaches no other service, a unit's or the console's own relay,
   and is refused 403 there.
 - **A PC that is off is said, not drawn.** Where the list says the reader's PC did not answer, the screen's addresses
-  open onto the console's own page under the screen's title saying **PC가 꺼져 있어 열 수 없습니다**, with
+  open onto the console's own page under the screen's title saying **PC가 꺼져 있습니다**, with
   새로고침, which reads the list again and opens the screen once the PC answers; so does a screen whose module or a
   file it imports the relay answers 502, the PC gone off since the list was read. A module the browser kept is not
   run while the PC is off, since the screen could read none of its data.

@@ -46,6 +46,25 @@
   the code's JSON.
 - A concept not yet in the glossary is written by the principle above, and the glossary gains its word
   when it is first needed.
+- **Korean is written as a Korean service would say it, never as a translation.** Before a line goes into the
+  pack, read it alone: where it only makes sense by turning it back into English, it is rewritten.
+  - A state is a noun or 됨/중, never a sentence about who decided it. Right: 조직에서 관리, 개별 설정, 회사 설정,
+    허용 안 함, 상위 조직 설정 사용, 수정됨. Wrong: 조직이 정함, 직접 정함, 따로 설정함, 회사에서 정함, 막음, 위를 따름,
+    배포 버전을 따름, 직접 수정함.
+  - A wait is `<what> 대기 중`. Right: 답변 대기 중, 체크아웃 대기 중. Wrong: 답변을 기다리는 중, 체크아웃이 놓이기를
+    기다리는 중. A condition is 완료 시, 배포 시, 충족됨. Wrong: 끝나기, 라이브에 올라가기, 이루어짐.
+  - A list's heading names the thing. Right: 구성 항목, 추가되는 항목, 사용처, 확인 사항. Wrong: 담긴 것, 추가되는 것,
+    쓰는 곳, 확인할 점.
+  - A program is no person. A service 응답하지 않습니다, 거부했습니다, 제공하지 않습니다, 지원하지 않습니다. Wrong: 답하지
+    않습니다, 받아들이지 않았습니다, 알려 주지 않습니다, 모르는 방입니다, 다른 유닛을 부르다 실패했습니다.
+  - A thing not found is `<thing>을 찾을 수 없습니다`, never 그런 <thing>이 없습니다. A list not loaded is 불러오지
+    못했습니다, never 읽지 못했습니다, which stays for a file or a value that cannot be parsed.
+  - An English verb's native twin is not used for it: reach → 연결하다 or 도달하다 (never 닿다), stand → 있다 or 표시되다
+    (never 서다), leave to → 자동 선택 (never 맡기다), attach a skill → 적용하다 (never 붙이다), hold → 사용 중 or 보유하다
+    (never 잡다, 쥐다), wake and sleep of a session → 시작 and 종료 (never 깨어나다, 잠들다).
+  - Instructions to the reader say 입력해 주세요, 선택해 주세요, never 적어 주세요, 넣어 주세요, 보내 주세요, 고르세요.
+- **An error says briefly what happened** and appends no result the screen already shows. Right:
+  서비스가 응답하지 않습니다. Wrong: 이 화면의 서비스가 응답하지 않아 화면을 불러오지 못했습니다.
 
 ## Console text
 
@@ -59,7 +78,7 @@
   대기 중, 열려 있지 않음, 허용됨, 회수됨. Never 승인 요청, 거두기, 철회.
 - delete → 삭제: 삭제, 삭제했습니다, 삭제하지 못했습니다, 삭제된, 삭제할까요. Never 지우다, 지우기, 지운,
   지워진, 지움; taking one entry out of a list is 삭제 or 제거, never 빼기.
-- the picture a person, a room or a unit stands with → 사진: 프로필 사진, 방 사진, 조직 사진, 사진 고르기; a unit's,
+- the picture a person, a room or a unit stands with → 사진: 프로필 사진, 방 사진, 조직 사진, 사진 선택; a unit's,
   an agent's or one's own taken away → 사진 삭제, 사진을 삭제했습니다, after which the unit stands as its icon and an
   agent or a person as its letter. Never 이미지, 로고, 아바타.
 - edit a message → 수정: 수정, 수정됨, 수정했습니다, 수정하지 못했습니다. A message's words are 수정 and never
@@ -100,12 +119,12 @@
 - an agent's role, which gives its function bundles → 역할: 역할, 역할 추가, 역할 프롬프트, 종류 기본. A co-work role a
   work key names (`role:`) is 역할 too; where it stands on a screen beside the agent role it is told apart as 작업 키
   역할, and the agent role keeps the bare word. A function bundle → 기능 묶음; how many of a role's runs go at once → 동시
-  실행, with what goes and waits as `2/3 실행 · 1 대기` and no agent switched on as 막힘. The text a role's runs carry
+  실행, with what goes and waits as `2/3 실행 · 1 대기` and no agent switched on as 실행 불가. The text a role's runs carry
   after its prompt on one provider → 공급자별 프롬프트, each box named `<provider> 프롬프트`.
-- whether a prompt the release gives still follows it → 배포 버전을 따름; a person's own text → 직접 수정함, and
-  `직접 수정함 · 배포 버전과 다름` where it differs from the release's; how many of a role's provider prompts are a
-  person's own → `공급자별 프롬프트 {n}개 직접 수정함`; putting one back → 배포 버전으로 되돌리기, its question 배포 버전으로
-  되돌릴까요?; its column → 배포 버전. Never 릴리스, 기본값으로 되돌리기, 원본, 사용자 지정 for them.
+- whether a prompt the release gives still follows it → 배포 버전 사용; a person's own text → 수정됨, and
+  `수정됨 · 배포 버전과 다름` where it differs from the release's; how many of a role's provider prompts are a
+  person's own → `공급자별 프롬프트 {n}개 수정됨`; putting one back → 배포 버전으로 되돌리기, its question 배포 버전으로
+  되돌릴까요?; its column → 배포 버전. Never 릴리스, 기본값으로 되돌리기, 원본, 사용자 지정, 배포 버전을 따름, 직접 수정함 for them.
 - the whole text a run's system prompt opens with in place of the platform's opening → 기본 프롬프트, its length →
   글자 수. Never 베이스 프롬프트, 하네스 프롬프트.
 - the tabs of 플랫폼 where the roles, the agents, the repositories and the models are kept → 역할,
@@ -114,10 +133,10 @@
   에이전트 tab of the rows.
 - one seat of a role, on one road → 에이전트: 에이전트, 에이전트 추가, 에이전트 없음. An agent that names no road, and
   the setting by which an agent or a role follows its asker while naming a road of its own →
-  요청한 감독관을 따름, its choices 켬 and 끔; what it lays over its role's preset → 역할 위에 덮어쓰기; one that carries a run → 실행 중. Never
+  요청한 감독관 설정 사용, its choices 켬 and 끔; what it lays over its role's preset → 역할 위에 덮어쓰기; one that carries a run → 실행 중. Never
   자리, 인스턴스, 워커 for the seat. Its own prompt, which stands in place of its role's → 에이전트 프롬프트; its dialog's
   tabs → 일반, 세션, 시스템 프롬프트, 기능. A setting of a person's own agent: the switch that sets it apart from its role
-  → 따로 설정, what it stands as → 역할을 따름, 조직이 준 값, 따로 설정함, 조직이 고정함; the press back to a default →
+  → 개별 설정, what it stands as → 역할 설정 사용, 조직 설정, 개별 설정, 조직에서 관리; the press back to a default →
   기본값으로 되돌리기; the built-in MCP it uses → 빌트인 MCP; its sessions → 이어서 사용, 매번 새 세션. Never 공통 설정,
   상위 설정, 상속.
 - the name an agent or a registered model is shown by, apart from the key every reference names it by → 표시 이름, its
@@ -126,7 +145,7 @@
 - an item assigned by a model and a role, taken at its launch by whichever agent of the role running the model is
   free → 빈 에이전트: `<role> 빈 에이전트` on its line, `<role> · <model>` as the choice. Never 아무 에이전트, 자동 배정.
 - the line a room shows while a supervisor works → 생각하는 중, its setting 생각하는 중 표시; what it is doing →
-  생각하는 중, 답 쓰는 중, 명령 실행 중, 파일 읽는 중, 파일 고치는 중, 파일 찾는 중, 웹 찾아보는 중, 툴 사용 중, 일하는 중.
+  생각하는 중, 답변 작성 중, 명령 실행 중, 파일 읽는 중, 파일 수정 중, 파일 검색 중, 웹 검색 중, 툴 사용 중, 작업 중.
   Never 다른 일을 하는 중, 마지막 움직임, 움직임 없음.
 - supervisor → 감독관: 감독관, 감독관 추가, 감독관의 설정, 감독관 없음, 감독관 중단. Every agent that answers in rooms
   is a supervisor, and every sentence names it 감독관 alone; a screen never calls one 채팅 에이전트 or by a word for a
@@ -141,10 +160,10 @@
   person adding it owns or 감독관 없음 → 그룹 감독관.
 - two supervisors recalling what the other learned → 기억 공유: 기억 공유, 기억을 공유할 감독관; taking a
   partner off → 해제. Never 뇌 공유, 기억 연동, 페어링.
-- the road the researches a supervisor asks go out on → 리서치 모델, its choices 리서치 에이전트를 따름 (the default),
-  감독관을 따름 and 따로 설정. Never 리서치 경로, 조사 모델.
-- the session that answers a live talk → 답하는 세션, its choices 별개 세션 (the default) and 지금 세션; the model of the
-  separate one left unset → 감독관과 같은 모델; whether the two pass words to each other → 두 세션 소통. Never 스피커,
+- the road the researches a supervisor asks go out on → 리서치 모델, its choices 리서치 에이전트 설정 사용 (the default),
+  감독관 설정 사용 and 개별 설정. Never 리서치 경로, 조사 모델.
+- the session that answers a live talk → 답변 세션, its choices 별도 세션 (the default) and 현재 세션; the model of the
+  separate one left unset → 감독관과 같은 모델; whether the two pass words to each other → 세션 간 소통. Never 스피커,
   띵커, 대화 에이전트, 핸드오프.
 - the supervisors a room names, which answer it → 부를 수 있는 감독관; the agents already answering in the room are never
   offered as choices. Never 호출할 수 있는 감독관; 호출 stays the mention's never-word.
@@ -159,37 +178,37 @@
 - the names that call a supervisor in a room → 부르는 이름: 부르는 이름, 부르는 이름 없음, 추가할 이름. Never 호출 이름, 웨이크
   워드, 별칭; 호출 stays the mention's never-word.
 - a company's default for its people's supervisors → 기본 감독관, the platform's → 전역 기본 감독관; who may set their own
-  supervisor → 감독관 설정 권한, each row 허용, 막음 or 상위 조직 설정 사용 (전역 설정 사용 on a company), a following row saying 상위 조직 설정 사용 · 허용 or
-  상위 조직 설정 사용 · 막음 (전역 설정 사용 · 허용 or · 막음 on a company); the platform's own row → 내 감독관 설정, its choices
-  기본값 사용, 허용 and 막음. Never 개인화 권한, 커스터마이즈.
+  supervisor → 감독관 설정 권한, each row 허용, 허용 안 함 or 상위 조직 설정 사용 (전역 설정 사용 on a company), a following row saying 상위 조직 설정 사용 · 허용 or
+  상위 조직 설정 사용 · 허용 안 함 (전역 설정 사용 · 허용 or · 허용 안 함 on a company); the platform's own row → 내 감독관 설정, its choices
+  기본값 사용, 허용 and 허용 안 함. Never 개인화 권한, 커스터마이즈.
 - a program on a person's PC a service other than a messenger reads through, such as Outlook → 프로그램: 내 PC에 이 프로그램이
   설치돼 있고 로그인돼 있어야 합니다. Never 앱 for it, which is the console's own.
 - what a row of 앱·도구·스킬 is → 앱, 도구 or 스킬, every kind at once in the filter → 모든 종류; who made one with no maker named
-  → 직접 만듦 for the reader's own, 설치함, or 만든 곳 정보 없음; where it is used → `역할: {names}`, `감독관: {names}`,
-  `에이전트: {names}`, none → 쓰는 곳 없음; a tool the system alone runs → 시스템 전용. A role a reader is not told the name of →
-  역할이 씁니다; supervisors not named → 감독관이 씁니다, or 관리자의 감독관만 씁니다.
-  In the details: 종류, 설명, 만든 곳, 속한 앱, 쓰는 곳, an app's or a plugin's 담긴 항목, a plugin's page → 마켓플레이스에서 보기, none written → 설명 없음; the app rows' state among them → 상태, and a list with no rows → 앱·도구·스킬 없음.
+  → 직접 제작 for the reader's own, 설치함, or 제작자 정보 없음; where it is used → `역할: {names}`, `감독관: {names}`,
+  `에이전트: {names}`, none → 사용처 없음; a tool the system alone runs → 시스템 전용. A role a reader is not told the name of →
+  역할에서 사용 중; supervisors not named → 감독관이 사용 중, or 관리자의 감독관 전용.
+  In the details: 종류, 설명, 제작자, 소속 앱, 사용처, an app's or a plugin's 구성 항목, a plugin's page → 마켓플레이스에서 보기, none written → 설명 없음; the app rows' state among them → 상태, and a list with no rows → 앱·도구·스킬 없음.
 - a screen and its tools switched on and off as one → 앱; where they are switched → 앱·도구·스킬 on 플랫폼, at every node
   of its tree 나 among them, a shared skill and MCP server switched there as an app is. Its state → 켬 or 끔; a unit's choice of it → 켬, 끔 or 상위 조직 설정 사용 (전역 설정 사용 on a company), a following
-  row saying 상위 조직 설정 사용 · 켬 or 전역 설정 사용 · 끔; a person's row → 따로 설정함 or 조직 설정 사용, their own word taken
-  back by 되돌리기, and where a link above them decided it 조직이 정함 · `{unit}`, or 전역 설정으로 정함 for the
+  row saying 상위 조직 설정 사용 · 켬 or 전역 설정 사용 · 끔; a person's row → 개별 설정 or 조직 설정 사용, their own word taken
+  back by 되돌리기, and where a link above them decided it 조직에서 관리 · `{unit}`, or 플랫폼에서 관리 for the
   platform's own link, the switch standing disabled at the state that link holds with nothing beside it to press;
   a unit deciding it for everyone below → 하위 조직 잠금, its undoing 잠금 해제, a row under it saying who
   locks it as every lock line does (below); the platform letting a company use one → 제공, one it does not →
-  제공되지 않음; the platform's own row → 따로 설정함 or 기본값 사용 (what its publisher declared), its recall → 긴급
+  제공되지 않음; the platform's own row → 개별 설정 or 기본값 사용 (what its publisher declared), its recall → 긴급
   회수, 긴급 회수됨 and 회수 해제; a unit taking a company's shared app off its people's PCs → 회수, its question
   `<앱> 앱을 이 조직에서 회수할까요?`; a call to an app turned off → 조직 설정으로 꺼진 앱입니다. 잠금 here is the delegation
   chain's own word.
   Never 활성화, 비활성화, 사용 설정, 차단. 애플리케이션 stays the sidebar section's word.
 - a tool of a person's own, which their supervisor makes on their PC → 개인 앱: 개인 앱, 내 개인 앱 (its settings section),
   개인 앱 없음; one placed build of it → 버전, when it was put → `{time} 업데이트`; going to the one before → 이전 버전으로,
-  its question 이전 버전으로 되돌릴까요?; what it may reach → `자기 데이터만 사용`, `네트워크 사용 {addresses}`, `비밀 사용
-  {names}`, each said under it — 적어 둔 주소에만 접속하고, 다른 곳에는 접속할 수 없습니다; 실행할 때만 내 비밀 보관함에서 값을
+  its question 이전 버전으로 되돌릴까요?; what it may reach → `앱 데이터만 사용`, `네트워크 사용 {addresses}`, `비밀 사용
+  {names}`, each said under it — 등록한 주소에만 접속하고, 다른 곳에는 접속할 수 없습니다; 실행할 때만 내 비밀 보관함에서 값을
   받고, 값은 감독관에게 보이지 않습니다 — and what keeps it from running → `비밀 보관함에 없음 {names}`, 조직 설정으로 네트워크를 쓸
   수 없어 이 앱은 실행되지 않습니다, 조직 설정으로 비밀을 쓸 수 없어 이 앱은 실행되지 않습니다. Never 나만의 앱, 커스텀 도구,
   롤백, 복원, 인터넷 권한.
 - the screens of a person's own apps, as the sidebar groups them → 내 앱; a screen of one that cannot open because the
-  person's PC does not answer → `PC가 꺼져 있어 열 수 없습니다.` Never 오프라인, 연결 끊김 for it.
+  person's PC does not answer → `PC가 꺼져 있습니다.` Never 오프라인, 연결 끊김 for it.
 - the company's shelf of shared plugins → 마켓플레이스 (BMO Marketplace as the brand), never 스토어, 앱 카탈로그, 마켓; sharing one → 공유, whom with → 공유 대상, the three scopes →
   팀, 상위 조직장, 회사 전체, and one named by hand → 직접 지정; putting a copy on one's PC → 설치 (설치됨, 조직에서 설치 where a
   head's turning on did), moving it to the newest → 업데이트, making it one's own → 복제; the owner ending a share →
@@ -199,7 +218,7 @@
   agents' brains → 기억 묶음, never 메모리 팩, 기억 꾸러미. Never 마켓, 배포 for a share, 철회, 롤백.
 - the kinds of what the 마켓플레이스 shares → 종류: 앱, 스킬, MCP, 페르소나, 기억 묶음, 시스템 프롬프트 and 툴, every kind at once in its
   filter → 모든 종류 (MCP 서버 in a sentence and a heading, as 이 MCP 서버의 도구);
-  a skill asking for nothing → 권한 없음, under it 붙인 에이전트에게만 지침으로 쓰입니다; how an MCP server connects → 연결,
+  a skill asking for nothing → 권한 없음, under it 적용된 에이전트에서만 지침으로 사용됩니다; how an MCP server connects → 연결,
   its 방식 원격 or 내 PC에서 실행, its 주소, 인증 (없음, Bearer 토큰, `{header} 헤더`), 비밀 and 명령; an item's text filled in
   the other languages by the translator → 다른 언어 채우기, and text a translation wrote → 번역기로 번역됨. Never 기계 번역
   (기계 is a machine, 「기기」), 자동 번역 for the stored text (that is the browser's own reading on view).
@@ -210,18 +229,18 @@
   설치할까요?, 이 플러그인을 끌까요?), the platform's own services among them → 빌트인 (서 있는 대로 선 채 꺼지지 않음을
   빌트인, its switch pulled → 빌트인 (꺼짐)), other plugins it needs → 의존 플러그인; who published it → 게시자, where its
   source stands → 저장소, what it puts into the platform → 주입 (never 기여), the values an install puts there → 주입되는
-  값, its page's tabs → 세부 정보, 검토·버전 and 원본, what it needs → 요구, the version an install
-  fixed it at → 고정된 판, the versions the shelf holds → 판 이력, the one the reader holds → 사용 중. Never 확장 기능 for it;
+  값, its page's tabs → 세부 정보, 검토·버전 and 원본, what it needs → 필요 항목, the version an install
+  fixed it at → 고정된 버전, the versions the shelf holds → 버전 기록, the one the reader holds → 사용 중. Never 확장 기능 for it;
   확장 and 축소 stay the words of the control that opens and puts a thing away.
-- what a plugin holds → 담긴 것, what of its bundle is neither installed nor run → 설치하지 않는 것 (훅, 명령, 에이전트);
+- what a plugin holds → 구성 항목, what of its bundle is neither installed nor run → 설치되지 않는 항목 (훅, 명령, 에이전트);
   what it is used for → 카테고리 (파일 및 문서, 커뮤니케이션, 생산성, 데이터 및 분석, 개발, 디자인 및 미디어, 업무 운영,
   연구 및 학습, 유틸리티, 기타); its listing's fields → 이름, 한 줄 소개, 자세한 설명, 아이콘, 문서, 지원, 웹사이트,
   개인정보 처리방침, 개발자, 등록일.
-- how a plugin is presented, apart from what it holds → 소개: 소개 수정; the share dialog's tabs → 담긴 것, 소개, 공유 대상;
+- how a plugin is presented, apart from what it holds → 소개: 소개 수정; the share dialog's tabs → 구성 항목, 소개, 공유 대상;
   the name its address carries → 키, as an agent's; a later share under the same key → 새 버전 공유. Never 리스팅, 올리기.
 - the marketplace list's orders → 정렬: 인기순, 최신순, 이름순; its filters' every-value choices → 모든 카테고리,
-  모든 종류, 모든 공유 대상; holding anything but an app, a skill or an MCP server → 그 밖. A plugin's page lists
-  관련 플러그인; the question an update puts → 추가되는 것, 제거되는 것, 늘어나는 권한.
+  모든 종류, 모든 공유 대상; holding anything but an app, a skill or an MCP server → 기타. A plugin's page lists
+  관련 플러그인; the question an update puts → 추가되는 항목, 제거되는 항목, 추가되는 권한.
 - an item installed by its address → 저장소에서 설치 (its dialog → GitHub 저장소에서 설치), reading it before anything is
   kept → 저장소 읽기, what it files under → 종류, how many hold it → {count}명 설치, its own mark beside its name → its
   icon, shown without a name of its own; a repository that has moved past the pinned commit → 업데이트 있음, the same word
@@ -230,22 +249,22 @@
   next page → 더 보기, back to it → 목록; what its own scan says of a version → 레지스트리 검사: 이상 없음, 주의, 악성,
   검사 안 됨; the source hash shown → 해시; our reviewer's pass before an install stays 검토. Never 저장소 for it, which is
   a repository.
-- the language the console speaks to an account → 언어: 언어, 화면과 알림에 쓰는 언어, 언어를 저장하지 못했습니다, 없는 언어입니다.
+- the language the console speaks to an account → 언어: 언어, 화면과 알림에 쓰는 언어, 언어를 저장하지 못했습니다, 지원하지 않는 언어입니다.
   Never 말 for it.
 - a person's skills kept at home → 내 스킬 (its settings section), 스킬 없음, 새 스킬, 스킬 편집; its parts → 이름, 설명 (what
-  the agent reads to know when to use it), 본문, 참조 파일; where it came from → 직접 만듦 or 마켓플레이스에서 설치.
-- giving an agent a skill or an MCP server → 붙이다: 붙인 에이전트, `붙인 에이전트: {agents}`, the agent's control and its
-  form → 스킬·MCP; an agent whose line takes none → `이 에이전트에는 스킬을 붙일 수 없습니다.` Never 연결, 장착, 할당 or 활성화
-  for attaching. The skills and MCP tools the system hands an agent of its own, listed first in that form → 빌트인, each
+  the agent reads to know when to use it), 본문, 참조 파일; where it came from → 직접 만든 스킬 or 마켓플레이스에서 설치.
+- giving an agent a skill or an MCP server → 적용: 에이전트에 적용, 적용된 에이전트, `적용된 에이전트: {agents}`, the agent's control and its
+  form → 스킬·MCP; an agent whose line takes none → `이 에이전트에는 스킬을 적용할 수 없습니다.` Never 연결, 장착, 할당, 활성화 or
+  붙이다 for attaching. The skills and MCP tools the system hands an agent of its own, listed first in that form → 빌트인, each
   checked where the agent uses it; the organisation withholding the change → `스킬·MCP 변경: {decided}` with the lock line's
-  words (below), its refusal 조직 설정으로 스킬·MCP를 바꿀 수 없습니다.; a declaration holding them → 빌트인: 조직이 고정함;
+  words (below), its refusal 조직 설정으로 스킬·MCP를 바꿀 수 없습니다.; a declaration holding them → 빌트인: 조직에서 고정;
   an item installed there from its address → 저장소에서 설치, as the 마켓플레이스 says it.
 - the platform's word on an app at 전체 → 전역 설정, its choices 제공 or 제공 안 함 and 켬 or 끔; the platform's word for
   one company or unit → 회사별 제공; a row's line → 모든 회사에 제공 (`{n}곳 제외` after it), `{n}곳에 제공` or 제공하지
   않음, a company or a unit counted by 곳. Turning an app off everywhere at once → 긴급 회수, its question
   `<앱> 앱을 모든 곳에서 끌까요?` and its way through 회수; its state → 긴급 회수됨; its undoing → 회수 해제. Never 강제
   종료, 비상 정지, 철회.
-- where a part of a supervisor's profile came from → 따로 설정함, 회사에서 정함; the deployment's own wears the default's
+- where a part of a supervisor's profile came from → 개별 설정, 회사 설정; the deployment's own wears the default's
   mark, `감독관 (기본값)`. How a supervisor speaks and behaves, as text → 페르소나. Never 성격, 말투 설정, 프롬프트.
 - a role's slot, one of the runs its agents let in at once → 역할 슬롯, 슬롯; a slot kept by a reservation → 예약, counted
   as `1 예약`. Never 자리, 칸, 풀.
@@ -268,9 +287,9 @@
   (above) is told apart by its own sentence, `전체 휴식` with its kind beside it, never by naming the agent's switch
   differently. A seat at rest still takes a run named for it, so its row never says it is off; switched off is
   `enabled`, another thing. Never 자동 수령, 대기, 유휴.
-- one agent resting for its provider's automatic rest hours → the switch is 자동 휴식 시간에 쉬기, the state `자동 휴식 ·
-  {time}까지`, and working it through this peak 지금 일하기; a queued item every seat of which rests so says
-  `에이전트 모두 자동 휴식 중` (`agents_peak_resting`). Never 휴식 alone for it, which is the switch above.
+- one agent resting for its provider's automatic rest hours → the switch is 자동 휴식 시간에 휴식, the state `자동 휴식 ·
+  {time}까지`, and working it through this peak 지금 작업하기; a queued item every seat of which rests so says
+  `모든 에이전트 자동 휴식 중` (`agents_peak_resting`). Never 휴식 alone for it, which is the switch above.
 - a job or a seat waiting because the model's own server refused it for the runs it serves at once → exactly
   `서버 동접 한계 도달`, on the agent's row whose road it is and on a room's working
   line while a run's request waits on that server, with nothing added
@@ -280,15 +299,15 @@
   `전체 대기열`, `프로젝트 · {번호}` and `직접 지정한 일감만` for an agent of no place, which takes only the jobs named
   for it. Never 소속 큐, 담당 or 영역. The word for the seat itself stays 자리.
 - an agency reason code, read off what holds a room's or an agent's run back → one fixed phrase of the console's
-  own per reason: `감독관 답 대기`, `실행하지 못해 대기`, `기기 여유 없음`, `빈 체크아웃 대기`,
-  `실행 준비 중`, `지정한 조건 대기`, `서버 동접 한계 도달`, `맡을 에이전트 없음`, `대기열이 멈춤`,
-  `시작할 수 없는 저장소`, `일을 받을 저장소 없음`, `알 수 없는 역할`,
-  `지정한 에이전트가 거부함`, `빈 체크아웃 없음`, `에이전트 모두 사용 중`, `에이전트 모두 휴식`,
-  `에이전트 모두 자동 휴식 중`, `에이전트를 쓸 수 없음`, `대기열이 처리하지 못함`, `지금 시작 가능`.
-  Where the queue's own ordered take could not work an item the line says `대기열이 처리하지 못함`
+  own per reason: `감독관 답 대기`, `실행 실패로 대기`, `기기 여유 없음`, `빈 체크아웃 대기`,
+  `실행 준비 중`, `지정한 조건 대기 중`, `서버 동접 한계 도달`, `담당할 에이전트 없음`, `대기열 일시정지됨`,
+  `실행할 수 없는 저장소`, `일을 받을 저장소 없음`, `알 수 없는 역할`,
+  `지정한 에이전트가 실행을 거부함`, `빈 체크아웃 없음`, `모든 에이전트 사용 중`, `모든 에이전트 휴식 중`,
+  `모든 에이전트 자동 휴식 중`, `에이전트 사용 불가`, `대기열 처리 실패`, `지금 시작 가능`.
+  Where the queue's own ordered take could not work an item the line says `대기열 처리 실패`
   (`take-failed`), which is the platform's fault to mend and not the item's wait; what the job service said of why
   is never shown, only its code. Where every seat that could take the item is resting the line says
-  `에이전트 모두 휴식` (`agents_resting`), in the owner's own word for the switch (above), never `사용 중`, which
+  `모든 에이전트 휴식 중` (`agents_resting`), in the owner's own word for the switch (above), never `사용 중`, which
   says a run stands on the seat. The machine's
   own lack of room is `기기 여유 없음` (`machine-room-held`), which is where the machine is, never `서버`; a kept
   answer waiting for a checkout is `빈 체크아웃 대기` (`checkout-held`) and one being carried out now
@@ -296,28 +315,28 @@
   Each stands for the agency's reason code, never for its sentence, which is English of the agency's and is never
   shown; a code the console has no phrase for yet is left unsaid. Never 이유, 사유 followed by the agency's words.
 - what an item was set to wait for, read part by part off the agency's one answer of where an item stands: its name
-  on the line is 기다리는 조건, and the note the orderer left is 적어 둔 사정, the note's own words standing as
-  written. `<번호> <제목> (<상태>) 끝나기` for an item's end, `<번호> <제목> (<상태>) 라이브에 올라가기` for its going live,
-  `<자리> 자리 비기` for a seat freeing, `<시각> 지나기` for a moment, `알 수 없는 조건 <원문>` for words no form the
-  agency knows, and `조건이 적히지 않음` where nothing was named. An item the job service holds none of is `<번호> 없음`,
-  and an item this read could not reach is `<번호> 읽지 못함`, never one for the other. Where every part has come and
-  the item has not been taken up, the line under them says `조건은 모두 이루어졌고 아직 시작되지 않음`; where only some
-  have, each of those carries `이루어짐`, and a part whose having come could not be read says
-  `이루어졌는지 알 수 없음`. The state inside the brackets is the word the row of that item already wears (진행 중,
-  대기, 완료, 배포 대기), never a second vocabulary for one item. Never a bare seat name with no 자리 beside it.
+  on the line is 대기 조건, and the note the orderer left is 남긴 메모, the note's own words standing as
+  written. `<번호> <제목> (<상태>) 완료 시` for an item's end, `<번호> <제목> (<상태>) 배포 시` for its going live,
+  `<자리> 사용 가능 시` for a seat freeing, `<시각> 이후` for a moment, `조건을 확인할 수 없음: <원문>` where no part can
+  be read, and `지정된 조건 없음` where nothing was named. An item the job service holds none of is `<번호> 없음`,
+  and an item this read could not reach is `<번호> 불러오지 못함`, never one for the other. Where every part has come and
+  the item has not been taken up, the line under them says `조건은 모두 충족됨 · 아직 시작 전`; where only some
+  have, each of those carries `충족됨`, and a part whose having come could not be read says
+  `충족 여부 확인 불가`. The state inside the brackets is the word the row of that item already wears (진행 중,
+  대기, 완료, 배포 대기), never a second vocabulary for one item.
 - why an item in the queue with no job of it under way waits, kept on the item itself at the moment the event that
   put it in the queue happened (the job service's docs, "Its waiting reason"; the agency's docs, 「item states」),
   read off the agency's one answer of where an item stands → one fixed phrase of the console's own per reason, on
-  the row: `raised` → `새로 올려짐`, `approved` → `결재되어 대기 중`,
-  `job-stopped` → `마지막 Job이 중지됨`, `hold-released` → `보류 해제됨`, `lease-released` → `임대가 반납됨`,
-  `lease-expired` → `임대가 만료됨`, `queued` → `순서를 기다리는 중`. The 적어 둔 사정 the orderer left stands
+  the row: `raised` → `새로 등록됨`, `approved` → `결재 완료, 대기 중`,
+  `job-stopped` → `마지막 Job이 중지됨`, `hold-released` → `보류 해제됨`, `lease-released` → `작업 배정 해제됨`,
+  `lease-expired` → `작업 배정 만료됨`, `queued` → `순서 대기 중`. The 남긴 메모 the orderer left stands
   on the same row ahead of the codes, its own words as written. A code the console has no phrase for yet is left
   unsaid, and the agency's own sentence is never shown. Never 잡 for Job (above), and never 이유, 사유 followed by
   the agency's words.
 - where an item stands, in the one word the console wears for each place the agency answers it by (its
   `docs/api.md`, 「item states」), the same word on the list, the item's own page and the job's page: `unread` →
   상태 확인 안 됨, `dropped` → 폐기, `merged` → 병합됨, `reporting` → 결과 보고 중, `done` → 완료, `stopping` →
-  멈추는 중, `held` → 보류 (the owner's own hold alone; a hold waiting for an item not ended yet reads 후속 대기, any
+  중지하는 중, `held` → 보류 (the owner's own hold alone; a hold waiting for an item not ended yet reads 후속 대기, any
   other hold reads 확인 대기, and both stand in the 대기 beside the places that start by themselves),
   `awaiting-approval` → 결재,
   `closing` → 병합 중, `awaiting-deploy` → 배포 대기, `deploying` → 배포 중, `waiting-seat` → 에이전트 대기,
@@ -330,28 +349,28 @@
   the row. A merged commit waiting to go live (배포 대기) is a chip on a row of the 배포 중 tab. The TODO tabs follow the order work is taken up: 전체, 결재, 대기, 진행 중, 배포 중, 보류, 병합됨, 폐기, 완료;
   there is no 배포 대기 tab. A place is never
   written as the code itself and never as a second word for a state the row already wears: `병합 중` is the close
-  taking its commit in, `배포 확인 중` is work read off the running system, `멈추는 중` is the way into a hold the
+  taking its commit in, `배포 확인 중` is work read off the running system, `중지하는 중` is the way into a hold the
   owner asked for. Never 좌석 대기, which names the seat rather than the agent the item waits for, and never
   검토 대기 for the place `reviewing`, which is being read already; the wait line under it says what the review waits for.
 - what a job under way waits for, read off the kind the agency answers it by, said the same way on the row, the
-  item's own page and the agent's row: `background-work` → 자신이 남긴 작업이 끝나기를 기다리는 중, `command` → 셸
-  명령이 끝나기를 기다리는 중, `answer` → 답변을 기다리는 중, and where the job gave its checkout up while that answer
-  waits → 체크아웃을 놓고 답변을 기다리는 중, `seat` → 에이전트 자리가 비기를 기다리는 중 (only where the seats are taken or no reason is told; by its reason: the
-  stage's ask open → 감독관 답을 기다리는 중, the supervisor's condition → 감독관이 정한 조건을 기다리는 중, every free
-  agent holding another ask → 빈 에이전트가 다른 작업의 답을 기다리는 중, ready to be given or a reason with no word →
-  에이전트 배정을 기다리는 중, any other reason → the queue's word for it), `room` → 기기 여유(메모리 등)를 기다리는 중, `road` → 모델이 답할 수
-  있기를 기다리는 중, `supply` → 모델 공급을 기다리는 중, `card` → 카드가 비기를 기다리는 중, `checkout` → 체크아웃이 놓이기를 기다리는 중, `review` → 감독관 검토를 기다리는 중 (where the job gave its
-  checkout up → 체크아웃을 놓고 감독관 검토를 기다리는 중; the send a review owes where no check stands → 감독관이 병합 단계로
-  넘기기를 기다리는 중 or 감독관이 배포 확인 단계로 넘기기를 기다리는 중). Beside the kind's own word the line carries what
+  item's own page and the agent's row: `background-work` → 남은 작업 완료 대기 중, `command` → 셸
+  명령 완료 대기 중, `answer` → 답변 대기 중, and where the job gave its checkout up while that answer
+  waits → 체크아웃 반납 후 답변 대기 중, `seat` → 빈 에이전트 대기 중 (only where the seats are taken or no reason is told; by its reason: the
+  stage's ask open → 감독관 답변 대기 중, the supervisor's condition → 감독관 지정 조건 충족 대기 중, every free
+  agent holding another ask → 빈 에이전트의 다른 작업 답변 대기 중, ready to be given or a reason with no word →
+  에이전트 배정 대기 중, any other reason → the queue's word for it), `room` → 기기 여유(메모리 등) 확보 대기 중, `road` → 모델 응답 대기
+  중, `supply` → 모델 공급 대기 중, `card` → 카드 사용 대기 중, `checkout` → 체크아웃 대기 중, `review` → 감독관 검토 대기 중 (where the job gave its
+  checkout up → 체크아웃 반납 후 감독관 검토 대기 중; the send a review owes where no check stands → 감독관의 병합 진행
+  대기 중 or 감독관의 배포 확인 진행 대기 중). Beside the kind's own word the line carries what
   it stands on (the words the program launched the work with, or its command line where it was launched with none),
   how far its runner says it has come as `<n>개 통과 · <m>개 실패`, when its log last grew as `마지막 기록 <시각> 전`, and
-  when it began as `<시각>부터`, and how long the wait has stood. A run that stands without progress → 진척 없음, and a check
-  that keeps failing over a checkout that did not change → 같은 검사가 고친 것 없이 <n>번 실패, each with `<시각>부터`; the field that finds them → 멈춤.
-  A kind the console has no word for is said as `<이름> · 기다리는 중`, never left unsaid,
+  when it began as `<시각>부터`, and how long the wait has stood. A run that stands without progress → 진행 없음, and a check
+  that keeps failing over a checkout that did not change → 수정 없이 같은 검사 <n>번 연속 실패, each with `<시각>부터`; the field that finds them → 멈춤.
+  A kind the console has no word for is said as `<이름> 대기 중`, never left unsaid,
   and the agency's own English sentence is never shown. A job resting on work its program left running, or standing in
   shell commands, is told apart from 작업 중 by its line's mark, which turns none: only a run under way spins its own,
-  and the hourglass stays the wait the job marked for itself. Never 대기 중 for a kind the console names, which says
-  only that something waits, and never 자리 대기, which names the seat rather than the agent the job waits for.
+  and the hourglass stays the wait the job marked for itself. Never a bare 대기 중 that does not name what is
+  waited for, and never 자리 대기, which names the seat rather than the agent the job waits for.
 - a repository the agency runs jobs in → 저장소: 저장소, 저장소 추가. Never 리포지토리, 레포, 워커 for the place.
 - a supervisor's road in use, the provider and model its runs go out on → 공급자 · 모델, its fields 공급자, 모델, 강도,
   생각 and 답변 상한; a session's compaction threshold → 압축 기준; keeping a prefix warm → 캐시 유지;
@@ -364,8 +383,8 @@
 - a repository, where executing work runs → 저장소: 저장소, 저장소 추가, 작업 저장소; the model a repository pins →
   고정 모델; no pin → 역할 에이전트. A deployment's own model → 등록 모델; a file its engine serves → 모델 파일.
 - a repository that is a folder holding other repositories' checkouts, its own tree never written by its jobs → 우산
-  저장소: 우산 저장소, 우산 저장소는 노드 체크아웃을 두지 않습니다. Never 엄브렐러, 상위 저장소, 묶음 저장소.
-- the checkouts made beside a repository's base, one for each job at work in it at once → 추가지원 체크아웃.
+  저장소: 우산 저장소, 우산 저장소에서는 노드 체크아웃을 사용하지 않습니다. Never 엄브렐러, 상위 저장소, 묶음 저장소.
+- the checkouts made beside a repository's base, one for each job at work in it at once → 추가 체크아웃.
 - the empty folder an item naming no repository is worked in, host work → 빈 작업 폴더: 배정 없음 (빈 작업 폴더). Never
   기본 워커 or Built-in 워커, since no worker stands behind it.
 - the one checkout an item's assignee names, on a work node, that a job waits for → 지정된 체크아웃: 지정된 체크아웃
@@ -394,7 +413,7 @@
 - what an agent left under way for a room → 진행 중: a watch → 감시, a reminder → 알림, a supervisor's background subagent →
   서브에이전트, its background shell command → 셸 명령, a job the room launched → Job; how long one has run → `실행 중
   {time}`, a job's `시작 중 {time}` or `검토 중 {time}`. Ending one → 중지, and a watch → 해제, the question 진행 중인 작업을
-  중지할까요? or 감시를 해제할까요?, done 중지했습니다 or 해제했습니다, with `함께 끝남: {names}` for what ended with it;
+  중지할까요? or 감시를 해제할까요?, done 중지했습니다 or 해제했습니다, with `함께 중지됨: {names}` for what ended with it;
   what it wrote → 출력, opened by 출력 보기, its last lines `마지막 {n}줄` and the whole of it 전체 로그; its item → Job
   보기. Never 하위 에이전트, 백그라운드 작업, 쉘, 잡, 멈추기, 종료 or 킬.
 - the answers one send of a round wrote, before the one it went on with → 쓴 답, each opened by 받은 말 (words handed
@@ -408,9 +427,9 @@
   or 이름 점검.
 - the check of the words that arrived while a round worked → 도착 확인. Never
   새 말 확인 or 추가 메시지 점검.
-- how a send of a round's pipeline ended, in its 드래프트 line → 답함, 보냄, 넘김, 실패, and 사유 없이 넘김 for a skip that
+- how a send of a round's pipeline ended, in its 드래프트 line → 답변함, 보냄, 넘김, 실패, and 사유 없이 넘김 for a skip that
   named no reason and was asked once more; how the 호칭 확인 or a stage ended → 통과 where the message went on as it stood,
-  수정함 where it rewrote it, 실패. Never 다시 질문, 패스 or 리비전 for a send.
+  수정됨 where it rewrote it, 실패. Never 다시 질문, 패스 or 리비전 for a send.
 - a room's situation note → 상황: 상황, 방의 상황, 방의 상황 보기, 이 방의 지금 상황, 갱신, 상황 노트 없음. Never 현황,
   상태 노트, 컨텍스트 노트.
 - the calendar → 캘린더 (the screen, and one calendar in it); an event → 일정, as in 내 일정, 조직 일정; a reminder → 알림; a recurrence → 반복.
@@ -473,8 +492,8 @@
   최근 수정, `{time} 수정`, 방금 수정됨. Never 생성 시간, 생성일, 편집됨.
 - copy, paste → 복사, 붙여넣기: 복사, 복사했습니다, 클립보드에 복사했습니다, 복사하지 못했습니다, and for a page's
   address 주소 복사, 주소를 복사했습니다, 주소를 복사하지 못했습니다; 붙여넣기, 붙여넣은,
-  붙여넣을 링크를 입력해 주세요, 링크를 붙여넣거나 입력해 주세요. Never 카피, 붙이기 or 페이스트 for a paste; 붙이기
-  keeps its own sense where a thing is attached rather than pasted.
+  붙여넣을 링크를 입력해 주세요, 링크를 붙여넣거나 입력해 주세요. Never 카피, 붙이기 or 페이스트 for
+  a paste.
 - rename → 이름 변경, the act on a menu. Never 이름 바꾸기, 이름 수정, 리네임.
 - undo, redo → 실행 취소, 다시 실행: 실행 취소, 다시 실행, 실행 취소로 블록 내용을 되돌릴 수 있습니다. 실행 취소 stands
   whole and is never 취소 alone, which is a dialog's way out. 다시 실행 is also a work order step's run again, each on
@@ -513,37 +532,37 @@
   and 기준 시간대 (the IANA zone it is written on), and Korea's clock under it as `한국 시간 …`; none → 등록한 자동 휴식
   시간 없음. A window for all providers → 전체 공급자, with those a person takes none of it for `전체 공급자 · {names}
   제외`. The platform's own list, which the administrator writes → 자동 휴식 시간 (기본값); a person reads each as
-  `(기본값)`, and takes them away by provider under 기본값을 쓰지 않을 공급자, 없음 for none.
+  `(기본값)`, and takes them away by provider under 기본값을 사용하지 않을 공급자, 없음 for none.
   Never 피크시간, 피크 타임, 혼잡 시간 or 성수기, and never 공급사; 시간대 alone never names a window.
 - what a run goes out on and what pays for it → 공급: the section, tab and pane are 공급; a person's runs go out on
   their 공급원, 개인 공급 and 조직 공급, the list of them headed 공급 순서 and an empty one read as 공급원 없음. Never 조달,
   급전, 리소스 for the thing, and never 소스 for a member of the list.
-- a unit's own supply, which its people's runs may take → 조직 공급 (a unit's own keys are API 키 whose 주인 is the unit); organisation
+- a unit's own supply, which its people's runs may take → 조직 공급 (a unit's own keys are API 키 whose 소유자 is the unit); organisation
   supply the platform has not opened → 제공되지 않음, the administrator's opening of it → 이 회사에 조직 공급 제공; the
   monthly cap on organisation credits → 월 상한; the platform's record of credit movements →
   장부. What the units below may do with a setting → 하위 조직, its choice 상위 조직 설정 사용, 하위 조직 변경 허용 or 하위 조직 변경 금지,
   the delegation chain's own words; the platform's own choice of no word → 기본값 사용. Never 소스, 차단.
-- where a value comes from, in every setting that can be this level's own or taken from above → this level's own 따로 설정함, the
-  control that makes it so 따로 설정; one taken from above → 상위 조직 설정 사용, 전역 설정 사용, 조직 설정 사용 or 기본값 사용,
-  the value in force after it as `상위 조직 설정 사용 · 허용`. Never 직접 정함, 상위 조직 따름, 상위 조직을 따라.
+- where a value comes from, in every setting that can be this level's own or taken from above → this level's own 개별 설정, the
+  control that makes it so 개별 설정; one taken from above → 상위 조직 설정 사용, 전역 설정 사용, 조직 설정 사용 or 기본값 사용,
+  the value in force after it as `상위 조직 설정 사용 · 허용`. Never 직접 정함, 상위 조직 따름, 상위 조직을 따라, 따로 설정함, 따로 설정, 회사에서 정함.
 - which providers and which of their models a unit's people may use → 모델 제공, each provider's row under its own
   label; the models a unit holds back from its people → 제외한 모델, none 없음, one a link above holds back standing
-  chosen with 조직이 정함 · `{unit}` as every decided line does. Never 차단, 금지, 블랙리스트, 제한 모델.
+  chosen with 조직에서 관리 · `{unit}` as every decided line does. Never 차단, 금지, 블랙리스트, 제한 모델.
 - what the people under a unit may do with personal apps → 개인 앱: 개인 앱 만들기, 네트워크 사용 요청, 비밀 사용 요청,
   공유 대상 (팀, 팀과 상위 조직장, 회사 전체), 공유 버전 승인, 공유 앱 설치; the administrator opening one for a company →
   `이 회사에 {setting} 제공`.
 - where a company's artifact documents are kept → 아티팩트 저장: its tab and form; the place → 저장 위치, the local place 이 서버
   and a SharePoint library SharePoint, a following unit's 상위 조직 설정 사용 · `{place}`; SharePoint's settings 사이트 ID, 드라이브 ID, 폴더
-  and 토큰 계정, an unnamed account 문서 주인. Never 스토리지, 보관소.
+  and 토큰 계정, an unnamed account 문서 소유자. Never 스토리지, 보관소.
 - the mail servers a node offers its people → 메일 서버: one list, each server's 종류 받는 서버 or 보내는 서버, none 메일 서버
   없음, the add 서버 추가, a row's 수정 and 삭제, the form's title 서버 수정; the form's fields 프로토콜, 호스트, 포트, 보안 (TLS,
   STARTTLS or 암호화 없음), 인증서 이름 and 로그인 방식 (계정 로그인 or 로그인 없음); its check 연결 테스트, saying 연결됨 or 연결
   안 됨; the accounts standing on a server, in its column 계정 수, `{n}`개. Never 수신 서버, 발신 서버, 메일 호스트, 접속 테스트.
-- the agents a unit or the platform declares for its people, each person given one of each → 구성원에게 주는 에이전트,
-  its columns 사용 and 구성원 수정 허용, its add 에이전트 추가, none declared 정한 에이전트 없음. Never 가입 구성, 선언,
+- the agents a unit or the platform declares for its people, each person given one of each → 구성원 기본 에이전트,
+  its columns 사용 and 구성원 수정 허용, its add 에이전트 추가, none declared 설정한 에이전트 없음. Never 가입 구성, 선언,
   초기 설정, 온보딩, 템플릿. The groups of its settings its people may change, each a switch under 구성원 수정 허용 →
   공급자 · 모델, 켜기·끄기, 시스템 프롬프트, 스킬·MCP and 세션, the column reading 모두, 일부 or 없음; its lock against the
-  units below → 하위 조직 잠금, its refusal 상위 조직에서 이 역할을 잠가 정하거나 바꿀 수 없습니다. Never 권한 위임
+  units below → 하위 조직 잠금, its refusal 상위 조직에서 잠근 역할이라 추가하거나 변경할 수 없습니다. Never 권한 위임
   for them.
 - the platform itself as a node of the organisation tree, above every company → 전체. Never 플랫폼 전체, 전체 플랫폼,
   시스템 전체. The reader's own link as a node of the same tree → 나. Never 내 설정, 본인. A link node's settings tree holds only
@@ -572,24 +591,24 @@
   its choices 페르소나 사용 and 페르소나 없음, a following row saying 상위 조직 설정 사용 · 페르소나 사용 or 상위 조직 설정 사용 · 페르소나 없음.
   Never 페르소나 끄기, 성격 없음.
 - a person's own agents, the set their organisation supplies with their own changes over it → 내 에이전트: a seat
-  supplied → 받은 에이전트 · `{unit}`, 받은 에이전트 · 기본 for the platform's own rule, 받은 에이전트 · 지금 없음 for one that
-  no longer stands; one the person changed → 따로 설정함, put back by 되돌리기; one of their own → 직접 추가; a role an
+  supplied → 제공된 에이전트 · `{unit}`, 제공된 에이전트 · 기본 for the platform's own rule, 제공된 에이전트 · 현재 없음 for one that
+  no longer stands; one the person changed → 개별 설정, put back by 되돌리기; one of their own → 직접 추가; a role an
   organisation turned off → 쓸 수 없는 역할; a model their supply cannot run → 공급 없음. Their own instructions → 내 지침,
   for every agent 모든 에이전트. Never 커스텀 에이전트, 개인화, 기본 에이전트 for a supplied one.
-- a person's own roles on the roles tab at 나 → 받은 역할 for the ones supplied, 내 역할 for those they made; a field
-  written over a supplied role → the switch 따로 설정, the line naming them `따로 설정한 항목: {fields}`, put back by 되돌리기; a supplied
-  the switch that keeps a role in use → 사용, a role switched off → 사용 안 함, one a unit turned off → 쓸 수 없는 역할; one their jobs run on → 일이 실행되는 역할이라 끌 수 없음; the chain withholding the
-  change → 역할 변경 막힘 · `{decided}`. Never 커스텀 역할, 개인화, 오버라이드.
-- a seat given of a declaration its organisation fixed → 조직이 고정함, after where it came from, or 조직이 일부 고정함 where
+- a person's own roles on the roles tab at 나 → 제공된 역할 for the ones supplied, 내 역할 for those they made; a field
+  written over a supplied role → the switch 개별 설정, the line naming them `개별 설정 항목: {fields}`, put back by 되돌리기; a supplied
+  the switch that keeps a role in use → 사용, a role switched off → 사용 안 함, one a unit turned off → 쓸 수 없는 역할; one their jobs run on → Job 실행에 필요한 역할이라 끌 수 없음; the chain withholding the
+  change → 역할 변경 불가 · `{decided}`. Never 커스텀 역할, 개인화, 오버라이드.
+- a seat given of a declaration its organisation fixed → 조직에서 고정, after where it came from, or 조직에서 일부 고정 where
   only some groups of its settings are fixed; its refusal
-  조직이 고정한 에이전트라 바꿀 수 없습니다. Never 잠김, 읽기 전용.
+  조직에서 고정한 에이전트라 변경할 수 없습니다. Never 잠김, 읽기 전용.
 - what a unit's people may change of the agents it supplies → 개인 설정 허용, its rows 에이전트 추가·끄기, 공급자 · 모델 선택,
-  내 지침 and 스킬·MCP, each 상위 조직 설정 사용, 허용 or 막음. Never 권한 위임, 사용자 설정 허용.
-- whether a unit's people add and change repositories → 저장소 관리, its choices 상위 조직 설정 사용, 허용, 막음; the repositories
+  내 지침 and 스킬·MCP, each 상위 조직 설정 사용, 허용 or 허용 안 함. Never 권한 위임, 사용자 설정 허용.
+- whether a unit's people add and change repositories → 저장소 관리, its choices 상위 조직 설정 사용, 허용, 허용 안 함; the repositories
   a unit owns → 조직 저장소, 조직 저장소 추가, 조직 저장소 없음. Never 레포 권한.
 - a setting a unit above or the platform decided or locks, wherever a lock or a decision shows — a person's own row, a
-  unit's, a company's — → 조직이 정함 · `{unit}`, 조직이 정함 where no unit is named, 전역 설정으로 정함 for the platform;
-  its state → 켜짐 or 꺼짐. Never 관리자 지정, 강제됨, 상위 조직에서 잠금, 조직에서 잠금.
+  unit's, a company's — → 조직에서 관리 · `{unit}`, 조직에서 관리 where no unit is named, 플랫폼에서 관리 for the platform;
+  its state → 켜짐 or 꺼짐. 조직에서 관리 is the one word. Never 관리자 지정, 강제됨, 상위 조직에서 잠금, 조직에서 잠금, 조직이 정함, 전역 설정으로 정함.
 - the guided first run, a step at a time, before a person's supervisor can answer them → 시작 안내, opened again from 계정 by
   시작 안내 다시 보기; its steps 환영, 공급, 공급자, 연결, 연결 시험, 기기, 첫 대화, and the administrator's 플랫폼 공급,
   기본 모델, 회사 이름; its way in from the join page where their own supply comes first 로그인하고 설정하기; putting a
@@ -601,7 +620,7 @@
 - an address a person adds whose usage the agency reads in its fixed form, shown in the usage popover to that person
   alone → 사용량 항목: 사용량 항목, 사용량 항목 추가, 사용량 항목 편집, 사용량 항목을 삭제할까요, 등록한 사용량 항목 없음; its
   fields 이름, 주소 and 비밀, and 사용 for its switch; a meter as `{amount} 남음`, or `{amount} 사용` where it states
-  nothing left, with `{used} / {limit} 사용` and `{time} 초기화` under it; its state 꺼짐, 아직 읽지 않음 or `읽지 못함 ·
+  nothing left, with `{used} / {limit} 사용` and `{time} 초기화` under it; its state 꺼짐, 아직 읽지 않음 or `불러오지 못함 ·
   {ago} 전`. Never 소스, 커스텀 사용량, 외부 사용량, API.
 - the isolation node a person's own Claude login runs on → 로그인을 실행할 서버 공간: 서버 공간을 아직 준비하고 있습니다, 서버
   공간에 연결할 수 없습니다; a member's choice of that login → 내 Claude 계정으로 로그인. Never 기기 or 내 PC, which is the
@@ -617,7 +636,7 @@
   records use but stops nothing. Never 강제, 활성화.
 - a person's own road to a provider → 공급자 (its product's own name, `Claude` and the rest, written as the
   provider writes it), one key of it API 키, one sign-in of it 구독 로그인; what a row says of their standing is
-  사용 가능, 사용량 전부 소진됨, 잔액 없음, 로그인 필요, 키 거부됨 or 꺼짐 alone, with 무료 모델은 사용 가능 under 잔액 없음
+  사용 가능, 사용량 모두 소진, 잔액 없음, 로그인 필요, 키 거부됨 or 꺼짐 alone, with 무료 모델은 사용 가능 under 잔액 없음
   where free-model requests are left. The key's secret is chosen as a 이름 and the value
   never shows, as the secret store words it.
 - one Claude login, numbered within the account that owns it → `Claude {number}번 계정`: the label of its row, the
@@ -630,11 +649,11 @@
   with 이름 변경.
 - the table of every subscription login and API key → 로그인·키, its add 로그인·키 추가 and its empty state 로그인·키
   없음; its kinds 구독 로그인 and API 키; a road's choice of one → 계정·키, its choices grouped under their owner 나, 조직
-  or `조직 · {name}` and 주인 없음. A key reads by its secret's name, and one whose secret the reader is not told as
+  or `조직 · {name}` and 소유자 없음. A key reads by its secret's name, and one whose secret the reader is not told as
   `{provider} API 키 {place}`, or `API 키 {place}` beside a road that names its provider; one the person's supply order
   keeps them off → `{source} 꺼짐` (조직 공급 꺼짐). Never 공급 로그인, 공급 키 or AI 계정·키.
 - whom a Claude account belongs to → 소유: a person's, or a unit's reading 조직 · {name}; the edit box's unit choice is
-  소속 조직 없음, which leaves it its person's own, or a unit's path. Something no person and no unit owns reads 주인
+  소속 조직 없음, which leaves it its person's own, or a unit's path. Something no person and no unit owns reads 소유자
   없음. A person's Anthropic API key is an API 키 under the provider Claude (Anthropic API 키). Never 공용, 대여, 공유
   or 할당 for either.
 - whether the people below may run on their own supply beside their organisation's → 개인 공급 사용, under the group
@@ -645,7 +664,7 @@
 - fold (a work order) → 종료. 접기 is only ever a panel folding away, and is written as below.
 - file, stand up (an item) → 만들기: 항목 만들기, 만든 항목, 만들지 못했습니다. Never 세우기, 올리기.
 - ask (a job's question) → 질문, 질문하다: Job의 질문, and 질문 #{number} for one asked with no item; answering it →
-  답하기, {number}번으로 답을 보냈습니다, 이대로 답을 보냈습니다, 답을 보내지 못했습니다; none left → 기다리는 질문이
+  답하기, {number}번으로 답을 보냈습니다, 이대로 답을 보냈습니다, 답을 보내지 못했습니다; none left → 답변할 질문이
   없습니다. Never 물다, 물어본 것, 묻기, nor 응답 for the answer.
 - the person a job's question is put to, where it names the account that answers it → 답할 사람: 답할 사람: {name},
   and 이름 없는 계정 where the account has no name to show. Never 수신자, 응답자, 결재자.
@@ -656,23 +675,23 @@
   marking it done → 확인 완료 (#{number} 확인 완료 read aloud), 확인 완료로 바꾸지 못했습니다; its number → 확인 #{number},
   the item's own. Never 검수, which is a job review's, nor 체크.
 - marking every check in that tab done at once → 모두 확인 완료: the button 모두 확인 완료, and 확인 항목 {n}개를 확인
-  완료로 바꿨어요 once done, 모두 확인 완료로 바꾸지 못했습니다 where it could not be written. Never 일괄 확인 or 전체 확인.
+  완료로 변경했습니다 once done, 모두 확인 완료로 바꾸지 못했습니다 where it could not be written. Never 일괄 확인 or 전체 확인.
 - replying to a notice in the side panel's notices tab → 답하기 (질문 #{number}에 답하기, 확인 #{number}에 답하기 read
   aloud); the line it puts at the head of the box → [알림 질문 #{number}], [알림 확인 #{number}]. Never 회신 or 응답.
 - marking every notice in the side panel's notices tab as read → 모두 읽음: the button 모두 읽음, and 알림 {n}개를
-  읽음으로 표시했어요 once done, 알림을 읽음으로 표시하지 못했습니다 where it could not be kept. Reading only takes a
+  읽음으로 표시했습니다 once done, 알림을 읽음으로 표시하지 못했습니다 where it could not be kept. Reading only takes a
   notice out of the count; it stays in the list. Never 전체 읽음, 일괄 읽음 or 모두 확인, which is 확인 완료's.
 - marking a notice in the side panel's notices tab as important → 중요 표시: the star 중요 표시, the mark a system
   notice always carries 중요, and 중요 표시를 저장하지 못했습니다 where it could not be kept. Never 별표, 즐겨찾기 or 고정.
 - the push kind of the system's news, a login to sign in again → 시스템 알림: the switch 시스템 알림, the notification's
   title 중요 · 시스템 알림. Never 시스템 메시지 or 경고.
-- what the system itself tells in that tab → 시스템: the heading 시스템, `{name} 로그인이 {time} 만료돼요` or 로그인이
-  만료됐어요 of a Claude account, its token for the work nodes → 노드용 토큰, the command shown → 서버에서 실행할 명령
-  with 명령 복사 and 명령을 복사했어요, and the way to the accounts → 계정 화면 열기. Never 호스트 or 갱신.
+- what the system itself tells in that tab → 시스템: the heading 시스템, `{name} 로그인이 {time} 만료됩니다` or 로그인이
+  만료되었습니다 of a Claude account, its token for the work nodes → 노드용 토큰, the command shown → 서버에서 실행할 명령
+  with 명령 복사 and 명령을 복사했습니다, and the way to the accounts → 계정 화면 열기. Never 호스트 or 갱신.
 - the answer a job would take by itself → 추천: (추천) before the choice it names, 추천 {number}번, and 추천 답 for words
   the choices do not hold; a question its recommendation settled when its time ran out → 시간 초과 · 추천 답으로 결정,
   and one about to be → 시간 초과 · 추천 {number}번으로 결정; one only a person settles, with no recommendation or no due
-  time → 사람의 답을 기다림. Never 권장, 제안, 무응답.
+  time → 직접 답변 필요. Never 권장, 제안, 무응답.
 - download → 다운로드: 다운로드, {name} 다운로드, 다운로드 주소, `{name} 파일을 다운로드하지 못했습니다`. Never 내려받기. This is the owner's own choice of
   the word.
 - volume → 볼륨; mute, unmute → 음소거, 음소거 해제: 음소거됨, 음소거 해제됨, 볼륨 {n}%; a mute that holds this device
@@ -708,12 +727,12 @@
 - the node a messenger account signed in on a PC connects from, in 메신저 계정 → 연결할 노드: `{service}에 연결할 노드`, the
   reader's own 기본 노드 marked `{node} (기본값)` as every default value is; a reader who reaches one, offered no
   choice → `{node}에서 연결합니다`; a reader who reaches none → 연결할 노드가 없습니다. A node an account names that the
-  reader no longer reaches → 사용할 수 없는 노드: `{node} (사용할 수 없음)` in the choice, `{node} 노드는 이제 사용할 수
-  없습니다.` above it; nodes that could not be read → 노드 목록을 읽지 못했습니다. Never 접속 기기 or 연결 PC, and never
+  reader no longer reaches → 사용할 수 없는 노드: `{node} (사용할 수 없음)` in the choice, `{node} 노드는 더 이상 사용할
+  수 없습니다.` above it; nodes that could not be read → 노드 목록을 불러오지 못했습니다. Never 접속 기기 or 연결 PC, and never
   연결할 수 없음 for a node no longer reached, which is a node's state.
 - the fields a person's own messenger account signs in with, asked in 메신저 계정 → 로그인 계정(이메일), 비밀번호,
   전화번호(국가 번호 포함), 로그인 코드, and 토큰 for a service that asks for one; 비밀번호 and 토큰 are masked. A kept
-  sign-in says 로그인 정보가 내 비밀 보관함에 저장돼 있습니다 and 바꿀 칸만 입력하면 나머지 칸은 그대로 남습니다. Where the service's
+  sign-in says 로그인 정보가 내 비밀 보관함에 저장되어 있습니다 and 변경할 항목만 입력하면 나머지는 그대로 유지됩니다. Where the service's
   terms forbid running an account by program, the line above the fields says so, that it can end the account, and that
   connecting it is the reader's own decision; a second sign-in step is 2단계 인증 and a confirmation of a new place
   새 위치 로그인 확인. Never 계정 열쇠, API 키, 시크릿 키, 인증 번호, nor 봇 토큰, which names the supervisor's own secret.
@@ -835,7 +854,7 @@
   메신저 ({key}). Never 이 방의 기록 for the record, and never the receiver's English label.
 - a code a unit gives that the pack has no word for → the generic word for its sort: a verdict's stage 기타 단계, an
   outcome 기타 결과, a draft row's kind 기타 기록, a quiet instruction's sort 기타 지시, a role's bundle 기타 기능 묶음;
-  a removal's warning of another code 확인할 점이 하나 더 있습니다, and a file refused for another reason 「{name} 파일을
+  a removal's warning of another code 확인 사항이 하나 더 있습니다, and a file refused for another reason 「{name} 파일을
   보내지 못했습니다.」. Never the code itself, and never the unit's English sentence.
 - what a room's messages carried, collected by kind in 방 정보 → the pictures and videos together 미디어, a file that is no
   picture, video or sound 파일, a web address the words hold 링크, a sound that is no voice note 음악, voice notes 음성
@@ -843,8 +862,8 @@
   read refused → 미디어를 불러오지 못했습니다 and the like. Never 갤러리 or 앨범 for 미디어 (앨범 is one send's pictures),
   첨부파일, 오디오, 사운드, 녹음.
 - the people of a room, the accounts let into it and the people its chat service reads → 대화상대: 대화상대,
-  대화상대 없음, 대화상대를 불러오지 못했습니다, 채팅 서비스에서 이 방의 대화상대를 읽지 못했습니다; a room with none
-  says why under 대화상대 없음, 채팅 서비스가 없는 방입니다 or 채팅 서비스가 대화상대 목록을 주지 않습니다. Never 멤버,
+  대화상대 없음, 대화상대를 불러오지 못했습니다, 채팅 서비스에서 이 방의 대화상대를 불러오지 못했습니다; a room with none
+  says why under 대화상대 없음, 채팅 서비스가 없는 방입니다 or 채팅 서비스가 대화상대 목록을 제공하지 않습니다. Never 멤버,
   참여자, 인원, and never 구성원, which is a unit's people; a member the account service knows as an account → 콘솔
   사용자.
 - whether a person is reachable now → 접속 상태: 온라인, 자리 비움, and for one who is not here the last moment seen,
@@ -867,17 +886,17 @@
 - taking a member out of a room → 내보내기: 내보내기, 내보냈습니다, 내보내지 못했습니다; a member taking themselves
   out → 나가기: 나가기, 나갈까요, 나갔습니다, 나가지 못했습니다. Never 강퇴, 추방, 퇴장, and never 삭제 for
   leaving, which takes nothing of the room away.
-- a member's messages held back from waking a supervisor in the room → 이 사용자의 메시지로는 깨우지 않기: the switch
-  wears 이 사용자의 메시지로는 깨우지 않기 and is named for the member `{name}님의 메시지로는 깨우지 않기`; the act is 깨우다 and its
-  denial 깨우지 않기, and the setting is 깨우지 않기 설정 (바꾸지 못했습니다 in every inflection). Never 음소거, which
-  is the volume word, nor 무시, 차단, 잠금, and never 권한, which named the rights this switch replaced.
+- a member's messages held back from waking a supervisor in the room → 이 사용자 메시지에 자동 응답 안 함: the switch
+  wears 이 사용자 메시지에 자동 응답 안 함 and is named for the member `{name}님 메시지에 자동 응답 안 함`; the
+  setting is 자동 응답 설정 (변경하지 못했습니다 in every inflection). Never 음소거, which
+  is the volume word, nor 무시, 차단, 잠금, never 깨우지 않기, and never 권한, which named the rights this switch replaced. The stage 깨우기 조건 재작성 and the tool 깨우기 예약 keep their names.
 - a supervisor standing in a room's list of 대화상대 → its row marked 감독관; whether it answers the room → the switch
-  메시지에 응답하기, named for the supervisor `{name} 메시지에 응답하기`, standing on its row in place of 이 사용자의
-  메시지로는 깨우지 않기. A row never says which account it answers in.
+  메시지에 응답하기, named for the supervisor `{name} 메시지에 응답하기`, standing on its row in place of 이 사용자
+  메시지에 자동 응답 안 함. A row never says which account it answers in.
 - whether the messages of a room never registered are kept → 기록 for the choice and 저장 for the state, its group
-  대화 기록, the room 등록하지 않은 방, a room's own choice 서비스 설정을 따름, 저장 or 저장 안 함 behind the settings
+  대화 기록, the room 등록하지 않은 방, a room's own choice 서비스 설정 사용, 저장 or 저장 안 함 behind the settings
   icon named 설정; a room the reader's own messenger account does not list → 내 메신저 계정에 없는 방입니다, and a
-  service they set no account on → `{service}에 정한 메신저 계정이 없습니다`. Never 보관 or 수집 for it.
+  service they set no account on → `{service}에 설정된 메신저 계정이 없습니다`. Never 보관 or 수집 for it.
 - the sidebar's one entry that brings a room in, however the reader may → 새 채팅. Its menu names each way by what it
   brings: a room added from a chat service → 채팅 서비스 방 추가, its dialog 방 추가; a group room opened in the console →
   콘솔 방 만들기. Never 새 방, 대화 시작, 방 가져오기.
@@ -990,9 +1009,9 @@
   hold alone, one an item waits in until he says so again; a wait that ends by itself or is left to a check stands in
   the 대기 as 후속 대기 or 확인 대기, never as 보류. Never 보류 풀기, 재개, 대기로 돌리기
   for the release; 재개 stays a stopped work order's own word. A hold always carries its reason: its box is 보류 사유,
-  never 사유 (선택). The notices tab lists every item held, under 기다리는 항목, each with its chip (보류, 후속 대기 or
-  확인 대기), its reason and the moments its hold waits for under 기다리는 조건, as the agency's line words them: `#<번호> 끝나기`, `#<번호> 라이브에 올라가기`, followed by
-  `· 이루어짐` once it came and `· 이루어질 수 없음` once that item was dropped or merged, and 조건이 적히지 않음 where
+  never 사유 (선택). The notices tab lists every item held, under 대기 중인 항목, each with its chip (보류, 후속 대기 or
+  확인 대기), its reason and the moments its hold waits for under 대기 조건, as the agency's line words them: `#<번호> 완료 시`, `#<번호> 배포 시`, followed by
+  `· 충족됨` once it came and `· 충족 불가` once that item was dropped or merged, and 지정된 조건 없음 where
   the hold names none.
 - switch a TODO item's job notices off → 알림 끄기, back on → 알림 켜기: 알림 끄기, 알림 켜기, 알림 꺼짐, 알림 끄기
   사유. The state is shown with its reason as `알림 꺼짐 · {reason}` on a TODO row, and as `{since}부터 알림 꺼짐 · {reason}`
@@ -1037,7 +1056,7 @@
 - the words each of an item's jobs was started on, on the 지시 tab → Job이 받은 지시, each job card naming the job, its
   agent and when it started; the English its worker was handed beside them → Job에 전달된 영어; an item whose jobs left
   nothing to read → 지시 없음. A review entry or a stage report whose body holds no letter and no figure — the dash a
-  unit records in place of nothing — says 내용이 적히지 않았습니다 (the stage's, 이 단계는 보고 내용을 적지 않았습니다),
+  unit records in place of nothing — says 작성된 내용이 없습니다 (the stage's, 이 단계의 보고 내용이 없습니다),
   never the mark alone and never the list's 없음 for these places.
 - the stages of one work, said to somebody who cannot see the rail → 전체 {n}단계: the count and nothing else, since
   no stage of the list is the work's current one. Never {n}개 단계, {n}단계 중, nor a sentence naming a stage in progress.
@@ -1154,7 +1173,7 @@
 - a memory of the organisation about one person, what it may know of them → its field and mark 인물; the person's own
   such memories on 계정 → 조직에 공유한 내 정보: 정보 추가, 정보 삭제, 공유한 정보 없음. Never 신상, 개인 정보 for it.
 - what every agent may read, above every company → 전역 기억 in Korean text; on 조직 기억 with 전체 chosen, its
-  candidates' review → 검토, each decided 전역으로, `{brain}에 남김` or 버림; a tip kept by an agent → 요령, a check worth
+  candidates' review → 검토, each decided 전역 기억으로 등록, `{brain}에 유지` or 버리기; a tip kept by an agent → 요령, a check worth
   running each time → 점검, reference knowledge → 지식. Whether a unit's people have a layer read → 읽기 범위: 전역 기억
   읽기, 조직 기억 읽기. Never 전역 베이스, 공용 기억 or 글로벌 for the base.
 - the record of changes to a person's place → 이력: 이력 없음. Never 히스토리, 로그, 발령 내역.
@@ -1259,7 +1278,7 @@
 - a room shared with other BMO servers → 공유 방: 공유 방 만들기, its 초대 코드: 초대 코드로 참여, 참여. Never 연합 방, 페더레이션; this 초대 is a shared room's alone.
 - who holds a shared room → 방 주인 (handed on as 주인 넘기기, taken up as 넘겨받기), those the owner names → 방 관리자
   (관리자 지정, 관리자 해제; never 관리자 alone, which is the platform's administrator), the owner's replacement → 주인 승계,
-  by 투표 or 들어온 순서. Its people are 대화상대, as any room's.
+  by 투표 or 참여한 순서. Its people are 대화상대, as any room's.
 
 ## The other languages
 
@@ -1323,9 +1342,9 @@
 - 전역 기억 → platform memory / 全体の記憶 / 全局记忆.
 - 고객의 소리 → Customer voice / お客様の声 / 客户之声; 문의 → Contact / お問い合わせ / 联系我们; 출처 → Source / 提供元 / 来源.
 - 마켓플레이스 → Marketplace / マーケットプレイス / 插件市场; 플러그인 → plugin / プラグイン / 插件; 회수 → recall / 回収 / 收回; 복제 → clone / 複製 / 复制.
-- 스킬 → skill / スキル / 技能; 붙이다 → attach / 付ける / 附加.
+- 스킬 → skill / スキル / 技能; 스킬 적용 → attach / 付ける / 附加.
 - the settings block holding an agent's messages, voice messages and briefings each to a language → 출력 언어; its
-  three fields → 글 메시지, 음성 메시지, 보이스브리핑; none chosen → 지금처럼 상대에 맞춤. Never 응답 언어, 강제 언어.
+  three fields → 텍스트 메시지, 음성 메시지, 보이스브리핑; none chosen → 상대방 언어에 맞춤. Never 응답 언어, 강제 언어.
 - the chip that plays one message's voice beside its time → its names 음성 메시지 재생, 음성 메시지 정지.
 - a talk held aloud with an agent, each side answering as the other stops → 실시간 대화: 실시간 대화, 실시간 대화 설정; its switch → 실시간 대화 사용; the model that answers it first → 답하는 모델, none of its own → 따로 두지 않음 (never 사용 안 함, which reads as the talk turned off), listed as 공급자 모델 and 로컬 모델. Never 음성 채팅, 통화, 라이브 토크.
 - the words the transcriber mishears kept with what was said, and its settings section → 받아쓰기 교정 (Hearing

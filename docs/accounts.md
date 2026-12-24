@@ -866,7 +866,7 @@ The contract's text is bmo-app-sdk's `docs/attach.md`; this service keeps what i
   organisation's table of the supervisors its people are given may stand empty: the console makes no BMO at the
   sign-up of a person whose path resolves it to false, and makes one at the sign-up of anyone else. A head of a unit
   sets it for the unit and the units below, and a platform administrator for every link.
-- **Whether a person may personalise their BMO is set as 허용 or 막음 on a person, on a unit or for the platform.** It
+- **Whether a person may personalise their BMO is set as 허용 or 허용 안 함 on a person, on a unit or for the platform.** It
   is the delegation chain's `agent-profile.personalize` (「The delegation chain」), a flag resolved nearest first: the
   person's own setting, then their unit's, then each unit above it up to the company, then the platform's own. Where
   none of them is set it is withheld: nothing is open until it is granted. The question is asked of the rules

@@ -103,20 +103,20 @@ supply_closed:
 # asked where the line names them. Nothing of the room's record goes with it.
 session_handed_over:
   # The session wrote its handoff note, and the next message opens a fresh session reading it.
-  handed_over: "{subject} 잠들어 기억을 정리하고 새 세션으로 깨어납니다"
+  handed_over: "{subject} 기억을 정리하고 새 세션으로 이어갑니다"
   # The session was reset, and the next message opens a new one.
-  reset: "{agent}의 세션이 잠들어 기억을 정리하고 새로 시작했습니다. 대화 기록은 그대로 남습니다"
+  reset: "{agent}의 세션이 기억을 정리하고 초기화되었습니다. 대화 기록은 그대로 남습니다"
   # Why, after the line: the asker's words, or the words of its cause.
   why: " · {why}"
   # Who asked, after the line and its why, by their shown name.
   by: " · {by}님 요청"
   # Why, where no asker gave words.
   causes:
-    full: "대화 맥락이 가득 참"
-    road: "공급자 · 모델이 바뀜"
-    documents: "지침이 바뀜"
+    full: "대화 컨텍스트 한도 도달"
+    road: "공급자 · 모델 변경"
+    documents: "지침 변경"
 
 # What the owner's private room keeps, in its record alone, as an agent slept the night through (the agency's
 # docs/sleep.md): the {agent}'s name with its subject particle, {subject}, the {date} it slept for, and how many
 # memories it {learned}, {merged} and {closed}.
-slept: "{subject} {date} 밤에 잠들어 기억을 정리했어요 · 새로 익힘 {learned} · 합침 {merged} · 끝냄 {closed}"
+slept: "{subject} {date} 밤에 기억을 정리했습니다 · 새 기억 {learned} · 병합 {merged} · 종료 {closed}"
