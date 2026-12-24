@@ -18,8 +18,6 @@ import type { AgentSummary, JobWait, RoleSlotRun, StopTarget } from "#shared/typ
 // in and the item a stop of it reaches, and every role's slots kept by a reservation. The published client leaves the
 // slot rows untyped, so they are read as the agency's `docs/api.md` states them.
 
-type Held = Record<string, unknown>;
-
 const count = (value: unknown): number => (typeof value === "number" && Number.isFinite(value) ? value : 0);
 
 // A job going now, by its id: the run its log is kept under, the item it is a run of, and what it waits on.

@@ -12,8 +12,6 @@ import type { AgentSummary, RepositoryCheckout, RoleSlotRun, RoleView } from "#s
 // read as the agency's `docs/api.md` states them, a field not found standing as none (docs/boundary.md, 「Gaps the
 // console meets」).
 
-type Held = Record<string, unknown>;
-
 const EMPTY: Omit<AgentSummary, "name" | "kind" | "label"> = {
   aliases: null,
   icon: null,
