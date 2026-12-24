@@ -4925,7 +4925,7 @@ Four bounds keep it from growing forever.
   `heardSpeaker` and `heardUnknown` on the message; a `heardSpeaker` that is the sender's own draws no chip. The name
   above stays the sender's, and a recognised voice grants nothing.
 - **A sound that is no speech** (`sounds` on its message) stands as a chip `소리: {name}` with the play chip and no words,
-  each name the pack's `room.sound.<code>`.
+  each name the pack's `room.label.sound_<code>`.
 - **The talk's list of lines names each by its voice** (`lineName`): the name it is known by, else 분석 중 while it is
   still being told apart, else 알 수 없는 사람 with its number; a line with no voice stands under its sender, and a sound
   under its own name. The talk holds each voice by its number in the talk, with its name, unknown number and whether

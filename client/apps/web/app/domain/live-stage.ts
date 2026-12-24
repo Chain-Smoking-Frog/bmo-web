@@ -46,9 +46,63 @@ export function lineName(t: Translate, sender: string, voice: LiveVoice | undefi
   return t("room.label.heard_unknown", { number: unknown });
 }
 
+// The voice engine's codes for what is heard, each with the pack's key.
+const SOUND_WORDS: Readonly<Record<string, string>> = {
+  shout: "room.label.sound_shout",
+  laugh: "room.label.sound_laugh",
+  cry: "room.label.sound_cry",
+  sigh: "room.label.sound_sigh",
+  sing: "room.label.sound_sing",
+  hum: "room.label.sound_hum",
+  whistle: "room.label.sound_whistle",
+  snore: "room.label.sound_snore",
+  cough: "room.label.sound_cough",
+  sneeze: "room.label.sound_sneeze",
+  breath: "room.label.sound_breath",
+  footsteps: "room.label.sound_footsteps",
+  eat: "room.label.sound_eat",
+  clap: "room.label.sound_clap",
+  crowd: "room.label.sound_crowd",
+  dog: "room.label.sound_dog",
+  cat: "room.label.sound_cat",
+  bird: "room.label.sound_bird",
+  insect: "room.label.sound_insect",
+  animal: "room.label.sound_animal",
+  music: "room.label.sound_music",
+  wind: "room.label.sound_wind",
+  thunder: "room.label.sound_thunder",
+  rain: "room.label.sound_rain",
+  water: "room.label.sound_water",
+  fire: "room.label.sound_fire",
+  vehicle: "room.label.sound_vehicle",
+  motorcycle: "room.label.sound_motorcycle",
+  train: "room.label.sound_train",
+  aircraft: "room.label.sound_aircraft",
+  engine: "room.label.sound_engine",
+  door: "room.label.sound_door",
+  knock: "room.label.sound_knock",
+  dishes: "room.label.sound_dishes",
+  appliance: "room.label.sound_appliance",
+  typing: "room.label.sound_typing",
+  writing: "room.label.sound_writing",
+  alarm: "room.label.sound_alarm",
+  ring: "room.label.sound_ring",
+  bell: "room.label.sound_bell",
+  siren: "room.label.sound_siren",
+  clock: "room.label.sound_clock",
+  tool: "room.label.sound_tool",
+  gunshot: "room.label.sound_gunshot",
+  glass: "room.label.sound_glass",
+  wood: "room.label.sound_wood",
+  impact: "room.label.sound_impact",
+  noise: "room.label.sound_noise",
+  media: "room.label.sound_media",
+  other: "room.label.sound_other"
+};
+
 /** What a sound that is no speech stands as, by the codes of what was heard in it. */
 export function soundName(t: Translate, sounds: readonly HeardSound[]): string {
-  const names = [...new Set(sounds.map((sound) => sound.code))].map((code) => t(`room.sound.${code}`));
+  const names = [...new Set(sounds.map((sound) => sound.code))].map((code) => (Object.hasOwn(SOUND_WORDS, code) ? t(SOUND_WORDS[code]!) : code));
 
   return t("room.label.sound", { name: names.join(", ") });
 }
