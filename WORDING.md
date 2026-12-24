@@ -88,6 +88,9 @@
 - pin a message → 고정, unpin → 고정 해제: 고정됨, 고정했습니다, 고정하지 못했습니다. Never 올리기, 내리기,
   박아 두기.
   - A usage group or item pinned to the title bar → 제목줄에 고정, 제목줄 고정 해제.
+  - A room pinned for every reader → 모두에게 고정, 모두에게서 고정 해제; one a reader pins for themselves → 내 고정,
+    내 고정 해제. Their run in the sidebar → 고정됨, empty → 고정된 방 없음, the rest empty → 고정되지 않은 방 없음. Never
+    상단 고정, 즐겨찾기, 북마크.
 - sticker → 스티커: 스티커, 스티커 보내기, 스티커를 보내지 못했습니다. Never 씰, 붙임, 이모지 그림.
 - a location a message shares → 위치: 위치, 실시간 위치 while its sender goes on sharing it. Never 로케이션, 좌표 as its
   name.

@@ -742,6 +742,10 @@ room:
     quote_collapse: Collapse quote
     to_latest: Jump to latest
     unpin: Unpin
+    pin_everyone: Pin for everyone
+    unpin_everyone: Unpin for everyone
+    pin_mine: Pin for me
+    unpin_mine: Unpin for me
     background_stop: "Stop"
     background_release: "Release"
     background_output: "View output"
@@ -1361,6 +1365,8 @@ screens:
     files: Files
     find_description: "Go to a screen, room or agent"
     group_agents: Agents
+    pinned_rooms: Pinned
+    pinned_rooms_none: No pinned rooms
     section_administration: System services
     section_application: Applications
     section_mine: My apps
@@ -1379,6 +1385,7 @@ screens:
     brain: Brain
     catalogue: "Marketplace"
     todo_description: Approval and pending
+    unpinned_rooms_none: No unpinned rooms
   placeholder:
     find: "Find a screen, room or agent"
   status:
@@ -1386,6 +1393,8 @@ screens:
     disconnected: Disconnected
     no_settings_found: No settings found
     restarting: Restarting
+    room_pinned: "{name} pinned"
+    room_unpinned: "{name} unpinned"
     rooms_loading: Loading rooms…
   action:
     read_screen_again: Reload
@@ -1395,6 +1404,7 @@ screens:
     no_tab_state: No tab state.
     nodes_failed: "Couldn't load nodes"
     rooms_failed: "Couldn't load rooms"
+    pin_order_failed: "Couldn't save the pinned order."
     screen_unreachable: "The service isn't responding."
     screen_unfit: "This screen and the console are on versions that don't match, so it can't be opened."
     pc_off: "Your PC is off, so this app can't be opened."

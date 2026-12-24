@@ -742,6 +742,10 @@ room:
     quote_collapse: 收起引用
     to_latest: 跳到最新消息
     unpin: 取消置顶
+    pin_everyone: 为所有人置顶
+    unpin_everyone: 取消所有人的置顶
+    pin_mine: 仅为我置顶
+    unpin_mine: 取消我的置顶
     background_stop: "停止"
     background_release: "解除"
     background_output: "查看输出"
@@ -1361,6 +1365,8 @@ screens:
     files: 文件
     find_description: 前往界面、房间或智能体
     group_agents: 智能体
+    pinned_rooms: 已置顶
+    pinned_rooms_none: 没有置顶的房间
     section_administration: 系统服务
     section_application: 应用
     section_mine: 我的应用
@@ -1379,6 +1385,7 @@ screens:
     brain: Brain
     catalogue: "插件市场"
     todo_description: 审批与等待
+    unpinned_rooms_none: 没有未置顶的房间
   placeholder:
     find: 查找界面·房间·智能体
   status:
@@ -1386,6 +1393,8 @@ screens:
     disconnected: 已断开
     no_settings_found: 未找到设置
     restarting: 正在重启
+    room_pinned: "已置顶{name}"
+    room_unpinned: "已取消置顶{name}"
     rooms_loading: 正在加载房间列表…
   action:
     read_screen_again: 重新加载
@@ -1395,6 +1404,7 @@ screens:
     no_tab_state: 没有标签页状态。
     nodes_failed: 节点列表获取失败
     rooms_failed: 房间列表获取失败
+    pin_order_failed: 无法保存置顶顺序。
     screen_unreachable: 服务无响应。
     screen_unfit: 与控制台版本不匹配，无法打开。
     pc_off: 电脑已关机，无法打开。

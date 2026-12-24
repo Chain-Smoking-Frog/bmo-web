@@ -749,6 +749,10 @@ room:
     quote_collapse: 인용 축소
     to_latest: 최신 메시지로
     unpin: 고정 해제
+    pin_everyone: 모두에게 고정
+    unpin_everyone: 모두에게서 고정 해제
+    pin_mine: 내 고정
+    unpin_mine: 내 고정 해제
     background_stop: "중지"
     background_release: "해제"
     background_output: "출력 보기"
@@ -1371,6 +1375,8 @@ screens:
     files: 파일
     find_description: 화면, 방, 에이전트로 이동
     group_agents: 에이전트
+    pinned_rooms: 고정됨
+    pinned_rooms_none: 고정된 방 없음
     section_administration: 시스템 서비스
     section_application: 애플리케이션
     section_mine: 내 앱
@@ -1389,6 +1395,7 @@ screens:
     brain: 브레인
     catalogue: "마켓플레이스"
     todo_description: 결재와 대기
+    unpinned_rooms_none: 고정되지 않은 방 없음
   placeholder:
     find: 화면·방·에이전트 찾기
   status:
@@ -1396,6 +1403,8 @@ screens:
     disconnected: 연결 끊김
     no_settings_found: 찾은 설정 없음
     restarting: 재시작 중
+    room_pinned: "{name} 고정됨"
+    room_unpinned: "{name} 고정 해제됨"
     rooms_loading: 방 목록 불러오는 중…
   action:
     read_screen_again: 다시 불러오기
@@ -1405,6 +1414,7 @@ screens:
     no_tab_state: 탭 상태가 없습니다.
     nodes_failed: 노드 목록 조회 실패
     rooms_failed: 방 목록 조회 실패
+    pin_order_failed: 방 고정 순서를 저장하지 못했습니다.
     screen_unreachable: 서비스가 응답하지 않습니다.
     screen_unfit: 콘솔과 버전이 맞지 않아 열 수 없습니다.
     pc_off: PC가 꺼져 있습니다.

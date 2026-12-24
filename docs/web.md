@@ -2062,12 +2062,26 @@ Four groups.
     (「A room given another number」).
   - **A right press or a held finger on a room opens that room's menu** (「A room's menu in a room list」), the same
     menu the room-list screen and the home screen's rooms open.
-  - **Pinned rooms stand above the rest, in the order they were pinned.** Which rooms are pinned and in what
-    order is one setting the receiver keeps, a list of room numbers (the receiver's `docs/store.md`,
-    `console_pinned_rooms`), so a room renamed keeps its place and a number the receiver no longer has is passed
-    over. The console reads it through the receiver's room list, each room's `pinned`, and every room not on the
-    list stands under them in the order above. A room is pinned and let go from its own screen's menu
-    (「고정」), and the receiver writes the order.
+  - **Two pinned orders stand above the rest: the one for everyone first, then the reader's own,** then every other
+    room in the order above, a room standing in one place only.
+  - **The rooms pinned for everyone** are one setting the receiver keeps, a list of room numbers (the receiver's
+    `docs/store.md`, `console_pinned_rooms`), so a room renamed keeps its place and a number the receiver no longer
+    has is passed over. The console reads it through the receiver's room list, each room's `pinned`. The
+    administrator alone sets it, from a room's menu (「고정」), and the receiver writes the order.
+  - **The reader's own pinned rooms stand under 고정됨, in the reader's own order,** kept by the console's server for
+    that account alone (`docs/accounts.md`, 「A person's own pinned rooms」), so it stands on every device. A number
+    the reader's room list no longer holds is passed over, and the order is read again where a room was given another
+    number and where the stream comes back.
+  - **고정됨 stands whenever the sidebar is open,** once the reader's order has answered, with 고정된 방 없음 as its
+    one line where nothing is pinned, the place the first pin lands; where every room is pinned, 고정되지 않은 방 없음
+    under them is the place a room is carried out onto. Folded to pictures it stands only where something is pinned.
+  - **One line in the border colour parts the reader's pinned rooms from the rest,** no row of its own and no place a
+    carry lands on.
+  - **A room is pinned for the reader by carrying its row into 고정됨 and let go by carrying it out,** by the handle
+    at its left (「Changing an order」), or from the room's menu (「A room's menu in a room list」). A row carried within
+    고정됨 is reordered, and one moved within the rest changes nothing. A room pinned or let go by a carry is said to a
+    reader of the screen, and while a row is carried the room list holds its re-read. No room is carried while the
+    sidebar is folded.
 - **Agents** — the agency's two axes and its places, in three branches, each read from the agency's own lists and
   naming no agent (the agency's `docs/agents.md`, 「Two axes」). Choosing an entry shows that agent's screen
   (「Agent screen」). Nothing here is held by this app: a supervisor, a role or a repository the owner adds stands
@@ -2412,7 +2426,7 @@ Four groups.
 - **Where a list stands an order the reader changes, it is the layer's sortable list** (`SortableList`, bmo-ui's
   `docs/components.md`, 「Sortable lists」), carried by the drag handle at each row's left (`SortableHandle`): the
   keys of one provider in an API key's settings, a repository's **먼저 읽을 문서**, an organisation's
-  catalogue, a row's **경로**, and the queue lines of the TODO panel. What a row is
+  catalogue, a row's **경로**, the queue lines of the TODO panel, and the sidebar's rooms (「Sidebar」). What a row is
   stays at the row's end: its switch, its menu, its own controls. The reader's gateway keys are ordered within their
   provider alone, and a key is carried no other provider's place. The handle stands compact, its 16px mark in a 24px
   box, the least a finger presses, so a row keeps the density it has without one.
@@ -2430,7 +2444,8 @@ Four groups.
   never slides and nothing lands on it, and it stands before or after the rows that move, never between them.
 - **A set-down sends the whole order as it lands,** wherever that list keeps it: the agency for the platform's Claude
   accounts, the logins and keys a person brings and a row's roads, a repository's prefix documents, a supervisor's stage chain and
-  an organisation's catalogue, the bot for a queue line of the TODO panel. The rows stand in the new order while the
+  an organisation's catalogue, the bot for a queue line of the TODO panel, the console's server for the rooms a reader
+  pins for themselves. The rows stand in the new order while the
   write is on its way; a write the service refuses puts them back where they stood.
 
 ### The progress stepper
@@ -6610,10 +6625,11 @@ supervisor's waits, and lets the talk go (`DELETE`) with the last socket of it. 
 
 #### 고정
 
-- **Every room's menu carries 고정, or 고정 해제 for a pinned room, for the owner alone,** in its first
-  group after 전체 복사. The pinned order is one list for every reader, so nobody else signed in sees it, and the
-  console's server refuses its route for anyone but the administrator.
-- **고정 stands the room last among the pinned, and 고정 해제 takes it out;** the receiver writes the order
+- **Every room's menu carries 모두에게 고정, or 모두에게서 고정 해제 for a room so pinned, for the owner alone,** in its
+  first group after 전체 복사. This order is one list for every reader, so nobody else signed in sees it, and the
+  console's server refuses its route for anyone but the administrator. The rooms a reader pins for themselves are
+  another order (「Sidebar」).
+- **모두에게 고정 stands the room last among those pinned, and 모두에게서 고정 해제 takes it out;** the receiver writes the order
   (`docs/boundary.md`, 「Calls the console makes」), and every room list re-reads the receiver's once it has
   answered, so the sidebar moves the room to its new place.
 - **A refused pin is said by the pack's sentence for the receiver's code,** as a notice, and the list stands as
@@ -7023,7 +7039,7 @@ supervisor's waits, and lets the talk go (`DELETE`) with the last socket of it. 
 - **Every room list carries one menu per room:** the sidebar's rooms, the room-list screen and the home screen's
   rooms. A right press on a room or a held finger on it (the console's one long press) opens it at the point
   pressed, never the browser's own menu; the finger's lift does not also open the room.
-- **It opens at the press itself,** with what needs no read, 방 정보 and 고정 or 고정 해제, and a loading entry where
+- **It opens at the press itself,** with what needs no read, 방 정보 and the room's pins, and a loading entry where
   the rest will stand. A press too low on the screen for the filled menu to fit under it stands the menu above the
   press, so filling it moves nothing and brings no entry under the pointer.
 - **It reads what the reader may do in the pressed room alone:** the room's entry, its governance and whether it is a
@@ -7033,8 +7049,11 @@ supervisor's waits, and lets the talk go (`DELETE`) with the last socket of it. 
 - **Its groups, in order:**
   - 방 정보, always: the room's screen opens with its room information on the members tab (`?info`, which the
     screen drops from the address once the sheet stands).
-  - 고정 or 고정 해제 beside it, for the administrator where he may change the room, as on the room's own menu
-    (「고정」).
+  - 모두에게 고정 or 모두에게서 고정 해제 beside it, for the administrator where he may change the room, as on the
+    room's own menu (「고정」).
+  - 내 고정 or 내 고정 해제 after it, for every reader, setting the reader's own order alone (「Sidebar」): a room pinned
+    so stands last under 고정됨. A room pinned for everyone stands above those already, so there only 내 고정 해제 is
+    offered.
   - 세션 넘기기 and 세션 초기화, in a default room where a supervisor answering the room offers them, opening the
     one dialog of 「A supervisor's session handed over or reset」; in any other room 대화 기록 초기화, where the
     reader governs the room and may write in it (「대화 기록 초기화」).
@@ -12572,8 +12591,9 @@ the minutes it missed at once. The console stays light under that whatever a uni
 
 - **The console's own tables are the server's** (`docs/accounts.md`, 「The tables」): the console accounts, the push
   devices, the tab states, the palettes, themes and languages, the accounts that turned their presence off, the
-  accounts that show their own photo, those that hid the thinking line, how far each user has read each room, and the threads about a document. The
-  console reads and writes those and no other unit's.
+  accounts that show their own photo, those that hid the thinking line, the rooms each pinned for itself, how far
+  each user has read each room, and the threads about a document. The console reads and writes those and no other
+  unit's.
 - **Everything else a screen shows is another unit's,** read through that unit's routes (`docs/boundary.md`): the
   agents, their log and their runs are the agency's; the TODO items, their talk, the questions, the jobs and the
   work orders are bmo-job's; the rooms, the messages, the judgements and the message files are the receiver's; the

@@ -2,6 +2,7 @@ import { isPast } from "#shared/read-place";
 
 import { useAdministrator } from "./access";
 import { useBotEvents, useLiveRefresh, useOwnRoomsEvents } from "./events";
+import { useRoomCarry } from "./pinned-rooms";
 import { removedRoom } from "./room-removal";
 
 import type { BotEvent, ExactMessageId, ListedRoom, RoomRead, RoomSummary } from "#shared/types";
@@ -93,14 +94,36 @@ export function useRoomList() {
     }
   });
   const administrator = useAdministrator();
+  // A row carried by its handle reads where the rooms stand as it moves, so a read that reordered them under it
+  // would land the row on another room's place (docs/web.md, 「Sidebar」). News arriving while a row is in the air
+  // waits, and the list is read once as the row comes down.
+  const carrying = useRoomCarry();
+  let waited = false;
 
-  useLiveRefresh(() => void refresh({ dedupe: "defer" }), {
+  function readAgain(): void {
+    if (carrying.value) {
+      waited = true;
+
+      return;
+    }
+
+    void refresh({ dedupe: "defer" });
+  }
+
+  watch(carrying, (held) => {
+    if (held || !waited) return;
+
+    waited = false;
+    readAgain();
+  });
+
+  useLiveRefresh(readAgain, {
     on: ["message", "room-removed", "room-cleared", "room-moved", "room-read"],
     where: (event) => movesRoomList(event, data.value, administrator.value)
   });
   // A room the reader was let into stands in the list at once, its first line counted, though the room's own news may
   // have passed their stream before it heard the room; one they left or were taken out of goes.
-  useOwnRoomsEvents(() => void refresh({ dedupe: "defer" }));
+  useOwnRoomsEvents(readAgain);
 
   return { data: useNewestReads(data), status, error, refresh };
 }

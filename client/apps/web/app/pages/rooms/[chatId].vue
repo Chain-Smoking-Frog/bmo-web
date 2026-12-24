@@ -948,8 +948,8 @@ const menuItems = computed<DropdownMenuItem[][]>(() => [
     // The pinned order is one list for every reader, so only the administrator sets it (docs/web.md, the room
     // screen's pin).
     ...(manages.value ? [pinned.value
-      ? { label: t("room.action.unpin"), icon: "i-material-symbols-keep-off-outline", onSelect: () => void pin(false) }
-      : { label: t("room.action.pin"), icon: "i-material-symbols-keep-outline", onSelect: () => void pin(true) }] : []),
+      ? { label: t("room.action.unpin_everyone"), icon: "i-material-symbols-keep-off-outline", onSelect: () => void pin(false) }
+      : { label: t("room.action.pin_everyone"), icon: "i-material-symbols-keep-outline", onSelect: () => void pin(true) }] : []),
   ],
   // The session of a supervisor answering the room, handed over or reset, in its default one-to-one room alone, and in
   // any other room the clearing of its record, in a group of its own (docs/web.md, 「A supervisor's session handed over
