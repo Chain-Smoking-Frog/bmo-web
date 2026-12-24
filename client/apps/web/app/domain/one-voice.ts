@@ -153,15 +153,19 @@ export function oneVoice(make: (deps: DeskDeps) => BriefingDesk, deps: DeskDeps,
       frozen = false;
       desk.thaw();
       turn.thaw();
+      sayFree();
     }
   );
 
   const stopFollowingShown = browser.showing(() => {
     turn.shown();
-
-    // Hidden, it may have come last for what a stopped tab still has waiting.
-    if (desk.playing() === null) relay.post({ free: true });
+    sayFree();
   });
+
+  // Hidden or frozen, it may have come last for what a stopped tab still has waiting.
+  function sayFree(): void {
+    if (desk.playing() === null) relay.post({ free: true });
+  }
 
   function close(): void {
     stay();

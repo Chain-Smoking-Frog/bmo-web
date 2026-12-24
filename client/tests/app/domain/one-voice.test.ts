@@ -1152,6 +1152,23 @@ describe("a tab that freezes", () => {
     expect(browser.aloud()).toEqual([]);
   });
 
+  test("takes what waits behind a paused one in another tab once it thaws with nothing playing", async () => {
+    const { browser, first } = await oneRoom();
+    const second = browser.open();
+
+    second.at.deaf = true;
+    second.freeze();
+    first.shown()?.pause();
+    await settled();
+    await browser.pass(CLAIM_MS);
+    expect(first.queued()).toEqual(["briefing:2"]);
+
+    second.thaw();
+    await browser.pass(CLAIM_MS);
+    expect(browser.aloud()).toEqual(["2"]);
+    expect(first.queued()).toEqual([]);
+  });
+
   test("leaves one the reader paused where it stands", async () => {
     const { browser, first } = await oneRoom();
 
