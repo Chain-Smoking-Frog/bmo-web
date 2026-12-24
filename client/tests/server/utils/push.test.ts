@@ -14,6 +14,7 @@ await scratchWebDatabase();
 const { useWebSql } = await import("../../../apps/web/server/utils/db");
 const { askedKinds, deviceHears, devicesOf, devicesToRing, pushEndpointAllowed, receivedKinds, refusedKinds, ring, ringAccount, ringEach, saveDevice } = await import("../../../apps/web/server/utils/push");
 const { QuestionRinger } = await import("../../../apps/web/server/utils/pushnews");
+const { QuestionTies } = await import("../../../apps/web/server/utils/question-tie");
 const { newDevicePushKinds } = await import("../../../apps/web/shared/config");
 
 // The library `push.ts` sends through, resolved as the console resolves it.
@@ -217,20 +218,26 @@ describe("sending a notification", () => {
       read: async () => asked.map((id) => ({
         question: { id, todoId: 0, question: "which one?", settledAt: null, dueAt: null, pausedLeft: null } as JobQuestion,
         addressee: null,
-        putAt: 1
+        putAt: 1,
+        told: { notice: null, createdAt: 1 }
       })),
       item: async () => ({ title: "", labels: {} }),
       logins: async () => ["owner"],
       hearer: async () => ({ room: null, board: null }),
       lookingAt: () => new Set(),
-      ring: async (payload, login, ttl) => {
-        const { reached } = await ringEach("question", () => payload, { hears: async (user) => user === login, ttl, limitMs: 20 });
+      ring: async (payloadFor, login, ttl) => {
+        const { reached } = await ringEach("question", payloadFor, { hears: async (user) => user === login, ttl, limitMs: 20 });
 
-        rings.push([payload.tag, reached.size]);
+        rings.push([payloadFor("").tag, reached.size]);
 
-        return reached.size;
+        return reached;
       },
-      rang: () => () => {},
+      ties: new QuestionTies({
+        message: async () => ({ round: null, sentAt: 0 }),
+        instruction: async () => null,
+        opened: async () => null,
+        failed: () => {}
+      }),
       now: () => 0,
       later: () => () => {},
       failed: (error) => {

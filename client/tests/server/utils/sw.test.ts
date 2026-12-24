@@ -35,38 +35,44 @@ interface Loaded {
   rules: Rules;
   shell: ShellRules;
   clicked: (event: unknown) => void;
+  pushed: (event: unknown) => void;
+  shown: { title: string; options: { tag?: string; silent?: boolean } }[];
   setClients: (clients: unknown) => void;
 }
 
 // The worker as the window registers it: at the console's base, with that base as its scope.
 async function serviceWorker(href = "https://bmo.example.com/bmo/sw.js?density=2", scope = new URL("./", href).href): Promise<Loaded> {
   const source = await Bun.file(new URL("../../../apps/web/public/sw.js", import.meta.url)).text();
+  const shown: Loaded["shown"] = [];
   const listeners = new Map<string, (event: unknown) => void>();
   const self: {
     addEventListener: (name: string, handler: (event: unknown) => void) => void;
     pushRules?: Rules;
     shellRules?: ShellRules;
     location: { origin: string; href: string };
-    registration: { scope: string };
+    registration: { scope: string; showNotification: (title: string, options: { tag?: string; silent?: boolean }) => Promise<void> };
     clients?: unknown;
   } = {
     addEventListener: (name, handler) => void listeners.set(name, handler),
     location: { origin: "https://bmo.example.com", href },
-    registration: { scope }
+    registration: { scope, showNotification: async (title, options) => void shown.push({ title, options }) }
   };
 
   new Function("self", "caches", "fetch", source)(self, undefined, undefined);
 
   const clicked = listeners.get("notificationclick");
+  const pushed = listeners.get("push");
 
-  if (self.pushRules === undefined || self.shellRules === undefined || clicked === undefined) {
-    throw new Error("the service worker no longer publishes its rules or its click");
+  if (self.pushRules === undefined || self.shellRules === undefined || clicked === undefined || pushed === undefined) {
+    throw new Error("the service worker no longer publishes its rules, its click or its push");
   }
 
   return {
     rules: self.pushRules,
     shell: self.shellRules,
     clicked,
+    pushed,
+    shown,
     setClients: (clients) => {
       self.clients = clients;
     }
@@ -106,6 +112,22 @@ describe("whether a notification is worth showing", () => {
 
     for (const [windows, watched] of cases) expect(rules.alreadyWatched(windows, target)).toBe(watched);
   });
+});
+
+test("a notification sent quietly is shown without a sound, and any other as the device rings", async () => {
+  const on = await serviceWorker();
+  const payload = { kind: "question", title: "a question", body: "which one?", url: "/bmo/", tag: "question:7" };
+
+  on.setClients({ matchAll: () => Promise.resolve([]) });
+
+  for (const data of [payload, { ...payload, quiet: true }]) {
+    const waits: Promise<unknown>[] = [];
+
+    on.pushed({ data: { json: () => data }, waitUntil: (work: Promise<unknown>) => void waits.push(work) });
+    await Promise.all(waits);
+  }
+
+  expect(on.shown.map((one) => [one.options.tag, one.options.silent])).toEqual([["question:7", undefined], ["question:7", true]]);
 });
 
 // Where a click lands. The browser fires this and the worker decides between the console window

@@ -146,6 +146,8 @@ self.addEventListener("push", (event) => {
         tag: payload.tag,
         // A repeat about the same thing replaces the one already there without ringing again.
         renotify: false,
+        // One the device already rang for under another tag is shown without a sound.
+        ...(payload.quiet === true ? { silent: true } : {}),
         icon: NOTIFICATION_ICON,
         badge: NOTIFICATION_BADGE,
         data: { url: payload.url }

@@ -6,6 +6,7 @@ import { clipBody } from "./push";
 import { itemOfAccount } from "./todo-reach";
 
 import type { JobQuestion, PushPayload } from "#shared/types";
+import type { QuestionTies, ToldQuestion } from "./question-tie";
 import type { QuestionHearer } from "./room-hearers";
 
 // Turning the bot's news into the one line a notification carries. The bot's events say only
@@ -62,6 +63,7 @@ export interface AskedQuestion {
   addressee: string | null;
   // When it was put to a person, in epoch milliseconds.
   putAt: number;
+  told: ToldQuestion;
 }
 
 // How long after a reading that failed the next is made, and the longest the wait grows to while readings go on failing.
@@ -84,10 +86,10 @@ export interface QuestionRingerDeps {
   hearer: QuestionHearer;
   // The logins looking at a room right now.
   lookingAt: (room: number) => ReadonlySet<string>;
-  // Rings a login's devices, the push service holding it for `ttl` seconds, and answers how many it reached.
-  ring: (payload: PushPayload, login: string, ttl: number) => Promise<number>;
-  // Notes that a question rings a login at a room, and answers what takes the note back.
-  rang: (room: number, login: string) => () => void;
+  // Rings a login's devices, each with what `payloadFor` gives its endpoint, the push service holding it for `ttl`
+  // seconds, and answers the endpoints it reached.
+  ring: (payloadFor: (endpoint: string) => PushPayload, login: string, ttl: number) => Promise<ReadonlySet<string>>;
+  ties: QuestionTies;
   now: () => number;
   later: (run: () => void, ms: number) => () => void;
   failed: (error: unknown) => void;
@@ -96,7 +98,8 @@ export interface QuestionRingerDeps {
 // Rings each question put to a person once, on the devices of each login that may answer it and is not looking at the
 // room it answers in, each at that login's own room (docs/web.md, 「Notifications」). A question put to them before this
 // ringer started listening rings nothing. A question that left the reading is forgotten, so one put to a person again
-// rings again. One reading is made at a time, and one that failed is made again by itself.
+// rings again. A device that already rang for an agent's line about the question is sent it without a sound. One reading
+// is made at a time, and one that failed is made again by itself.
 export class QuestionRinger {
   // The questions the last reading held, null until one was made.
   private rung: ReadonlySet<number> | null = null;
@@ -155,31 +158,39 @@ export class QuestionRinger {
     this.retryMs = Math.min(this.retryMs * 2, QUESTION_RETRY_MOST_MS);
   }
 
-  private async tell({ question, addressee }: AskedQuestion, logins: readonly string[]): Promise<void> {
-    const item = question.todoId === 0 ? null : await this.deps.item(question.todoId).catch(() => null);
+  private async tell({ question, addressee, told }: AskedQuestion, logins: readonly string[]): Promise<void> {
+    await this.deps.ties.ringQuestion(told, async (heard) => {
+      const item = question.todoId === 0 ? null : await this.deps.item(question.todoId).catch(() => null);
+      const reached = await Promise.all(logins.map(async (login) => await this.tellLogin({ question, addressee, item, login, heard })));
 
-    await Promise.all(logins.map(async (login) => {
-      try {
-        const answering = await this.deps.hearer(login, addressee);
+      return new Set(reached.flatMap((endpoints) => [...endpoints]));
+    });
+  }
 
-        if (answering === null || (answering.room !== null && this.deps.lookingAt(answering.room).has(login))) return;
+  // Rings one login for a question, and answers the endpoints it reached: none where the login is passed over or fails.
+  private async tellLogin({ question, addressee, item, login, heard }: {
+    question: JobQuestion;
+    addressee: string | null;
+    item: AskedItem | null;
+    login: string;
+    // The endpoints a line about the question already rang.
+    heard: ReadonlySet<string>;
+  }): Promise<ReadonlySet<string>> {
+    try {
+      const answering = await this.deps.hearer(login, addressee);
 
-        const seen = item !== null && (answering.board === null || itemOfAccount(item.labels, answering.board));
+      if (answering === null || (answering.room !== null && this.deps.lookingAt(answering.room).has(login))) return new Set();
 
-        const payload = questionPush(this.deps.base, question, answering.room, seen ? item.title : null);
-        // Noted before the sending, which the room's own notification may overtake.
-        const unnote = answering.room === null ? null : this.deps.rang(answering.room, login);
-        let reached = 0;
+      const seen = item !== null && (answering.board === null || itemOfAccount(item.labels, answering.board));
+      const payload = questionPush(this.deps.base, question, answering.room, seen ? item.title : null);
+      const payloadFor = (endpoint: string): PushPayload => (heard.has(endpoint) ? { ...payload, quiet: true } : payload);
 
-        try {
-          reached = await this.deps.ring(payload, login, questionTtl(question, this.deps.now()));
-        } finally {
-          if (reached === 0) unnote?.();
-        }
-      } catch (error) {
-        this.deps.failed(error);
-      }
-    }));
+      return await this.deps.ring(payloadFor, login, questionTtl(question, this.deps.now()));
+    } catch (error) {
+      this.deps.failed(error);
+
+      return new Set();
+    }
   }
 }
 

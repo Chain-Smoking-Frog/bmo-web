@@ -56,6 +56,8 @@ export interface PushPayload {
   // What this notification is about, so a second one about the same thing replaces it on the
   // screen instead of standing beside it.
   tag: string;
+  // Shown without a sound, on a device that already rang for the same thing.
+  quiet?: boolean;
 }
 
 // Every provider the bot carries, as the bot names them.

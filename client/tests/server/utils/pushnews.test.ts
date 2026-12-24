@@ -15,9 +15,10 @@ import {
 
 import { wording } from "../../../apps/web/shared/wording";
 
-import { QuestionHush } from "../../../apps/web/server/utils/question-hush";
+import { QuestionTies } from "../../../apps/web/server/utils/question-tie";
 
 import type { AskedItem, AskedQuestion } from "../../../apps/web/server/utils/pushnews";
+import type { SaidLine } from "../../../apps/web/server/utils/question-tie";
 import type { JobQuestion, PushPayload } from "../../../apps/web/shared/types";
 import { OWNER_ID as OWNER } from "../../support/ids";
 
@@ -127,7 +128,13 @@ const BOARDS: Readonly<Record<string, number>> = { "account-b": 2 };
 function ringer(readings: (AskedQuestion[] | Error)[], looking: Readonly<Record<number, string>> = {}, rooms = ROOMS, item: AskedItem | null = null) {
   const rung: { login: string; payload: PushPayload; ttl: number }[] = [];
   const failures: unknown[] = [];
-  const hush = new QuestionHush(() => ASKED_AT_MS);
+  // Every line is one said in the round the question's own instruction opened.
+  const ties = new QuestionTies({
+    message: async () => ({ round: "round:101:1:1", sentAt: ASKED_AT_MS + 9_000 }),
+    instruction: async () => "handed",
+    opened: async () => null,
+    failed: (error) => failures.push(error)
+  });
   const waits: { ms: number; run: () => void; cancelled: boolean }[] = [];
   const loginReads: Error[] = [];
   let reading = 0;
@@ -154,14 +161,16 @@ function ringer(readings: (AskedQuestion[] | Error)[], looking: Readonly<Record<
     },
     hearer: async (login) => (login in rooms ? { room: rooms[login] ?? null, board: BOARDS[login] ?? null } : null),
     lookingAt: (room) => new Set(looking[room] === undefined ? [] : [looking[room]]),
-    ring: async (payload, login, ttl) => {
+    ring: async (payloadFor, login, ttl) => {
+      const payload = payloadFor(`${login}-phone`);
+
       if (login === "account-b" && payload.tag === "question:9") throw new Error("the device could not be read");
 
       rung.push({ login, payload, ttl });
 
-      return login === "account-b" && payload.tag === "question:10" ? 0 : 1;
+      return new Set(login === "account-b" && payload.tag === "question:10" ? [] : [`${login}-phone`]);
     },
-    rang: (room, login) => hush.rang(room, login),
+    ties,
     now: () => ASKED_AT_MS,
     later: (run, ms) => {
       const wait = { ms, run, cancelled: false };
@@ -175,10 +184,10 @@ function ringer(readings: (AskedQuestion[] | Error)[], looking: Readonly<Record<
     failed: (error) => failures.push(error)
   });
 
-  return { questions, rung, failures, waits, loginReads, hush };
+  return { questions, rung, failures, waits, loginReads, ties };
 }
 
-const asked = (over: Partial<JobQuestion> = {}): AskedQuestion => ({ question: question(over), addressee: null, putAt: ASKED_AT_MS - 1 });
+const asked = (over: Partial<JobQuestion> = {}): AskedQuestion => ({ question: question(over), addressee: null, putAt: ASKED_AT_MS - 1, told: { notice: 40, createdAt: ASKED_AT_MS - 1 } });
 
 describe("ringing the questions put to a person", () => {
   test("rings each once, at the room of each login that answers it, and nothing that already waited", async () => {
@@ -249,15 +258,41 @@ describe("ringing the questions put to a person", () => {
   });
 });
 
-describe("the logins a question rang", () => {
-  test("are noted at the room each answers in, save one no device was reached for", async () => {
+describe("a question and the agent's line about it", () => {
+  const line: SaidLine = {
+    chatId: 101,
+    messageId: "1",
+    rounds: Promise.resolve([{ room: 101, agent: "agent-a", messages: 0, instructions: 1, since: ASKED_AT_MS / 1000 + 5 }])
+  };
+
+  test("the line is left out on the devices the question reached, and on none it failed on or did not reach", async () => {
     // The second login's device fails on question 9, and none is reached on question 10.
-    const { questions, hush } = ringer([[], [asked({ id: 9 }), asked({ id: 10 })]]);
+    for (const id of [9, 10]) {
+      const { questions, ties } = ringer([[], [asked({ id })]]);
+      let leftOut: ReadonlySet<string> | undefined;
+
+      await questions.heard();
+      await questions.heard();
+      await ties.ringLines([line], async (devices) => {
+        leftOut = devices.get(line);
+
+        return new Set();
+      });
+      expect(leftOut).toEqual(new Set(["account-a-phone"]));
+    }
+  });
+
+  test("the question is quiet on a device the line rang first, and rings on the others", async () => {
+    const { questions, rung, ties } = ringer([[], [asked()]]);
 
     await questions.heard();
+    await ties.ringLines([line], async () => new Set(["account-a-phone"]));
     await questions.heard();
-    expect([...hush.take(101)]).toEqual(["account-a"]);
-    expect([...hush.take(102)]).toEqual([]);
+
+    expect(rung.map((one) => [one.login, one.payload.tag, one.payload.quiet])).toEqual([
+      ["account-a", "question:7", true],
+      ["account-b", "question:7", undefined]
+    ]);
   });
 });
 

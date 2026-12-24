@@ -1,12 +1,14 @@
 import { exactJson } from "../utils/exact-json";
 import { agentOf, markedOf } from "../utils/archive";
-import { EVENT_IDS, exactMessage } from "../utils/receiver";
-import { consoleQuestion, job, jobCall, ownersWaitingQuestions } from "../utils/job";
-import { QuestionHush } from "../utils/question-hush";
+import { EVENT_IDS, exactMessage, receiver, receiverCall } from "../utils/receiver";
+import { askedNotice, consoleQuestion, job, jobCall, ownersWaitingQuestions } from "../utils/job";
+import { ringEach } from "../utils/push";
+import { liveRounds, QuestionTies } from "../utils/question-tie";
 import { questionHearer, roomHearers } from "../utils/room-hearers";
 
 import type { Marked } from "#shared/text-marks";
 import type { BotEvent, ExactMessageId } from "#shared/types";
+import type { LiveRound, NoticeState } from "../utils/question-tie";
 import { followUnitStream } from "../utils/unit-stream";
 
 // The console's own ear on the receiver, held open for as long as this server runs. Every screen
@@ -22,16 +24,45 @@ const QUESTION_KINDS: readonly string[] = ["question.created", "question.changed
 
 // One message of a room where it is an agent's, and null for a person's or one the receiver does not hold: the agent
 // the receiver named on the line when it kept it (docs/web.md, 「Whose a line is」), never the number it stands under.
-async function agentMessage(chatId: number, messageId: ExactMessageId): Promise<{ senderName: string; said: Marked } | null> {
+async function agentMessage(chatId: number, messageId: ExactMessageId): Promise<{ agentName: string; senderName: string; said: Marked } | null> {
   try {
     const message = await exactMessage(chatId, messageId);
 
-    return agentOf({ agentName: message.agentName ?? null }) === undefined ? null : { senderName: message.senderName, said: markedOf(message) };
+    const agentName = agentOf({ agentName: message.agentName ?? null });
+
+    return agentName === undefined ? null : { agentName, senderName: message.senderName, said: markedOf(message) };
   } catch (error) {
     if ((error as { statusCode?: unknown }).statusCode === 404) return null;
 
     throw error;
   }
+}
+
+// The rounds under way now, none where the receiver's live board could not be read.
+async function roundsNow(): Promise<LiveRound[]> {
+  try {
+    return liveRounds((await receiverCall(receiver().GET("/live"))).rounds);
+  } catch (error) {
+    console.error("push: the rounds under way could not be read:", error);
+
+    return [];
+  }
+}
+
+async function instructionState(instructionId: number): Promise<NoticeState> {
+  try {
+    return (await receiverCall(receiver().GET("/instructions/{instructionId}", { params: { path: { instructionId } } }))).state;
+  } catch (error) {
+    if ((error as { statusCode?: unknown }).statusCode === 404) return null;
+
+    throw error;
+  }
+}
+
+async function openedRound(room: number, round: string): Promise<number[] | null> {
+  const { items } = await receiverCall(receiver().GET("/rounds/openings", { params: { query: { room, rounds: round } } }));
+
+  return items.find((one) => one.round === round)?.instructions.map((one) => one.id) ?? null;
 }
 
 // A room's name as the room list gives it, and the owner's own room as the console names it.
@@ -70,20 +101,36 @@ export default defineNitroPlugin((nitro) => {
   // the one ringer, which reads the message off the receiver and rings only an agent's, on the devices of the accounts
   // whose room list holds the room.
   const hearers = roomHearers();
-  const hush = new QuestionHush(Date.now);
+  const ties = new QuestionTies({
+    message: async (chatId, messageId) => {
+      const { round, sentAt } = await exactMessage(chatId, messageId);
+
+      return { round, sentAt };
+    },
+    instruction: instructionState,
+    opened: openedRound,
+    failed: (error) => console.error("push: could not tell whether a line is about a question:", error)
+  });
   const rooms = new RoomRinger({
     base: useRuntimeConfig().app.baseURL,
     read: async (chatId, messageId) => {
+      // Asked for as the line is heard, while the round it was said in is still under way.
+      const board = roundsNow();
       const row = await agentMessage(chatId, messageId);
       const line = row === null ? null : firstLine(row.said);
 
-      return row === null || line === null ? null : { sender: row.senderName, line };
+      if (row === null || line === null) return null;
+
+      const rounds = board.then((all) => all.filter((round) => round.agent === row.agentName));
+
+      return { sender: row.senderName, line, chatId, messageId, rounds };
     },
     title: roomTitle,
     lookingAt: (chatId) => roomWatchers.lookingAt(chatId, Date.now()),
     lastLooked: (chatId) => roomWatchers.lastLooked(chatId, Date.now()),
-    hushed: (chatId) => hush.take(chatId),
-    ring: async (payload, passedOver, chatId) => await ring(payload, passedOver, async (user) => await hearers.hears(user, chatId)),
+    ties,
+    ring: async (payloadFor, looking, chatId) =>
+      (await ringEach("room", payloadFor, { looking, hears: async (user) => await hearers.hears(user, chatId) })).reached,
     now: Date.now,
     later,
     failed: (error) => console.error("push: could not ring for a room:", error)
@@ -94,14 +141,15 @@ export default defineNitroPlugin((nitro) => {
     read: async () => (await ownersWaitingQuestions()).map((question) => ({
       question: consoleQuestion(question),
       addressee: question.addresseeAccount ?? null,
-      putAt: Math.max(question.createdAt, question.readdressedAt ?? 0)
+      putAt: Math.max(question.createdAt, question.readdressedAt ?? 0),
+      told: { notice: askedNotice(question.toldAs ?? null), createdAt: question.createdAt }
     })),
     item: async (todoId) => await jobCall(job().GET("/items/{itemId}", { params: { path: { itemId: todoId } } })),
     logins: async () => [...new Set((await devicesToRing({ kind: "question" })).map((device) => device.user))],
     hearer: questionHearer(),
     lookingAt: (room) => roomWatchers.lookingAt(room, Date.now()),
-    ring: async (payload, login, ttl) => (await ring(payload, new Set(), async (user) => user === login, ttl)).sent,
-    rang: (room, login) => hush.rang(room, login),
+    ring: async (payloadFor, login, ttl) => (await ringEach("question", payloadFor, { hears: async (user) => user === login, ttl })).reached,
+    ties,
     now: Date.now,
     later,
     failed: (error) => console.error("push: could not ring for a question:", error)
