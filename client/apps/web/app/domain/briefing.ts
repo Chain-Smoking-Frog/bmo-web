@@ -61,6 +61,11 @@ export function briefingStopOfEvent(event: BotEvent): BriefingStop | null {
   return event.type === "voice-briefings-stopped" ? { chatId: event.stoppedRoom, at: event.at } : null;
 }
 
+/** Whether a briefing ended too long ago to come to the player by itself with a sound. */
+export function isOld(heard: HeardBriefing, now: number): boolean {
+  return now - heard.at > BRIEFING_SHOWN_MS;
+}
+
 // The key a briefing is known by, so the same briefing heard twice is one.
 export function briefingKey(id: number): string {
   return `briefing:${id}`;
@@ -295,8 +300,9 @@ export function keptHeard(raw: string | null, now: number): Record<string, numbe
 }
 
 export interface OtherTabs {
-  // Offers them briefings nobody has heard, for which every tab claims anew; answers the offer's own name.
-  offer: (left: HeardBriefing[]) => string;
+  // Offers them briefings nobody has heard, for which every tab claims anew; answers the offer's own name. Where this
+  // tab `stays`, the others leave the old ones to it.
+  offer: (left: HeardBriefing[], stays: boolean) => string;
   // Tells them that this tab can play what a stopped one still has waiting.
   free: () => void;
   // When this tab began to wait for the browser's turn; none while it does not.
@@ -421,6 +427,10 @@ export class BriefingDesk {
   private heldAnswered: Promise<boolean> = Promise.resolve(false);
   // How many offers of this tab's own are being claimed.
   private offering = 0;
+  // The old briefings among them, which no other tab claims, so this one hands them on where it closes meanwhile.
+  private leftHere: HeardBriefing[] = [];
+  // The old briefings another tab left here, by key: each stands paused until it is pressed, behind everything newer.
+  private readonly shelved = new Set<string>();
   // Whether the browser runs nothing of the page until it thaws.
   private frozen = false;
   private closed = false;
@@ -443,6 +453,13 @@ export class BriefingDesk {
 
     if (playable === null) return;
 
+    if (offer !== null && isOld(heard, this.deps.now())) {
+      // A talk's line has no player to stand in.
+      if (playable.talkLine !== null) return;
+
+      this.shelved.add(playable.key);
+    }
+
     this.line(playable, true);
 
     // The briefing playing here stopped while the tabs agreed, so this one is for another tab as well.
@@ -457,7 +474,7 @@ export class BriefingDesk {
     const spent = (): boolean => this.deps.log.has(claimed);
 
     // One that ended long before the tab heard of it — handed back by a stream opening again — is left to its line.
-    if (offer === null && this.deps.now() - heard.at > BRIEFING_SHOWN_MS) return null;
+    if (offer === null && isOld(heard, this.deps.now())) return null;
 
     if (this.stopped(heard) || spent() || this.current?.playable.key === key || this.pending.has(claimed) || this.waiting.some((one) => one.playable.key === key)) {
       return null;
@@ -506,7 +523,9 @@ export class BriefingDesk {
   }
 
   private queue(waiting: Waiting[]): void {
-    this.waiting = waiting;
+    const shelved = (one: Waiting): boolean => this.shelved.has(one.playable.key);
+
+    this.waiting = [...waiting.filter((one) => !shelved(one)), ...waiting.filter(shelved)];
     this.deps.queued?.(this.queued());
   }
 
@@ -559,6 +578,7 @@ export class BriefingDesk {
 
     if (this.current !== null || this.waiting.length > 0 || this.offering > 0) {
       this.queue([...this.waiting, { playable, byItself }]);
+      this.makeWay();
 
       return;
     }
@@ -566,13 +586,30 @@ export class BriefingDesk {
     this.start(playable, byItself);
   }
 
+  // An old briefing standing paused gives its place to a newer one, and stands again behind it.
+  private makeWay(): void {
+    const { current } = this;
+    const [upcoming, ...rest] = this.waiting;
+
+    if (current === null || upcoming === undefined || this.offering > 0) return;
+    if (!this.shelved.has(current.playable.key) || this.shelved.has(upcoming.playable.key)) return;
+
+    this.putAway(current);
+    this.queue([...rest, { playable: current.playable, byItself: current.byItself }]);
+    this.start(upcoming.playable, upcoming.byItself);
+  }
+
   // The keys of the briefings waiting behind the one playing, in the order they will play.
   queued(): string[] {
     return this.waiting.map((one) => one.playable.key);
   }
 
-  // The briefings nobody has heard yet, in the order they would play.
+  // What a closing tab leaves: the briefings nobody has heard yet, in the order they would play.
   left(): HeardBriefing[] {
+    return [...this.leftHere, ...this.unheard()];
+  }
+
+  private unheard(): HeardBriefing[] {
     const standing = this.current === null || this.current.begun ? [] : [this.current.playable];
 
     return [...standing, ...this.waiting.map((one) => one.playable)].flatMap(({ heard }) => heard ?? []);
@@ -611,27 +648,35 @@ export class BriefingDesk {
 
     this.current.offered = true;
 
-    if (left.length > 0) void this.offer(others, left);
+    if (left.length > 0) void this.offer(others, left, true);
   }
 
   // This tab claims what it offers as well, last of all, so what no other tab takes comes back to its place.
-  private async offer(others: OtherTabs, left: HeardBriefing[]): Promise<void> {
+  private async offer(others: OtherTabs, left: HeardBriefing[], stays: boolean): Promise<void> {
     const { stops } = this;
 
     this.offering += 1;
     this.queue(this.waiting.filter(({ playable }) => playable.heard === null));
 
-    const name = others.offer(left);
+    if (stays) this.leftHere = left.filter((heard) => isOld(heard, this.deps.now()));
+
+    const name = others.offer(left, stays);
     const won = await Promise.all(left.map((heard) => this.win(heard, name)));
 
     this.offering -= 1;
+
+    if (stays) this.leftHere = [];
 
     if (stops === this.stops) {
       this.queue([...won.flatMap((playable) => (playable === null ? [] : [{ playable, byItself: true }])), ...this.waiting]);
     }
 
-    if (this.current === null) void this.next();
-    else this.offerWaiting();
+    if (this.current === null) {
+      void this.next();
+    } else {
+      this.offerWaiting();
+      this.makeWay();
+    }
   }
 
   // This device's mute changed (docs/web.md, 「Messages」, the briefing's player, 「Muted on this device」). Muted, the
@@ -668,13 +713,13 @@ export class BriefingDesk {
 
     if (others === undefined) return;
 
-    const left = this.left();
+    const left = this.unheard();
 
     this.frozen = true;
     this.withdraw();
 
     if (this.current !== null && !this.current.begun && this.current.playable.heard !== null) this.finish(this.current.playable.key);
-    if (left.length > 0) void this.offer(others, left);
+    if (left.length > 0) void this.offer(others, left, false);
   }
 
   thaw(): void {
@@ -745,9 +790,11 @@ export class BriefingDesk {
     return current?.stopped === true && (current.offered || !this.waiting.some((one) => one.playable.heard !== null));
   }
 
-  // Whether a briefing of the room stands or waits here.
+  // Whether a briefing of the room stands or waits here to play by itself.
   private has(chatId: number): boolean {
-    return (this.current?.playable.chatId === chatId && !this.current.roomLeft) || this.waiting.some((one) => one.playable.chatId === chatId);
+    const goesOn = (playable: Playable): boolean => playable.chatId === chatId && !this.shelved.has(playable.key);
+
+    return (this.current !== null && goesOn(this.current.playable) && !this.current.roomLeft) || this.waiting.some((one) => goesOn(one.playable));
   }
 
   private word(word: ClaimWord): void {
@@ -806,15 +853,18 @@ export class BriefingDesk {
     // by itself while the page plays a sound of its own waits behind it (docs/web.md, 「Messages」, the briefing's
     // player); one asked for at a press is neither. A silent one is heard by nobody, so it waits behind nothing.
     const silent = byItself && this.silenced(true);
-    const held = byItself && !silent && this.deps.pagePlaying();
+
+    if (silent) this.shelved.delete(key);
+
+    const shelved = this.shelved.has(key);
+    const held = byItself && !silent && !shelved && this.deps.pagePlaying();
     // The handlers reach the briefing they belong to, which is made once its sound is.
     let current!: Current;
     const sound = this.deps.sound(playable.src, {
       // Only a sound that is heard takes the sound from the page's other players.
       playing: () => {
         current.begun = true;
-        current.awayAt = null;
-        this.goOn(current);
+        this.asked(current);
         this.move(current, "playing");
 
         if (!current.sound.muted) playAlone(current.sound, this.deps.players());
@@ -824,8 +874,7 @@ export class BriefingDesk {
       paused: () => this.paused(current),
       waits: () => {
         current.held = true;
-        current.awayAt = null;
-        this.goOn(current);
+        this.asked(current);
         this.move(current, "waiting");
         this.tell(current);
         void this.dropAllLate();
@@ -840,26 +889,26 @@ export class BriefingDesk {
     current = { playable, sound, over: false, begun: false, held, stopped: false, offered: false, roomLeft: false, byItself, awayAt: null, told: null };
     this.current = current;
 
-    if (playable.talkLine === null) this.show(current);
+    if (playable.talkLine === null) this.show(current, held || shelved ? "paused" : "loading");
 
     // The sound starts by itself as it comes (docs/web.md, 「Messages」, the briefing's player): a briefing is meant to
     // be heard, not waited for, unless the page's own sound stands in the way; that one is played by `resume` once it
     // stops. A browser that will not start a sound nobody pressed for moves it to `blocked`, where the player's own
-    // press starts it.
-    if (!held) {
+    // press starts it, as it starts an old one another tab left here.
+    if (!held && !shelved) {
       void this.play(current);
     }
   }
 
-  private show(current: Current): void {
-    const { playable, held } = current;
+  private show(current: Current, phase: BriefingPhase): void {
+    const { playable } = current;
     const { key } = playable;
 
     this.deps.shown.write({
       key,
       to: playable.to,
       title: playable.title,
-      phase: held ? "paused" : "loading",
+      phase,
       play: () => void this.play(current),
       pause: () => current.sound.pause(),
       stop: () => this.stop(current),
@@ -911,6 +960,13 @@ export class BriefingDesk {
     current.offered = false;
     current.roomLeft = true;
     this.offerWaiting();
+  }
+
+  // It plays or waits its turn, so it is no longer away, nor an old one nobody has pressed.
+  private asked(current: Current): void {
+    current.awayAt = null;
+    this.shelved.delete(current.playable.key);
+    this.goOn(current);
   }
 
   // It no longer stands still here, so this tab can play what another stopped tab still has waiting.
@@ -1029,6 +1085,7 @@ export class BriefingDesk {
 
     // stop-listening is a stop to listening: what waits behind it goes too.
     this.queue([]);
+    this.leftHere = [];
     this.stops += 1;
     this.finish(current.playable.key);
   }
@@ -1049,6 +1106,11 @@ export class BriefingDesk {
       return;
     }
 
+    this.putAway(current);
+    void this.next();
+  }
+
+  private putAway(current: Current): void {
     current.over = true;
     this.current = null;
     this.tell(current, "ended");
@@ -1056,7 +1118,6 @@ export class BriefingDesk {
     current.sound.release();
     this.deps.shown.write(null);
     this.goOn(current);
-    void this.next();
   }
 
   // The briefing waiting first, played after a breath, unless something else has started meanwhile.

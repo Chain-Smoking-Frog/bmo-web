@@ -1,4 +1,4 @@
-import { BRIEFING_PAUSE_MS } from "./briefing";
+import { BRIEFING_PAUSE_MS, isOld } from "./briefing";
 
 import type { BriefingDesk, BriefingSound, DeskDeps, HeardBriefing, SoundHandlers } from "./briefing";
 
@@ -13,6 +13,8 @@ type Said = Offer | { free: true };
 interface Offer {
   offer: string;
   left: HeardBriefing[];
+  // Whether the offering tab stays open and awake, and so keeps the old ones, which would play in no tab unasked.
+  stays: boolean;
 }
 
 /** What a desk shares with the browser's other tabs. */
@@ -104,12 +106,12 @@ export function oneVoice(make: (deps: DeskDeps) => BriefingDesk, deps: DeskDeps,
   const turn = turnOf(browser, deps, () => desk.resume());
   let offers = 0;
 
-  function offer(left: HeardBriefing[]): string {
+  function offer(left: HeardBriefing[], stays: boolean): string {
     offers += 1;
 
     const name = `${deps.tab}:${offers}`;
 
-    relay.post({ offer: name, left });
+    relay.post({ offer: name, left, stays });
 
     return name;
   }
@@ -125,7 +127,9 @@ export function oneVoice(make: (deps: DeskDeps) => BriefingDesk, deps: DeskDeps,
 
     const offered = offerOf(said);
 
-    for (const heard of offered?.left ?? []) void desk.hear(heard, offered?.offer);
+    for (const heard of offered?.left ?? []) {
+      if (!(offered?.stays && isOld(heard, deps.now()))) void desk.hear(heard, offered?.offer);
+    }
   });
 
   relay.post({ free: true });
@@ -165,7 +169,7 @@ export function oneVoice(make: (deps: DeskDeps) => BriefingDesk, deps: DeskDeps,
     // Closed first, so it no longer answers the tabs' claims that it has what it hands over.
     desk.close();
 
-    if (left.length > 0) offer(left);
+    if (left.length > 0) offer(left, false);
 
     relay.close();
   });
@@ -177,9 +181,9 @@ export function oneVoice(make: (deps: DeskDeps) => BriefingDesk, deps: DeskDeps,
 export function offerOf(said: unknown): Offer | null {
   if (typeof said !== "object" || said === null) return null;
 
-  const { offer, left } = said as Record<string, unknown>;
+  const { offer, left, stays } = said as Record<string, unknown>;
 
-  return typeof offer === "string" && Array.isArray(left) ? { offer, left: left.filter(isHeard) } : null;
+  return typeof offer === "string" && Array.isArray(left) ? { offer, left: left.filter(isHeard), stays: stays === true } : null;
 }
 
 function isFree(said: unknown): boolean {

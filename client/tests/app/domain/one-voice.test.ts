@@ -278,7 +278,7 @@ function standInBrowser(locked = true) {
     },
     // Every open tab hears the briefing and they agree which of them plays it.
     tell: async (id: number, chatId: number) => {
-      for (const tab of tabs) if (claims.has(tabs.indexOf(tab))) void tab.desk.hear(heardOf(id, chatId));
+      for (const tab of tabs) if (claims.has(tabs.indexOf(tab))) void tab.desk.hear(heardOf(id, chatId, clock - 1_000));
 
       await pass(CLAIM_MS);
     },
@@ -293,8 +293,8 @@ function standInBrowser(locked = true) {
   };
 }
 
-function heardOf(id: number, chatId: number): HeardBriefing {
-  return { id, chatId, messageId: null, at: NOW - 1_000, title: null, speech: false };
+function heardOf(id: number, chatId: number, at = NOW - 1_000): HeardBriefing {
+  return { id, chatId, messageId: null, at, title: null, speech: false };
 }
 
 // Two tabs, the first playing briefing 1 of room 1 and the second holding briefing 2 of room 2.
@@ -494,16 +494,21 @@ describe("a tab whose briefing has stopped", () => {
     expect(browser.starts(2)).toBe(0);
   });
 
-  test("hands on what has waited longer than a briefing is shown", async () => {
+  test("keeps what has waited longer than a briefing is shown, and hands on what is newer", async () => {
     const { browser, first } = await oneRoom();
 
-    browser.open();
     await browser.pass(BRIEFING_SHOWN_MS);
+    await browser.tell(3, 1);
     first.shown()?.pause();
     await settled();
     await browser.pass(CLAIM_MS);
 
-    expect(browser.aloud()).toEqual(["2"]);
+    const second = browser.open();
+
+    await browser.pass(CLAIM_MS);
+    expect(browser.aloud()).toEqual(["3"]);
+    expect(second.queued()).toEqual([]);
+    expect(first.queued()).toEqual(["briefing:2"]);
   });
 
   test("hands on one that was still being claimed for it as it stopped", async () => {
@@ -1293,11 +1298,128 @@ describe("a tab that closes", () => {
     expect(first.desk.queued()).toEqual(["briefing:2"]);
   });
 
+  test.each([
+    ["hands on", "briefing:2", () => undefined],
+    ["hands on nothing, once listening is stopped, of", undefined, (tab: Tab) => tab.shown()?.stop()]
+  ])("%s what has grown old while the others still leave it to that tab", async (_how, left, before) => {
+    const { browser, first } = await oneRoom();
+
+    await browser.pass(BRIEFING_SHOWN_MS);
+
+    const second = browser.open();
+
+    first.shown()?.pause();
+    await settled();
+    await browser.pass(100);
+    before(first);
+    first.leave();
+    await browser.pass(CLAIM_MS);
+
+    expect(browser.aloud()).toEqual([]);
+    expect(second.shown()?.key).toBe(left);
+  });
+
   test("is heard only in words that read as briefings", () => {
     const heard = heardOf(1, 1);
 
-    expect(offerOf({ offer: "tab-0:1", left: [heard, { ...heard, id: "1" }, null] })).toEqual({ offer: "tab-0:1", left: [heard] });
+    expect(offerOf({ offer: "tab-0:1", left: [heard, { ...heard, id: "1" }, null] })).toEqual({ offer: "tab-0:1", left: [heard], stays: false });
+    expect(offerOf({ offer: "tab-0:1", left: [], stays: true })).toEqual({ offer: "tab-0:1", left: [], stays: true });
     expect(offerOf([heard])).toBeNull();
+  });
+});
+
+// A tab holding briefing 2 of room 1, which waited longer than a briefing is shown in a tab that has closed.
+async function oldOne(of: (tab: Tab) => void = () => undefined) {
+  const { browser, first } = await oneRoom();
+
+  await browser.pass(BRIEFING_SHOWN_MS);
+
+  const tab = browser.open();
+
+  of(tab);
+  first.leave();
+  await browser.pass(BRIEFING_PAUSE_MS);
+
+  return { browser, tab };
+}
+
+describe("an old briefing a closed tab left", () => {
+  test("stands paused, and plays once it is pressed", async () => {
+    const { browser, tab } = await oldOne();
+
+    expect(browser.aloud()).toEqual([]);
+    expect(tab.shown()).toMatchObject({ key: "briefing:2", phase: "paused" });
+
+    tab.shown()?.play();
+    await settled();
+    expect(browser.aloud()).toEqual(["2"]);
+
+    await browser.tell(3, 1);
+    expect(browser.aloud()).toEqual(["2"]);
+
+    await browser.end();
+    expect(browser.aloud()).toEqual(["3"]);
+  });
+
+  test("makes way at once for a new one, and stands again after it, still paused", async () => {
+    const { browser, tab } = await oldOne();
+
+    await browser.tell(3, 3);
+    expect(browser.aloud()).toEqual(["3"]);
+    expect(tab.queued()).toEqual(["briefing:2"]);
+
+    await browser.tell(4, 4);
+    expect(tab.queued()).toEqual(["briefing:4", "briefing:2"]);
+
+    await browser.end();
+    await browser.end();
+    expect(browser.aloud()).toEqual([]);
+    expect(tab.shown()).toMatchObject({ key: "briefing:2", phase: "paused" });
+    expect(browser.starts(2)).toBe(0);
+  });
+
+  test("keeps its room for no new one, which comes to the tab looked at", async () => {
+    const { browser, tab } = await oldOne();
+    const looked = browser.open();
+
+    browser.look(looked);
+    await browser.tell(3, 1);
+
+    expect(looked.desk.playing()).toBe("briefing:3");
+    expect(tab.desk.playing()).toBe("briefing:2");
+  });
+
+  test("stays paused where its tab freezes and it comes back", async () => {
+    const { browser, tab } = await oldOne();
+
+    tab.freeze();
+    await browser.pass(60_000);
+    tab.thaw();
+    await browser.pass(2 * CLAIM_MS + BRIEFING_PAUSE_MS);
+
+    expect(browser.aloud()).toEqual([]);
+    expect(tab.shown()).toMatchObject({ key: "briefing:2", phase: "paused" });
+  });
+
+  test("goes by without a sound on a muted device", async () => {
+    const { tab } = await oldOne((opened) => (opened.at.muted = true));
+
+    expect(tab.sounds.map((sound) => [sound.id, sound.muted, sound.paused])).toEqual([["2", true, false]]);
+  });
+
+  test("is dropped where it is a live talk's line, which has no player to stand in", async () => {
+    const { browser, first } = await oneRoom();
+
+    sayLine(first, 7);
+    await browser.pass(BRIEFING_SHOWN_MS);
+    first.desk.silence({ chatId: 1, at: NOW });
+
+    const second = browser.open();
+
+    second.at.talk = true;
+    first.leave();
+    await browser.pass(CLAIM_MS + BRIEFING_PAUSE_MS);
+    expect(second.sounds).toEqual([]);
   });
 });
 
