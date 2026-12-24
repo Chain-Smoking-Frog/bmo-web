@@ -27,7 +27,7 @@ afterAll(() => {
 const agency = standIn(
   "AGENCY",
   (one) => {
-    if (one.path === "/supervisors") {
+    if (one.path.split("?")[0] === "/supervisors") {
       return answer({ items: [{ name: "agent-a", ownerAccount: MEMBER }, { name: "agent-b", ownerAccount: 5 }], more: false });
     }
 

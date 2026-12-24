@@ -15,7 +15,7 @@ globals.requireUserSession = async () => ({ user: { id: 7, name: "member" }, sid
 
 const supervisor = (name: string, ownerAccount: number) => ({ name, ownerAccount, sessionScope: "agent" });
 const agency = standIn("AGENCY", (call) => {
-  if (call.path === "/supervisors") return answer({ items: [supervisor("agent-a", 1), supervisor("agent-b", 7)], more: false });
+  if (call.path.split("?")[0] === "/supervisors") return answer({ items: [supervisor("agent-a", 1), supervisor("agent-b", 7)], more: false });
 
   return answer({ code: "bad-request", error: "no such session", field: "session" }, 400);
 });

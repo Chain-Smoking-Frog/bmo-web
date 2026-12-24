@@ -103,7 +103,7 @@ const FILED = [
 ];
 
 const agency = standIn("AGENCY", (call) => {
-  if (call.path === "/supervisors") return answer({ items: [SUPERVISOR, { ...SUPERVISOR, name: "agent-b", provider: null, model: null, effort: null, roads: [] }, ...FILED], more: false });
+  if (call.path.split("?")[0] === "/supervisors") return answer({ items: [SUPERVISOR, { ...SUPERVISOR, name: "agent-b", provider: null, model: null, effort: null, roads: [] }, ...FILED], more: false });
   if (call.path === "/supervisors/agent-a" && call.method === "PATCH") return answer({ ...SUPERVISOR, ...call.body, roads: [{ ...ENTRY, ...call.body }] });
   if (call.path === "/supervisors/agent-a/roads/1/use") return answer({ ...SUPERVISOR, roads: [ENTRY, SECOND], roadInUse: 1 });
   if (call.path === "/supervisors/agent-b" && call.method === "PATCH") return answer({ code: "bad-request", error: "The advisor ranks below the model.", field: "advisor" }, 400);

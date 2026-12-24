@@ -48,7 +48,7 @@ const nodes = standIn("NODE", (call) => {
 });
 
 const agency = standIn("AGENCY", (call) => {
-  if (call.method === "GET" && call.path === "/supervisors") return answer({ items: supervisors, more: false });
+  if (call.method === "GET" && call.path.split("?")[0] === "/supervisors") return answer({ items: supervisors, more: false });
   if (call.method === "GET" && call.path === "/roles") {
     return answer({
       roles: [
@@ -90,7 +90,7 @@ const receiver = standIn("RECEIVER", (call) => {
     return answer({ items: rooms[call.path.split("/")[2]!] ?? [], more: false });
   }
   if (call.method === "PUT" && /^\/rooms\/\d+\/title$/.test(call.path)) return answer({ title: call.body?.title ?? null });
-  if (call.method === "POST" && call.path === "/supervisors") {
+  if (call.method === "POST" && call.path.split("?")[0] === "/supervisors") {
     return answer({ brain: "made", room: { id: 42, takenBack: false, said: null }, supervisor: { name: call.body?.name } }, 201);
   }
 
@@ -204,7 +204,7 @@ describe("an account made ready", () => {
       service.chain.delete("agent-profile.given");
     }
 
-    expect(receiver.asked.filter((call) => call.method === "POST" && call.path === "/supervisors")).toHaveLength(0);
+    expect(receiver.asked.filter((call) => call.method === "POST" && call.path.split("?")[0] === "/supervisors")).toHaveLength(0);
   });
 
   test("an account that holds a BMO already is given none again", async () => {
@@ -229,7 +229,7 @@ describe("an account made ready", () => {
     try {
       await standAccount(9);
 
-      expect(receiver.asked.filter((call) => call.method === "POST" && call.path === "/supervisors").map((call) => call.body?.name)).toEqual(["u9"]);
+      expect(receiver.asked.filter((call) => call.method === "POST" && call.path.split("?")[0] === "/supervisors").map((call) => call.body?.name)).toEqual(["u9"]);
     } finally {
       supervisors = [ANSWERER];
     }

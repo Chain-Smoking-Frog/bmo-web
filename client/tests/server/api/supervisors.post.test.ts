@@ -23,7 +23,7 @@ const ADD = {
 const SENT = { name: "agent-b", label: "Agent B", room: "Room B", provider: "codex", model: "model-a", repository: null };
 
 const receiver = standIn("RECEIVER", (call) => {
-  if (call.method === "POST" && call.path === "/supervisors") {
+  if (call.method === "POST" && call.path.split("?")[0] === "/supervisors") {
     return answer({ brain: "made", room: { id: 42, takenBack: false, said: null }, supervisor: { name: call.body?.name } }, 201);
   }
 
