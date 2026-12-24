@@ -11422,8 +11422,10 @@ address is read with no share offered.
       tab's.
     - **A tab the browser freezes,** or keeps for the back button, gives its turn or its wait up at once and offers what
       nobody has heard yet to the other tabs. Once it thaws, the briefing it had begun asks for a turn again and plays
-      on, and what no tab took is played there, however old. One that thaws with nothing to play on says it is free, as
-      one that is shown does, so what waits behind a paused briefing in another tab is offered again.
+      on, and what no tab took is played there, however old. A sound the freeze caught before its length was known is
+      loaded again and taken up where it stood, since a browser would play it from its start. One that thaws with
+      nothing to play on says it is free, as one that is shown does, so what waits behind a paused briefing in another
+      tab is offered again.
     - **A tab that closes** offers what nobody has heard yet to the tabs left, and starts nothing more itself.
     - **A briefing that ended more than half an hour before plays by itself in no tab it is handed to.** A tab that stays
       open keeps it in its place and does not offer it. Left by a tab that closes or freezes, it stands paused in the
