@@ -16,22 +16,7 @@
       </template>
 
       <template #header="{ collapsed }">
-        <!-- In the desktop app's window the head is the window's drag region beside the title bar, and leaves the room
-             of the system's own window buttons where they stand inset (docs/web.md, 「The desktop app's window」). -->
-        <div class="flex min-w-0 flex-1 items-center self-stretch" :data-tauri-drag-region="desktopApp === null ? undefined : 'deep'">
-          <NuxtLink
-            v-if="!collapsed"
-            :to="home"
-            class="flex items-center gap-2 rounded-md px-2.5 py-1 transition-colors hover:bg-elevated active:bg-accented"
-          >
-            <BmoMark class="size-5 shrink-0" />
-            <span class="font-bold text-highlighted">{{ consoleName($t) }}</span>
-          </NuxtLink>
-
-          <UTooltip :text="collapsed ? $t('common.action.expand') : $t('common.action.collapse')" :content="{ side: 'right' }">
-            <UDashboardSidebarCollapse class="ms-auto hidden lg:flex" />
-          </UTooltip>
-        </div>
+        <ConsoleSidebarHead :collapsed="collapsed" :home="home" />
       </template>
 
       <template #default="{ collapsed }">
@@ -80,21 +65,7 @@
       <SidePanel place="aside" />
     </div>
 
-    <UDrawer
-      v-model:open="todoOpen"
-      v-bind="keptDrawer"
-      portal="#teleports"
-      direction="right"
-      :title="$t('side.title.panel')"
-      :description="$t('screens.label.todo_description')"
-      :handle="false"
-      :handle-only="true"
-      :ui="{ content: 'side-drawer flex-col w-4/5 max-w-sm xl:hidden' }"
-    >
-      <template #content>
-        <SidePanel place="drawer" @close="todoOpen = false" />
-      </template>
-    </UDrawer>
+    <SidePanelDrawer v-model:open="todoOpen" />
 
     <RoomOpenDialog v-model:open="roomOpening" @added="roomOpened" />
     <SharedRoomDialog v-model:way="sharing" @added="roomOpened" />
@@ -111,7 +82,6 @@
 import { provideConsolePeople } from "~/domain/people-offer";
 import { provideConsoleRoomUnread } from "~/domain/room-unread-offer";
 import { provideConsoleTitleBar, useTitleBarTarget } from "~/domain/title-bar";
-import { useDesktopApp } from "~/domain/desktop-app";
 import { useShareLinksInSide, useSideTab } from "~/domain/side-panel";
 import { useKeptDrawer } from "~/domain/kept-drawer";
 import { provideConsoleSidePanel } from "~/domain/side-lend";
@@ -122,7 +92,6 @@ import { provideConsoleTodoRows } from "~/domain/todo-lend";
 import { useTodoPanelLayout } from "~/domain/todo-settings";
 import { useAskedTodo, useFramedTodos } from "~/domain/todo-address";
 import { MEMBER_HOME, useSignedUser } from "~/domain/access";
-import { consoleName } from "#shared/agent-names";
 import { useInitialRead } from "bmo-ui/app/domain/loading";
 import { SCREEN_FRAME, useNarrow } from "bmo-ui/app/domain/screen";
 import { useVisibleShell } from "~/domain/overlay";
@@ -150,7 +119,6 @@ import type { RoomAdded } from "#shared/types";
 const titleBarTarget = useTitleBarTarget();
 // The side panel's drawer on a narrow screen, opened by each page's top-bar button.
 const todoOpen = useState<boolean>("todo-open", () => false);
-const keptDrawer = useKeptDrawer(todoOpen);
 // Whether the side panel stands beside the page; below that width it is the drawer.
 const asideShown = useNarrow("(min-width: 1280px)");
 
@@ -209,8 +177,6 @@ provideConsolePanels(bundles, loadBundle);
 const { t } = useI18n();
 const open = ref(false);
 const sidebarDrawer = useKeptDrawer(open);
-// The desktop app the console runs in, where it does (docs/web.md, 「The desktop app's window」).
-const desktopApp = useDesktopApp();
 const sidebarFolded = ref(false);
 
 // Their rooms, each with how many of its messages they have not read, read again whenever a message lands in one
