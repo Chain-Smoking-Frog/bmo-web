@@ -385,7 +385,7 @@ describe("a pinned room given another number", () => {
     }
   }
 
-  const reader = () => ({ context: { readableRooms: new Set(readable) } }) as unknown as H3Event;
+  const reader = () => ({ context: { readableRooms: new Set(readable) } }) as H3Event;
 
   test("leaves a change kept and answered where the receiver never answers once it was written", async () => {
     await kept([3, OLD]);
