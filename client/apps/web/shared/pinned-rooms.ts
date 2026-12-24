@@ -4,8 +4,8 @@
 // passed over. It is a different thing from the pinned order the receiver keeps for the whole
 // deployment, which the room screen's own pin writes and which no reader orders for themselves.
 
-// How many rooms one reader may stand above the rest. A sidebar holds a few; the ceiling is here so
-// a written order cannot grow without bound.
+// How many rooms one reader may stand above the rest, the ones the room list does not hold among them. A
+// sidebar holds a few; the ceiling is here so a written order cannot grow without bound.
 export const PINNED_ROOMS_MOST = 200;
 
 /** The room numbers of a written order, in the order they were given, each a whole number and named once. */
@@ -14,7 +14,31 @@ export function readPinnedRooms(value: unknown): number[] {
     return [];
   }
 
-  return [...new Set(value.filter((one): one is number => Number.isSafeInteger(one)))].slice(0, PINNED_ROOMS_MOST);
+  return [...new Set(value.filter((one): one is number => Number.isSafeInteger(one)))];
+}
+
+/**
+ * One change of a reader's pinned rooms: a room let go, or a room pinned. `before` is the room it is put in front
+ * of, null for the end; with none named, a room already pinned keeps its place and any other goes to the end.
+ */
+export type PinChange = { room: number; pinned: false } | { room: number; pinned: true; before?: number | null };
+
+/**
+ * The pinned rooms with one change made and every other room left as it was, whether or not the reader's room list
+ * holds it, or null where a room newly pinned would pass the ceiling. A `before` that is not pinned stands for the end.
+ */
+export function changedPins(list: readonly number[], change: PinChange): number[] | null {
+  const { room } = change;
+  const held = list.includes(room);
+  const others = list.filter((one) => one !== room);
+
+  if (!change.pinned) return others;
+  if (!held && list.length >= PINNED_ROOMS_MOST) return null;
+  if (held && (change.before === undefined || change.before === room)) return [...list];
+
+  const at = others.findIndex((one) => one === change.before);
+
+  return at === -1 ? [...others, room] : others.toSpliced(at, 0, room);
 }
 
 /** The room a sidebar entry's address names, or null where the address names no room. */
@@ -138,4 +162,22 @@ export function carriedPins(pinned: readonly number[], rest: readonly number[], 
   }
 
   return order.slice(0, PINNED_ROOMS_MOST);
+}
+
+/**
+ * What a carry changes of the reader's pinned rooms, or null where it changes nothing: a row landing in the pinned
+ * run is pinned in front of the row it lands above, the last of the run going to the end, and one carried out of the
+ * run is let go. The places are `carriedPlaces`' own.
+ */
+export function carriedChange(pinned: readonly number[], rest: readonly number[], from: number, to: number): PinChange | null {
+  const places = carriedPlaces(pinned, rest);
+  const room = places[from];
+
+  if (from === to || room === undefined || room === null || to < 0 || to >= places.length) return null;
+
+  const boundary = Math.max(pinned.length, 1);
+
+  if (to >= boundary) return from < boundary ? { room, pinned: false } : null;
+
+  return { room, pinned: true, before: pinned.filter((one) => one !== room)[to] ?? null };
 }
