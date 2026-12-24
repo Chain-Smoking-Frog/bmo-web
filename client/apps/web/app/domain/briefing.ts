@@ -4,6 +4,7 @@ import { useIsland } from "bmo-ui/app/domain/island";
 
 import { followBriefingMute, useBriefingMute } from "./briefing-mute";
 import { useBotEvents } from "./events";
+import { oneVoice } from "./one-voice";
 import { followPageSound, pagePlayers, pageSoundPlaying } from "./page-sound";
 import { briefingSoundUrl, playAlone } from "./player";
 import { appUrl } from "./urls";
@@ -158,6 +159,8 @@ export interface SoundHandlers {
   playing: () => void;
   // A pause that came before the end, the reader's or another player's; the pause a sound makes as it ends is none.
   paused: () => void;
+  // It was asked to play and waits for another tab's voice instead; the desk's `resume` plays it.
+  waits: () => void;
   ended: () => void;
   failed: () => void;
 }
@@ -183,6 +186,10 @@ export interface Claim {
   // Lower plays first: the tab being looked at, then one merely shown, then one hidden.
   rank: number;
 }
+
+// The rank of a tab that has a briefing of the same room already, before the tab being looked at and behind the one
+// that talks, so a room's briefings stand in one tab and keep their order.
+const SAME_ROOM_RANK = -0.5;
 
 export interface ClaimChannel {
   post: (word: ClaimWord) => void;
@@ -296,6 +303,8 @@ interface Playable {
   title: string | null;
   // The briefing's id where it is a talk's line, which plays with no player; null otherwise.
   talkLine: number | null;
+  // The briefing as it was heard; none for the trial voice.
+  heard: HeardBriefing | null;
 }
 
 // The trial voice the settings play: its key, which no briefing can have.
@@ -305,7 +314,9 @@ interface Current {
   playable: Playable;
   sound: BriefingSound;
   over: boolean;
-  // Whether it waits for the page's own sound to stop before it starts.
+  // Whether its sound has started, heard or silent.
+  begun: boolean;
+  // Whether it waits for the page's own sound or another tab's voice to stop before it starts.
   held: boolean;
   byItself: boolean;
   // What was last told of a talk's line, none while it has not been heard.
@@ -362,13 +373,15 @@ export class BriefingDesk {
     return this.current?.playable.key ?? null;
   }
 
-  async hear(heard: HeardBriefing): Promise<void> {
+  // A briefing handed by a tab that closed is in the browser's log by that tab's word and may have waited there long.
+  async hear(heard: HeardBriefing, handed = false): Promise<void> {
     const key = briefingKey(heard.id);
+    const spent = (): boolean => !handed && this.deps.log.has(key);
 
     // One that ended long before the tab heard of it — handed back by a stream opening again — is left to its line.
-    if (this.deps.now() - heard.at > BRIEFING_SHOWN_MS) return;
+    if (!handed && this.deps.now() - heard.at > BRIEFING_SHOWN_MS) return;
 
-    if (this.stopped(heard) || this.deps.log.has(key) || this.current?.playable.key === key || this.pending.has(key) || this.waiting.some((one) => one.playable.key === key)) {
+    if (this.stopped(heard) || spent() || this.current?.playable.key === key || this.pending.has(key) || this.waiting.some((one) => one.playable.key === key)) {
       return;
     }
 
@@ -376,7 +389,7 @@ export class BriefingDesk {
     const held = heard.speech ? this.askHeld(heard.chatId) : null;
 
     // A stop that came while the tabs agreed which of them plays it reaches it too.
-    if (!(await this.claim(key)) || this.deps.log.has(key) || this.stopped(heard)) {
+    if (!(await this.claim(key, heard.chatId)) || spent() || this.stopped(heard)) {
       return;
     }
 
@@ -395,7 +408,8 @@ export class BriefingDesk {
         src: this.deps.src(heard.id),
         to: heard.messageId === null ? `/rooms/${heard.chatId}` : `/rooms/${heard.chatId}?at=${heard.messageId}`,
         title: heard.title,
-        talkLine: talkLine ? heard.id : null
+        talkLine: talkLine ? heard.id : null,
+        heard
       },
       true
     );
@@ -407,7 +421,7 @@ export class BriefingDesk {
   trial(src: string, to: string): void {
     if (this.current?.playable.key === BRIEFING_TRIAL_KEY || this.waiting.some((one) => one.playable.key === BRIEFING_TRIAL_KEY)) return;
 
-    this.line({ key: BRIEFING_TRIAL_KEY, chatId: null, src, to, title: null, talkLine: null }, false);
+    this.line({ key: BRIEFING_TRIAL_KEY, chatId: null, src, to, title: null, talkLine: null, heard: null }, false);
   }
 
   // The engine stopped a room's briefings, or every room's (docs/web.md, 「Messages」, the briefing's player): the one
@@ -469,8 +483,15 @@ export class BriefingDesk {
     return this.waiting.map((one) => one.playable.key);
   }
 
-  // The page's own sound has stopped — or the reader left the page and it went with them — so a briefing that waited
-  // for it plays now.
+  // The briefings nobody has heard yet, in the order they would play.
+  left(): HeardBriefing[] {
+    const standing = this.current === null || this.current.begun ? [] : [this.current.playable];
+
+    return [...standing, ...this.waiting.map((one) => one.playable)].flatMap(({ heard }) => heard ?? []);
+  }
+
+  // The page's own sound has stopped — or the reader left the page and it went with them — or the browser's turn has
+  // come to this tab, so a briefing that waited for it plays now.
   resume(): void {
     const current = this.current;
 
@@ -518,12 +539,13 @@ export class BriefingDesk {
     this.channel?.close();
   }
 
-  private async claim(key: string): Promise<boolean> {
+  private async claim(key: string, chatId: number): Promise<boolean> {
     if (this.channel === null) {
       return true;
     }
 
-    const mine: Claim = { tab: this.deps.tab, rank: this.deps.rank() };
+    const rank = this.deps.rank();
+    const mine: Claim = { tab: this.deps.tab, rank: this.has(chatId) ? Math.min(rank, SAME_ROOM_RANK) : rank };
     const pending: Pending = { claims: [mine, ...(this.early.get(key) ?? [])], yielded: false };
 
     this.early.delete(key);
@@ -533,6 +555,11 @@ export class BriefingDesk {
     this.pending.delete(key);
 
     return !pending.yielded && claimWinner(pending.claims) === this.deps.tab;
+  }
+
+  // Whether a briefing of the room stands or waits here.
+  private has(chatId: number): boolean {
+    return this.current?.playable.chatId === chatId || this.waiting.some((one) => one.playable.chatId === chatId);
   }
 
   private word(word: ClaimWord): void {
@@ -584,6 +611,7 @@ export class BriefingDesk {
     const sound = this.deps.sound(playable.src, {
       // Only a sound that is heard takes the sound from the page's other players.
       playing: () => {
+        current.begun = true;
         this.move(current, "playing");
 
         if (!current.sound.muted) playAlone(current.sound, this.deps.players());
@@ -591,13 +619,18 @@ export class BriefingDesk {
         this.tell(current);
       },
       paused: () => this.paused(current),
+      waits: () => {
+        current.held = true;
+        this.move(current, "paused");
+        this.tell(current);
+      },
       // A talk's line has no player to stay in, so it goes at once.
       ended: () => (playable.talkLine === null ? void this.settle(current) : this.finish(key)),
       failed: () => this.fail(current, null)
     });
 
     sound.muted = silent;
-    current = { playable, sound, over: false, held, byItself, told: null };
+    current = { playable, sound, over: false, begun: false, held, byItself, told: null };
     this.current = current;
 
     if (playable.talkLine === null) this.show(current);
@@ -662,7 +695,7 @@ export class BriefingDesk {
 
     await this.deps.wait(BRIEFING_SETTLE_MS);
 
-    if (current.over || !current.sound.paused) return;
+    if (current.over || current.held || !current.sound.paused) return;
 
     this.finish(current.playable.key);
   }
@@ -890,14 +923,14 @@ function tabRank(): number {
 
 // The desk of the layout hearing the briefings, for as long as it stands, so the settings can play the trial voice
 // through the same player.
-let openDesk: (() => BriefingDesk) | null = null;
+let openDesk: BriefingDesk | null = null;
 
 // The trial voice: about a minute of the chat agent's voice, shipped with the console as a file.
 const TRIAL_FILE = "/briefing-trial.ogg";
 
 /** The trial voice played through the player; a press on the player while it plays leads to `to`. */
 export function playTrialBriefing(to: string): void {
-  openDesk?.().trial(appUrl(TRIAL_FILE), to);
+  openDesk?.trial(appUrl(TRIAL_FILE), to);
 }
 
 // The console's briefings, heard for as long as the layout that calls this stands.
@@ -911,10 +944,10 @@ export function useBriefings(t: Translate): void {
   const island = useIsland(t);
   const { muted: mute } = useBriefingMute();
   const stopFollowingMute = followBriefingMute(mute);
-  let desk: BriefingDesk | null = null;
-
-  const made = (): BriefingDesk =>
-    (desk ??= new BriefingDesk({
+  // Made as the layout stands, so it hears what a closing tab hands over.
+  const { desk, close } = oneVoice(
+    (deps) => new BriefingDesk(deps),
+    {
       t,
       shown: { read: () => state.value, write: (next) => (state.value = next) },
       sound: elementSound,
@@ -933,13 +966,14 @@ export function useBriefings(t: Translate): void {
       now: Date.now,
       wait: (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
       failed: (error, fallback) => void island.fail(error, fallback)
-    }));
+    }
+  );
 
   useBotEvents((event) => {
     const heard = briefingOfEvent(event);
 
     if (heard !== null) {
-      void made().hear(heard);
+      void desk.hear(heard);
 
       return;
     }
@@ -947,23 +981,23 @@ export function useBriefings(t: Translate): void {
     const stop = briefingStopOfEvent(event);
 
     if (stop !== null) {
-      made().silence(stop);
+      desk.silence(stop);
     }
   });
 
   // A briefing waits behind the page's own sound; it plays when that sound stops, or when the reader leaves the
   // page and takes it along.
-  const stopFollowingPageSound = followPageSound(() => desk?.resume());
+  const stopFollowingPageSound = followPageSound(() => desk.resume());
 
-  watch([mute, talking], () => desk?.followMute());
+  watch([mute, talking], () => desk.followMute());
 
-  openDesk = made;
+  openDesk = desk;
   onScopeDispose(() => {
     stopFollowingPageSound();
     stopFollowingMute();
 
-    if (openDesk === made) openDesk = null;
+    if (openDesk === desk) openDesk = null;
 
-    desk?.close();
+    close();
   });
 }
