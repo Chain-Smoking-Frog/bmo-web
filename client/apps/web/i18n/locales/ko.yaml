@@ -572,6 +572,7 @@ room:
       unchecked: "{side} 서비스를 사용할 수 있는지 확인하지 못했습니다. 잠시 뒤에 다시 시도하세요."
     leave_failed: 방에서 나가지 못했습니다.
     supervisor_answering_failed: 감독관을 켜거나 끄지 못했습니다.
+    supervisor_own_session_failed: 방 전용 세션을 켜거나 끄지 못했습니다.
     bad_typing: 입력 중 표시의 형식이 올바르지 않습니다.
     attachment_empty: "{name}: 빈 파일이라 첨부하지 않았습니다."
     attachment_too_large: "{by}에서 보낼 수 있는 크기({limit})보다 큰 파일이라 첨부하지 않았습니다."

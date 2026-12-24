@@ -565,6 +565,7 @@ room:
       unchecked: "Whether you may use the {side} service could not be checked. Try again shortly."
     leave_failed: Could not leave the room.
     supervisor_answering_failed: Could not turn the supervisor on or off.
+    supervisor_own_session_failed: Could not turn the room's own session on or off.
     bad_typing: "The typing indicator isn't in a valid format."
     attachment_empty: "{name}: the file is empty, so it wasn't attached."
     attachment_too_large: "The file is larger than {by} can send ({limit}), so it wasn't attached."

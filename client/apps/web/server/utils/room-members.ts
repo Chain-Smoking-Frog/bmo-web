@@ -266,7 +266,7 @@ async function memberMutes(signed: SignedIn, roomId: number, members: readonly M
  * and every other one is listed after the people. */
 export async function roomMembersView(signed: SignedIn, roomId: number): Promise<RoomMembersView> {
   const listed = roomMembers(roomId);
-  const standing = roomStandingSupervisors(roomId);
+  const standing = roomStandingSupervisors(roomId, signed);
   const [{ members, chatMembers }, entry, supervisors, bots] = await Promise.all([
     listed,
     roomEntry(signed, roomId, listed),

@@ -204,7 +204,7 @@ watch(open, (standing) => {
   failure.value = "";
   // Null until the road answers, so the list waits under the select's own skeleton instead of saying nobody is there.
   opening.value = props.messenger ? [] : null;
-  roomSupervisorsView.value = props.canCallIn && !props.messenger ? { supervisors: [], candidates: [], standing: [], ownerVoice: null } : null;
+  roomSupervisorsView.value = props.canCallIn && !props.messenger ? { supervisors: [], candidates: [], standing: [], ownSession: false, ownerVoice: null } : null;
 
   const at = openings.value;
 
@@ -229,7 +229,7 @@ watch(open, (standing) => {
     if (props.canCallIn) {
       if (said === null) {
         failure.value = failure.value === "" ? t("room.error.supervisors_read_failed") : failure.value;
-        roomSupervisorsView.value = { supervisors: [], candidates: [], standing: [], ownerVoice: null };
+        roomSupervisorsView.value = { supervisors: [], candidates: [], standing: [], ownSession: false, ownerVoice: null };
       } else {
         roomSupervisorsView.value = said;
 

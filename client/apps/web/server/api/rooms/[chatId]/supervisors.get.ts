@@ -8,7 +8,7 @@ import type { RoomSupervisorsView } from "#shared/types";
 // answerer. The candidates leave out the agents already standing in the room, and no one but the administrator reads
 // or writes this list, so no reader is shown a room he may not change.
 export default defineEventHandler(async (event): Promise<RoomSupervisorsView> => {
-  await requireAdministrator(event);
+  const signed = await requireAdministrator(event);
 
-  return await roomSupervisors(requireChatId(event));
+  return await roomSupervisors(signed, requireChatId(event));
 });

@@ -72,7 +72,7 @@ describe("a member of a room", () => {
   });
 
   test("who is a supervisor's bot carries the supervisor mark, before the console user's mark where it has both", async () => {
-    const supervisor = { name: "agent-c", label: "Agent C", named: false, byAccount: true, on: true, voice: "own-account" as const, voiceless: null };
+    const supervisor = { name: "agent-c", label: "Agent C", named: false, byAccount: true, on: true, voice: "own-account" as const, voiceless: null, ownSession: false, mayOwnSession: false };
     const html = await rendered({ person: 9_000_000_000_105, face: 9_000_000_000_105, name: "bot-c", status: null, account: "8", inConsole: false, muted: null, supervisor });
     const marks = [...html.matchAll(/<span data-badge[^>]*>([^<]*)<\/span>/g)].map((mark) => mark[1]);
 
@@ -104,7 +104,7 @@ describe("a member of a room", () => {
   });
 
   test("who is a supervisor's bot wears its supervisor's face or the letter of its label, never the picture under its number, with its presence on it", async () => {
-    const supervisor = { name: "agent-c", label: "Agent C", named: false, byAccount: true, on: true, voice: "own-account" as const, voiceless: null };
+    const supervisor = { name: "agent-c", label: "Agent C", named: false, byAccount: true, on: true, voice: "own-account" as const, voiceless: null, ownSession: false, mayOwnSession: false };
     const bot: RoomMember = { person: 9_000_000_000_105, face: 9_000_000_000_105, name: "bot-c", status: null, account: null, inConsole: false, muted: null, supervisor };
     const handedIn: [string, string] = ["person:9000000000105", "/api/avatars/person/9000000000105?v=1"];
     const avatars: AvatarIndex = new Map([handedIn, ["agent:agent-c", "/api/agent-faces/agent-c?v=2"]]);

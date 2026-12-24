@@ -193,8 +193,9 @@ export function unmuteRoomMember(at: string, by: string): Promise<void> {
 
 /** A room on the record alone, opened by an account: titled as asked, answered by the supervisors named, none handing
  * it to the default answerer, the account its first member. */
-export async function openRecordRoom(title: string, supervisors: readonly string[], openedBy: string): Promise<OpenedRoom> {
-  const said = await receiverRoute<{ id?: unknown; title?: unknown } | null>("/rooms", { method: "POST", body: { title, supervisors: [...supervisors], openedBy: Number(openedBy) } });
+export async function openRecordRoom(title: string, supervisors: readonly string[], openedBy: string, ownSessions: readonly string[] = []): Promise<OpenedRoom> {
+  const body = { title, supervisors: [...supervisors], openedBy: Number(openedBy), ...(ownSessions.length > 0 ? { ownPrograms: [...ownSessions] } : {}) };
+  const said = await receiverRoute<{ id?: unknown; title?: unknown } | null>("/rooms", { method: "POST", body });
 
   if (typeof said?.id !== "number" || !Number.isSafeInteger(said.id)) throw new Error("the receiver answered no room");
 

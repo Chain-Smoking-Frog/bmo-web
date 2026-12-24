@@ -565,6 +565,7 @@ room:
       unchecked: "{side}サービスを利用できるか確認できませんでした。しばらくしてから再試行してください。"
     leave_failed: ルームから退出できませんでした。
     supervisor_answering_failed: 監督者をオンまたはオフにできませんでした。
+    supervisor_own_session_failed: ルーム専用セッションをオンまたはオフにできませんでした。
     bad_typing: 入力中表示の形式が正しくありません。
     attachment_empty: "{name}: 空のファイルのため添付しませんでした。"
     attachment_too_large: "{by}で送信できるサイズ（{limit}）を超えるファイルのため添付しませんでした。"

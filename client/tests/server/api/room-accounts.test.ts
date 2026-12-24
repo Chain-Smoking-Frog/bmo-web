@@ -158,6 +158,15 @@ describe("an account with no chat service's identity", () => {
     expect(writes()).toEqual([["POST", "/rooms", { title: "Team", supervisors: [`u${INVITED}`], openedBy: INVITED }]]);
   });
 
+  test("opens a group room with its own BMO keeping a session of its own, no name outside the room's taken", async () => {
+    signedAs(INVITED);
+    receiver.asked.length = 0;
+
+    await asked(open, { body: { title: "Team", ownSessions: [`u${INVITED}`, "agent-b"] } });
+
+    expect(writes()).toEqual([["POST", "/rooms", { title: "Team", supervisors: [`u${INVITED}`], openedBy: INVITED, ownPrograms: [`u${INVITED}`] }]]);
+  });
+
   test("opens a group room with the people chosen, naming each it could not let in and why", async () => {
     signedAs(INVITED);
     receiver.asked.length = 0;

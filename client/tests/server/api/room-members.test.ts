@@ -34,7 +34,7 @@ const agencyUnit = standIn("AGENCY", (one) => {
     return answer({
       items: [
         { name: "agent-a", label: "Agent A", ownerAccount: 1 },
-        { name: "agent-b", label: null, ownerAccount: 1 },
+        { name: "agent-b", label: null, ownerAccount: 2 },
         { name: "agent-c", label: "Agent C", ownerAccount: 1 },
         { name: "agent-d", label: "Agent D", ownerAccount: 1 }
       ],
@@ -214,10 +214,25 @@ describe("a room's members", () => {
       entry: { letIn: true, takeOut: true, messenger: false, leaves: true },
       mayMute: false,
       supervisors: [
-        { name: "agent-a", label: "Agent A", named: true, byAccount: false, on: true, voice: "record", voiceless: null },
-        { name: "agent-b", label: "agent-b", named: true, byAccount: false, on: false, voice: "record", voiceless: null }
+        { name: "agent-a", label: "Agent A", named: true, byAccount: false, on: true, voice: "record", voiceless: null, ownSession: false, mayOwnSession: true },
+        { name: "agent-b", label: "agent-b", named: true, byAccount: false, on: false, voice: "record", voiceless: null, ownSession: false, mayOwnSession: true }
       ]
     });
+  });
+
+  test("offer a supervisor's own session to the administrator and to its own account alone", async () => {
+    const requireUserSession = globals.requireUserSession;
+    const offered = async () => (await asked(read, { params: { chatId: "-12" } })).answer?.supervisors.map((one) => [one.name, one.mayOwnSession]);
+
+    expect(await offered()).toEqual([["agent-a", true], ["agent-b", true]]);
+
+    globals.requireUserSession = async () => ({ user: { id: 2, name: "tester" }, sid: "bmo.sid=member", administrator: false });
+
+    try {
+      expect(await offered()).toEqual([["agent-a", false], ["agent-b", true]]);
+    } finally {
+      globals.requireUserSession = requireUserSession;
+    }
   });
 
   test("say why a supervisor with no voice has none where the avatar mode is off, and no reason where it is on", async () => {
@@ -289,7 +304,7 @@ describe("a supervisor whose bot is one of a room's people", () => {
     agencyUnit.asked.length = 0;
 
     const { answer } = await asked(read, { params: { chatId: "-17" } });
-    const agentC = { name: "agent-c", label: "Agent C", named: false, byAccount: true, on: true, voice: "own-account" as const, voiceless: null };
+    const agentC = { name: "agent-c", label: "Agent C", named: false, byAccount: true, on: true, voice: "own-account" as const, voiceless: null, ownSession: false, mayOwnSession: true };
 
     expect(answer?.members).toEqual([
       { person: KNOWN, face: KNOWN, name: "member-a", status: null, account: "7", inConsole: false, muted: null, supervisor: null },

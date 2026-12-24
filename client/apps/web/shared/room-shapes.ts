@@ -878,6 +878,8 @@ export interface RoomSupervisorsView {
   candidates: RoomSupervisorOption[];
   // Every supervisor standing in the room, named or by its own account, the ones turned off among them.
   standing: RoomSupervisorStanding[];
+  // What a supervisor newly let in starts with where none was chosen for it: the room's own setting.
+  ownSession: boolean;
   // Why a supervisor whose own account is not in the room cannot answer it in the owner's account, or null where it
   // can (the receiver's `ownerVoice`).
   ownerVoice: RoomOwnerVoice | null;
@@ -904,6 +906,15 @@ export interface RoomSupervisorStanding {
   voice: "own-account" | "owner-account" | "record" | "none";
   // Why the supervisor has no voice in the room, as the receiver's code says it, where `voice` is `none`; null otherwise.
   voiceless: string | null;
+  // Whether the supervisor keeps a session of its own for this room, and whether the reader may say so.
+  ownSession: boolean;
+  mayOwnSession: boolean;
+}
+
+// Whether a supervisor keeps a session of its own for a room, as the receiver now holds it.
+export interface RoomSupervisorOwnSession {
+  name: string;
+  on: boolean;
 }
 
 // A supervisor turned off or on in a room, as the receiver now holds it.

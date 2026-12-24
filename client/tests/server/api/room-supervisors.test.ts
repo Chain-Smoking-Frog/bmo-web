@@ -6,7 +6,7 @@ import { wording } from "../../../apps/web/shared/wording";
 import { asked, readingIn, routeOf } from "../../support/nitro";
 import { answer, standIn } from "../../support/units";
 
-import type { RoomNamedSupervisors, RoomSupervisorAnswering, RoomSupervisorsView } from "../../../apps/web/shared/types";
+import type { RoomNamedSupervisors, RoomSupervisorAnswering, RoomSupervisorOwnSession, RoomSupervisorsView } from "../../../apps/web/shared/types";
 
 // A room's supervisors: read off the room as the receiver holds it, with the ones it may still be told to call —
 // every supervisor the agency registers less the agents already standing in the room — with why one whose own account
@@ -17,6 +17,9 @@ import type { RoomNamedSupervisors, RoomSupervisorAnswering, RoomSupervisorsView
 const globals: Record<string, unknown> = globalThis;
 
 let named = ["agent-a"];
+// The room's own setting, and agent-d's choice of a session of its own there.
+let roomOwnProgram = false;
+let agentDOwnProgram = false;
 // The voice the receiver names for the room's named supervisors: the owner's account, or the record's in a room on the
 // record alone.
 let namedVoice = "owner-account";
@@ -42,7 +45,7 @@ const receiver = standIn("RECEIVER", (one) => {
   const path = one.path.split("?")[0] ?? "";
 
   // No room here is anyone's private room; a private room's refusal stands in room-private.test.ts.
-  if (/^\/rooms\/-?\d+$/.test(path)) return answer({ id: Number(path.split("/")[2]), title: null, privateOf: null, supervisors: named });
+  if (/^\/rooms\/-?\d+$/.test(path)) return answer({ id: Number(path.split("/")[2]), title: null, privateOf: null, supervisors: named, ownProgram: roomOwnProgram });
 
   // The supervisors standing in the room: the one it names, in the owner's account, and one by its own account, off.
   if (path === "/rooms/-7/answerers") {
@@ -51,12 +54,16 @@ const receiver = standIn("RECEIVER", (one) => {
       voice: "agent-a",
       items: [
         ...named.map((name) => ({ agentName: name, defaultAnswerer: name === "agent-a", named: true, byAccount: false, on: true, voice: namedVoice, voiceless: namedVoiceless })),
-        { agentName: "agent-d", defaultAnswerer: false, named: false, byAccount: true, on: false, voice: "own-account" }
+        { agentName: "agent-d", defaultAnswerer: false, named: false, byAccount: true, on: false, voice: "own-account", ownProgram: agentDOwnProgram }
       ],
       more: false,
       ownerVoice
     });
   }
+
+  const own = path.match(/^\/rooms\/-7\/supervisors\/([^/]+)\/own-program$/)?.[1];
+
+  if (own !== undefined && one.method === "PUT") return answer({ agentName: own, ownProgram: one.body?.ownProgram === true });
 
   if (path === "/rooms/-7/supervisors/agent-d/answering" && one.method === "PUT") {
     return answer({ agentName: "agent-d", on: one.body?.on === true });
@@ -76,6 +83,7 @@ const receiver = standIn("RECEIVER", (one) => {
 });
 
 const read = readingIn([-7], await routeOf<RoomSupervisorsView>(import("../../../apps/web/server/api/rooms/[chatId]/supervisors.get")));
+const ownSession = readingIn([-7], await routeOf<RoomSupervisorOwnSession>(import("../../../apps/web/server/api/rooms/[chatId]/supervisors/[name]/own-session.put")));
 const write = readingIn([-7], await routeOf<RoomNamedSupervisors>(import("../../../apps/web/server/api/rooms/[chatId]/supervisors.put")));
 const answering = readingIn([-7], await routeOf<RoomSupervisorAnswering>(import("../../../apps/web/server/api/rooms/[chatId]/supervisors/[name]/answering.put")));
 
@@ -140,9 +148,62 @@ describe("a room's supervisors", () => {
     named = ["agent-a"];
 
     expect((await asked(read, { params: { chatId: "-7" } })).answer?.standing).toEqual([
-      { name: "agent-a", label: "Agent A", named: true, byAccount: false, on: true, voice: "owner-account", voiceless: null },
-      { name: "agent-d", label: "Agent D", named: false, byAccount: true, on: false, voice: "own-account", voiceless: null }
+      { name: "agent-a", label: "Agent A", named: true, byAccount: false, on: true, voice: "owner-account", voiceless: null, ownSession: false, mayOwnSession: true },
+      { name: "agent-d", label: "Agent D", named: false, byAccount: true, on: false, voice: "own-account", voiceless: null, ownSession: false, mayOwnSession: true }
     ]);
+  });
+
+  test("says which supervisors keep their own session, and what one let in starts with by the room's own setting", async () => {
+    agentDOwnProgram = true;
+    roomOwnProgram = true;
+
+    const view = (await asked(read, { params: { chatId: "-7" } })).answer;
+
+    expect(view?.standing.map((one) => one.ownSession)).toEqual([false, true]);
+    expect(view?.ownSession).toBe(true);
+    agentDOwnProgram = false;
+    roomOwnProgram = false;
+  });
+
+  test("keeps a supervisor's own session for the administrator and its own account, and for nobody else", async () => {
+    const signedInUser = globals.signedInUser;
+    const turn = async (id: number, administrator: boolean, name: string) => {
+      globals.signedInUser = async () => ({ id, name: "tester", administrator });
+      receiver.asked.length = 0;
+
+      return await asked(ownSession, { params: { chatId: "-7", name }, body: { on: true } });
+    };
+    const written = () => receiver.asked.filter((one) => one.method === "PUT").map((one) => [one.path, one.body]);
+
+    try {
+      expect((await turn(2, false, "agent-b")).answer).toEqual({ name: "agent-b", on: true });
+      expect(written()).toEqual([["/rooms/-7/supervisors/agent-b/own-program?account=2", { ownProgram: true }]]);
+
+      expect((await turn(1, true, "agent-b")).answer).toEqual({ name: "agent-b", on: true });
+      expect(written()).toEqual([["/rooms/-7/supervisors/agent-b/own-program?account=1", { ownProgram: true }]]);
+
+      for (const name of ["agent-a", "agent-c"]) {
+        expect((await turn(2, false, name)).status).toBe(403);
+        expect(written()).toEqual([]);
+      }
+    } finally {
+      globals.signedInUser = signedInUser;
+    }
+  });
+
+  test("writes the own session of a supervisor being let in before the names, and refuses a choice that is no switch", async () => {
+    receiver.asked.length = 0;
+
+    await asked(write, { params: { chatId: "-7" }, body: { supervisors: ["agent-a", "agent-b"], ownSessions: { "agent-b": true } } });
+    expect(receiver.asked.filter((one) => one.method === "PUT").map((one) => [one.path, one.body])).toEqual([
+      ["/rooms/-7/supervisors/agent-b/own-program?account=1", { ownProgram: true }],
+      ["/rooms/-7/supervisors", { supervisors: ["agent-a", "agent-b"], account: 1 }]
+    ]);
+
+    receiver.asked.length = 0;
+    expect((await asked(write, { params: { chatId: "-7" }, body: { supervisors: ["agent-a"], ownSessions: { "agent-a": "yes" } } })).status).toBe(400);
+    expect(receiver.asked).toEqual([]);
+    named = ["agent-a"];
   });
 
   test("turns a supervisor on in the room as the administrator's account, answering as the receiver holds it", async () => {

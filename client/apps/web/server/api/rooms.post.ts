@@ -7,6 +7,7 @@ import { acting } from "../utils/console-rooms";
 import { openedWith } from "../utils/room-opening";
 import { ownerHeaders } from "../utils/owner-key";
 import { roomReachChanged, roomReachSettled } from "../utils/room-reach";
+import { writeOwnSession } from "../utils/room-supervisors";
 import { unitsPeople } from "../utils/room-units";
 
 import type { RoomAdded } from "#shared/types";
@@ -33,17 +34,19 @@ const isName = (one: unknown): one is string => typeof one === "string" && one.t
 // room's supervisors, chose otherwise, none among it; every other opener names their own BMO alone, whatever was asked.
 // The room stands in the opener's company and belongs to the opener's unit while it names their BMO, since a room
 // belongs to its leader's unit. An organisation outside the reader's reach refuses the whole before anything is made;
-// a person who cannot be let in is named in the answer, and the room stands with everyone else.
-async function openedRoom(event: H3Event, asked: { title?: unknown; accounts?: unknown; units?: unknown; supervisors?: unknown }): Promise<RoomAdded> {
+// a person who cannot be let in is named in the answer, and the room stands with everyone else. `ownSessions` names
+// those of the room's supervisors that start with a session of their own for it.
+async function openedRoom(event: H3Event, asked: { title?: unknown; accounts?: unknown; units?: unknown; supervisors?: unknown; ownSessions?: unknown }): Promise<RoomAdded> {
   const signed = await signedInUser(event);
   const title = typeof asked.title === "string" ? asked.title.trim() : "";
   const accounts = listOf(asked.accounts, isAccount);
   const units = listOf(asked.units, isId);
   const names = listOf(asked.supervisors, isName);
+  const ownSessions = listOf(asked.ownSessions, isName);
 
   if (title === "") throw fail(400, wording("room.error.open_title"));
   if (title.length > ROOM_TITLE_LIMIT) throw fail(400, wording("common.error.too_long", { n: ROOM_TITLE_LIMIT }));
-  if (accounts === null || units === null || names === null) throw fail(400, wording("room.error.open_failed"));
+  if (accounts === null || units === null || names === null || ownSessions === null) throw fail(400, wording("room.error.open_failed"));
   if (signed.id === null) throw fail(403, wording("room.error.no_account"));
 
   const own = (await supervisorsOwnedBy(signed.id))[0];
@@ -56,7 +59,9 @@ async function openedRoom(event: H3Event, asked: { title?: unknown; accounts?: u
 
   const supervisors = signed.administrator && asked.supervisors !== undefined ? [...new Set(names.map((name) => name.trim()))] : [own.name];
 
-  return await openedWith(signed, title, supervisors, accounts, organisations);
+  const apart = new Set(ownSessions.map((name) => name.trim()));
+
+  return await openedWith(signed, title, supervisors, accounts, organisations, supervisors.filter((name) => apart.has(name)));
 }
 
 // A room added from a chat service, for the administrator: the service, a title that may be left out, and one of the room as the service numbers it, a contact to start a one-to-one with, or the
@@ -67,7 +72,7 @@ async function openedRoom(event: H3Event, asked: { title?: unknown; accounts?: u
 // chosen, in the signed-in person's own account as the contacts were listed in, and its refusals are said in the
 // pack's words.
 export default defineEventHandler(async (event): Promise<RoomAdded> => {
-  const body = await readBody<{ provider?: unknown; roomId?: unknown; contactId?: unknown; contactIds?: unknown; title?: unknown; supervisor?: unknown; accounts?: unknown; units?: unknown; supervisors?: unknown }>(event);
+  const body = await readBody<{ provider?: unknown; roomId?: unknown; contactId?: unknown; contactIds?: unknown; title?: unknown; supervisor?: unknown; accounts?: unknown; units?: unknown; supervisors?: unknown; ownSession?: unknown; ownSessions?: unknown }>(event);
 
   if (body?.provider === undefined || body.provider === null) return await openedRoom(event, body ?? {});
 
@@ -112,6 +117,9 @@ export default defineEventHandler(async (event): Promise<RoomAdded> => {
   // The group stands before it can be named, so its supervisor is written on it as it comes; a group with none is
   // left naming none, which the default answerer answers.
   if (supervisor !== null) {
+    // Before the name, so the supervisor's first words in the group already run in that session.
+    if (body.ownSession === true) await writeOwnSession(signed, room.id, supervisor, true);
+
     await receiverCall(
       receiver().PUT("/rooms/{roomId}/supervisors", { params: { path: { roomId: room.id } }, body: { supervisors: [supervisor], ...acting(signed) } }),
       { codes: SUPERVISOR_CODES }

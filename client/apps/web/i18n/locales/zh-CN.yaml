@@ -565,6 +565,7 @@ room:
       unchecked: "无法确认能否使用{side}服务。请稍后重试。"
     leave_failed: 无法退出房间。
     supervisor_answering_failed: 无法打开或关闭主管。
+    supervisor_own_session_failed: 无法打开或关闭房间专用会话。
     bad_typing: 正在输入提示的格式无效。
     attachment_empty: "{name}：文件为空，未添加附件。"
     attachment_too_large: "文件超过{by}可发送的大小（{limit}），未添加附件。"

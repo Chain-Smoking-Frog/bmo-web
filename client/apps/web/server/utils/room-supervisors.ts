@@ -1,12 +1,19 @@
 import { agency, agencyCall } from "./agency";
-import { chatRoadName, receiver, receiverCall } from "./receiver";
+import { filedAccount } from "./agent-ownership";
+import { acting } from "./console-rooms";
+import { ADMINISTRATOR_ONLY, SUPERVISOR_CODES, chatRoadName, receiver, receiverCall, receiverRoute } from "./receiver";
+import { privacyIn, privacyOf, writableBy } from "./room-privacy";
 
 import type { components as ReceiverComponents } from "@bmo/receiver-client/schema";
-import type { RoomOwnerVoice, RoomSupervisorOption, RoomSupervisorStanding, RoomSupervisorsView } from "#shared/types";
+import type { SignedIn } from "./accounts";
+import type { RoomOwnerVoice, RoomSupervisorOption, RoomSupervisorOwnSession, RoomSupervisorStanding, RoomSupervisorsView } from "#shared/types";
 
-// The vendored client predates `voiceless`, the receiver's code for why an answerer has no voice, so it stands
-// optional here.
-type ReceiverAnswerer = ReceiverComponents["schemas"]["Answerer"] & { voiceless?: string | null };
+// The vendored client predates `voiceless`, the receiver's code for why an answerer has no voice, and `ownProgram`,
+// whether it keeps a program of its own for the room, so both stand optional here.
+type ReceiverAnswerer = ReceiverComponents["schemas"]["Answerer"] & { voiceless?: string | null; ownProgram?: boolean };
+
+// A supervisor as the agency registers it, as far as the room's list reads it.
+type Registered = { name: string; label?: string | null };
 
 // The supervisors a room names and the ones it may still be told to call (docs/web.md, the room screen's members tab):
 // the list the room stands on, the supervisors standing in it as the receiver answers them, and the candidates, the
@@ -39,8 +46,10 @@ function ownerVoiceOf(blocked: { code: string; provider: string } | null | undef
 }
 
 /** The supervisors standing in a room, named or by their own accounts, as the receiver answers them, each called by
- * the label the agency registers it under, its name where none stands. */
-function standingOf(answerers: readonly ReceiverAnswerer[], supervisors: readonly { name: string; label?: string | null }[]): RoomSupervisorStanding[] {
+ * the label the agency registers it under, its name where none stands. Whether a supervisor keeps its own session
+ * there is set by the administrator and the supervisor's own account, in a room the reader may change. */
+function standingOf(answerers: readonly ReceiverAnswerer[], supervisors: readonly Registered[], reader: SignedIn | null): RoomSupervisorStanding[] {
+  const owns = (name: string): boolean => reader?.id !== null && supervisors.some((one) => one.name === name && filedAccount(one) === reader?.id);
   const labelOf = (name: string): string => supervisors.find((one) => one.name === name)?.label?.trim() || name;
 
   return answerers.map((answerer) => ({
@@ -50,7 +59,9 @@ function standingOf(answerers: readonly ReceiverAnswerer[], supervisors: readonl
     byAccount: answerer.byAccount,
     on: answerer.on,
     voice: answerer.voice === "own-account" || answerer.voice === "record" || answerer.voice === "none" ? answerer.voice : "owner-account",
-    voiceless: answerer.voice === "none" ? (answerer.voiceless ?? null) : null
+    voiceless: answerer.voice === "none" ? (answerer.voiceless ?? null) : null,
+    ownSession: answerer.ownProgram === true,
+    mayOwnSession: reader !== null && (reader.administrator || owns(answerer.agentName))
   }));
 }
 
@@ -66,14 +77,15 @@ async function orElse<T>(read: () => Promise<T>, fallback: T): Promise<T> {
 
 /** The supervisors standing in a room, for the room's members tab, which every reader of the room reads: none where
  * the receiver does not answer, and each by its name where the agency does not, since the list only marks who
- * answers there. */
-export async function roomStandingSupervisors(roomId: number): Promise<RoomSupervisorStanding[]> {
-  const [answerers, supervisors] = await Promise.all([
+ * answers there. `reader` is left out where nothing is offered to change. */
+export async function roomStandingSupervisors(roomId: number, reader: SignedIn | null = null): Promise<RoomSupervisorStanding[]> {
+  const [writer, answerers, supervisors] = await Promise.all([
+    reader === null ? null : orElse(async () => (writableBy(await privacyOf(roomId), reader.id) ? reader : null), null),
     orElse(async () => (await receiverCall(receiver().GET("/rooms/{roomId}/answerers", { params: { path: { roomId } } }))).items, [] as ReceiverAnswerer[]),
-    orElse(async () => (await agencyCall(agency().GET("/supervisors"))).items, [] as { name: string; label?: string | null }[])
+    orElse(async () => (await agencyCall(agency().GET("/supervisors"))).items, [] as Registered[])
   ]);
 
-  return standingOf(answerers, supervisors);
+  return standingOf(answerers, supervisors, writer);
 }
 
 /** The numbers a supervisor's bot accounts stand under on the chat services, as the agency holds them: the number a
@@ -104,13 +116,14 @@ export async function supervisorBotNumbers(standing: readonly RoomSupervisorStan
 }
 
 /** The room's list of supervisors and the candidates to choose among, for the administrator who reads it. */
-export async function roomSupervisors(roomId: number): Promise<RoomSupervisorsView> {
+export async function roomSupervisors(reader: SignedIn, roomId: number): Promise<RoomSupervisorsView> {
   const [room, supervisors, answerers] = await Promise.all([
     receiverCall(receiver().GET("/rooms/{roomId}", { params: { path: { roomId } } })),
     agencyCall(agency().GET("/supervisors")),
     receiverCall(receiver().GET("/rooms/{roomId}/answerers", { params: { path: { roomId } } }))
   ]);
-  const standingSupervisors = standingOf(answerers.items, supervisors.items);
+  const writer = writableBy(privacyIn(room), reader.id) ? reader : null;
+  const standingSupervisors = standingOf(answerers.items, supervisors.items, writer);
   const standing = new Set(standingSupervisors.map((one) => one.name));
   const candidates: RoomSupervisorOption[] = [];
 
@@ -122,5 +135,22 @@ export async function roomSupervisors(roomId: number): Promise<RoomSupervisorsVi
     candidates.push({ name, label: supervisor.label?.trim() || name });
   }
 
-  return { supervisors: names(room.supervisors), candidates, standing: standingSupervisors, ownerVoice: ownerVoiceOf(answerers.ownerVoice) };
+  // The vendored client predates the room's `ownProgram` too.
+  const ownSession = (room as { ownProgram?: boolean }).ownProgram === true;
+
+  return { supervisors: names(room.supervisors), candidates, standing: standingSupervisors, ownSession, ownerVoice: ownerVoiceOf(answerers.ownerVoice) };
+}
+
+/** Whether a supervisor keeps a session of its own for a room, written as `signed`, on a supervisor not yet standing
+ * there too. The receiver's published client carries no such route (docs/boundary.md, 「Gaps the console meets」). */
+export async function writeOwnSession(signed: SignedIn, roomId: number, name: string, on: boolean): Promise<RoomSupervisorOwnSession> {
+  const account = acting(signed).account;
+  const query = account === undefined ? "" : `?account=${account}`;
+  const answer = await receiverRoute<{ agentName: string; ownProgram: boolean }>(
+    `/rooms/${roomId}/supervisors/${encodeURIComponent(name)}/own-program${query}`,
+    { method: "PUT", body: { ownProgram: on } },
+    { passStatus: [403], codes: { ...ADMINISTRATOR_ONLY, ...SUPERVISOR_CODES } }
+  );
+
+  return { name: answer.agentName, on: answer.ownProgram };
 }

@@ -996,6 +996,10 @@ for it, and no file or table of that unit is read meanwhile.
   `record-only-room` and `members-unlisted` refusals are no failure: the room has no chat-service members, which the
   sheet says where it has no members at all; its `members-unheld` is said by the pack's own sentence (`docs/web.md`,
   the room screen's 대화상대).
+- **A supervisor's own session in a room.** The receiver's published client carries no
+  `PUT /rooms/{roomId}/supervisors/{supervisorName}/own-program`, no `ownProgram` on an answerer or on a room, and no
+  `ownPrograms` on a room's opening, so the console asks the write on the receiver's address and reads and sends the
+  fields beside the client's types.
 - **Where an item stands.** The agency's published client names no `GET /item-states`, the one answer for where each
   item stands on its whole road (its `docs/api.md`, 「item states」), so the console asks it on the agency's address as
   every unit call is made and reads its answer field by field: `readAt` and `items`, each row with its `item`, its

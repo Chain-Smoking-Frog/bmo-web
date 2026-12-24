@@ -94,15 +94,17 @@ export async function letChosenIn(
 }
 
 /** A console room opened by `signed`, titled and answered as given, the people and organisations chosen let in once it
- * stands; the answer names each who could not be let in. */
+ * stands; the answer names each who could not be let in. `ownSessions` are those of the supervisors that keep a
+ * session of their own for the room. */
 export async function openedWith(
   signed: SignedIn,
   title: string,
   supervisors: readonly string[],
   accounts: readonly string[],
-  units: readonly { id: number; people: readonly string[] }[]
+  units: readonly { id: number; people: readonly string[] }[],
+  ownSessions: readonly string[] = []
 ): Promise<RoomAdded> {
-  const room = await openRecordRoom(title, supervisors, String(signed.id));
+  const room = await openRecordRoom(title, supervisors, String(signed.id), ownSessions);
 
   roomReachChanged({ account: signed.id, room: room.id, left: false });
 

@@ -43,6 +43,10 @@ const receiver = standIn("RECEIVER", (call) => {
     return answer({ id: 7, title: "Plans", messageCount: 0, lastMessageAt: null, pinned: false, senders: [], supervisors: [], ownerRoom: false, registered: true, workRoom: null, added: true }, 201);
   }
 
+  if (call.method === "PUT" && call.path.startsWith("/rooms/7/supervisors/agent-a/own-program")) {
+    return answer({ agentName: "agent-a", ownProgram: true });
+  }
+
   if (call.method === "PUT" && call.path === "/rooms/7/supervisors") {
     return answer({ supervisors: call.body?.supervisors });
   }
@@ -68,6 +72,18 @@ describe("a group room's supervisor", () => {
       ["PUT", "/rooms/7/supervisors", { supervisors: ["agent-a"], account: 1 }]
     ]);
     expect(agency.asked.map((one) => one.path)).toEqual(["/supervisors"]);
+  });
+
+  test("keeps the supervisor's own session before it is named, where that was chosen", async () => {
+    receiver.asked.length = 0;
+
+    await asked(add, { body: { ...GROUP, supervisor: "agent-a", ownSession: true } });
+
+    expect(changes().map((one) => [one.method, one.path, one.body])).toEqual([
+      ["POST", "/rooms", ASKED],
+      ["PUT", "/rooms/7/supervisors/agent-a/own-program?account=1", { ownProgram: true }],
+      ["PUT", "/rooms/7/supervisors", { supervisors: ["agent-a"], account: 1 }]
+    ]);
   });
 
   test("stands with none where none was chosen", async () => {
