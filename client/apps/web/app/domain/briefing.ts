@@ -644,8 +644,8 @@ export class BriefingDesk {
   }
 
   // Offers the other tabs, once each time a briefing stops here, what waits behind it but the old ones, which would
-  // play in no other tab and keep their place here. The page's own sound keeps it
-  // here meanwhile, which the reader listens to; `resume` offers it then.
+  // play in no other tab and keep their place here. The page's own sound keeps it here meanwhile, which the reader
+  // listens to; `resume` offers it then.
   private offerWaiting(): void {
     const { others } = this.deps;
 
