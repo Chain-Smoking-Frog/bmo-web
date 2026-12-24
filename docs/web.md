@@ -1519,7 +1519,7 @@ writing the words. A wording fix is an edit to the packs alone, once the guide b
 - **This bar stands only where several shares divide one thing.** That the track's length is the whole and
   a piece's width is that share is all this picture says, so standing it on a non-division makes the picture
   say what a figure did not. So it stands in three places — a run's or a job model's row and a home-screen row's
-  weekly tokens (four divide the total), a work order stage's tokens on an item's progress tab (four divide what
+  weekly tokens (four divide the total), a job stage's tokens on an item's progress tab (four divide what
   the stage's runs spent), a room-stats
   card's messages (people and each of the room's agents divide that room's messages). Where it does not stand is as clear. A
   limit's percent has one share, not a division; the siren's per-minute bars and room-stats' time-band bars
@@ -2449,7 +2449,7 @@ Four groups.
   **에이전트 대기**, in the same words its tooltip and a reader who cannot see it get, and a wait going now grows with
   the screen's clock; the item's whole line, each job record row, the run record and the item's time total carry the
   same split. A plan's step carries no model, no time and no figures of its own where the plan
-  says none.
+  says none. A stage its review sent back carries how many times as a chip, **반려 n회**, on a row under its title.
 - **A stage's line carries what its runs worked.** Under the owner and the model stand the tokens whole and the
   tool calls, `새 토큰 {tokens} · 툴 {n}회`, the new tokens as every figure of a run is read (「Usage in the title bar」), in tabular figures, and under them the tokens apart as the console's kinds
   bar (「Usage in the title bar」): the stage's new tokens cut into 읽기 and 쓰기, 캐시읽기 and 캐시쓰기 named beside them,
@@ -2472,7 +2472,7 @@ Four groups.
   stays unplaced, and a stage only such sends worked reads 기록 없음. A stage still running carries no such line, since its send's run may simply not stand on the
   ledger yet, and a skipped stage carries none, since no work ran on it. Where the runs could not be read at all,
   no stage says anything of figures.
-  Over the stages, under the order's start-and-span line, one line gives the whole in the same words, led by
+  Over the stages one line gives the whole in the same words, led by
   **전체**, and it stands wherever the runs were read. The whole counts every run, so where some run is counted to
   no stage the stepper shows, the stages' sum falls short of it, and a second line under the whole says where the
   rest comes from, in the same muted words: **어느 단계에도 들지 않은 실행 {n}번**, then those runs' time, tokens and
