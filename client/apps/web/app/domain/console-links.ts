@@ -1,4 +1,4 @@
-import { secretRequestOfLink } from "../../shared/secret-kinds";
+import { secretRequestOfLink } from "#shared/secret-kinds";
 import { screenAt, useConsoleScreens } from "./console-screens";
 import { useConsoleBases } from "./secret-form";
 import { useLentTabs } from "./side-lend";

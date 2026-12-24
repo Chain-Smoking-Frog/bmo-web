@@ -63,6 +63,14 @@ files = ["**/src/**/*.rs"]
 line = '#\[cfg\(test\)\]|#\[test\]'
 why = "Move the test out of src/ into the crate's tests/ folder."
 
+# A value the app takes from the shared folder by its path: the production build can leave such an import unresolved
+# in the server's bundle, while the dev server, the typecheck and the tests all take it.
+[[check.rule]]
+id = "shared-by-path"
+files = ["client/apps/web/app/**"]
+line = '^\s*(import|export) [{*].* from "(\.\./)+shared/'
+why = "Import the value from #shared/<file>."
+
 # Korean in the files the `korean` sweep does not read; the language packs and the tests' fixtures hold it as data.
 [[check.rule]]
 id = "korean-elsewhere"

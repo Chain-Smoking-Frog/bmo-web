@@ -1,8 +1,8 @@
 import DOMPurify from "dompurify";
 import { Marked, Renderer, Tokenizer } from "marked";
 
-import { markdownHeadings } from "../../shared/markdown-structure";
-import { addressAsWritten, isWebAddress } from "../../shared/web-address";
+import { markdownHeadings } from "#shared/markdown-structure";
+import { addressAsWritten, isWebAddress } from "#shared/web-address";
 import { isDiagram } from "bmo-ui/app/domain/diagram";
 
 import type { Translate } from "../../shared/wording";
