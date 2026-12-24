@@ -2216,6 +2216,7 @@ organization:
     tree_edit_open: 下位組織の編集を許可
     tree_edit_open_of: "{name} の下位組織の編集を許可"
     unit_actions: "{name} のメニュー"
+    tab_speech_services: "聞き取り・音声"
   title:
     choose: "組織を選択"
     mark_left: 退会処理しますか？
@@ -3821,6 +3822,8 @@ agents:
     workspace: "ワークスペース"
     workspace_default: "既定のワークスペース"
     workspace_id: "ワークスペース ID"
+    live_silence: "話し終わりの待ち時間(秒)"
+    live_patience: "言いかけの待ち時間(秒)"
   message:
     output_language_precedence: "ここで選んだ言語は、相手の言語やアカウントの言語より優先されます。\nアカウントの言語はコンソール画面、通知、メールにのみ使われます。"
     provider_key_new_off: "新しいキーを選ぶと値を入力できます。"
@@ -3882,6 +3885,8 @@ agents:
     live_exchange_hint: "オフにすると、会話で頼んだ作業は引き継がれません。"
     repository_delete_confirm: このリポジトリを削除しますか？
     workspace_hint: "組織のキーはどのワークスペースにも属さないため、要求ごとにワークスペースを指定します。ワークスペース内で作ったキーなら既定を選んでください。"
+    live_silence_hint: "この長さの無音で話し終わりとみなします。{min}～{max}秒、空欄は{fallback}秒。"
+    live_patience_hint: "言いかけに聞こえるときはこの長さまで待ちます。{min}～{max}秒、空欄は{fallback}秒。"
   placeholder:
     provider_name: "my-engine"
     sign_in_code: コードを貼り付け
@@ -5728,6 +5733,55 @@ speech:
     unreachable: "音声サービスに接続できませんでした。 {said}"
     bad_answer: "音声サービスから文字も音声も返りませんでした。 {said}"
     unchecked: "音声サービスを利用できるか確認できませんでした。 {said}"
+    read_failed: "聞き取り・音声サービスを読み込めませんでした。"
+    save_failed: "サービスを保存できませんでした。"
+    delete_failed: "サービスを削除できませんでした。"
+    try_failed: "テストできませんでした。"
+    record_failed: "録音できませんでした。"
+    subjects_failed: "人と組織を読み込めませんでした。"
+  title:
+    add: "聞き取り・音声サービスを追加"
+    edit: "聞き取り・音声サービスを編集"
+  action:
+    add: "サービスを追加"
+    edit: "編集"
+    try: "テスト"
+    stop_recording: "録音を終了"
+  label:
+    hearing: "聞き取り"
+    voice: "音声"
+    provider: "提供元"
+    model: "モデル"
+    address: "アドレス"
+    voice_id: "音声ID"
+    key: "キー"
+    key_held: "キー保存済み"
+    key_none: "キーなし"
+    use: "利用者"
+    mine: "自分のサービス"
+    shared: "共用"
+    everyone: "全員"
+    everyone_may: "全員が使用"
+    chosen: "使用する人と組織"
+    chosen_count: "{n}件選択"
+    none: "登録したサービスはありません。"
+    took: "{seconds}秒"
+    use_default: "既定値を使用"
+    deleted: "削除された登録"
+  message:
+    address_hint: "末尾の /v1 は付けません。"
+    key_kept: "キーは保存済みです。変更するときだけ入力してください。"
+    delete_confirm: "サービスを削除しますか？"
+    hearing_sent: "テストと会話では録音した声がこの提供元に送信されます。"
+    voice_sent: "テストと会話では回答の文章がこの提供元に送信されます。"
+    hearing_to: "録音した声は{provider}に送信されます。"
+    voice_to: "回答の文章は{provider}に送信されます。"
+    trial_line: "こんにちは。この声で会話に答えます。"
+    heard_nothing: "聞き取れた言葉はありません。"
+  status:
+    loading: "聞き取り・音声サービスを読み込み中"
+    subjects_loading: "人と組織を読み込み中"
+    recording: "録音中、最長{n}秒"
 security:
   label:
     forgot: "パスワードをお忘れですか?"

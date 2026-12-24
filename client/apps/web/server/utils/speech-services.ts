@@ -1,6 +1,8 @@
 import { wording } from "#shared/wording";
 
 import { dropSecret, keepSecret } from "./account-service";
+import { agency, agencyCall } from "./agency";
+import { supervisorOwner } from "./agent-ownership";
 import { requireAdministrator, signedInUser } from "./accounts";
 import { fail } from "./fail";
 import { requireOwnerKey } from "./owner-key";
@@ -155,6 +157,16 @@ export async function dropSpeechService(actor: SpeechActor, id: number): Promise
 
 export async function trySpeechService(actor: SpeechActor, body: Record<string, unknown>): Promise<SpeechServiceTested> {
   return await asked<SpeechServiceTested>(actor.owner, "/speech-services/tests", "POST", picked(body, TRIAL_FIELDS));
+}
+
+/** The account a supervisor's talk calls its services for: its owner, whoever reads or saves its settings. */
+export async function talkAccount(event: H3Event, name: string): Promise<number> {
+  const row = (await agencyCall(agency(event).GET("/supervisors"))).items.find((one) => one.name === name);
+  const owner = row === undefined ? null : supervisorOwner(row);
+
+  if (owner === null) throw fail(404, wording("common.error.bad_action"));
+
+  return owner.id;
 }
 
 /** Refused, under the setting's own field, where the account may not use the registration for that kind. */

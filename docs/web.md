@@ -4059,12 +4059,12 @@ table.
   day with the agency's own marked `(기본값)`, and the night it last slept, as the agency holds them (its `docs/sleep.md`,
   「Its setting」, `GET` and `PUT /supervisors/{supervisorName}/sleep`); 기억 공유, the owner's other supervisors it shares
   memories with (the agency's `docs/supervisors.md`, 「Sharing memories」, `GET` and `PUT
-  /supervisors/{supervisorName}/memory-shares`); 실시간 대화, whether its live talk is
-  on, which session answers it and, for a separate one, its model and whether the two sessions talk to each other
-  (「Live talk」); 출력 언어, the language its 텍스트 메시지, its 음성 메시지 and its 보이스브리핑 are each held to, a select
+  /supervisors/{supervisorName}/memory-shares`); 출력 언어, the language its 텍스트 메시지, its 음성 메시지 and its 보이스브리핑 are each held to, a select
   apiece offering 상대방 언어에 맞춤 and the languages the agency offers for that kind, under a line that always says a
   language chosen here comes before the other person's and the account's, the account's being for the console's
-  screens, notices and mail alone (the agency's `docs/supervisors.md`, 「Its settings」);
+  screens, notices and mail alone (the agency's `docs/supervisors.md`, 「Its settings」). The 실시간 대화 tab holds whether
+  its live talk is on, which session answers it and, for a separate one, its model and whether the two sessions talk
+  to each other, then what hears it (듣기) and says it (목소리) and the two waits (「Live talk」);
   and, for a supervisor whose sends its settings'
   pieces make (its `promptShape`), its own
   settings as the agency holds them (its `docs/api.md`, 「supervisors」, a supervisor's settings): 생성 파라미터, each
@@ -4943,6 +4943,13 @@ Four bounds keep it from growing forever.
   (`POST /tests`) the voice engine's registrations, and `GET /providers` its forms. `scope=me` is the reader's own;
   `scope=platform` names no person and is the administrator's. A typed `key` goes to the secret store alone, under the
   name the engine gives: the reader's own folder for theirs, the platform's space for the platform's.
+- **The supply page's 듣기·목소리 section** (`speech-services`) lists the registrations at the platform's link and at
+  the reader's own, where the platform's they may use stand read-only, and adds, changes, deletes and tries them. The
+  key field always opens empty. A platform one is opened to everyone or to chosen people and units. A hearing trial
+  records up to eight seconds of the chosen microphone as a 16 kHz mono WAV; a voice trial says one line of the pack.
+- **A supervisor's settings offer the services its owner may use** (`GET /api/supervisors/{name}/speech-services`),
+  whoever reads them, with the default first; a chosen one no longer offered stands as 삭제된 등록. The two waits are
+  written in seconds, an empty one being the agency's default.
 - **`GET /api/rooms/{chatId}/live?since=<ms>&language=<code>`** is the talk's socket (「The live talk's socket」).
   `since` is when the talk was switched on; with no `language` the console's language of the request is heard.
 - **`POST /api/rooms/{chatId}/live-speech`** says one message of that agent's in the talk's voice.

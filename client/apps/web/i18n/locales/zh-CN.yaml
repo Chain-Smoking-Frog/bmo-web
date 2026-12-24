@@ -2216,6 +2216,7 @@ organization:
     tree_edit_open: 允许编辑下级组织
     tree_edit_open_of: "允许编辑 {name} 的下级组织"
     unit_actions: "{name} 菜单"
+    tab_speech_services: "听写与语音"
   title:
     choose: "选择组织"
     mark_left: 要办理离职吗？
@@ -3821,6 +3822,8 @@ agents:
     workspace: "工作区"
     workspace_default: "默认工作区"
     workspace_id: "工作区 ID"
+    live_silence: "说完等待时间(秒)"
+    live_patience: "未说完等待时间(秒)"
   message:
     output_language_precedence: "这里选择的语言优先于对方的语言和账户语言。\n账户语言仅用于控制台界面、通知和邮件。"
     provider_key_new_off: "选择新密钥后即可输入其值。"
@@ -3882,6 +3885,8 @@ agents:
     live_exchange_hint: "关闭后，对话中交代的工作不会转交。"
     repository_delete_confirm: 要删除此仓库吗？
     workspace_hint: "组织密钥不属于任何工作区，因此每个请求都要指定工作区。在工作区内创建的密钥请选择默认。"
+    live_silence_hint: "安静这么久即视为说完。{min}～{max}秒,留空为{fallback}秒。"
+    live_patience_hint: "话像是没说完时最多等这么久。{min}～{max}秒,留空为{fallback}秒。"
   placeholder:
     provider_name: "my-engine"
     sign_in_code: 粘贴代码
@@ -5728,6 +5733,55 @@ speech:
     unreachable: "无法连接语音服务。 {said}"
     bad_answer: "语音服务没有返回文字或声音。 {said}"
     unchecked: "无法确认能否使用该语音服务。 {said}"
+    read_failed: "无法读取听写与语音服务。"
+    save_failed: "未能保存服务。"
+    delete_failed: "未能删除服务。"
+    try_failed: "未能测试。"
+    record_failed: "录音失败。"
+    subjects_failed: "无法读取人员和组织。"
+  title:
+    add: "添加听写或语音服务"
+    edit: "编辑听写或语音服务"
+  action:
+    add: "添加服务"
+    edit: "编辑"
+    try: "测试"
+    stop_recording: "结束录音"
+  label:
+    hearing: "听写"
+    voice: "语音"
+    provider: "供应商"
+    model: "模型"
+    address: "地址"
+    voice_id: "语音 ID"
+    key: "密钥"
+    key_held: "已保存密钥"
+    key_none: "无密钥"
+    use: "使用者"
+    mine: "我的服务"
+    shared: "共用"
+    everyone: "所有人"
+    everyone_may: "所有人可用"
+    chosen: "可使用的人员和组织"
+    chosen_count: "已选{n}个"
+    none: "没有已登记的服务。"
+    took: "用时{seconds}秒"
+    use_default: "使用默认值"
+    deleted: "已删除的登记"
+  message:
+    address_hint: "末尾不要加 /v1。"
+    key_kept: "已保存密钥。仅在更换时输入。"
+    delete_confirm: "要删除该服务吗？"
+    hearing_sent: "测试和对话时,录下的话会发送给该供应商。"
+    voice_sent: "测试和对话时,回答的文字会发送给该供应商。"
+    hearing_to: "录下的话会发送给{provider}。"
+    voice_to: "回答的文字会发送给{provider}。"
+    trial_line: "你好。我会用这个声音回答对话。"
+    heard_nothing: "没有听到任何话。"
+  status:
+    loading: "正在读取听写与语音服务"
+    subjects_loading: "正在读取人员和组织"
+    recording: "录音中,最长{n}秒"
 security:
   label:
     forgot: "忘记密码？"

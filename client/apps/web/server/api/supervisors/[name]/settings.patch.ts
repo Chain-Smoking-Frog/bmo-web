@@ -1,9 +1,8 @@
 import { OUTPUT_LANGUAGE_FIELDS } from "#shared/axes";
 import { wording } from "#shared/wording";
 
-import { supervisorOwner } from "../../../utils/agent-ownership";
 import { requireOwnSupervisor } from "../../../utils/agent-reach";
-import { requireUsableService } from "../../../utils/speech-services";
+import { requireUsableService, talkAccount } from "../../../utils/speech-services";
 
 import type { SupervisorSettingsView } from "#shared/axes";
 
@@ -24,14 +23,9 @@ export default defineEventHandler(async (event): Promise<SupervisorSettingsView>
   const chosen = (["liveHearing", "liveVoice"] as const).filter((field) => typeof body[field] === "number");
 
   if (chosen.length > 0) {
-    const rows = (await agencyCall(agency(event).GET("/supervisors"))).items;
-    const row = rows.find((one) => one.name === name);
-    const owner = row === undefined ? null : supervisorOwner(row);
+    const account = await talkAccount(event, name);
 
-    if (owner === null) throw fail(404, wording("common.error.bad_action"));
-
-    // Judged for the supervisor's owner, who the talk calls the service for, whoever saves it.
-    for (const field of chosen) await requireUsableService(field, body[field] as number, field === "liveHearing" ? "hearing" : "speech", owner.id);
+    for (const field of chosen) await requireUsableService(field, body[field] as number, field === "liveHearing" ? "hearing" : "speech", account);
   }
 
   // Asked by its path: the published client names no live talk or output language field (docs/boundary.md, 「Gaps the console meets」).

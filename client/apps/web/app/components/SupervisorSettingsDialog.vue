@@ -1,7 +1,7 @@
 <template>
   <!-- A supervisor's settings (docs/web.md, 「Agent management screen」, the agents tab): one form with one save at its foot,
-       its fields in tabs as an agent's are — its own settings, its live talk, its output languages, its sleep and its
-       memory sharing; for a supervisor whose sends its settings'
+       its fields in tabs as an agent's are — its own settings, output languages, sleep and memory sharing in one, its
+       live talk in another; for a supervisor whose sends its settings'
        pieces make its generation settings, reference, persona and system prompt, and for the one whose sends its window
        makes the texts its system prompt is composed of. Every tab stays mounted while another is shown, so a change made
        in one is kept and saved with the rest. The agents tab and the supervisor's own screen open this one dialog. A
@@ -37,14 +37,16 @@
 
           <SupervisorAccounts :name="props.name" />
 
-          <SupervisorLiveFields ref="liveBlock" :name="props.name" :runs-as-owner="supervisor.runsAsOwner" />
-
           <SupervisorLanguageFields ref="languageBlock" :name="props.name" />
 
           <SupervisorSleepFields ref="sleepBlock" :name="props.name" />
 
           <SupervisorShareFields :name="props.name" :owner="supervisor.ownerAccount" />
         </div>
+      </template>
+
+      <template #live>
+        <SupervisorLiveFields ref="liveBlock" :name="props.name" :runs-as-owner="supervisor.runsAsOwner" />
       </template>
 
       <template #prompt>
@@ -120,7 +122,8 @@ const numbered = computed(() => faceRows.value.some((face) => face.name === prop
 // The tabs its fields stand in; the system prompt's only for a supervisor whose sends are made of pieces or a window.
 const tab = ref("general");
 const tabs = computed(() => [
-  { value: "general", label: t("agents.label.agent_tab_general"), fields: ["supervisor", "own", "live", "language", "sleep"] },
+  { value: "general", label: t("agents.label.agent_tab_general"), fields: ["supervisor", "own", "language", "sleep"] },
+  { value: "live", label: t("agents.title.live_talk"), fields: ["live"] },
   ...(supervisor.value?.promptShape === "pieces" || supervisor.value?.promptShape === "window"
     ? [{ value: "prompt", label: t("agents.label.agent_prompt"), fields: ["pieces", "documents"] }]
     : [])

@@ -2212,6 +2212,7 @@ organization:
     tree_edit_open: Allow editing below
     tree_edit_open_of: "Allow editing below {name}"
     unit_actions: "{name} menu"
+    tab_speech_services: "Listening & voice"
   title:
     choose: "Choose an organisation"
     mark_left: Mark as left?
@@ -3807,6 +3808,8 @@ agents:
     workspace: "Workspace"
     workspace_default: "Default workspace"
     workspace_id: "Workspace ID"
+    live_silence: "End-of-speech pause (s)"
+    live_patience: "Unfinished-speech pause (s)"
   message:
     output_language_precedence: "A language chosen here comes before the other person's language and the account language.\nThe account language is used only for console screens, notifications and mail."
     provider_key_new_off: "Choose a new key to type its value."
@@ -3866,6 +3869,8 @@ agents:
     live_exchange_hint: "When off, work asked in a talk is not handed over."
     repository_delete_confirm: Delete this repository?
     workspace_hint: "An organisation's key belongs to no one workspace, so every request names one. For a key made inside a workspace, choose the default."
+    live_silence_hint: "This much quiet counts as finished. {min}–{max} s, {fallback} s if empty."
+    live_patience_hint: "When speech sounds unfinished, it waits this long. {min}–{max} s, {fallback} s if empty."
   placeholder:
     provider_name: "my-engine"
     sign_in_code: Paste code
@@ -5706,6 +5711,55 @@ speech:
     unreachable: "The speech service could not be reached. {said}"
     bad_answer: "The speech service answered with no words or sound. {said}"
     unchecked: "Who may use the speech service could not be checked. {said}"
+    read_failed: "The listening and voice services could not be read."
+    save_failed: "The service was not saved."
+    delete_failed: "The service was not deleted."
+    try_failed: "The test did not run."
+    record_failed: "The recording failed."
+    subjects_failed: "People and organisations could not be read."
+  title:
+    add: "Add listening or voice service"
+    edit: "Edit listening or voice service"
+  action:
+    add: "Add service"
+    edit: "Edit"
+    try: "Test"
+    stop_recording: "Stop recording"
+  label:
+    hearing: "Listening"
+    voice: "Voice"
+    provider: "Provider"
+    model: "Model"
+    address: "Address"
+    voice_id: "Voice ID"
+    key: "Key"
+    key_held: "Key saved"
+    key_none: "No key"
+    use: "Used by"
+    mine: "Mine"
+    shared: "Shared"
+    everyone: "Everyone"
+    everyone_may: "Everyone may use it"
+    chosen: "People and organisations"
+    chosen_count: "{n} chosen"
+    none: "No services registered."
+    took: "Took {seconds} s"
+    use_default: "Use the default"
+    deleted: "Deleted service"
+  message:
+    address_hint: "Leave off a trailing /v1."
+    key_kept: "A key is saved. Type one only to change it."
+    delete_confirm: "Delete this service?"
+    hearing_sent: "Tests and talks send your recorded speech to this provider."
+    voice_sent: "Tests and talks send the text of the answer to this provider."
+    hearing_to: "Your recorded speech is sent to {provider}."
+    voice_to: "The text of the answer is sent to {provider}."
+    trial_line: "Hello. I will answer the talk in this voice."
+    heard_nothing: "No words were heard."
+  status:
+    loading: "Reading the listening and voice services"
+    subjects_loading: "Reading people and organisations"
+    recording: "Recording, {n} s at most"
 security:
   label:
     forgot: "Forgot your password?"

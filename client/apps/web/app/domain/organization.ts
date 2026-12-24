@@ -288,6 +288,8 @@ export const ORGANIZATION_TABS: readonly OrganizationTab[] = [
   // or a unit, the platform's at the platform's link.
   // They stand for whoever holds the supply's policy, as the supply page's own parts do.
   { value: "supply-credentials", label: "organization.label.supply_credentials", page: "supply", icon: "i-material-symbols-passkey-outline", opens: supplyPolicyOpens, keys: [], wide: true, load: supplyCredentials, links: { platform: supplyCredentials, me: supplyCredentials } },
+  // The services that hear and say a live talk: the platform's at its link, the reader's own at theirs.
+  { value: "speech-services", label: "organization.label.tab_speech_services", page: "supply", icon: "i-material-symbols-record-voice-over-outline", opens: platformNodeOnlyOpens, keys: [], wide: true, load: () => import("~/components/SpeechServices.vue"), links: { platform: () => import("~/components/SpeechServices.vue"), me: () => import("~/components/SpeechServices.vue") } },
   { value: "providers", label: "settings.label.providers", page: "supply", icon: "i-material-symbols-hub-outline", opens: platformNodeOnlyOpens, keys: [], wide: false, load: () => import("~/components/OrganizationProviders.vue"), links: { platform: () => import("~/components/OrganizationProviders.vue") } },
   // The reader's own supply, at their own node alone: their local AIs, the order their runs walk the sources in and
   // what they spent.
