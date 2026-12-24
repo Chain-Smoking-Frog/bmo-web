@@ -258,7 +258,7 @@ async function readStream(name: string, path: string, signal: AbortSignal, chunk
 // the events it still keeps (a 410), the cursor is let go and the stream opened again from the events still to
 // come: a cursor it cannot resume from would otherwise be refused on every retry and the tab would hear no
 // item move at all.
-export function relayBotStream(cursors: RelayCursors, aborted: AbortController, filter: RelayFilter = {}): ReadableStream<Uint8Array> {
+export function relayBotStream(cursors: RelayCursors, aborted: AbortController, filter: RelayFilter = {}, retryMs = UNIT_RETRY_MS): ReadableStream<Uint8Array> {
   let keepalive: ReturnType<typeof setInterval> | null = null;
   const readers = new Map<string, ReadableStreamDefaultReader<Uint8Array>>();
   const retries = new Set<ReturnType<typeof setTimeout>>();
@@ -360,7 +360,7 @@ export function relayBotStream(cursors: RelayCursors, aborted: AbortController, 
             const retry = setTimeout(() => {
               retries.delete(retry);
               keepUnit(name, path, frames, refused);
-            }, UNIT_RETRY_MS);
+            }, retryMs);
 
             retries.add(retry);
           });

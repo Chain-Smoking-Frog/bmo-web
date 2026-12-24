@@ -62,40 +62,23 @@ const agency = standIn("AGENCY", () =>
   sse('event: session.changed\ndata: {"id":28,"kind":"session.changed","at":1,"data":{"session":"worker-b","run":"run-a","at":1}}\n\nevent: job.created\ndata: {"id":29,"kind":"job.created","at":2,"data":{"id":8,"roomId":7}}\n\nevent: nodes-moved\ndata: {}\n\nevent: supervisor.changed\ndata: {"id":30,"kind":"supervisor.changed","at":3,"data":{"name":"agent-a"}}\n\n', true)
 );
 
-const { relayBotStream, UnitFrameQueue, UNIT_RETRY_MS } = await import("../../../apps/web/server/utils/bot-relay");
+const { relayBotStream, UnitFrameQueue } = await import("../../../apps/web/server/utils/bot-relay");
 const { roomStreamFilter } = await import("../../../apps/web/server/utils/room-stream");
 
-// What a relay wrote within `ms`, as text, the relay let go of after.
-async function read(stream: ReadableStream<Uint8Array>, aborted: AbortController, ms: number): Promise<string> {
+// What a relay wrote until `done` holds of it, as text, the relay let go of after.
+async function readUntil(stream: ReadableStream<Uint8Array>, aborted: AbortController, done: (text: string) => boolean): Promise<string> {
   const reader = stream.getReader();
   const decoder = new TextDecoder();
   let text = "";
-  const until = Date.now() + ms;
+  let pending = reader.read();
 
-  while (Date.now() < until) {
-    const next = await Promise.race([reader.read(), new Promise<null>((resolve) => setTimeout(() => resolve(null), until - Date.now()))]);
+  while (!done(text)) {
+    const next = await Promise.race([pending, new Promise<null>((resolve) => setTimeout(() => resolve(null), 5))]);
 
-    if (next === null || next.done) break;
-    text += decoder.decode(next.value, { stream: true });
-  }
-
-  await reader.cancel();
-  aborted.abort();
-
-  return text;
-}
-
-// What a relay wrote up to the first time `marker` stands in it, as text, the relay let go of after.
-async function readUntil(stream: ReadableStream<Uint8Array>, aborted: AbortController, marker: string): Promise<string> {
-  const reader = stream.getReader();
-  const decoder = new TextDecoder();
-  let text = "";
-
-  while (!text.includes(marker)) {
-    const next = await reader.read();
-
+    if (next === null) continue;
     if (next.done) break;
     text += decoder.decode(next.value, { stream: true });
+    pending = reader.read();
   }
 
   await reader.cancel();
@@ -103,14 +86,17 @@ async function readUntil(stream: ReadableStream<Uint8Array>, aborted: AbortContr
 
   return text;
 }
+
+// The pause before a unit's stream is asked again, short so no test waits it out.
+const RETRY_MS = 10;
 
 describe("the relay to a tab", () => {
   test("asks each unit from its own cursor and hands on each unit's events under the tab's names", async () => {
     const aborted = new AbortController();
-    const text = await read(
-      relayBotStream({ receiver: { after: 5, run: "receiver-run" }, job: { after: 3, run: null } }, aborted, {}),
+    const text = await readUntil(
+      relayBotStream({ receiver: { after: 5, run: "receiver-run" }, job: { after: 3, run: null } }, aborted, {}, RETRY_MS),
       aborted,
-      UNIT_RETRY_MS + 1_500
+      (read) => job.asked.length >= 2 && ['"id":6', '"id":4', '"id":28', '"id":29', '"id":30'].every((id) => read.includes(id))
     );
 
     expect(receiver.asked.at(-1)?.path).toBe("/events?after=5&run=receiver-run");
@@ -128,25 +114,21 @@ describe("the relay to a tab", () => {
     expect(text).toContain('event: agency\ndata: {"id":28,"kind":"session.changed","at":1,"data":{"session":"worker-b","run":"run-a","at":1}}\n\n');
     expect(text).toContain('event: agency\ndata: {"id":29,"kind":"job.created","at":2,"data":{"id":8,"roomId":7}}\n\n');
     expect(text).not.toContain("nodes-moved");
-  }, 10_000);
+  });
 
   test("lets a cursor bmo-job no longer keeps go and asks its stream again with none", async () => {
     const aborted = new AbortController();
 
     job.asked.length = 0;
-    await read(
-      relayBotStream({ receiver: { after: 5, run: "receiver-run" }, job: { after: 9, run: "job-run" } }, aborted, {}),
-      aborted,
-      UNIT_RETRY_MS + 1_500
-    );
+    await readUntil(relayBotStream({ receiver: { after: 5, run: "receiver-run" }, job: { after: 9, run: "job-run" } }, aborted, {}, RETRY_MS), aborted, () => job.asked.length >= 2);
 
     expect(job.asked.slice(0, 2).map((one) => one.path)).toEqual(["/events?after=9&run=job-run", "/events"]);
-  }, 10_000);
+  });
 
   test("drops a unit's frame its filter refuses and writes the frames around it in order", async () => {
     const aborted = new AbortController();
     const filter = { unitFrame: async (frame: string) => await Promise.resolve(!frame.includes('"roomId":7')) };
-    const text = await readUntil(relayBotStream({ receiver: { after: 0, run: null }, job: { after: 0, run: null } }, aborted, filter), aborted, "supervisor.changed");
+    const text = await readUntil(relayBotStream({ receiver: { after: 0, run: null }, job: { after: 0, run: null } }, aborted, filter), aborted, (read) => read.includes("supervisor.changed"));
     const agencyFrames = text.split("\n\n").filter((frame) => frame.startsWith("event: agency"));
 
     expect(agencyFrames.map((frame) => JSON.parse(frame.split("data: ")[1]!).kind)).toEqual(["session.changed", "supervisor.changed"]);
@@ -156,7 +138,7 @@ describe("the relay to a tab", () => {
     const jobAsked = job.asked.length;
     const agencyAsked = agency.asked.length;
     const aborted = new AbortController();
-    const text = await readUntil(relayBotStream({ receiver: { after: 0, run: null }, job: { after: 0, run: null } }, aborted, roomStreamFilter(new Set([7]))), aborted, "event: run");
+    const text = await readUntil(relayBotStream({ receiver: { after: 0, run: null }, job: { after: 0, run: null } }, aborted, roomStreamFilter(new Set([7]))), aborted, (read) => read.includes("event: run"));
 
     expect(text).toContain("event: run");
     expect(text).not.toContain("event: job");
