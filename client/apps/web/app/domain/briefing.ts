@@ -708,7 +708,7 @@ export class BriefingDesk {
       return;
     }
 
-    const muted = this.silenced(current.byItself);
+    const muted = this.silenced(current.playable.key, current.byItself);
 
     current.sound.muted = muted;
     this.tell(current);
@@ -720,8 +720,9 @@ export class BriefingDesk {
     }
   }
 
-  private silenced(byItself: boolean): boolean {
-    return this.deps.muted() || (byItself && this.deps.talking?.() === true);
+  // An old one another tab left waits for a press, so a live talk silences nothing of it.
+  private silenced(key: string, byItself: boolean): boolean {
+    return this.deps.muted() || (byItself && !this.shelved.has(key) && this.deps.talking?.() === true);
   }
 
   // The browser freezes the page: what nobody has heard yet is for the tabs awake, and comes back here once the page
@@ -873,7 +874,7 @@ export class BriefingDesk {
     // A briefing that comes by itself to a device that muted the briefings plays without a sound, and one that comes
     // by itself while the page plays a sound of its own waits behind it (docs/web.md, 「Messages」, the briefing's
     // player); one asked for at a press is neither. A silent one is heard by nobody, so it waits behind nothing.
-    const silent = byItself && this.silenced(true);
+    const silent = byItself && this.silenced(key, true);
 
     if (silent) this.shelved.delete(key);
 

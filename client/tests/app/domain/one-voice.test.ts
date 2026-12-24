@@ -121,7 +121,7 @@ interface Tab {
   shown: () => BriefingShown | null;
   // The briefings waiting behind the one standing, as the screens are told of them.
   queued: () => string[];
-  at: { rank: number; muted: boolean; page: boolean; refuses: boolean; needsPress: boolean; pressing: boolean; talk: boolean; answersIn: number; deaf: boolean; coming: Coming };
+  at: { rank: number; muted: boolean; page: boolean; refuses: boolean; needsPress: boolean; pressing: boolean; talk: boolean; talking: boolean; answersIn: number; deaf: boolean; coming: Coming };
   leave: () => void;
   // The browser freezes the tab: its page is told, and then nothing of it runs until it thaws. A deaf one never hears
   // what the others said meanwhile.
@@ -175,7 +175,7 @@ function standInBrowser(locked = true) {
 
   function open(): Tab {
     const index = tabs.length;
-    const at = { rank: index, muted: false, page: false, refuses: false, needsPress: false, pressing: false, talk: false, answersIn: 0, deaf: false, coming: { flows: true, ready: true } };
+    const at = { rank: index, muted: false, page: false, refuses: false, needsPress: false, pressing: false, talk: false, talking: false, answersIn: 0, deaf: false, coming: { flows: true, ready: true } };
     const sounds: TabSound[] = [];
     let shown: BriefingShown | null = null;
     let queued: string[] = [];
@@ -198,6 +198,7 @@ function standInBrowser(locked = true) {
       players: () => [],
       pagePlaying: () => at.page,
       muted: () => at.muted,
+      talking: () => at.talking,
       talkHeld: async () => {
         if (at.answersIn > 0) await wait(at.answersIn);
 
@@ -1531,6 +1532,29 @@ describe("an old briefing a closed tab left", () => {
     const { tab } = await oldOne((opened) => (opened.at.muted = true));
 
     expect(tab.sounds.map((sound) => [sound.id, sound.muted, sound.paused])).toEqual([["2", true, false]]);
+  });
+
+  test("stands paused through a live talk of its tab, also where its place comes up in it, and is there afterwards", async () => {
+    const { browser, tab } = await oldOne((opened) => (opened.at.talking = true));
+
+    expect(tab.shown()).toMatchObject({ key: "briefing:2", phase: "paused" });
+
+    await browser.tell(3, 3);
+    expect(tab.sounds.at(-1)).toMatchObject({ id: "3", muted: true, paused: false });
+    tab.sounds.at(-1)?.end();
+    await settled();
+    await browser.pass(BRIEFING_SETTLE_MS + BRIEFING_PAUSE_MS);
+    expect(tab.shown()).toMatchObject({ key: "briefing:2", phase: "paused" });
+
+    tab.at.talking = false;
+    tab.desk.followMute();
+    await settled();
+    expect(browser.starts(2)).toBe(0);
+    expect(tab.shown()).toMatchObject({ key: "briefing:2", phase: "paused" });
+
+    tab.shown()?.play();
+    await settled();
+    expect(browser.aloud()).toEqual(["2"]);
   });
 
   test("is dropped where it is a live talk's line, which has no player to stand in", async () => {
