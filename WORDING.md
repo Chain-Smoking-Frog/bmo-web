@@ -479,6 +479,8 @@
   worked by their global agents → 전역, one they keep their own for → 전용. Retiring one → 보관, bringing it back →
   복원. Never 프로젝트 목표 or 단기목표 for its goal, nor 진행률 for 진척도, nor 워커 for its agents, 초대 for adding a
   member, 빼기 for taking one out, 과제 or 태스크 for a 할 일.
+- another room a project's session also answers in → 연결한 방: 연결한 방, 연결한 방 없음; linked and unlinked by
+  연결 and 연결 해제. Never 링크된 방, 참여 방.
 - a supervisor a project alone holds → 전용 감독관: 전용 감독관 만들기, its row's mark 전용, at rest 휴식 중, removed by
   삭제. 전용 감독관 names this alone, never a person's own supervisor. Never 프로젝트 감독관, 내부 감독관.
 - an agent's switch to be copied into projects and take project work → 프로젝트 사용: 프로젝트 사용, its
