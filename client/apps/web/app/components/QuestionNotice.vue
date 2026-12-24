@@ -33,9 +33,9 @@
 import { questionAnswerText, questionSettledNotice } from "#shared/config";
 import { failureText } from "bmo-ui/app/domain/errors";
 
-import type { QuestionNotice } from "~/domain/question-landing";
+import type { LandingNotice } from "~/domain/question-landing";
 
-const props = defineProps<{ notice: QuestionNotice }>();
+const props = defineProps<{ notice: LandingNotice }>();
 const emit = defineEmits<{ close: [] }>();
 
 const { t } = useI18n();

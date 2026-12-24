@@ -3,7 +3,7 @@ import { describe, expect, test } from "bun:test";
 import { QUESTION_AWAIT_MS, QuestionLanding, writtenIn } from "../../../apps/web/app/domain/question-landing";
 import { useDocument } from "../component-mount";
 
-import type { QuestionNotice } from "../../../apps/web/app/domain/question-landing";
+import type { LandingNotice } from "../../../apps/web/app/domain/question-landing";
 import type { JobQuestion, QuestionReading } from "../../../apps/web/shared/types";
 
 // Where an address naming a question leads (docs/web.md, 「The questions window」).
@@ -33,7 +33,7 @@ const WAITING: QuestionReading = { state: "waiting", question: question(7) };
 const GONE: QuestionReading = { state: "gone", question: null };
 
 function bench(read: (id: number) => Promise<QuestionReading>, waiting: number[] = []) {
-  const at = { now: 0, waiting, landed: [] as number[], notices: [] as (QuestionNotice | null)[] };
+  const at = { now: 0, waiting, landed: [] as number[], notices: [] as (LandingNotice | null)[] };
   const landing = new QuestionLanding({
     reload: async () => {},
     waits: (id) => at.waiting.includes(id),

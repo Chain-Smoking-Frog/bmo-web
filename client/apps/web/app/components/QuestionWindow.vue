@@ -39,7 +39,7 @@ import { QuestionLanding, writtenIn } from "~/domain/question-landing";
 import { useOpenQuestions, useQuestionsStayFolded, useQuestionsUnfolded } from "~/domain/questions";
 
 import type { QuestionReading } from "#shared/types";
-import type { QuestionNotice } from "~/domain/question-landing";
+import type { LandingNotice } from "~/domain/question-landing";
 import type { WindowFrame } from "bmo-ui/app/domain/floating-window";
 
 interface Props {
@@ -63,7 +63,7 @@ const waiting = computed(() => open.value.length);
 // Whether an answer that came too late is still to be read, which keeps the window standing after its question went.
 const held = ref(false);
 // What is said of a question an address named that has no card to open.
-const notice = ref<QuestionNotice | null>(null);
+const notice = ref<LandingNotice | null>(null);
 const said = useTemplateRef<HTMLElement>("said");
 // Kept for the whole tab, so the question bar's open button unfolds it from wherever it is pressed. The room opening
 // with questions waiting stands it unfolded.
@@ -133,7 +133,7 @@ async function land(id: number): Promise<void> {
 }
 
 // Unfolds the window on what there is to say, or takes away what it said.
-async function say(saying: QuestionNotice | null): Promise<void> {
+async function say(saying: LandingNotice | null): Promise<void> {
   notice.value = saying;
   if (saying === null) return;
 

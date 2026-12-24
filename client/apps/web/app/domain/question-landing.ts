@@ -8,7 +8,7 @@ export const QUESTION_AWAIT_MS = 30_000;
 
 // What the window's head says of a question that has no card to open: what it was settled on, that it no longer waits,
 // or that it could not be read.
-export type QuestionNotice = { kind: "settled"; question: JobQuestion } | { kind: "gone" } | { kind: "failed"; error: unknown };
+export type LandingNotice = { kind: "settled"; question: JobQuestion } | { kind: "gone" } | { kind: "failed"; error: unknown };
 
 export interface QuestionLandingDeps {
   // Reads the waiting questions again.
@@ -18,7 +18,7 @@ export interface QuestionLandingDeps {
   read: (id: number) => Promise<QuestionReading>;
   land: (id: number) => void;
   // Says a notice, or takes the one standing away.
-  notice: (notice: QuestionNotice | null) => void;
+  notice: (notice: LandingNotice | null) => void;
   now: () => number;
 }
 
@@ -39,7 +39,7 @@ export class QuestionLanding {
     if (turn !== this.turn) return;
     if (this.deps.waits(id)) return this.land(id);
 
-    const found = await this.deps.read(id).catch((error: unknown): QuestionNotice => ({ kind: "failed", error }));
+    const found = await this.deps.read(id).catch((error: unknown): LandingNotice => ({ kind: "failed", error }));
 
     if (turn !== this.turn) return;
     if ("kind" in found) return this.deps.notice(found);
