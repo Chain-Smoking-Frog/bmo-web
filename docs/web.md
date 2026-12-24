@@ -11862,8 +11862,10 @@ What a screen or a dialog that keeps settings and records is held to, after the 
   of whoever writes the live section where it names none, each at the room that account's questions are answered in,
   and not those of an account looking at that room. One put to a person again after leaving the reading rings again.
 - **A reading of the questions that fails is made again by itself,** after two seconds and then at longer waits up to
-  fifteen, so a question is not lost to one failure. A failure to read one login's permission or to send to it is not
-  tried again.
+  fifteen, so a question is not lost to one failure. One with no answer in ten seconds has failed. A failure to read one
+  login's permission or to send to it is not tried again.
+- **One question held up holds back no other:** the questions are told of side by side, and an item or a permission not
+  read in ten seconds counts as one that could not be read.
 - **A question its asker tells of itself rings too.** bmo-job leaves telling of a `toldByAsker` question to its asker
   (its `docs/api.md`, 「Who tells of it」), but the asker's own words open no card, and do not reach a device that hears
   questions alone.
@@ -11875,24 +11877,38 @@ What a screen or a dialog that keeps settings and records is held to, after the 
 - **A question's notification is held only while the question waits.** The push service keeps it for a device out of
   reach for the time the question has left, a minute at the least, and a day where no due time runs. Every other
   notification keeps the service's own time.
-- **A question and the agent's line about it ring once on each device.** A line is about a question where it was said in
-  a round that the question's own instruction alone opened. bmo-job keeps that instruction's number in the question's
-  `toldAs`; the receiver says which round a line was said in and what opened it. Time decides nothing, and every other
-  line of the room rings at once.
+- **A question and the agent's line about it ring once on each device.** A line is about a question where all of these
+  are known, and rings where any is not. bmo-job keeps the number of the question's own instruction in its `toldAs`,
+  and the room it was asked for in its `scope`.
+  - **The room:** the line was said in the question's room, by a round of that room.
+  - **The live board:** the round was opened by one instruction and no message, after the question was asked, and before
+    the line was said.
+  - **The loop:** the receiver's `loop` events told the agent's loop from its beginning, and `here` was true in that
+    room all along, so no other room's words were in it. Another loop of the same agent in the room beside it, or a
+    stream opened after it began, leaves it unknown.
+  - **The record:** `GET /rounds/openings` names the question's instruction and no other for the round. The receiver
+    writes it as the round ends, so it is read again each second for thirty seconds at most while the instruction is
+    handed over.
+- **What the one that rang first changes:**
   - **The question first:** the line is left out of the room's notification on the devices the question reached, in its
     words and in its count. A device the question did not reach, having refused the kind or failed, gets the line.
   - **The line first:** the question is still sent to the devices the line reached, shown there without a sound
     (`quiet`), and rings on the others.
-  - **What cannot be told rings.** A question whose `toldAs` names no instruction, a round that a person's words or
-    another instruction also opened, a round the console did not see under way and a reading that fails each leave the
-    line ringing beside the question. The later of the two waits at most fifteen seconds to learn what the earlier
-    reached, the lines gathered with it waiting too. Only what this server has rung since it started is known.
-  - **While a round runs, the receiver does not name its instruction.** Until it ends, a line of another round opened by
-    one instruction, after the question was asked and while the question's own is handed over, is taken for one about
-    the question.
   - **A question put to a person again** is shown without a sound on a device its line rang before.
+- **The later of the two waits** for the round's record, then fifteen seconds at most to learn what the earlier
+  reached. Only what this server has rung since it started is known.
+  - A line the room, the live board or the loop rules out rings at once, apart from the lines gathered with it that
+    wait.
+  - A line that waited and rings after a newer one is counted in, under the newest line's words, so no notification of
+    a room gives way to an older line.
+- **What rings twice:** a line whose round goes on for more than thirty seconds after it, a line about the question said
+  outside its room, a question whose instruction went into a round already under way, a receiver that tells no `loop`,
+  and a question whose `toldAs` names no instruction, as one a job puts to a person itself.
+- **What goes unrung still:** something else the agent says of its own accord in a round that took the question's
+  instruction alone, and what it says there to something that reached its program past the receiver, as words typed
+  into the program or the end of work it left running.
 - **One push takes ten seconds at most.** The devices are sent to side by side. A push service that has not finished
-  its answer by then counts as not reached, and its subscription stays.
+  its answer by then counts as not reached, and its subscription stays. A push given up may still arrive.
 - **A login's end rings the platform administrators' devices.** The console is the consumer of the login ends agency
   publishes, `account.changed` from its server and `account-login-notice` from its TypeScript side, both read off its
   `GET /events` by a plugin of the built console alone, resumed after the last event read while this server runs. The
