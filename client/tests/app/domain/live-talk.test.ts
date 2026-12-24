@@ -56,8 +56,8 @@ class Socket implements TalkSocket {
   }
 
   // A part of all that was sent.
-  part(messageId: string | null, text = "hello", voice: LiveVoice | null = null, quietMs = 500): void {
-    this.says({ type: "part", messageId, text, voice, hearMs: 100, quietMs, to: this.samples });
+  part(messageId: string | null, text = "hello", voice: LiveVoice | null = null, withdrawn: string[] = []): void {
+    this.says({ type: "part", messageId, text, voice, withdrawn, to: this.samples });
   }
 
   types(): unknown[] {
@@ -352,7 +352,7 @@ describe("what the agent speaks", () => {
 
     expect(t.speaker).toEqual(["hush"]);
     expect(t.one.state).toBe("listening");
-    expect(t.socket().words).toEqual([{ type: "over" }, { type: "cut", messageId: "20", seconds: 1.3 }]);
+    expect(t.socket().words.slice(1)).toEqual([{ type: "over" }, { type: "cut", messageId: "20", seconds: 1.3 }]);
     expect(t.socket().samples).toBe(t.mic());
     expect(t.socket().real).toBeGreaterThanOrEqual(300 * 16);
   });
@@ -448,21 +448,52 @@ describe("what the agent speaks", () => {
     expect(t.played).toEqual(["/sound/1"]);
   });
 
-  test("times the first line after a part, from the end of what was said", async () => {
+  test("is told as it first sounds, its name awaited, and its stages stand under the words it answered", async () => {
     const t = await talk();
 
-    t.speaks();
-    t.frames(400, false);
-    t.socket().speaking(true);
-    t.socket().part("10", "hello", null, 400);
-    t.socket().speaking(false);
-    t.tick(2_000);
+    t.socket().part("10");
     t.one.speech("sounding", speech(1, null));
     t.tick(300);
     t.sounds();
+    expect(t.socket().words).toEqual([]);
 
-    expect(t.times).toEqual([{ silenceMs: 300, judgeMs: null, hearMs: 100, sentenceMs: 2_000, voiceMs: 300, playMs: 0, totalMs: 2_700, messageId: "10" }]);
-    expect(t.socket().words.at(-1)).toMatchObject({ type: "timed", totalMs: 2_700 });
+    t.tick(50);
+    t.one.speech("changed", speech(1, "20"));
+    t.sounds();
+
+    expect(t.socket().words).toEqual([{ type: "sounded", messageId: "20", agoMs: 50, playMs: 300 }]);
+
+    t.socket().says({ type: "stages", messageId: "20", stages: { recallMs: 200, totalMs: 900 } });
+    expect(t.times).toEqual([{ recallMs: 200, totalMs: 900, messageId: "10" }]);
+  });
+
+  test("never sounds once a part took it back, though the screen has yet to hear of it", async () => {
+    const t = await talk();
+
+    t.speaks();
+    t.socket().speaking(true);
+    t.one.speech("sounding", speech(1, "20"));
+    t.one.speech("sounding", speech(2, "21"));
+    t.socket().part("30", "no wait", null, ["20"]);
+    t.frames(400, false);
+    t.socket().speaking(false);
+
+    expect(t.played).toEqual(["/sound/2"]);
+  });
+
+  test("is let go as its message is deleted, and unheard as the engine stops it", async () => {
+    const t = await talk();
+
+    t.one.speech("sounding", speech(1, "20"));
+    t.sounds();
+    t.one.speech("sounding", speech(2, "21"));
+    t.one.speech("sounding", speech(3, "22"));
+    t.one.stopped([1, 2]);
+    expect(t.speaker).toEqual([]);
+
+    t.one.heard([{ messageId: "20", text: "gone", deletedAt: 1 }]);
+    expect(t.speaker).toEqual(["stop"]);
+    expect(t.played).toEqual(["/sound/1", "/sound/3"]);
   });
 });
 

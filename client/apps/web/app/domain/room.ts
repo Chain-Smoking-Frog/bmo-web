@@ -791,6 +791,13 @@ function sharesRow(held: readonly { messageId: ExactMessageId }[], page: readonl
   return page.some((message) => holding.has(message.messageId));
 }
 
+// The rows held whose time the page tells otherwise, as a line is once it is timed by when it was heard.
+function retimed(held: readonly ArchivedMessage[], page: readonly ArchivedMessage[]): Set<ExactMessageId> {
+  const sent = new Map(held.map((message) => [message.messageId, message.sentAt]));
+
+  return new Set(page.filter((message) => sent.has(message.messageId) && sent.get(message.messageId) !== message.sentAt).map((message) => message.messageId));
+}
+
 // One room's messages and the judgements made about them. The archive only ever gains rows,
 // so a page that comes back is merged in by id rather than replacing what is already held.
 // `onMissing` is called whenever a read is refused as one of a room that does not stand.
@@ -1063,6 +1070,10 @@ export function useRoomFeed(t: Translate, chatId: number, onMissing: () => void 
       } else if (messages.value.length > 0 && page.messages.length > 0 && !sharesRow(messages.value, page.messages)) {
         await bridge(page, mine);
       } else {
+        // A row timed anew is let go first, so that it stands where the page has it.
+        const moved = retimed(messages.value, page.messages);
+
+        messages.value = messages.value.filter((message) => !moved.has(message.messageId));
         merge(page);
       }
 
@@ -1141,7 +1152,14 @@ export function useRoomFeed(t: Translate, chatId: number, onMissing: () => void 
           return;
         }
 
+        // A row that moved in time is placed by the room's end, which is read while the row still stands at its old one.
+        if (read.kind === "rows" && retimed(messages.value, page.messages).size > 0) await refresh();
+        if (mine !== generation) return;
+
         merge(page);
+
+        // A row told of that stands nowhere past the newest one is earlier than it.
+        if (read.kind === "after" && ids.some((id) => id !== null && !messages.value.some((message) => message.messageId === id))) await refresh();
       } catch (error) {
         failed = describe(error);
       }

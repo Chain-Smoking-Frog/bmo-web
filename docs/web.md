@@ -5023,10 +5023,11 @@ Four bounds keep it from growing forever.
   is asked for. The words are the person's last, shown as they are heard, and the
   agent's line that sounds, each under their name, or, at the head's button, every line of this talk; either is kept
   at its end unless the reader scrolled up.
-- **The times** run from the end of what was last said to the first sound of the first line spoken after it: silence,
-  hearing, first sentence (until that line's sound stands), voice (until it sounds), playback and their total. The
-  browser also sends them as `timed`, which the console's server logs. A press on them shrinks the view and goes to
-  the words they were measured on.
+- **The times** are the receiver's stages of the last answer, from the end of what was said to the first sound heard
+  of it: silence, transcription, saving, delivery, memory, thinking, sending, voice, playback and their total, a stage
+  it does not know left out. A press on them shrinks the view and goes to the words they were measured on.
+- **A line is told as it first sounds** (`sounded`), so the room times it by when it was heard. A line taken back by
+  newer words or deleted is not played, or stops; one the engine stops before it sounded is not played.
 - **The small bar over the input box** is the full view shrunk by its button, Esc or Back, the talk going on: the
   state, the last words on one line, an enlarge button and the end button. A press on the state or the words
   enlarges it again.
@@ -5042,21 +5043,25 @@ supervisor's waits, and lets the talk go (`DELETE`) with the last socket of it. 
 
 - **The browser sends** its sound as binary frames (16 kHz mono 16-bit little-endian) and one JSON object to a text
   frame (`LiveSocketWord` of `shared/live-talk.ts`): `over` and `cut {messageId, seconds}` as speech begins over the
-  agent's voice, in that order, `uncut` where no part is to take them; `timed`, its figures of an answer, logged.
+  agent's voice, in that order, `uncut` where no part is to take them; `sounded {messageId, agoMs, playMs}` as a line
+  first sounds, which the console's server tells the receiver at once (`live-lines/{messageId}/sounded`).
 - **`over` and `cut` belong to the first part whose sound ends past where they were said.** `over` sends the pack's
   short words of agreement as `passing`, so a part of nothing else is not kept.
 - **The hearing stream is asked for** the keys of the voices the receiver says the account knows (`expected`), and
   their names are put on what the engine says of those voices. It is told the receiver's `names` too, in their order,
   as the words to hear.
 - **The server sends** `ready`, `speaking {on}`, `partial {text, voice}`,
-  `part {messageId, text, voice, hearMs, quietMs, to}`, `quiet {to}` and `failed {code, reason?, to?}`
+  `part {messageId, text, voice, withdrawn, to}`, `stages {messageId, stages}`, `quiet {to}` and
+  `failed {code, reason?, to?}`
   (`LiveSocketEvent`). `voice` is `{number, speaker, unknown, settled}`. `speaking` and `quiet` follow the parts told
   before them. A `failed` ends the talk only where the socket then closes.
 - **A part** is cut from the socket's sound at the stream's `from` and `to` and posted to the receiver's `live-parts`,
   and **a sound** that is no speech likewise to `live-sounds`, one at a time in the order told, the talk opened again
   once on `no-talk`. A sound may begin before a part told earlier ends, so sound is let go at `quiet`, and otherwise
   only well behind a part's end. `to` counts the samples sent over this socket. `messageId` is null where the part
-  left nothing.
+  left nothing. `lag` says how long the server held the event.
+- **The receiver is told of the hearing**: `live-hearing` on as `speaking` begins and again after a part whose speaker
+  speaks on, off at `quiet` once the parts before it are posted; `live-rests` for a part the hearing says `rested`.
 - **A closed socket** ends the talk's hearing, and speech no `part` has covered is dropped.
 
 
@@ -5573,6 +5578,8 @@ supervisor's waits, and lets the talk go (`DELETE`) with the last socket of it. 
     screen then reads past its newest row, up to the most one read may carry, and the end joins on after it;
     where even that does not reach the end, the room's end replaces what was held, as opening the room at its
     end does. No stretch of the room is ever missing between two rows shown.
+    A message may land earlier than the newest row, or be timed anew, as a live talk's lines are: where the read past
+    the newest row leaves a told message out, or a held row's time has changed, the end is read and places it.
 - **사진** — a message with a photo shows the photo in place. Pressing opens it in the picture viewer. The
   archive's mark for it — `[사진]` at the head of the message — is not shown above the picture, since the picture
   says the same; a caption after the mark stays. A photo goes
