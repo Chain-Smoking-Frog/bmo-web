@@ -60,7 +60,8 @@ const scope = standInHandler((await import("../../../apps/web/server/middleware/
 const CHANGES: { name: string; method: string; path: (agent: string) => string; handler: (event: RouteEvent) => Promise<unknown>; body?: unknown }[] = [
   { name: "change", method: "PATCH", path: (agent) => `/api/supervisors/${agent}`, handler: await routeOf(import("../../../apps/web/server/api/supervisors/[name].patch")), body: { label: "A label" } },
   { name: "remove", method: "DELETE", path: (agent) => `/api/supervisors/${agent}`, handler: await routeOf(import("../../../apps/web/server/api/supervisors/[name].delete")) },
-  { name: "settings", method: "PATCH", path: (agent) => `/api/supervisors/${agent}/settings`, handler: await routeOf(import("../../../apps/web/server/api/supervisors/[name]/settings.patch")), body: {} }
+  { name: "settings", method: "PATCH", path: (agent) => `/api/supervisors/${agent}/settings`, handler: await routeOf(import("../../../apps/web/server/api/supervisors/[name]/settings.patch")), body: {} },
+  { name: "sleep", method: "PUT", path: (agent) => `/api/supervisors/${agent}/sleep`, handler: await routeOf(import("../../../apps/web/server/api/supervisors/[name]/sleep.put")), body: { on: false, hour: null } }
 ];
 
 // What the route scope and then the route answer a request: the scope's refusal, or the route's own status.
