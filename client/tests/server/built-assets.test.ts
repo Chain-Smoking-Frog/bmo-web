@@ -14,11 +14,12 @@ const folder = mkdtempSync(join(tmpdir(), "built-assets-"));
 afterAll(() => rmSync(folder, { recursive: true, force: true }));
 
 // The check run over an output folder holding each file with the words given for it, a file given none left out.
-function checked(name: string, words: (file: string) => string | null): { code: number; said: string } {
+function checked(name: string, words: (file: string) => string | null, offers = '{"vue":["ref"]}'): { code: number; said: string } {
   const output = join(folder, name);
   const served = join(output, "public", "live-talk");
 
   mkdirSync(served, { recursive: true });
+  writeFileSync(join(output, "console-offers.json"), offers);
 
   for (const file of FILES) {
     const held = words(file);
@@ -49,5 +50,12 @@ describe("the built files check", () => {
 
     expect(code).toBe(1);
     expect(said).toContain(FILES[3]!);
+  });
+
+  test("fails a build whose table of what it offers holds nothing", () => {
+    const { code, said } = checked("unoffered", () => "held", "{}");
+
+    expect(code).toBe(1);
+    expect(said).toContain("console-offers.json");
   });
 });

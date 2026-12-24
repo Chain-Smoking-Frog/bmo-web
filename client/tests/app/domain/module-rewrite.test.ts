@@ -1,6 +1,7 @@
 import { expect, test } from "bun:test";
 
-import { bare, edited, editsOf, shimSource } from "../../../apps/web/app/domain/module-rewrite";
+import { edited, editsOf, shimSource } from "../../../apps/web/app/domain/module-rewrite";
+import { bare } from "../../../apps/web/shared/bare-specifier";
 
 // A console bundle's module as the console rewrites it before it runs (docs/web.md, 「Screens a unit brings」): a
 // shared library's import points at the module standing for the console's copy, a file beside the module at its

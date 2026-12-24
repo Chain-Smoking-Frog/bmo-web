@@ -135,23 +135,23 @@ export function unitsOf(attachments: readonly Attachment[], environment: Record<
 // The attachments as the last answer that read listed them; an account service that does not answer leaves them.
 let listed: readonly Attachment[] = [];
 
-async function attachmentsRead(environment: Record<string, string | undefined>): Promise<readonly Attachment[]> {
+export async function attachmentsRead(environment: Record<string, string | undefined>, signal?: AbortSignal): Promise<readonly Attachment[]> {
   const account = unitAt(ACCOUNT_SERVICE_UNIT, environment);
 
   if (account === null) return (listed = []);
 
-  const value = (await answered(account, "/attachments")) as { attachments?: unknown } | undefined;
+  const value = (await answered(account, "/attachments", signal)) as { attachments?: unknown } | undefined;
 
   if (Array.isArray(value?.attachments)) listed = value.attachments as Attachment[];
 
   return listed;
 }
 
-async function answered(unit: UnitAddress, path: string): Promise<unknown> {
+async function answered(unit: UnitAddress, path: string, signal?: AbortSignal): Promise<unknown> {
   let response: Response;
 
   try {
-    response = await roadFetch(`${unit.address}${path}`, { headers: { ...unitHeaders(unit), accept: "application/json" } });
+    response = await roadFetch(`${unit.address}${path}`, { headers: { ...unitHeaders(unit), accept: "application/json" }, signal });
   } catch {
     return undefined;
   }
@@ -177,6 +177,15 @@ function recordLeftOut(subject: string, reason: string | null): void {
 
   written.set(subject, reason);
   console.error(`console bundles: ${subject} is left out: ${reason}`);
+}
+
+/** Why the console leaves a bundle's screen out for the layer it is built on, or null where it attaches it. */
+export function leftOutReason(manifest: ConsoleManifest): string | null {
+  if (onThisLayer(manifest)) return null;
+
+  return manifest.layerUses === undefined
+    ? `it is built on bmo-ui ${manifest.layer} and says nothing of what it uses of it, and the console runs bmo-ui ${LAYER_VERSION}, which attaches bundles built on bmo-ui ${LAYER_BOUND} up to its own`
+    : `it is built on bmo-ui ${manifest.layer} and uses what the console's bmo-ui ${LAYER_VERSION} does not offer: ${missingUses(manifest).join(", ")}`;
 }
 
 /**
@@ -205,13 +214,10 @@ export async function askedBundle(name: string, unit: UnitAddress): Promise<Atta
     return null;
   }
 
-  if (!onThisLayer(manifest)) {
-    recordLeftOut(
-      subject,
-      manifest.layerUses === undefined
-        ? `it is built on bmo-ui ${manifest.layer} and says nothing of what it uses of it, and the console runs bmo-ui ${LAYER_VERSION}, which attaches bundles built on bmo-ui ${LAYER_BOUND} up to its own`
-        : `it is built on bmo-ui ${manifest.layer} and uses what the console's bmo-ui ${LAYER_VERSION} does not offer: ${missingUses(manifest).join(", ")}`
-    );
+  const reason = leftOutReason(manifest);
+
+  if (reason !== null) {
+    recordLeftOut(subject, reason);
 
     return null;
   }

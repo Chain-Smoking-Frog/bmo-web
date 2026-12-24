@@ -1,5 +1,7 @@
 import { init, parse } from "es-module-lexer";
 
+import { bare } from "#shared/bare-specifier";
+
 // The text of a console bundle's module as the console rewrites it before the browser runs it (docs/web.md,
 // 「Screens a unit brings」): where each import of a shared library points, how a dynamic import reaches the
 // loader, and what the module's own `import.meta` holds. The loader (`bundle-loader.ts`) supplies the addresses.
@@ -14,11 +16,6 @@ const RESERVED = new Set(["break", "case", "catch", "class", "const", "continue"
   "extends", "false", "finally", "for", "function", "if", "import", "in", "instanceof", "new", "null", "return", "super", "switch", "this", "throw",
   "true", "try", "typeof", "var", "void", "while", "with", "await", "let", "static", "yield"]);
 const NAME = /^[A-Za-z_$][\w$]*$/;
-
-/** Whether a module path is a library's own rather than a file beside the module. */
-export function bare(specifier: string): boolean {
-  return !/^(?:\.{0,2}\/|[a-z][a-z0-9+.-]*:)/i.test(specifier);
-}
 
 /** The source of the module standing for a shared library: every name its namespace exports, read off the copy. */
 export function shimSource(specifier: string, names: readonly string[]): string {

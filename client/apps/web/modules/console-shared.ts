@@ -1,17 +1,20 @@
-import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { pathToFileURL } from "node:url";
 
 import { CONSOLE_SHARED_LIBRARIES } from "bmo-ui/shared/console-manifest";
 import { init as lexerReady, parse as parseModule } from "es-module-lexer";
-import { addTemplate, defineNuxtModule, resolvePath, tryResolveModule } from "nuxt/kit";
+import { addTemplate, addVitePlugin, defineNuxtModule, resolvePath, tryResolveModule } from "nuxt/kit";
 import { parse as parseComponent } from "vue/compiler-sfc";
+
+import type { Plugin } from "vite";
 
 // The libraries a console bundle shares with the console (docs/web.md, 「Screens a unit brings」; bmo-ui's
 // `docs/console-bundles.md`, 「What a console owes」): every path of each library bmo-ui's `CONSOLE_SHARED_LIBRARIES`
 // lists that a bundle may import, each with the loader of the console's own copy. The browser's bundle loader
 // points a bundle's import of such a path at what the loader answers, so a bundle runs on the one copy the app
-// runs. The paths are read from the libraries' own folders and name no bundle.
+// runs. The paths are read from the libraries' own folders and name no bundle. A production build writes beside its
+// output what each of those paths exports, `console-offers.json`, which a bundle's imports are held to.
 
 const SOURCE = /\.(?:vue|ts|js|mjs)$/;
 
@@ -82,26 +85,70 @@ export async function nuxtUiFiles(packageDir: string): Promise<[string, string][
   return files.filter((_, at) => loadable[at]);
 }
 
-// One line of the shared module: a path a bundle imports, and the console's own copy it loads instead.
-function line(path: string, copy: string): string {
+// A path a bundle imports, and the console's own copy it loads instead.
+type Shared = [path: string, copy: string];
+
+// One line of the shared module.
+function line([path, copy]: Shared): string {
   return `  ${JSON.stringify(path)}: () => import(${JSON.stringify(copy)}),`;
+}
+
+// The modules a module hands on whole, by `export * from`.
+async function starredBy(code: string): Promise<string[]> {
+  await lexerReady;
+
+  return parseModule(code)[0].flatMap((entry) => (entry.n !== undefined && /^export\s*\*\s*from\b/.test(code.slice(entry.ss, entry.se)) ? [entry.n] : []));
+}
+
+/**
+ * The build plugin that reads what each shared path exports, the names of a module it hands on whole among them but
+ * that module's default, and hands the table to `collect`. A copy is resolved as `importer` imports it; one that
+ * does not resolve stops the build.
+ */
+export function offersPlugin(shared: readonly Shared[], importer: string, collect: (offers: Record<string, string[]>) => void): Plugin {
+  return {
+    name: "bmo-console-offers",
+    apply: "build",
+    async buildEnd(failed) {
+      if (failed !== undefined) return;
+
+      const namesOf = async (specifier: string, from: string, seen: Set<string>): Promise<string[]> => {
+        const id = (await this.resolve(specifier, from))?.id;
+
+        if (id !== undefined && seen.has(id)) return [];
+
+        const info = id === undefined ? null : this.getModuleInfo(id);
+
+        if (id === undefined || info === null) throw new Error(`what ${specifier} exports cannot be read, imported from ${from}`);
+
+        seen.add(id);
+
+        const starred = await Promise.all((await starredBy(info.code ?? "")).map((next) => namesOf(next, id, seen)));
+
+        return [...info.exports.filter((name) => name !== "*"), ...starred.flat().filter((name) => name !== "default")];
+      };
+      const offers = await Promise.all(shared.map(async ([path, copy]) => [path, [...new Set(await namesOf(copy, importer, new Set()))].sort()] as const));
+
+      collect(Object.fromEntries(offers));
+    }
+  };
 }
 
 // How the console hands a bundle each library it shares: the paths of the library a bundle may import, each with
 // the console's copy. A library bmo-ui lists that has no way here stops the build, since a bundle importing it would
 // find nothing in the browser.
-const SHARED_WAYS: Record<string, (layer: string) => Promise<string[]>> = {
-  vue: async () => [line("vue", "vue")],
-  "vue-router": async () => [line("vue-router", "vue-router")],
-  "vue-i18n": async () => [line("vue-i18n", "vue-i18n")],
-  "nuxt/app": async () => [line("nuxt/app", "#app")],
+const SHARED_WAYS: Record<string, (layer: string) => Promise<Shared[]>> = {
+  vue: async () => [["vue", "vue"]],
+  "vue-router": async () => [["vue-router", "vue-router"]],
+  "vue-i18n": async () => [["vue-i18n", "vue-i18n"]],
+  "nuxt/app": async () => [["nuxt/app", "#app"]],
   // The module's entry stands in the package's `dist`.
-  "@nuxt/ui": async () => (await nuxtUiFiles(dirname(dirname(await resolvePath("@nuxt/ui"))))).map(([path, file]) => line(path, file)),
+  "@nuxt/ui": async () => nuxtUiFiles(dirname(dirname(await resolvePath("@nuxt/ui")))),
   "bmo-ui": async (layer) =>
     [
       ...["components", "domain"].flatMap((folder) => filesOf(join(layer, "app", folder), `bmo-ui/app/${folder}`)),
       ...filesOf(join(layer, "shared"), "bmo-ui/shared")
-    ].map(([path, file]) => line(path, file))
+    ]
 };
 
 export default defineNuxtModule({
@@ -116,12 +163,12 @@ export default defineNuxtModule({
 
     if (unknown.length > 0) throw new Error(`bmo-ui lists shared libraries the console cannot hand a bundle: ${unknown.join(", ")}`);
 
-    const lines = (await Promise.all(CONSOLE_SHARED_LIBRARIES.map((library) => SHARED_WAYS[library]!(layer)))).flat();
+    const shared = (await Promise.all(CONSOLE_SHARED_LIBRARIES.map((library) => SHARED_WAYS[library]!(layer)))).flat();
 
     const template = addTemplate({
       filename: "console-shared.mjs",
       write: true,
-      getContents: () => `export const shared = {\n${lines.join("\n")}\n};\n`
+      getContents: () => `export const shared = {\n${shared.map(line).join("\n")}\n};\n`
     });
 
     nuxt.options.alias["#console-shared"] = template.dst;
@@ -131,6 +178,14 @@ export default defineNuxtModule({
       filename: "console-shared.d.mts",
       write: true,
       getContents: () => "export declare const shared: Readonly<Record<string, () => Promise<Record<string, unknown>>>>;\n"
+    });
+
+    let offers: Record<string, string[]> | undefined;
+
+    addVitePlugin(offersPlugin(shared, template.dst, (read) => (offers = read)), { server: false });
+    // Nitro empties its output folder once the client is built, so the table is written after that.
+    nuxt.hook("nitro:build:public-assets", (nitro) => {
+      writeFileSync(join(nitro.options.output.dir, "console-offers.json"), JSON.stringify(offers ?? {}));
     });
   }
 });

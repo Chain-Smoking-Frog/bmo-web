@@ -2,7 +2,9 @@ import { shared as sharedTable } from "#console-shared";
 
 import { standProcess } from "./bundle-process";
 import { variantRules } from "./bundle-variants";
-import { IMPORT_KEY, SHARED_KEY, bare, edited, editsOf, shimSource } from "./module-rewrite";
+import { IMPORT_KEY, SHARED_KEY, edited, editsOf, shimSource } from "./module-rewrite";
+
+import { bare } from "#shared/bare-specifier";
 
 import type { ConsoleScreen } from "#shared/console-bundles";
 import type { ConsoleBundleModule } from "bmo-ui/shared/console-manifest";

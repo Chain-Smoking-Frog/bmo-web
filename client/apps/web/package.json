@@ -23,6 +23,7 @@
     "@remix-run/multipart-parser": "1.1.1",
     "@vue-flow/core": "1.48.2",
     "@web/server-client": "workspace:*",
+    "acorn": "8.19.0",
     "bmo-job-client": "file:../../vendor/bmo-job-client-0.0.0-c0d109f.tgz",
     "bmo-text": "file:../../vendor/bmo-text-0.0.0-07f90b5.tgz",
     "bowser": "2.14.1",

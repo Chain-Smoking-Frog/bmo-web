@@ -12205,6 +12205,15 @@ title bar」), its people directory and the members of the reader's company.
   can load: a component that imports one of Nuxt UI's optional peers the console has not installed, its chart on
   `@tanstack/charts` among them, is not handed, so the console's build carries none of it, and a bundle that
   imports one is left out as a bundle that imports what is not shared.
+- **A console that would not open a live screen is not put live.** The build writes what each shared path
+  exports, and the release holds it as `console-fit/offers.json` beside `console-fit/fit.js`. The program reads
+  each unit's manifest and every file of its bundle, without a browser, and holds the manifest to what the console
+  attaches and every import of a shared library to those names. `fit.js --live` asks every unit the settings and
+  the attachments name, and `fit.js` alone asks the one unit its standard input names as `{address, token, name}`,
+  which the testbed's console probe does after a unit's deployment. It ends 0 where the screens fit, 1 where one
+  does not, naming the unit and what is lacking, and 2 where it could not judge. A unit that does not answer, or
+  whose files cannot be read, is named and passed over by `--live`, and ends 1 asked alone. Only names are held:
+  a changed prop or behaviour under the same name is not seen, and neither is an app a person's own machine serves.
 - **The units asked are every unit the settings name.** The server asks each unit whose `<NAME>_ADDRESS` is set
   for its manifest, with that unit's token, when it starts and once a minute after, each ask waiting for its
   unit's answer. A setting whose name begins `NUXT_` is one of Nuxt's runtime settings, the console's own and
@@ -12856,7 +12865,9 @@ The console stands as the systemd user unit this repository's `deploy/` holds, `
   server's settings held to what it stands on (`bmo-web-server settings`: `server.token` and `names.chat_agent`
   must be set), the document wording files written into the release, `documents.ko.yaml` and one beside it for each other language, for bmo-artifact
   (`docs/boundary.md`, 「The document wording file」), and the server's migrations, every one of which only adds, so
-  the release still serving reads on through them.
+  the release still serving reads on through them. Before the flip too, every live unit screen is held to the new
+  console (「Screens a unit brings」), a screen it would not open refusing the deployment, and the data root's
+  `console-fit` is linked to the deploy tree's, so it always names the live console's program.
 - **The settings stand under the data root,** never in the repository and never in a release: the server's as
   `env/web.toml`, which each release links to as `server/settings.local.toml` (`docs/boundary.md`, 「Settings」), and
   the console's environment as `env/web-console.env`, which each release links to as `client/apps/web/console.env`
