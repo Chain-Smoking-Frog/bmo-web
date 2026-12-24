@@ -5046,7 +5046,8 @@ supervisor's waits, and lets the talk go (`DELETE`) with the last socket of it. 
 - **`over` and `cut` belong to the first part whose sound ends past where they were said.** `over` sends the pack's
   short words of agreement as `passing`, so a part of nothing else is not kept.
 - **The hearing stream is asked for** the keys of the voices the receiver says the account knows (`expected`), and
-  their names are put on what the engine says of those voices.
+  their names are put on what the engine says of those voices. It is told the receiver's `names` too, in their order,
+  as the words to hear.
 - **The server sends** `ready`, `speaking {on}`, `partial {text, voice}`,
   `part {messageId, text, voice, hearMs, quietMs, to}`, `quiet {to}` and `failed {code, reason?, to?}`
   (`LiveSocketEvent`). `voice` is `{number, speaker, unknown, settled}`. `speaking` and `quiet` follow the parts told
