@@ -8235,6 +8235,10 @@ that arrives or changes later is followed by a screen that asks as it draws.
   - **It exists only while a question waits,** or while an answer that came too late is still to be read, and it is nothing at all
     otherwise. It stands unfolded when the room opens with questions waiting, and a question that was not there before unfolds it
     again where it was folded, since a job has just stopped on the other side.
+  - **An address can name one question.** The room opened with `?question=` and a question's number, as a question's
+    notification opens it, unfolds the window, brings that question's card into view and gives it the focus. A question
+    the reading does not hold yet is reached as it arrives. The part leaves the address once acted on, so the same
+    notification pressed again acts again.
   - **An answer sent says so.** The moment the reply is taken, the question leaves the window, a re-read that has not
     caught up with it notwithstanding, and the message pill says 답을 보냈습니다 with the number it was sent with, or 이대로
     답을 보냈습니다 for written words, the question's first line under it. Only a reply that was refused stands in the
@@ -11842,9 +11846,14 @@ What a screen or a dialog that keeps settings and records is held to, after the 
   last looked at that room; an hour without one starts the count again.
 - **What a room message says:** the room's name as the title, then who said it and the first line of what was said.
   Pressing it opens that room.
+- **A question rings once, on the devices of those who may answer it.** The console's server follows bmo-job's
+  `question.created` and `question.changed` and reads the questions put to a person as the stream opens and on each of
+  them; the first reading only learns what already waits. A new question rings the devices of the account it names, or
+  of whoever writes the live section where it names none, each at the room that account's questions are answered in,
+  and not those of an account looking at that room. One put to a person again after leaving the reading rings again.
 - **A question names its item by number and title together** in the notification's title, then what it asked. A
   number alone says nothing on a lock screen to somebody who does not keep every number in mind; a question whose
-  item cannot be read names the number alone.
+  item cannot be read names the number alone, and one asked with no item names its own number.
 - **A login's end rings the platform administrators' devices.** The console is the consumer of the login ends agency
   publishes, `account.changed` from its server and `account-login-notice` from its TypeScript side, both read off its
   `GET /events` by a plugin of the built console alone, resumed after the last event read while this server runs. The
@@ -11853,8 +11862,8 @@ What a screen or a dialog that keeps settings and records is held to, after the 
   accounts. Agency's words and command are not carried, and nothing is said in a room.
 - **Each kind declares itself.** A kind carries its own name, its note in the settings' 알림 section, whether a new device
   receives it, and the path that rings it; the 알림 section and the delivery filter read the list of kinds and
-  nothing else, so a kind added later changes no file but its own and that list. The two kinds of the bot's stream
-  are rung by the plugin that listens to it; a bundle's notice kind is rung by the plugin that reads the stream
+  nothing else, so a kind added later changes no file but its own and that list. The room and question kinds
+  are rung by the plugin that listens to the receiver's and bmo-job's streams; a bundle's notice kind is rung by the plugin that reads the stream
   of a unit whose manifest names the kind, in the bundle's own words. The words' placeholders are filled from the
   member the event carries, the inner `data` of the stream's `{"id", "kind", "at", "data"}` (bmo-chat's
   `docs/conventions.md`, 「Events and streams」); a field holding a name and an address is said by its name, and by its
@@ -11890,7 +11899,8 @@ What a screen or a dialog that keeps settings and records is held to, after the 
   **not ring for what they are already looking at**. The console holds the bot's stream per open tab so the screen shows the
   notice itself, so a bell ringing there is noise. Only for that screen, though — a tab looking at the cache siren screen
   has no way to know a question in the queue, so it rings then.
-- **Pressing goes to that place.** A question stands the queue panel with that item open, a room
+- **Pressing goes to that place.** A question opens its card in the room it is answered in
+  (「The questions window」), or its item where that room is not known, a room
   message stands that room, and a bundle's notice opens the place its manifest names for its kind (bmo-ui's
   `docs/console-bundles.md`, 「Notices」) — a new mail's notice opens that conversation — where the pattern's
   placeholders fill from the same member its words are filled from, and opens the bundle's own screen where the manifest

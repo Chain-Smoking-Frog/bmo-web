@@ -405,6 +405,7 @@ push:
   title:
     question: "항목 #{id} Job의 질문"
     question_titled: "#{id} {title} · Job의 질문"
+    question_unfiled: "Job의 질문 #{id}"
     room_bundled: "{room} · 새 메시지 {n}개"
     system: 중요 · 시스템 알림
   label:

@@ -400,6 +400,7 @@ push:
   title:
     question: "項目 #{id} の Job からの質問"
     question_titled: "#{id} {title} · Job からの質問"
+    question_unfiled: "Job からの質問 #{id}"
     room_bundled: "{room} · 新着メッセージ{n}件"
     system: 重要 · システム通知
   label:

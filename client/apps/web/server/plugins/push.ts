@@ -1,7 +1,9 @@
 import { exactJson } from "../utils/exact-json";
 import { agentOf, markedOf } from "../utils/archive";
 import { EVENT_IDS, exactMessage } from "../utils/receiver";
-import { roomHearers } from "../utils/room-hearers";
+import { consoleQuestion, job, jobCall, ownersWaitingQuestions } from "../utils/job";
+import { oneAtATime } from "../utils/note-settling";
+import { questionHearer, roomHearers } from "../utils/room-hearers";
 
 import type { Marked } from "#shared/text-marks";
 import type { BotEvent, ExactMessageId } from "#shared/types";
@@ -13,6 +15,10 @@ import { followUnitStream } from "../utils/unit-stream";
 //
 // It stands on that one stream rather than on a path of its own: the receiver already says when an
 // agent answered, and a second way of learning the same thing would be a second thing to keep true.
+// What a job asks is bmo-job's to say, so its stream is followed beside it.
+
+// bmo-job's events that may put a question to a person.
+const QUESTION_KINDS: readonly string[] = ["question.created", "question.changed"];
 
 // One message of a room where it is an agent's, and null for a person's or one the receiver does not hold: the agent
 // the receiver named on the line when it kept it (docs/web.md, 「Whose a line is」), never the number it stands under.
@@ -31,6 +37,10 @@ async function agentMessage(chatId: number, messageId: ExactMessageId): Promise<
 // A room's name as the room list gives it, and the owner's own room as the console names it.
 async function roomTitle(chatId: number): Promise<string> {
   return await roomTitleOf(chatId);
+}
+
+function questionFailed(error: unknown): void {
+  console.error("push: could not ring for a question:", error);
 }
 
 export default defineNitroPlugin((nitro) => {
@@ -78,6 +88,21 @@ export default defineNitroPlugin((nitro) => {
     },
     failed: (error) => console.error("push: could not ring for a room:", error)
   });
+
+  const questions = new QuestionRinger({
+    base: useRuntimeConfig().app.baseURL,
+    read: async () => (await ownersWaitingQuestions()).map((question) => ({ question: consoleQuestion(question), addressee: question.addresseeAccount ?? null })),
+    title: async (todoId) => (await jobCall(job().GET("/items/{itemId}", { params: { path: { itemId: todoId } } }))).title,
+    logins: async () => [...new Set((await devicesToRing({ kind: "question" })).map((device) => device.user))],
+    hearer: questionHearer(),
+    lookingAt: (room) => roomWatchers.lookingAt(room, Date.now()),
+    ring: async (payload, login) => {
+      await ring(payload, new Set(), async (user) => user === login);
+    },
+    failed: questionFailed
+  });
+  // A question that arrives while one reading is on its way is read by the next, so none is missed.
+  const askedAnew = oneAtATime(() => questions.heard(), questionFailed);
 
   async function heard(event: BotEvent): Promise<void> {
     if (!mayRing(event.type) || event.type === "todo") {
@@ -148,6 +173,22 @@ export default defineNitroPlugin((nitro) => {
     },
     heard: async (events) => {
       for (const event of events) await took(event.name, event.data);
+    }
+  });
+
+  // Each reading holds every question waiting, so the stream opening again catches up with no cursor kept.
+  void followUnitStream({
+    signal: aborted.signal,
+    asked: () => {
+      const unit = unitAt("JOB");
+
+      if (unit === null) throw new Error("bmo-job's address is not set");
+
+      return { url: `${unit.address}/events?kinds=${QUESTION_KINDS.join(",")}`, headers: { ...unitHeaders(unit), accept: "text/event-stream" } };
+    },
+    opened: () => void askedAnew(),
+    heard: (events) => {
+      if (events.some((event) => QUESTION_KINDS.includes(event.name))) void askedAnew();
     }
   });
 });

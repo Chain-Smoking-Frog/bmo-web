@@ -1,9 +1,10 @@
-import { todoPath } from "#shared/paths";
+import { questionPath } from "#shared/paths";
 import { wording } from "#shared/wording";
 import { builtConsole } from "./build";
 import { clipBody } from "./push";
 
 import type { JobQuestion, PushPayload } from "#shared/types";
+import type { QuestionHearer } from "./room-hearers";
 
 // Turning the bot's news into the one line a notification carries. The bot's events say only
 // that something moved, so what a notification says is read from the archive here; nothing of
@@ -18,23 +19,87 @@ export function unrungQuestions(questions: JobQuestion[], rung: ReadonlySet<numb
 
 // A notification names its item by number and title together: a number alone on a lock screen says
 // nothing to somebody who does not keep every number in mind. A question whose item could not be
-// read names the number alone. The item it opens stands under the console's base path, the one its
-// configuration names.
-export function questionPush(base: string, question: JobQuestion, ownerChatId: number | null, itemTitle: string | null = null): PushPayload {
+// read names the number alone, and one asked with no item names itself by its own number. It opens that question's card
+// in the room it is answered in, under the console's base path, the one its configuration names.
+export function questionPush(base: string, question: JobQuestion, room: number | null, itemTitle: string | null = null): PushPayload {
   return {
     kind: "question",
-    title: itemTitle === null
-      ? wording("push.title.question", { id: question.todoId })
-      : wording("push.title.question_titled", { id: question.todoId, title: itemTitle }),
+    title: questionTitle(question, itemTitle),
     body: clipBody(question.question),
-    url: todoPath(base, ownerChatId, question.todoId),
+    url: questionPath(base, room, question),
     // One question rings once and a repeat replaces it, so a device that was asleep wakes to
     // the question rather than to a pile of the same question.
     tag: `question:${question.id}`
   };
 }
 
+function questionTitle(question: JobQuestion, itemTitle: string | null): string {
+  if (question.todoId === 0) return wording("push.title.question_unfiled", { id: question.id });
+  if (itemTitle === null) return wording("push.title.question", { id: question.todoId });
 
+  return wording("push.title.question_titled", { id: question.todoId, title: itemTitle });
+}
+
+// A question put to a person, with the account whose person answers it, null where it names none.
+export interface AskedQuestion {
+  question: JobQuestion;
+  addressee: string | null;
+}
+
+export interface QuestionRingerDeps {
+  base: string;
+  // The questions waiting on a person now.
+  read: () => Promise<AskedQuestion[]>;
+  title: (todoId: number) => Promise<string | null>;
+  // The logins that have a device to ring.
+  logins: () => Promise<readonly string[]>;
+  hearer: QuestionHearer;
+  // The logins looking at a room right now.
+  lookingAt: (room: number) => ReadonlySet<string>;
+  ring: (payload: PushPayload, login: string) => Promise<void>;
+  failed: (error: unknown) => void;
+}
+
+// Rings each question put to a person once, on the devices of each login that may answer it and is not looking at the
+// room it answers in, each at that login's own room (docs/web.md, 「Notifications」). The first reading only learns what
+// already waits. A question that left the reading is forgotten, so one put to a person again rings again. A reading is
+// the caller's to make one at a time.
+export class QuestionRinger {
+  private rung: ReadonlySet<number> | null = null;
+
+  constructor(private readonly deps: QuestionRingerDeps) {}
+
+  async heard(): Promise<void> {
+    const asked = await this.deps.read();
+    const before = this.rung;
+
+    this.rung = new Set(asked.map((one) => one.question.id));
+
+    if (before === null) return;
+
+    const fresh = new Set(unrungQuestions(asked.map((one) => one.question), before));
+
+    for (const one of asked) {
+      if (fresh.has(one.question)) await this.tell(one).catch(this.deps.failed);
+    }
+  }
+
+  private async tell({ question, addressee }: AskedQuestion): Promise<void> {
+    const title = question.todoId === 0 ? null : await this.deps.title(question.todoId).catch(() => null);
+
+    await Promise.all((await this.deps.logins()).map(async (login) => {
+      try {
+        const answering = await this.deps.hearer(login, addressee);
+
+        if (answering === null || (answering.room !== null && this.deps.lookingAt(answering.room).has(login))) return;
+
+        await this.deps.ring(questionPush(this.deps.base, question, answering.room, title), login);
+      } catch (error) {
+        this.deps.failed(error);
+      }
+    }));
+  }
+}
 
 // Which console server rings, where more than one is up.
 //

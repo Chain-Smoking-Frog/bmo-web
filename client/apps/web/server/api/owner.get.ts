@@ -1,6 +1,6 @@
 import { userOf } from "../utils/account-service";
 import { recordIdentity } from "../utils/console-rooms";
-import { privateRoomsOf } from "../utils/room-privacy";
+import { ownRoom, questionRoomOf } from "../utils/owner";
 import { sectionAccessOf } from "../utils/section-access";
 import { mayWrite } from "#shared/sections";
 
@@ -23,8 +23,7 @@ export default defineEventHandler(async (event): Promise<OwnerChat> => {
     account === null ? Promise.resolve(null) : recordIdentity(account),
     account === null ? Promise.resolve(null) : userOf(account),
     signed.administrator || key === null ? Promise.resolve(signed.administrator) : sectionAccessOf(key, { key }).then((access) => mayWrite(access, "live"), () => false),
-    // The receiver's whole room list is slow, so it is read only for an account with no private room of its own.
-    own.then(async (room) => (room !== null || account === null ? room : ((await privateRoomsOf(account))[0] ?? null)))
+    questionRoomOf(account, own)
   ]);
   const senders = [...new Set([...(user?.senders ?? []).map(Number), ...(senderId === null ? [] : [senderId])])];
   const name = user === null || user === undefined ? null : user.fullName?.trim() || user.name;

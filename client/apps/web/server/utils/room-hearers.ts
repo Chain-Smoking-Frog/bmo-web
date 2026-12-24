@@ -1,7 +1,10 @@
 import { ROOM_REACH_REFRESH_MS } from "#shared/config";
+import { mayWrite } from "#shared/sections";
 
 import { administersForRinging, LoginAccounts, usersForRinging } from "./login-accounts";
+import { questionRoomOf } from "./owner";
 import { roomsReadBy } from "./room-reach";
+import { sectionAccessOf } from "./section-access";
 
 import type { SignedIn } from "./accounts";
 import type { LoginAccountsDeps } from "./login-accounts";
@@ -54,4 +57,43 @@ export function roomHearers(): RoomHearers {
     now: Date.now,
     holdMs: ROOM_REACH_REFRESH_MS
   });
+}
+
+/** Whether a login may answer a question put to a person: one naming an account by that account alone, and one naming
+ * none by whoever writes the live section, the reach the question routes act on (docs/web.md, 「A question naming the
+ * account that answers it is that account's alone」). */
+export async function answersQuestion(signed: SignedIn, addressee: string | null): Promise<boolean> {
+  const key = signed.id === null ? null : String(signed.id);
+
+  if (addressee !== null) return key === addressee;
+  if (signed.administrator) return true;
+
+  return key !== null && mayWrite(await sectionAccessOf(key, { key }), "live");
+}
+
+export interface QuestionHearerDeps extends LoginAccountsDeps {
+  answers: (signed: SignedIn, addressee: string | null) => Promise<boolean>;
+  /** The room an account's questions are answered in. */
+  room: (account: number | null) => Promise<number | null>;
+}
+
+/** Where a login answers a question put to the account it names, or to whoever answers the questions naming none:
+ * null for a login that may not answer it, and a null room where its room could not be read. */
+export type QuestionHearer = (login: string, addressee: string | null) => Promise<{ room: number | null } | null>;
+
+export function questionHearer(deps: QuestionHearerDeps = {
+  users: usersForRinging,
+  administers: administersForRinging,
+  now: Date.now,
+  holdMs: ROOM_REACH_REFRESH_MS,
+  answers: answersQuestion,
+  room: questionRoomOf
+}): QuestionHearer {
+  const accounts = new LoginAccounts(deps);
+
+  return async (login, addressee) => {
+    const signed = await accounts.of(login);
+
+    return (await deps.answers(signed, addressee)) ? { room: await deps.room(signed.id).catch(() => null) } : null;
+  };
 }

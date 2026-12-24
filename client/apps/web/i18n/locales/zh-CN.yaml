@@ -400,6 +400,7 @@ push:
   title:
     question: "条目 #{id} 的 Job 提问"
     question_titled: "#{id} {title} · Job 提问"
+    question_unfiled: "Job 提问 #{id}"
     room_bundled: "{room} · {n}条新消息"
     system: 重要 · 系统通知
   label:

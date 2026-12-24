@@ -5,7 +5,7 @@
 
        In the window the questions are one list, each parted from the next by a line, the window's body their one
        scroll; in the item's modal each stands as a card of its own in the warning colour. -->
-  <div v-if="shown.length > 0 || questionFailure !== null" class="flex flex-col" :class="props.listed ? 'divide-y divide-default' : 'gap-2'">
+  <div v-if="shown.length > 0 || questionFailure !== null" ref="cards" class="flex flex-col" :class="props.listed ? 'divide-y divide-default' : 'gap-2'">
     <!-- An answer that arrived after the question was settled. It stands on its own, since
          the question it was for has left the screen by the time it is read, at the head of what waits so it is
          read first. In the window it is one more entry of the list rather than a box inside the window's box. -->
@@ -32,6 +32,9 @@
       v-for="card in shown"
       :key="card.id"
       :aria-label="card.hasItem ? $t('question.label.asked', { id: card.todoId }) : $t('question.label.question', { id: card.id })"
+      :data-question="card.id"
+      tabindex="-1"
+      class="-scroll-mt-px focus:outline-none"
       :class="props.listed ? 'p-4' : 'rounded-md border border-warning bg-warning/10 p-2'"
     >
       <!-- Which job and item asks, by its number and its title; who asked and how long ago under it. A question asked
@@ -192,6 +195,11 @@ const props = withDefaults(defineProps<Props>(), { only: null, listed: false });
 
 // Whether an answer that came too late stands to be read, so what holds this place keeps it standing for it.
 const emit = defineEmits<{ failure: [held: boolean]; chat: [] }>();
+
+// One question's card as it stands here, or null while it does not.
+const cards = useTemplateRef<HTMLElement>("cards");
+
+defineExpose({ cardOf: (id: number) => cards.value?.querySelector<HTMLElement>(`[data-question="${id}"]`) ?? null });
 
 const { open, reload, answered } = useOpenQuestions(t);
 const island = useIsland(t);

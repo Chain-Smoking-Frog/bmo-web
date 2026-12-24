@@ -4,12 +4,16 @@ import { PUSH_BODY_LIMIT } from "../../../apps/web/shared/config";
 import { clipBody, isGone, readKinds } from "../../../apps/web/server/utils/push";
 import {
   mayRing,
+  QuestionRinger,
   questionPush,
   ringsFromThisServer,
   unrungQuestions
 } from "../../../apps/web/server/utils/pushnews";
 
-import type { JobQuestion } from "../../../apps/web/shared/types";
+import { wording } from "../../../apps/web/shared/wording";
+
+import type { AskedQuestion } from "../../../apps/web/server/utils/pushnews";
+import type { JobQuestion, PushPayload } from "../../../apps/web/shared/types";
 import { OWNER_ID as OWNER } from "../../support/ids";
 
 // What the bot's news turns into, and what it never turns into. A notification is a line the
@@ -62,24 +66,113 @@ describe("which news is worth ringing about", () => {
 });
 
 describe("what one notification says", () => {
-  test("a question names its item and goes to that item's own row", () => {
+  test("a question names its item and opens its card in the room it is answered in", () => {
     const push = questionPush("/bmo/", question(), OWNER);
 
     expect(push.kind).toBe("question");
     expect(push.title).toContain("#90");
     expect(push.body).toBe("what should be the default");
-    expect(push.url).toBe(`/bmo/rooms/${OWNER}?todo=90`);
+    expect(push.url).toBe(`/bmo/rooms/${OWNER}?question=7`);
     // One question is one thing, so a second push about it replaces the first.
     expect(push.tag).toBe("question:7");
   });
 
-  test("a console that does not know their room opens the home page rather than guessing one", () => {
+  test("a question asked with no item names itself by its own number", () => {
+    const push = questionPush("/bmo/", question({ todoId: 0 }), null);
+
+    expect(push.title).toBe(wording("push.title.question_unfiled", { id: 7 }));
+    expect(push.url).toBe("/bmo/");
+  });
+
+  test("a console that does not know their room opens the item on the home page rather than guessing one", () => {
     expect(questionPush("/bmo/", question(), null).url).toBe("/bmo/?todo=90");
   });
 
-  test("the item it opens stands under the base path the console is configured with", () => {
-    expect(questionPush("/console/", question(), OWNER).url).toBe(`/console/rooms/${OWNER}?todo=90`);
+  test("the place it opens stands under the base path the console is configured with", () => {
+    expect(questionPush("/console/", question(), OWNER).url).toBe(`/console/rooms/${OWNER}?question=7`);
     expect(questionPush("/console/", question(), null).url).toBe("/console/?todo=90");
+  });
+});
+
+// Two accounts answer questions, each in a room of its own; a third may answer none.
+const ROOMS: Readonly<Record<string, number | null>> = { "account-a": 101, "account-b": 102 };
+
+function ringer(readings: AskedQuestion[][], looking: Readonly<Record<number, string>> = {}, rooms = ROOMS) {
+  const rung: { login: string; payload: PushPayload }[] = [];
+  const failures: unknown[] = [];
+  let reading = 0;
+  const questions = new QuestionRinger({
+    base: "/bmo/",
+    read: async () => readings[reading++] ?? [],
+    title: async () => {
+      throw new Error("the item could not be read");
+    },
+    logins: async () => ["account-a", "account-b", "account-c"],
+    hearer: async (login) => (login in rooms ? { room: rooms[login] ?? null } : null),
+    lookingAt: (room) => new Set(looking[room] === undefined ? [] : [looking[room]]),
+    ring: async (payload, login) => {
+      if (login === "account-b" && payload.tag === "question:9") throw new Error("the device could not be read");
+
+      rung.push({ login, payload });
+    },
+    failed: (error) => failures.push(error)
+  });
+
+  return { questions, rung, failures };
+}
+
+const asked = (over: Partial<JobQuestion> = {}): AskedQuestion => ({ question: question(over), addressee: null });
+
+describe("ringing the questions put to a person", () => {
+  test("rings each once, at the room of each login that answers it, and nothing that already waited", async () => {
+    const { questions, rung } = ringer([[asked()], [asked(), asked({ id: 8 })], [asked(), asked({ id: 8 })]]);
+
+    await questions.heard();
+    expect(rung).toEqual([]);
+
+    await questions.heard();
+    await questions.heard();
+    expect(rung.map((one) => [one.login, one.payload.url])).toEqual([
+      ["account-a", "/bmo/rooms/101?question=8"],
+      ["account-b", "/bmo/rooms/102?question=8"]
+    ]);
+    expect(rung[0]?.payload.title).toBe(wording("push.title.question", { id: 90 }));
+  });
+
+  test("passes over a login looking at the room it answers in, and no other", async () => {
+    const { questions, rung } = ringer([[], [asked()]], { 101: "account-a", 102: "account-a" });
+
+    await questions.heard();
+    await questions.heard();
+    expect(rung.map((one) => one.login)).toEqual(["account-b"]);
+  });
+
+  test("opens the question's item where a login's room is not known", async () => {
+    const { questions, rung } = ringer([[], [asked()]], {}, { "account-a": null });
+
+    await questions.heard();
+    await questions.heard();
+    expect(rung.map((one) => one.payload.url)).toEqual(["/bmo/?todo=90"]);
+  });
+
+  test("rings again for a question that was taken back and put to a person again", async () => {
+    const { questions, rung } = ringer([[], [asked()], [], [asked()]], {}, { "account-a": 101 });
+
+    for (let at = 0; at < 4; at += 1) await questions.heard();
+    expect(rung).toHaveLength(2);
+  });
+
+  test("a login that could not be rung is told and keeps no other from being rung", async () => {
+    const { questions, rung, failures } = ringer([[], [asked({ id: 9 }), asked({ id: 10 })]]);
+
+    await questions.heard();
+    await questions.heard();
+    expect(failures).toHaveLength(1);
+    expect(rung.map((one) => `${one.login} ${one.payload.tag}`)).toEqual([
+      "account-a question:9",
+      "account-a question:10",
+      "account-b question:10"
+    ]);
   });
 });
 

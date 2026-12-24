@@ -400,6 +400,7 @@ push:
   title:
     question: "Question from the Job for item #{id}"
     question_titled: "#{id} {title} · Question from the Job"
+    question_unfiled: "Question #{id} from the Job"
     room_bundled: "{room} · {n} new messages"
     system: Important · System notice
   label:

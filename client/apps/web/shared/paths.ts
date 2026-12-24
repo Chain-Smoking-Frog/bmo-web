@@ -53,6 +53,25 @@ export function todoPath(baseURL: string, ownerChatId: number | null, todoId: nu
   return `${ownerRoomPath(baseURL, ownerChatId)}?todo=${todoId}`;
 }
 
+// One question on the room its card is answered in: the room reads the number off the address, unfolds the questions
+// window and brings that card into view. Where the room is not known the question's item opens instead, the other place
+// its card stands, and a question asked with no item opens the home page.
+export function questionPath(baseURL: string, room: number | null, question: { id: number; todoId: number }): string {
+  if (room !== null) return joinURL(consoleBase(baseURL), questionRoute(room, question.id));
+
+  return question.todoId === 0 ? consoleBase(baseURL) : todoPath(baseURL, null, question.todoId);
+}
+
+// The same question as a route inside the app.
+export function questionRoute(room: number, id: number): string {
+  return `${roomRoute(room)}?question=${id}`;
+}
+
+// The question an address names; anything that is not a whole positive number names none.
+export function questionOfQuery(value: unknown): number | null {
+  return positiveQueryId(value);
+}
+
 // The item a path names, for the panel reading its own address back. Anything that is not a
 // whole positive number names no item.
 export function todoOfQuery(value: unknown): number | null {

@@ -26,11 +26,12 @@
       <RollingNumber :value="waiting" class="tabular-nums" />
     </template>
 
-    <QuestionAsk listed @failure="held = $event" />
+    <QuestionAsk ref="ask" listed @failure="held = $event" />
   </FloatingWindow>
 </template>
 
 <script setup lang="ts">
+import { questionOfQuery } from "#shared/paths";
 import { useOpenQuestions, useQuestionsStayFolded, useQuestionsUnfolded } from "~/domain/questions";
 
 import type { WindowFrame } from "bmo-ui/app/domain/floating-window";
@@ -47,7 +48,10 @@ const props = withDefaults(defineProps<Props>(), { area: undefined, foot: 0 });
 const { t } = useI18n();
 // The questions, and where they are answered, which is known once the owner's room is: the band over every screen
 // stands on the same two, so the window stands up in the same turn as the band and is placed under it.
-const { open, where } = useOpenQuestions(t);
+const { open, where, reload } = useOpenQuestions(t);
+const route = useRoute();
+const router = useRouter();
+const ask = useTemplateRef<{ cardOf: (id: number) => HTMLElement | null }>("ask");
 
 const waiting = computed(() => open.value.length);
 // Whether an answer that came too late is still to be read, which keeps the window standing after its question went.
@@ -66,6 +70,8 @@ if (!keepFolded) unfolded.value = true;
 // A question that was not there before unfolds the window again: a job has just stopped on the other side, and a
 // folded pill is easy to pass by. The questions it already held change nothing of how the reader left it.
 const known = new Set<number>();
+// The question an address named that the reading does not hold yet, reached as it arrives.
+let awaited: number | null = null;
 
 watch(
   () => open.value.map((card) => card.id),
@@ -74,8 +80,59 @@ watch(
 
     keepFolded = false;
 
+    if (awaited !== null && ids.includes(awaited)) void land(awaited);
+
     known.clear();
     ids.forEach((id) => known.add(id));
+  },
+  { immediate: true }
+);
+
+// How long a card named by an address is waited for: the window stands only once the reader's room is read and its
+// input bar is drawn.
+const CARD_WAIT_MS = 5_000;
+const CARD_LOOK_MS = 50;
+
+async function cardOf(id: number): Promise<HTMLElement | null> {
+  const until = Date.now() + CARD_WAIT_MS;
+
+  for (;;) {
+    await nextTick();
+
+    const card = ask.value?.cardOf(id) ?? null;
+
+    if (card !== null || Date.now() > until) return card;
+
+    await new Promise((resolve) => setTimeout(resolve, CARD_LOOK_MS));
+  }
+}
+
+// Unfolds the window on a question's card, which comes into view and takes the focus.
+async function land(id: number): Promise<void> {
+  awaited = null;
+  unfolded.value = true;
+
+  const card = await cardOf(id);
+
+  card?.scrollIntoView({ block: "start" });
+  card?.focus({ preventScroll: true });
+}
+
+// An address naming a question, as its notification carries, opens its card (docs/web.md, 「The questions window」). The
+// part comes off the address once acted on, so the same notification pressed again acts again.
+async function reach(id: number): Promise<void> {
+  await reload();
+
+  if (open.value.some((one) => one.id === id)) await land(id);
+  else awaited = id;
+
+  if (questionOfQuery(route.query.question) === id) await router.replace({ query: { ...route.query, question: undefined } });
+}
+
+watch(
+  () => questionOfQuery(route.query.question),
+  (id) => {
+    if (import.meta.client && id !== null) void reach(id);
   },
   { immediate: true }
 );
