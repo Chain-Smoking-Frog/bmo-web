@@ -1171,7 +1171,7 @@ export class BriefingDesk {
 // briefing's, so the briefing starting does not pause itself. The tap is taken the first time the
 // sound is read while it is heard, since the copy of a sound that has not started carries nothing
 // to read, and a silent one is never tapped, so nothing of it reaches the page's audio.
-function elementSound(src: string, on: SoundHandlers): BriefingSound {
+export function elementSound(src: string, on: SoundHandlers): BriefingSound {
   const element = document.createElement("audio");
   const listening = new AbortController();
   const options = { signal: listening.signal };
