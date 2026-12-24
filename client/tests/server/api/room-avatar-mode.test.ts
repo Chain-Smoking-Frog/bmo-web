@@ -27,6 +27,7 @@ const MEMBER = 8;
 let kept = false;
 let standing: { on: boolean; voice: string }[] = [];
 let storeDown = false;
+let inactiveOn = false;
 
 standIn("WEB_SERVER", async (one) => {
   if (one.path !== "/relations/check") return answer({ code: "not-found", error: "no route" }, 404);
@@ -47,7 +48,7 @@ const receiver = standIn("RECEIVER", (one) => {
 
     return answer({ avatarMode: kept });
   }
-  if (path === `/rooms/${room}`) return answer({ id: room, privateOf: null, sealed: false, supervisors: [], avatarMode: room === CHAT && kept });
+  if (path === `/rooms/${room}`) return answer({ id: room, privateOf: null, sealed: false, supervisors: [], avatarMode: (room === CHAT && kept) || (room === INACTIVE && inactiveOn) });
   if (path === `/rooms/${room}/providers`) return answer({ providers: room === RECORD_ONLY ? ["record"] : ["record", "talk"], chosen: true });
   if (path === `/rooms/${room}/answerers`) {
     const ownerVoice = blocked === undefined || (room === CHAT && kept) ? null : { code: blocked, provider: "talk" };
@@ -115,6 +116,12 @@ describe("a room's avatar mode", () => {
 
     expect([shapeless.status, shapeless.message]).toEqual([400, wording("room_info.error.avatar_mode_failed")]);
     expect(writes()).toEqual([]);
+  });
+
+  test("stays offered where it is already on, so it can be turned off", async () => {
+    inactiveOn = true;
+    expect(await readAs(ADMIN, INACTIVE)).toMatchObject({ on: true, offered: true });
+    inactiveOn = false;
   });
 
   test("is not offered where turning it on would not let the owner's account answer", async () => {

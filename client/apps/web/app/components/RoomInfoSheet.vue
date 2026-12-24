@@ -14,9 +14,11 @@
   >
     <template #title>
       <span class="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
-        <!-- The room's picture, and the press that opens it whole, stand in the one profile-photo component. -->
-        <ProfilePhoto :face="props.avatar" :name="props.title" size="md" />
-        <span class="min-w-0 truncate">{{ props.title }}</span>
+        <span class="flex max-w-full min-w-0 items-center gap-3">
+          <!-- The room's picture, and the press that opens it whole, stand in the one profile-photo component. -->
+          <ProfilePhoto :face="props.avatar" :name="props.title" size="md" />
+          <span class="min-w-0 truncate">{{ props.title }}</span>
+        </span>
         <UBadge v-if="props.federated" :label="$t('room.label.shared_room')" color="neutral" variant="subtle" class="shrink-0" data-room-shared />
         <!-- The chat services carrying the room, for the owner, each one small label by the road's word. -->
         <UBadge v-for="road in roads.filter((road) => road.key !== FEDERATION_ROAD)" :key="road.key" :label="road.label" color="neutral" variant="subtle" class="shrink-0" />

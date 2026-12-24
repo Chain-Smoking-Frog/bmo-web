@@ -10,13 +10,13 @@
       </template>
       <USwitch
         :model-value="held.on"
-        :loading="busy"
-        :disabled="busy"
+        :loading="writing"
+        :disabled="writing"
         :aria-label="$t('room_info.label.avatar_mode')"
         @update:model-value="(on: boolean) => void set(on)"
       />
     </SettingsRow>
-    <p v-if="held.on && !held.answered" role="status" class="pb-2 text-sm text-warning">{{ $t("room_info.label.avatar_mode_unanswered") }}</p>
+    <p v-if="held.on && !held.answered && !writing" role="status" class="pb-2 text-sm text-warning">{{ $t("room_info.label.avatar_mode_unanswered") }}</p>
     <p v-if="failure !== ''" role="alert" class="break-words pb-2 text-sm text-error">{{ failure }}</p>
   </div>
 </template>
@@ -35,19 +35,18 @@ const emit = defineEmits<{ turned: [] }>();
 
 const { t } = useI18n();
 
-const { held, read } = useRoomAvatarMode(props.chatId);
+const { held, writing, read } = useRoomAvatarMode(props.chatId);
 const failure = ref("");
-const busy = ref(false);
 
 // The switch stands as pressed while the write runs and as the receiver answers once it is through; a refusal puts
 // it back and is said under it.
 async function set(on: boolean): Promise<void> {
-  if (held.value === null || busy.value) return;
+  if (held.value === null || writing.value) return;
 
   const stood = held.value.on;
 
   held.value.on = on;
-  busy.value = true;
+  writing.value = true;
   failure.value = "";
 
   try {
@@ -60,7 +59,7 @@ async function set(on: boolean): Promise<void> {
     held.value.on = stood;
     failure.value = failureText(error, t("room_info.error.avatar_mode_failed"));
   } finally {
-    busy.value = false;
+    writing.value = false;
   }
 }
 
