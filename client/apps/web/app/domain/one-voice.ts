@@ -164,7 +164,7 @@ export function oneVoice(make: (deps: DeskDeps) => BriefingDesk, deps: DeskDeps,
 
   // Hidden or frozen, it may have come last for what a stopped tab still has waiting.
   function sayFree(): void {
-    if (desk.playing() === null) relay.post({ free: true });
+    if (desk.isFree()) relay.post({ free: true });
   }
 
   function close(): void {

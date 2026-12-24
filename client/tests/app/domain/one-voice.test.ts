@@ -1620,6 +1620,25 @@ describe("an old briefing a closed tab left", () => {
     expect(browser.aloud()).toEqual(["2"]);
   });
 
+  test("leaves its tab free for a new one another tab has waiting, which plays ahead of it as the tab is shown", async () => {
+    const { browser, tab } = await oldOne();
+    const other = browser.open();
+
+    browser.look(other);
+    await browser.tell(3, 3);
+    await browser.tell(4, 3);
+    other.shown()?.pause();
+    await settled();
+    await browser.pass(CLAIM_MS);
+    expect(other.queued()).toEqual(["briefing:4"]);
+
+    browser.look(tab);
+    tab.show();
+    await browser.pass(CLAIM_MS);
+    expect(browser.aloud()).toEqual(["4"]);
+    expect(tab.queued()).toEqual(["briefing:2"]);
+  });
+
   test("is dropped where it is a live talk's line, which has no player to stand in", async () => {
     const { browser, first } = await oneRoom();
 

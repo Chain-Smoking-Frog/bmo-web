@@ -459,6 +459,11 @@ export class BriefingDesk {
     return this.current?.playable.key ?? null;
   }
 
+  // Whether a new briefing would play here at once: nothing stands, or an old one nobody pressed, which makes way.
+  isFree(): boolean {
+    return this.current === null || this.shelved.has(this.current.playable.key);
+  }
+
   // `offer` names the offer another tab made it in, none for one the stream told.
   async hear(heard: HeardBriefing, offer: string | null = null): Promise<void> {
     const lastInLine = this.lastInLine();
