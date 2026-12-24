@@ -438,8 +438,6 @@ export class BriefingDesk {
   private heldAnswered: Promise<boolean> = Promise.resolve(false);
   // How many offers of this tab's own are being claimed.
   private offering = 0;
-  // The old briefings among them, which no other tab claims, so this one hands them on where it closes meanwhile.
-  private leftHere: HeardBriefing[] = [];
   // The old briefings another tab left here, by key: each stands paused until it is pressed, behind everything newer.
   private readonly shelved = new Set<string>();
   // Whether the browser runs nothing of the page until it thaws.
@@ -614,10 +612,6 @@ export class BriefingDesk {
 
   // What a closing tab leaves: the briefings nobody has heard yet, in the order they would play.
   left(): HeardBriefing[] {
-    return [...this.leftHere, ...this.unheard()];
-  }
-
-  private unheard(): HeardBriefing[] {
     const standing = this.current === null || this.current.begun ? [] : [this.current.playable];
 
     return [...standing, ...this.waiting.map((one) => one.playable)].flatMap(({ heard }) => heard ?? []);
@@ -649,14 +643,16 @@ export class BriefingDesk {
     this.offerWaiting();
   }
 
-  // Offers the other tabs, once each time a briefing stops here, what waits behind it. The page's own sound keeps it
+  // Offers the other tabs, once each time a briefing stops here, what waits behind it but the old ones, which would
+  // play in no other tab and keep their place here. The page's own sound keeps it
   // here meanwhile, which the reader listens to; `resume` offers it then.
   private offerWaiting(): void {
     const { others } = this.deps;
 
     if (others === undefined || this.current?.stopped !== true || this.current.offered || this.offering > 0 || this.deps.pagePlaying()) return;
 
-    const left = this.waiting.flatMap(({ playable }) => playable.heard ?? []);
+    const now = this.deps.now();
+    const left = this.waiting.flatMap(({ playable: { heard } }) => (heard === null || isOld(heard, now) ? [] : heard));
 
     this.current.offered = true;
 
@@ -666,11 +662,11 @@ export class BriefingDesk {
   // This tab claims what it offers as well, last of all, so what no other tab takes comes back to its place.
   private async offer(others: OtherTabs, left: HeardBriefing[], stays: boolean): Promise<void> {
     const { stops } = this;
+    const order = this.queued();
+    const kept = this.waiting.filter(({ playable: { heard } }) => heard === null || !left.includes(heard));
 
     this.offering += 1;
-    this.queue(this.waiting.filter(({ playable }) => playable.heard === null));
-
-    if (stays) this.leftHere = left.filter((heard) => isOld(heard, this.deps.now()));
+    this.queue(kept);
 
     const name = others.offer(left, stays);
     const won = (await Promise.all(left.map((heard) => this.win(heard, name)))).filter(
@@ -680,10 +676,12 @@ export class BriefingDesk {
 
     this.offering -= 1;
 
-    if (stays) this.leftHere = [];
-
     if (stops === this.stops) {
-      this.queue([...won.flatMap((playable) => (playable === null ? [] : [{ playable, byItself: true }])), ...this.waiting]);
+      const back = won.flatMap((playable) => (playable === null ? [] : [{ playable, byItself: true }]));
+      const place = ({ playable: { key } }: Waiting): number => order.indexOf(key);
+      const stayed = this.waiting.filter((one) => place(one) >= 0);
+
+      this.queue([...[...back, ...stayed].sort((one, two) => place(one) - place(two)), ...this.waiting.filter((one) => place(one) < 0)]);
     }
 
     if (this.current === null) {
@@ -729,7 +727,7 @@ export class BriefingDesk {
 
     if (others === undefined) return;
 
-    const left = this.unheard();
+    const left = this.left();
 
     this.frozen = true;
     this.withdraw();
@@ -1109,7 +1107,6 @@ export class BriefingDesk {
 
     // stop-listening is a stop to listening: what waits behind it goes too.
     this.queue([]);
-    this.leftHere = [];
     this.stops += 1;
     this.finish(current.playable.key);
   }
@@ -1154,7 +1151,8 @@ export class BriefingDesk {
 
     const [upcoming, ...rest] = this.waiting;
 
-    if (this.current === null && upcoming !== undefined) {
+    // What is offered may come back ahead of it, and plays then.
+    if (this.current === null && this.offering === 0 && upcoming !== undefined) {
       this.queue(rest);
       this.start(upcoming.playable, upcoming.byItself);
     }

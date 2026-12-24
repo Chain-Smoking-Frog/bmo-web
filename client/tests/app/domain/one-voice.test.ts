@@ -297,6 +297,8 @@ function standInBrowser(locked = true) {
 
       await pass(CLAIM_MS);
     },
+    // How many entries the log of what the browser has played holds.
+    logged: () => Object.keys(keptHeard(log, clock)).length,
     // What is heard this moment, over every tab.
     aloud: () => tabs.flatMap((tab) => tab.sounds.filter((sound) => !sound.paused && !sound.muted).map((sound) => sound.id)),
     end: async () => {
@@ -523,6 +525,37 @@ describe("a tab whose briefing has stopped", () => {
     await browser.pass(CLAIM_MS);
     expect(browser.aloud()).toEqual(["3"]);
     expect(second.queued()).toEqual([]);
+    expect(first.queued()).toEqual(["briefing:2"]);
+  });
+
+  test("keeps the old before the new where no other tab takes what it hands on", async () => {
+    const { browser, first } = await oneRoom();
+
+    await browser.pass(BRIEFING_SHOWN_MS);
+    await browser.tell(3, 1);
+    first.shown()?.pause();
+    await settled();
+    await browser.pass(CLAIM_MS);
+
+    expect(first.queued()).toEqual(["briefing:2", "briefing:3"]);
+  });
+
+  test("writes nothing more into the log for the old ones it keeps, however often another tab is shown", async () => {
+    const { browser, first } = await oneRoom();
+    const second = browser.open();
+
+    await browser.pass(BRIEFING_SHOWN_MS);
+    first.shown()?.pause();
+    await settled();
+
+    const logged = browser.logged();
+
+    for (let shows = 0; shows < 3; shows += 1) {
+      second.show();
+      await browser.pass(CLAIM_MS);
+    }
+
+    expect(browser.logged()).toBe(logged);
     expect(first.queued()).toEqual(["briefing:2"]);
   });
 
