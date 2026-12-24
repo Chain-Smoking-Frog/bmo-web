@@ -97,6 +97,18 @@ dir = "client/apps/web"
 lane = "wide"
 command = "set -a && . ~/.local/share/bmo/data/env/web-console.env && set +a && BMO_WEB_OUTPUT_DIR=\"$(git rev-parse --show-toplevel)/../deploy-releases/$(git rev-parse HEAD | cut -c1-12)/client/apps/web/.output\" bun run build"
 
+# The program that tells whether a unit's screen opens on this console, bundled whole into the release's
+# console-fit/ beside what the console just built offers a bundle (docs/web.md, 「Screens a unit brings」).
+[[build.step]]
+id = "console-fit"
+dir = "client/apps/web"
+command = """
+set -eu
+release="$(git rev-parse --show-toplevel)/../deploy-releases/$(git rev-parse HEAD | cut -c1-12)"
+bun build scripts/console-fit.ts --target bun --outfile "$release/console-fit/fit.js"
+cp "$release/client/apps/web/.output/console-offers.json" "$release/console-fit/offers.json"
+"""
+
 # The account script bundled whole with what it imports, into the release's user/, so the first account is made on a
 # machine that holds no packages of the console's own (docs/web.md, 「The first account」).
 [[build.step]]
@@ -162,6 +174,31 @@ fi
 id = "settings"
 phase = "before-flip"
 command = "cd server && ../bin/bmo-web-server settings"
+
+# Every unit screen live now held to what this release's console offers, so a console that would not open one is
+# never put live: the unit and what it lacks are said and the deployment is refused. Bun is the release's own
+# where it carries one, as the console's unit runs.
+[[deploy.step]]
+id = "console-fit"
+phase = "before-flip"
+command = '''
+set -eu
+set -a
+. "${BMO_DATA_DIR:-$HOME/.local/share/bmo/data}/env/web-console.env"
+set +a
+PATH="$PWD/runtime/bun:$PATH" bun console-fit/fit.js --live
+'''
+
+# Where the testbed's console probe finds that program: the data root's console-fit, naming the deploy tree's, so
+# it is always the live console's, a rollback included.
+[[deploy.step]]
+id = "link-console-fit"
+phase = "before-flip"
+command = '''
+set -eu
+data="${BMO_DATA_DIR:-$HOME/.local/share/bmo/data}"
+ln -sfn "$HOME/.local/share/bmo-web/deploy/console-fit" "$data/console-fit"
+'''
 
 # The document wording files, one to a language, written from the release's own pack into the release, where
 # bmo-artifact's `[wording] file` names one through the deploy tree: ~/.local/share/bmo-web/deploy/documents.ko.yaml
@@ -332,8 +369,8 @@ phase = "before-flip"
 command = "cd server && ../bin/bmo-web-server migrate"
 
 # The release a person's machine runs, packed as an artifact (bmo-testbed's docs/artifacts.md): the server's folder,
-# the console the build wrote, the bundled account script and the wording documents, with Bun to run the console.
+# the console the build wrote, the program that holds unit screens to it, the bundled account script and the wording documents, with Bun to run the console.
 [artifact]
-keep = ["server", "client/apps/web/.output", "user", "documents.en.yaml", "documents.ja.yaml", "documents.ko.yaml", "documents.zh-CN.yaml"]
+keep = ["server", "client/apps/web/.output", "console-fit", "user", "documents.en.yaml", "documents.ja.yaml", "documents.ko.yaml", "documents.zh-CN.yaml"]
 drop = ["server/src", "server/tests", "server/client"]
 runtimes = ["bun"]
