@@ -165,6 +165,8 @@
 - the session that answers a live talk → 답변 세션, its choices 별도 세션 (the default) and 현재 세션; the model of the
   separate one left unset → 감독관과 같은 모델; whether the two pass words to each other → 세션 간 소통. Never 스피커,
   띵커, 대화 에이전트, 핸드오프.
+- a supervisor's session kept for one room alone, its switch on the room's 대화상대 and in the dialogs that name it →
+  방 전용 세션. Never 별도 세션 (the live talk's), 전용 프로그램, 개별 세션.
 - the supervisors a room names, which answer it → 부를 수 있는 감독관; the agents already answering in the room are never
   offered as choices. Never 호출할 수 있는 감독관; 호출 stays the mention's never-word.
 - a supervisor's own account on a chat service, one to a service → 봇 계정: 봇 계정, its 계정 번호 (the number a room's

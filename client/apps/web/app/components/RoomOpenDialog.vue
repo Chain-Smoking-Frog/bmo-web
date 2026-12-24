@@ -21,6 +21,17 @@
           :placeholder="$t('members.label.find')"
         />
       </UFormField>
+      <div v-if="called.length > 0" class="flex min-w-0 flex-col gap-2">
+        <RoomSupervisorOwnSession
+          v-for="(name, place) in called"
+          :key="name"
+          named
+          :name="seen.get(`${AGENT_CHOICE}${name}`)?.label ?? name"
+          :on="ownSessions.of(name)"
+          :explained="place === called.length - 1"
+          @turn="(on: boolean) => ownSessions.set(name, on)"
+        />
+      </div>
       <p v-if="failure !== ''" role="alert" class="text-sm text-error">{{ failure }}</p>
     </form>
 
@@ -39,6 +50,7 @@ import { useOpenings } from "bmo-ui/app/domain/openings";
 
 import { AGENT_CHOICE, PERSON_CHOICE, UNIT_CHOICE, choiceMatches, chosenOf, headedChoices, useRoomChoices } from "~/domain/room-choices";
 import { sameValue } from "~/domain/form-values";
+import { useOwnSessionChoices } from "~/domain/own-session-choices";
 import { sayMissed } from "~/domain/room-missed";
 import { ROOM_TITLE_LIMIT } from "#shared/config";
 
@@ -69,7 +81,9 @@ const chosenByDefault = computed<string[]>(() => (agents.value ?? []).filter((ag
 // Mounted afresh at each opening, and closing asks first while the dialog holds a name or a choice not yet made; the
 // agents chosen by default are no change of the reader's until the choice moves off them.
 const openings = useOpenings(() => open.value);
-const changes = useOpenedWith(() => [title.value, pickedChange()], { open });
+const called = computed<string[]>(() => chosenOf(picked.value, AGENT_CHOICE));
+const ownSessions = useOwnSessionChoices(() => called.value, () => false);
+const changes = useOpenedWith(() => [title.value, pickedChange(), ownSessions.changed.value], { open });
 
 // What the choice stands for in the snapshot: nothing while it is the agents chosen by default, and a word of its own
 // where the reader took every one of them away, which an empty list would read as nothing.
@@ -134,7 +148,8 @@ async function make(): Promise<void> {
         title: title.value.trim(),
         accounts: chosenOf(picked.value, PERSON_CHOICE),
         units: chosenOf(picked.value, UNIT_CHOICE).map(Number),
-        supervisors: chosenOf(picked.value, AGENT_CHOICE)
+        supervisors: called.value,
+        ownSessions: called.value.filter((name) => ownSessions.of(name))
       }
     });
 
@@ -156,6 +171,7 @@ watch(
 
     title.value = "";
     picked.value = [];
+    ownSessions.clear();
     seen.clear();
     failure.value = "";
     opening.value = null;

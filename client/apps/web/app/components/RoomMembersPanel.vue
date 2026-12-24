@@ -96,6 +96,15 @@
             @update:model-value="(on: boolean) => void setMute(member, on)"
           />
         </div>
+        <RoomSupervisorOwnSession
+          v-if="member.supervisor?.mayOwnSession"
+          class="pb-2 pr-2 pl-13"
+          :name="member.supervisor.label"
+          :on="member.supervisor.ownSession"
+          :writing="owning === member.supervisor.name"
+          :busy="owning !== ''"
+          @turn="(on: boolean) => void setOwnSession(member.supervisor!, on)"
+        />
       </li>
       <!-- A supervisor standing in the room whose bot is none of its people, by its face and label and the supervisor
            mark; for the owner in a room he may change, its switch that answers the room's messages, and the take-out
@@ -132,6 +141,15 @@
           :busy="answering !== ''"
           @turn="(on: boolean) => void setAnswering(supervisor, on)"
         />
+        <RoomSupervisorOwnSession
+          v-if="supervisor.mayOwnSession"
+          class="pb-2 pr-2 pl-13"
+          :name="supervisor.label"
+          :on="supervisor.ownSession"
+          :writing="owning === supervisor.name"
+          :busy="owning !== ''"
+          @turn="(on: boolean) => void setOwnSession(supervisor, on)"
+        />
       </li>
     </ul>
     <p v-if="actFailure !== ''" role="alert" class="mt-2 text-sm text-error">{{ actFailure }}</p>
@@ -165,7 +183,7 @@ import { mayRead } from "#shared/sections";
 
 import type { AvatarIndex } from "~/domain/avatars";
 import type { MemberPresence } from "~/domain/presence";
-import type { RoomChatMembers, RoomEntry, RoomMember, RoomMembersView, RoomNamedSupervisors, RoomSupervisorAnswering, RoomSupervisorStanding, RoomSupervisorsView } from "#shared/types";
+import type { RoomChatMembers, RoomEntry, RoomMember, RoomMembersView, RoomNamedSupervisors, RoomSupervisorAnswering, RoomSupervisorOwnSession, RoomSupervisorStanding, RoomSupervisorsView } from "#shared/types";
 
 interface Props {
   chatId: number;
@@ -235,6 +253,8 @@ const busy = ref<string | null>(null);
 const muting = ref("");
 // The supervisor whose answering switch is being written, so no second one is written beside it.
 const answering = ref("");
+// The supervisor whose own-session switch is being written, so no second one is written beside it.
+const owning = ref("");
 const actFailure = ref("");
 const shared = useTemplateRef<{ read(): Promise<void> }>("shared");
 const signedUser = useSignedUser();
@@ -355,6 +375,31 @@ async function setAnswering(supervisor: RoomSupervisorStanding, on: boolean): Pr
     actFailure.value = failureText(error, t("room.error.supervisor_answering_failed"));
   } finally {
     answering.value = "";
+  }
+}
+
+// Whether a supervisor keeps a session of its own for the room, its switch standing as the answering one does.
+async function setOwnSession(supervisor: RoomSupervisorStanding, on: boolean): Promise<void> {
+  if (owning.value !== "") return;
+
+  const stood = supervisor.ownSession;
+
+  supervisor.ownSession = on;
+  owning.value = supervisor.name;
+  actFailure.value = "";
+
+  try {
+    const held = await $fetch<RoomSupervisorOwnSession>(`/api/rooms/${props.chatId}/supervisors/${encodeURIComponent(supervisor.name)}/own-session`, {
+      method: "PUT",
+      body: { on }
+    });
+
+    supervisor.ownSession = held.on;
+  } catch (error) {
+    supervisor.ownSession = stood;
+    actFailure.value = failureText(error, t("room.error.supervisor_own_session_failed"));
+  } finally {
+    owning.value = "";
   }
 }
 

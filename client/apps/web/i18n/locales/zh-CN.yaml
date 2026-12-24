@@ -2585,7 +2585,11 @@ members:
     no_wake: 不因此用户的消息唤醒
     supervisor: 主管
     answers: 回复消息
+    own_session: 房间专用会话
     avatar_off: "分身模式已关闭，无法回复。"
+  message:
+    own_session_on: "开启后，使用本房间专用的会话对话，不必等待其他房间的工作。"
+    own_session_off: "关闭后，回到与其他房间共用的会话。"
   status:
     loading: 正在加载成员…
   action:
@@ -2607,6 +2611,7 @@ members:
   aria:
     no_wake: 不因{name}的消息唤醒
     answers: "{name}：回复消息"
+    own_session: "{name}的房间专用会话"
 room_info:
   title:
     sheet: 房间信息

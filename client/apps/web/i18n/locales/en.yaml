@@ -2573,7 +2573,11 @@ members:
     no_wake: Don't wake on this user's messages
     supervisor: Supervisor
     answers: Answer messages
+    own_session: Room's own session
     avatar_off: "Can't answer: avatar mode is off."
+  message:
+    own_session_on: "On: it talks in a session for this room alone and does not wait for work in other rooms."
+    own_session_off: "Off: it goes back to the session it shares with other rooms."
   status:
     loading: Loading members…
   action:
@@ -2595,6 +2599,7 @@ members:
   aria:
     no_wake: "Don't wake on {name}'s messages"
     answers: "{name}: answer messages"
+    own_session: "{name}: room's own session"
 room_info:
   title:
     sheet: Room info

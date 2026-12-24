@@ -2585,7 +2585,11 @@ members:
     no_wake: このユーザーのメッセージでは起動しない
     supervisor: スーパーバイザー
     answers: メッセージに応答する
+    own_session: ルーム専用セッション
     avatar_off: "アバターモードがオフのため応答できません。"
+  message:
+    own_session_on: "オンにすると、このルーム専用のセッションで会話し、他のルームの作業を待ちません。"
+    own_session_off: "オフにすると、他のルームと共有するセッションに戻ります。"
   status:
     loading: メンバーを読み込み中…
   action:
@@ -2607,6 +2611,7 @@ members:
   aria:
     no_wake: "{name}さんのメッセージでは起動しない"
     answers: "{name}: メッセージに応答する"
+    own_session: "{name}のルーム専用セッション"
 room_info:
   title:
     sheet: ルーム情報

@@ -2587,7 +2587,11 @@ members:
     no_wake: 이 사용자 메시지에 자동 응답 안 함
     supervisor: 감독관
     answers: 메시지에 응답하기
+    own_session: 방 전용 세션
     avatar_off: "아바타 모드가 꺼져 있어서 답할 수 없습니다."
+  message:
+    own_session_on: "켜면 이 방만의 세션으로 대화해 다른 방의 일을 기다리지 않습니다."
+    own_session_off: "끄면 다른 방과 함께 쓰는 세션으로 돌아갑니다."
   status:
     loading: 대화상대 불러오는 중…
   action:
@@ -2609,6 +2613,7 @@ members:
   aria:
     no_wake: "{name}님 메시지에 자동 응답 안 함"
     answers: "{name} 메시지에 응답하기"
+    own_session: "{name} 방 전용 세션"
 room_info:
   title:
     sheet: 방 정보

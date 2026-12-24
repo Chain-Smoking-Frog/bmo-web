@@ -6750,6 +6750,12 @@ supervisor's waits, and lets the talk go (`DELETE`) with the last socket of it. 
     on while the supervisor answers there, and turning it off has it answer nothing in the room while it stays (the
     receiver's `PUT /rooms/{roomId}/supervisors/{supervisorName}/answering`); it stands as pressed while it is
     written and as the receiver answers.
+  - **A row carries 방 전용 세션** for the administrator and for the account the supervisor is filed under, in a room
+    they may change: on, the supervisor talks there in a session of that room alone and waits for no other room's
+    work; off, in the session it shares with other rooms. Two lines under the switch say so. It is written for that
+    supervisor alone (`PUT /api/rooms/{chatId}/supervisors/{name}/own-session`), stands as pressed while it is written
+    and goes back with the reason under the list where it is refused. A supervisor with no choice of its own shows the
+    room's setting.
   - **A supervisor the room names carries 내보내기** for that owner, which writes the room's names without it (the
     receiver's `PUT /rooms/{roomId}/supervisors`). One whose own account is in the room has none: inviting its bot is
     what called it, so it leaves as the bot leaves the messenger's room.
@@ -6848,6 +6854,12 @@ supervisor's waits, and lets the talk go (`DELETE`) with the last socket of it. 
   - The room stands in the opener's company and belongs to the opener's unit while it names their BMO, since a room
     belongs to its leader's unit (`docs/accounts.md`, 「A room's callers」). The console goes to the room once it
     stands. Closing the dialog while it holds a name or a choice of the reader's asks first.
+- **A supervisor's 방 전용 세션 is chosen before it stands in the room.** Each dialog that names a supervisor carries the
+  switch of 「대화상대」 under its choice, one line for each supervisor by its name, the two lines of what it changes
+  once. 콘솔 방 만들기 starts each off, the reader's own BMO among them; 대화상대 추가 starts each at the room's own
+  setting; a group added from a chat service carries it once its supervisor is chosen. A supervisor let go of takes
+  its choice with it, and the choice is written ahead of the supervisor's name, so its first words there run in the
+  session chosen.
 - **Two people talk alone through one call** (`POST /api/rooms/direct`, naming the person), refused for anyone but
   another member of the reader's own company who has not left. It answers the console room whose members are those
   two and no other, neither private nor carried by a messenger, the one last spoken in where several stand. Where none

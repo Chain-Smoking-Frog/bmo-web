@@ -27,6 +27,17 @@
       <!-- Why no supervisor whose own account is not in the room can be called in: the owner's account, which each
            of them would answer in, cannot answer this room. -->
       <p v-if="ownerVoiceText !== ''" class="text-sm text-toned">{{ ownerVoiceText }}</p>
+      <div v-if="called.length > 0" class="flex min-w-0 flex-col gap-2">
+        <RoomSupervisorOwnSession
+          v-for="(name, place) in called"
+          :key="name"
+          named
+          :name="seen.get(`${AGENT_CHOICE}${name}`)?.label ?? name"
+          :on="ownSessions.of(name)"
+          :explained="place === called.length - 1"
+          @turn="(on: boolean) => ownSessions.set(name, on)"
+        />
+      </div>
       <p v-if="failure !== ''" role="alert" class="text-sm text-error">{{ failure }}</p>
     </form>
 
@@ -42,6 +53,7 @@ import { failureText } from "bmo-ui/app/domain/errors";
 import { useOpenedWith } from "bmo-ui/app/domain/form-save";
 import { useOpenings } from "bmo-ui/app/domain/openings";
 
+import { useOwnSessionChoices } from "~/domain/own-session-choices";
 import { AGENT_CHOICE, PERSON_CHOICE, UNIT_CHOICE, choiceMatches, chosenOf, headedChoices, useRoomChoices } from "~/domain/room-choices";
 
 import type { RoomChoice, RoomChoiceHeading } from "~/domain/room-choices";
@@ -74,14 +86,20 @@ const failure = ref("");
 // Mounted afresh at each opening, so it stands over the members sheet it is opened from, which a narrow screen draws as
 // a drawer mounted after it (docs/web.md, 「Floating things」).
 const openings = useOpenings(() => open.value);
+// The room's names and the supervisors it may still be told to call, read as the dialog opens for the reader who
+// may write them, and nowhere else (docs/web.md, the supervisors entry of the room screen's members tab).
+const roomSupervisorsView = ref<RoomSupervisorsView | null>(null);
+// The supervisors chosen, each starting with the room's own setting of a session of its own.
+const called = computed<string[]>(() => chosenOf(picked.value, AGENT_CHOICE));
+const ownSessions = useOwnSessionChoices(() => called.value, () => roomSupervisorsView.value?.ownSession ?? false);
 // Closing asks first while the dialog holds a choice not yet let in.
-const changes = useOpenedWith(() => picked.value, { open });
+const changes = useOpenedWith(() => [picked.value, ownSessions.changed.value], { open });
 
 async function letIn(): Promise<void> {
   if (picked.value.length === 0) return;
 
   const asked = { accounts: chosenOf(picked.value, PERSON_CHOICE), units: chosenOf(picked.value, UNIT_CHOICE).map(Number) };
-  const names = chosenOf(picked.value, AGENT_CHOICE);
+  const names = called.value;
 
   busy.value = true;
   failure.value = "";
@@ -100,7 +118,7 @@ async function letIn(): Promise<void> {
 
     if (names.length > 0) {
       const standing = roomSupervisorsView.value?.supervisors ?? [];
-      await $fetch(`/api/rooms/${props.chatId}/supervisors`, { method: "PUT", body: { supervisors: [...standing, ...names] } });
+      await $fetch(`/api/rooms/${props.chatId}/supervisors`, { method: "PUT", body: { supervisors: [...standing, ...names], ownSessions: Object.fromEntries(names.map((name) => [name, ownSessions.of(name)])) } });
     }
 
     emit("added");
@@ -125,9 +143,6 @@ const chosen = computed<RoomChoice[]>(() => picked.value.flatMap((value) => seen
 // in). The room's members are left out of the rows; an empty list means the reader may let nobody in. Where a
 // messenger carries the room there is no people road at all.
 const opening = ref<PersonView[] | null>(null);
-// The room's names and the supervisors it may still be told to call, read as the dialog opens for the reader who
-// may write them, and nowhere else (docs/web.md, the supervisors entry of the room screen's members tab).
-const roomSupervisorsView = ref<RoomSupervisorsView | null>(null);
 // Why the owner's account cannot answer the room, by the chat service's name; empty where it can. Every candidate
 // would answer there, so the reason is said once, under the field, and each candidate stands disabled.
 const ownerVoiceText = computed<string>(() => {
@@ -200,6 +215,7 @@ watch(open, (standing) => {
   if (!standing) return;
 
   picked.value = [];
+  ownSessions.clear();
   seen.clear();
   failure.value = "";
   // Null until the road answers, so the list waits under the select's own skeleton instead of saying nobody is there.

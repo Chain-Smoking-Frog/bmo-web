@@ -150,6 +150,14 @@
         <ChoiceSelect v-model="supervisorName" :items="supervisorItems" value-key="value" class="w-full" :aria-label="$t('room.label.room_add_supervisor')" />
       </UFormField>
 
+      <RoomSupervisorOwnSession
+        v-if="named !== null"
+        named
+        :name="named.label"
+        :on="ownSession"
+        @turn="(on: boolean) => (ownSession = on)"
+      />
+
       <p v-if="failed !== ''" role="alert" class="break-words text-sm text-error">{{ failed }}</p>
     </form>
 
@@ -211,6 +219,8 @@ const peopleFailed = ref("");
 const title = ref("");
 const supervisors = ref<SupervisorView[]>([]);
 const supervisorName = ref<string>(NONE);
+// Whether the group's supervisor is to keep a session of its own for it.
+const ownSession = ref(false);
 const busy = ref(false);
 const failed = ref("");
 
@@ -257,6 +267,11 @@ const supervisorItems = computed(() => [
   ...ownSupervisors.value.map((one) => ({ label: one.label, value: one.name, ...agentLook(one.name, one.label) })),
   { label: t("settings.label.supervisor_none"), value: NONE }
 ]);
+const named = computed(() => (group.value ? (ownSupervisors.value.find((one) => one.name === supervisorName.value) ?? null) : null));
+// Another supervisor chosen, or none, takes the last one's choice with it.
+watch(() => named.value?.name, () => {
+  ownSession.value = false;
+});
 const chosenTitle = computed(() => {
   if (tab.value === "rooms") return chosenRoom.value?.title ?? "";
   if (group.value) return "";
@@ -487,7 +502,7 @@ async function add(): Promise<void> {
 
   const chosenRoomOrContacts =
     tab.value === "rooms" ? { roomId: roomId.value } : group.value ? { contactIds: contactIds.value } : { contactId: contactIds.value[0] };
-  const supervisor = group.value && supervisorName.value !== NONE ? { supervisor: supervisorName.value } : {};
+  const supervisor = named.value === null ? {} : { supervisor: named.value.name, ...(ownSession.value ? { ownSession: true } : {}) };
 
   try {
     const added = await $fetch<RoomAdded>("/api/rooms", { method: "POST", body: { provider: serviceKey.value, title: title.value, ...chosenRoomOrContacts, ...supervisor } });
