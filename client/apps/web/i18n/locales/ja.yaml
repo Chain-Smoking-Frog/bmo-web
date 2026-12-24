@@ -436,6 +436,7 @@ question:
     bad_option: 選択した項目が正しくありません。
     bad_own_answer: 入力した回答が空か、長すぎます。
     bad_question_id: 質問番号が正しくありません。
+    load_failed: 質問を読み込めませんでした。
     one_answer: 選択した番号と入力した回答のどちらか一方だけを送信してください。
     pause_direction: タイマーを停止するか再開するかを選んでください。
     pause_failed: タイマーを停止できませんでした。
@@ -470,6 +471,7 @@ question:
   message:
     answered_with: "{number}番で回答しました"
     answered_as_written: 入力どおり回答しました
+    gone: この質問は回答待ちではなくなりました。
     none_waiting: 待っている質問はありません
   placeholder:
     own_answer: 選択肢にない回答（入力した内容を Job がそのまま読みます）

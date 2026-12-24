@@ -436,6 +436,7 @@ question:
     bad_option: "The selected option isn't valid."
     bad_own_answer: Your own answer is empty or too long.
     bad_question_id: "The question number isn't valid."
+    load_failed: "Couldn't load the question."
     one_answer: "Send either a selected number or your own answer, not both."
     pause_direction: Choose whether to pause or resume the timer.
     pause_failed: "Couldn't pause the timer."
@@ -470,6 +471,7 @@ question:
   message:
     answered_with: "Answered with {number}"
     answered_as_written: Answered as written
+    gone: This question is no longer waiting for an answer.
     none_waiting: No questions waiting
   placeholder:
     own_answer: An answer not among the options (the Job reads what you type as is)

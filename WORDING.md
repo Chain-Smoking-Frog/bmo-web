@@ -667,7 +667,8 @@
 - file, stand up (an item) → 만들기: 항목 만들기, 만든 항목, 만들지 못했습니다. Never 세우기, 올리기.
 - ask (a job's question) → 질문, 질문하다: Job의 질문, and 질문 #{number} for one asked with no item; answering it →
   답하기, {number}번으로 답을 보냈습니다, 이대로 답을 보냈습니다, 답을 보내지 못했습니다; none left → 답변할 질문이
-  없습니다. Never 물다, 물어본 것, 묻기, nor 응답 for the answer.
+  없습니다; one that ended with no answer to show → 답변 대기가 끝난 질문입니다. Never 물다, 물어본 것, 묻기, nor 응답 for
+  the answer.
 - the person a job's question is put to, where it names the account that answers it → 답할 사람: 답할 사람: {name},
   and 이름 없는 계정 where the account has no name to show. Never 수신자, 응답자, 결재자.
 - a TODO item whose job waits on a question put to the owner → 답변 대기: the chip on its row and in the opened item,

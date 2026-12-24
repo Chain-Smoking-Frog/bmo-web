@@ -436,6 +436,7 @@ question:
     bad_option: 所选选项无效。
     bad_own_answer: 自行输入的回答为空或过长。
     bad_question_id: 问题编号无效。
+    load_failed: 无法加载该问题。
     one_answer: 所选编号和自行输入的回答只能发送其一。
     pause_direction: 请选择暂停还是继续计时器。
     pause_failed: 无法暂停计时器。
@@ -470,6 +471,7 @@ question:
   message:
     answered_with: "已用第{number}项回答"
     answered_as_written: 已按输入回答
+    gone: 此问题已不再等待回答。
     none_waiting: 没有等待中的问题
   placeholder:
     own_answer: 选项中没有的回答（输入的内容 Job 会原样读取）

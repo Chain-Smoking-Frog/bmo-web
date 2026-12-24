@@ -442,6 +442,7 @@ question:
     bad_option: 선택한 항목이 올바르지 않습니다.
     bad_own_answer: 직접 입력한 답이 비었거나 너무 깁니다.
     bad_question_id: 질문 번호가 올바르지 않습니다.
+    load_failed: 질문을 불러오지 못했습니다.
     one_answer: 선택한 번호와 직접 입력한 답 중 하나만 보내야 합니다.
     pause_direction: 타이머를 정지할지 재개할지 선택해 주세요.
     pause_failed: 타이머를 정지하지 못했습니다.
@@ -476,6 +477,7 @@ question:
   message:
     answered_with: "{number}번으로 답을 보냈습니다"
     answered_as_written: 이대로 답을 보냈습니다
+    gone: 답변 대기가 끝난 질문입니다.
     none_waiting: 답변할 질문이 없습니다
   placeholder:
     own_answer: 직접 입력 (입력한 내용이 Job에 그대로 전달됩니다)

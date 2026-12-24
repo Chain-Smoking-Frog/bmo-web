@@ -2,9 +2,9 @@
   <!-- What the jobs stopped to ask the owner, in one window floating over his own room (docs/web.md, 「The questions
        window」): the shared layer's window beside the page, so the room behind it is read and written in while it
        stands, and neither the conversation nor the box he writes in gives up height to it. It is nothing at all while
-       nothing waits. -->
+       nothing waits and it has nothing to say. -->
   <FloatingWindow
-    v-if="(waiting > 0 && where !== null) || held"
+    v-if="(waiting > 0 && where !== null) || held || notice !== null"
     v-model:open="unfolded"
     name="questions"
     :label="$t('question.title.window')"
@@ -26,14 +26,20 @@
       <RollingNumber :value="waiting" class="tabular-nums" />
     </template>
 
+    <div v-if="notice !== null" ref="said" :class="{ 'border-b border-default': waiting > 0 || held }">
+      <QuestionNotice :notice="notice" @close="notice = null" />
+    </div>
     <QuestionAsk ref="ask" listed @failure="held = $event" />
   </FloatingWindow>
 </template>
 
 <script setup lang="ts">
 import { questionOfQuery } from "#shared/paths";
+import { QuestionLanding, writtenIn } from "~/domain/question-landing";
 import { useOpenQuestions, useQuestionsStayFolded, useQuestionsUnfolded } from "~/domain/questions";
 
+import type { QuestionReading } from "#shared/types";
+import type { QuestionNotice } from "~/domain/question-landing";
 import type { WindowFrame } from "bmo-ui/app/domain/floating-window";
 
 interface Props {
@@ -56,6 +62,9 @@ const ask = useTemplateRef<{ cardOf: (id: number) => HTMLElement | null }>("ask"
 const waiting = computed(() => open.value.length);
 // Whether an answer that came too late is still to be read, which keeps the window standing after its question went.
 const held = ref(false);
+// What is said of a question an address named that has no card to open.
+const notice = ref<QuestionNotice | null>(null);
+const said = useTemplateRef<HTMLElement>("said");
 // Kept for the whole tab, so the question bar's open button unfolds it from wherever it is pressed. The room opening
 // with questions waiting stands it unfolded.
 const unfolded = useQuestionsUnfolded();
@@ -70,8 +79,14 @@ if (!keepFolded) unfolded.value = true;
 // A question that was not there before unfolds the window again: a job has just stopped on the other side, and a
 // folded pill is easy to pass by. The questions it already held change nothing of how the reader left it.
 const known = new Set<number>();
-// The question an address named that the reading does not hold yet, reached as it arrives.
-let awaited: number | null = null;
+const landing = new QuestionLanding({
+  reload,
+  waits: (id) => open.value.some((one) => one.id === id),
+  read: (id) => $fetch<QuestionReading>(`/api/questions/${id}`),
+  land: (id) => void land(id),
+  notice: (saying) => void say(saying),
+  now: Date.now
+});
 
 watch(
   () => open.value.map((card) => card.id),
@@ -80,7 +95,7 @@ watch(
 
     keepFolded = false;
 
-    if (awaited !== null && ids.includes(awaited)) void land(awaited);
+    landing.moved();
 
     known.clear();
     ids.forEach((id) => known.add(id));
@@ -107,24 +122,30 @@ async function cardOf(id: number): Promise<HTMLElement | null> {
   }
 }
 
-// Unfolds the window on a question's card, which comes into view and takes the focus.
+// Unfolds the window on a question's card, which comes into view and takes the focus, save from where the reader writes.
 async function land(id: number): Promise<void> {
-  awaited = null;
   unfolded.value = true;
 
   const card = await cardOf(id);
 
   card?.scrollIntoView({ block: "start" });
-  card?.focus({ preventScroll: true });
+  if (!writtenIn(document.activeElement)) card?.focus({ preventScroll: true });
 }
 
-// An address naming a question, as its notification carries, opens its card (docs/web.md, 「The questions window」). The
-// part comes off the address once acted on, so the same notification pressed again acts again.
-async function reach(id: number): Promise<void> {
-  await reload();
+// Unfolds the window on what there is to say, or takes away what it said.
+async function say(saying: QuestionNotice | null): Promise<void> {
+  notice.value = saying;
+  if (saying === null) return;
 
-  if (open.value.some((one) => one.id === id)) await land(id);
-  else awaited = id;
+  unfolded.value = true;
+  await nextTick();
+  said.value?.scrollIntoView({ block: "start" });
+}
+
+// An address naming a question, as its notification carries, opens its card or says how it ended (docs/web.md, 「The
+// questions window」). The part comes off the address once acted on, so the same notification pressed again acts again.
+async function reach(id: number): Promise<void> {
+  await landing.reach(id);
 
   if (questionOfQuery(route.query.question) === id) await router.replace({ query: { ...route.query, question: undefined } });
 }
