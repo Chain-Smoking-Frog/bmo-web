@@ -17,7 +17,7 @@
 | `deploy/` | 배포가 연결하는 사용자 유닛: 서버의 `bmo-web-server.service`와 콘솔의 `bmo-web.service` |
 | `tools/` | 에이전트 동사를 툴 호스트가 실행하는 호스티드 도구 `accounts/`: 매니페스트, 입력 스키마, 설명서 |
 | `.cargo/` | 이 체크아웃의 Cargo 설정: git 의존성인 sumida를 git 프로그램으로 가져옴 |
-| `docs/` | 콘솔과 서버의 동작에 대한 기준 문서, 그리고 이 저장소가 분리되어 나온 단일 저장소에서 가져온 것의 목록 |
+| `docs/` | 콘솔과 서버의 동작에 대한 기준 문서 |
 
 루트에는 `server/`와 `server/client/`를 멤버로 둔 Cargo 워크스페이스 매니페스트와 그 lockfile,
 `testbed.toml`(이 저장소를 어떻게 테스트·검사·빌드·배포하는지에 대한 테스트베드 선언), `install.toml`(새 기계에 설치할 때 필요한 것을 적은, 테스트베드의 install 동사가 읽는 선언), `rustfmt.toml`,

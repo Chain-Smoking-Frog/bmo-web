@@ -2435,13 +2435,11 @@ Four groups.
 ### The progress stepper
 
 - **Work that goes forward in stages reads as one vertical stepper wherever it stands,** Nuxt UI's `UStepper`
-  standing upright, drawn by one component: a TODO item's work order on the 진행 tab of its modal, and a worker
-  session's screen, only where the job that session holds is a co-work item or the worker laid out a plan of
-  stages. A plan is the newest call of the session's plan tool that its log holds: a call whose arguments carry a
+  standing upright, drawn by one component: a TODO item's plan and its job's stages on the 진행 tab of its modal, and
+  a worker session's screen, only where the agency answers its job's stages or the worker laid out a plan. A plan is the newest call of the session's plan tool that its log holds: a call whose arguments carry a
   list of steps, each with its words and its status (Claude Code's `todos`, Codex's `plan`), read by that shape
   and never by the tool's name. Where neither stands, no stepper does.
-- **A step is one stage:** a work order's step (「The list is the procedure」 under 「TODO panel」), or one step of a
-  worker's plan. Steps stand top to bottom in the order they began, or the plan's own order.
+- **A step is one stage:** a job's stage as the agency answers it, or one step of a worker's plan. Steps stand top to bottom in the order they began, or the plan's own order.
 - **A step carries its dot, its title, its owner, its model, its time and its figures.** The dot is the state's: done, a check
   in the success colour; running, a spinning mark in the primary colour; waiting, an empty ring; failed, a cross in
   the error colour; skipped, a struck circle in the dimmed colour. The title takes the width left and ends in an
@@ -2907,7 +2905,7 @@ inline code, code blocks, lists, headings, quotes, tables, links. The places suc
 - **A row of the component library's tabs keeps its whole height.** The row it stands in has a fixed height and
   no padding above or below; the tabs fill that height, the row draws its own bottom line and the active line
   stands on the row's bottom edge. Nothing squeezes the tabs, so they never scroll vertically, and a row wider
-  than its place scrolls sideways. The TODO panel, its modal, the co-work step dialog, the agent management
+  than its place scrolls sideways. The TODO panel, its modal, the agent management
   screen and the monitor all draw their tab rows this way.
   The editor and document below them fill the section with no rounded border.
   - The active line stays under the chosen tab when a tab comes in front of it or a name before it grows,
@@ -4664,7 +4662,7 @@ hidden, and the dialog says so in so many words (대화 기록은 그대로 남�
      as the account, as the TODO modal's review entries do (the TODO modal's section).
   5. **로그** — the session's log, flat, narrowed to one stage's own part of it where a stage is held — the one run's
      lines where a co-work stage ran outside a job, the lines stamped with the stage where a job carried several
-     (「The co-work step dialog」) — the one part that scrolls. Whoever holds the view may put its own words where
+     (「Where the log comes from」) — the one part that scrolls. Whoever holds the view may put its own words where
      the log would stand, which is what a step the work has not come to does rather than read the worker's other
      work over it.
      It opens at its end on its newest lines alone, as many as fill a screen (`AGENT_LOG_OPENING_SIZE`), the rest
@@ -7537,8 +7535,7 @@ functions of its own routes; the component asks none of the console's pipeline o
     the chips stand one under another. The rows of the head stand in this order: the title row, then the state row,
     then what the item waits for — the job's waiting line and, where the item was set to wait for something, its
     **기다리는 조건** on a line of its own and the note left under **적어 둔 사정** (below, under that name) — because
-    the state says what the item is now and the waits say what holds it; and last the item's facts
-   .
+    the state says what the item is now and the waits say what holds it; and last the item's facts.
   - **The item's facts read as one head:** each name stands beside its value with no box round any of them, written
     as the wait and stop lines are. First the **실행 기록** line: its title as the name and what
     it states as the value, then the item's last job and its time, as 「실행 기록」 below gives them, with the time
@@ -7623,20 +7620,6 @@ functions of its own routes; the component asks none of the console's pipeline o
         itself — or whole in one cell where it was never built in parts. An item that carries a goal and still
         carries the brief it was raised with, because it was rewritten after, stands its three texts here and its
         brief on **지시**, where every brief stands.
-      - **Below the three stands the item's plan, as the examinations cut it into 다발** (bmo-job's `docs/api.md`,
-        「Work orders and tasks」). A 다발 is the steps since the 다발 before it was examined: its steps in the
-        plan's order, each with the one repository its work changes, or nothing where it changes none, and the step
-        that ends it is where the supervisor examines the work. A step carries its examination as it was written and
-        the console asks nothing of it, so the last step of a 다발 that examines nothing stands under **검수 예정
-        없음** — which is how a plan still open, or one whose work runs on unexamined, reads. **다음 검수 위치**
-        marks one step of the plan whole: the first step at or after the stage the work stands in that the
-        supervisor examines, the next place the change is looked at whole. Nothing is folded away, and at a phone's
-        width a step's repository is read under its own words rather than beside them, where the two would not fit
-        together. Where the item has no work order the plan says it has none, and where the order cannot be read the
-        plan's place says its reason with **새로고침**, the item's three texts above it standing all the same. The
-        plan is stood by the panel that reads an item's work order on the other tabs, so it is read the same way
-        there as here — once where it stands, again on the news that the order changed — and the dialog asks for
-        the order nowhere of its own.
       The owner's approval comment stands at the end of this group, and after it **추가 지시**, the words added to the
       item, each with who said it and when, a 지우기 that takes one back, and the box 지시 사항 that adds one. A note
       is carried to the job working on the item as words added to the send it works now, and it widens no step of the
@@ -7763,60 +7746,10 @@ functions of its own routes; the component asks none of the console's pipeline o
     moment of none, keeps the tab being read, and a tab that goes away under the reader — a **결과** whose last report
     but a 보류 사유 and whose note leave — lets the row's first place take it.
   - The modal is a page of its own, so each action stands beside the section it acts on rather than in a common foot.
-- **The co-work step dialog** opens from a stage or a sub-stage of the 작업 단계, and is the work view
-  (「The work view」 under 「Agent screen」) of that stage's task: a head of the stage's own line, one scroll for the
-  body and a foot fixed under it. It has no tab row: a stage of several tasks opens at the one pressed, each task
-  being a sub-stage of the stepper, and the work order and the result stand one under the other.
-  - **Its log is that stage's part of the job's lines, and nothing beside it.** One job carrying several stages
-    wrote every one of them into one log under its number, each stamped with its stage, so the dialog opens that job
-    at the stage (「Where the log comes from」). A reader following a stage that is over is never walked into the
-    stage after it, and one reading the stage now running never reads the stages that went before it.
-  - **It opens on the newest lines of that part**, however long the part is, as the work view's log does
-    (「The work view」): the lines above it read a page at a time up to the stage's first line, and a stage still
-    running is followed at its end only while the reader stands there. It opens there whether the stage's lines are a
-    job's or a run's of their own (「Where the log comes from」).
-  - **A stage the work has not come to has no log**, and the dialog says so: **아직 시작 전 · 로그 없음** stands where
-    the log would stand, and the head holds no job line over it, since no job has carried the stage. A stage the work
-    came to long ago and that was later sent back keeps the part it left in the job it ran in then.
-  - A builder send's result, which is JSON the bot reads, is laid out to read: a plan as its steps and their tasks —
-    title, role, model and instruction — a list of things to build as its tasks, and any other JSON as its fields. The
-    text as it was written stands whole under 원문, never folded. The JSON the bot reads is not changed.
-  - A co-worker writes in English (bmo-job's `docs/work-orders.md`, 「Reading a co-worker's English on the console」),
-    so the task's work order and its result each stand in the original with the translation a press away (「The
-    original, and its translation in its place」). A builder send's result is laid out from the original and its fields are not
-    translated: what it holds is the bot's to read, and 원문 under it is the text as written.
-  - The verbs the task's state takes — 지시 수정, 건너뛰기, 되돌리기, 다시 실행 — stand in the foot at its right end. What a
-    verb asks for before it is sent stands at the end of the body, and the foot then holds 취소 and the verb's own button.
-- **Ending a work order.** The work order's own buttons — 중지 and **지시서 종료** — stand at the right. 지시서 종료 asks for
-  the 종료 사유 and then **남은 작업 건너뛰고 종료**.
-- **작업 단계** is the work order's steps on the progress stepper (「The progress stepper」), drawn as a vertical stepper
-  and never as a list, whether the order gives its stages to co-workers or to the one worker alone. An item with no
-  work order of stages whose job laid out a plan of its own — the newest plan its latest job wrote with its plan tool,
-  as the work view reads it (「The work view」 under 「Agent screen」) — stands that plan's steps on the same stepper,
-  each with its state, read again every few seconds while the job runs (「실행 기록」 below); a step of it opens nothing, since the plan is
-  the job's own work and that job's log is opened from **Job 기록** (below). Each step of an item's work order is one of the stages
-  its orderer set, in their order, so a step is named by its place among them — **단계 1/3** — and titled by
-  the step's own words; no step is named as a kind of work, since the stages are the orderer's and the
-  orderer's words say what each one does. The order's progress line names the same: 단계 and how many of the
-  steps are done. A stage of the work order has a head of two
-  lines per step. The first line holds the step's name and its co-worker types, which keep their width, then its
-  title, which takes the rest and ends in an ellipsis, and at the right end the time it took, lined up down the list.
-  The second holds the models, which take the free width and slide where they do not fit, then at the right end the
-  progress as `n/m p%` for a step of more than one task. A step of several tasks holds them as its sub-stages, a line
-  each, and pressing a step or a sub-stage opens the co-work step dialog at it.
-  A step whose work its review sent back carries how many times as a chip on a row under its name, **반려 n회**: the rejection entries of
-  the item's review written under that step's stage (bmo-job's `docs/api.md`, 「Reviews」), so a step handed over
-  again after a later stage sent the work back to it says so.
-  Under the second line a stage of a work order carries what its runs worked (「The progress stepper」): the tokens
-  whole and the tool calls, in tabular figures, the whole of them behind a tooltip, and a figure no run reported
-  reading as a dash. Under the order's start-and-span line stands one line for the whole over the stages, led by
-  **전체**; nothing of either stands for an item whose runs name no stage.
-  A step names the job it ran in, so its log is read from the co-work step dialog whatever state the item stands in,
-  done and dropped among them, and only that step's part of the job's lines: the newest job the item's review entries
-  under that step's stage name (`docs/boundary.md`, 「An item's jobs, and the job a stage ran in」), or, for the step
-  now running before any entry stands under it, the item's newest job, and within it that stage's lines
-  (「The co-work step dialog」). A step no job has reached names none, and its dialog says it
-  has not started where its log would stand.
+- **작업 단계** stands the plan the item's latest job laid out — the newest plan it wrote with its plan tool, as the work
+  view reads it (「The work view」 under 「Agent screen」) — on the progress stepper (「The progress stepper」), each step
+  with its state, read again every few seconds while the job runs (「실행 기록」 below). A step of it opens nothing, since
+  the plan is the job's own work and that job's log is opened from **Job 기록** (below).
 - **Job 기록** stands on the 진행 tab under the 작업 단계: every job that carried the item, newest first, in every state
   the item stands in, done and dropped among them, since a finished item's work is read here and nowhere else. Each
   is one line: how it stands as a mark (실행 중, 끝남 or 중지됨), its run's name (`job-<번호>`), the agent that did the
@@ -7890,7 +7823,7 @@ functions of its own routes; the component asks none of the console's pipeline o
     An item whose job waits for its seat carries the same line with the reason written for that wait alone, and says
     nothing where none is written; the codes above are never worded for it.
     A stopped
-    item does not leave the line but stands in its priority place,.
+    item does not leave the line but stands in its priority place.
     Which of 대기 and
     진행 중 is answered by the place the agency gave the row, not by a reading of the job: every place whose job has not
     ended but the wait for the seat it runs on (its work, the examination of its report, its close, its work read off the
@@ -8617,7 +8550,7 @@ functions of its own routes; the component asks none of the console's pipeline o
   called and spent, with the send going now counted to the reading. The latest job is the one of the item that started last, picked
   from the item's own jobs, never from the worker's other work. The time of every job that carried this item summed stands at the top,
   and an item run twice or more attaches how many times beside it. A failed attempt is time the item paid so it is summed too, and a still-running job is
-  counted as none — while running, one line attaches which run is going. An item with no job run stands one line that no job has run yet, The line is the total time, how
+  counted as none — while running, one line attaches which run is going. An item with no job run stands one line that no job has run yet. The line is the total time, how
   many times where it ran twice or more, and how long of it was worked and how long waited.
 - **미결 해소.** The unfinished-item cell has a place to resolve it too. Writing one line why it is no longer remaining work and pressing **미결 해소** stands,
   below, when it was resolved and that one line, with not a character of what the job wrote erased. A resolved line reads **미결 해소** even standing in the list.
@@ -11654,7 +11587,7 @@ What a screen or a dialog that keeps settings and records is held to, after the 
   it, so a way added later is held to it without being told. Otherwise a phone's keyboard rises over the thing
   the reader has just come back to look at, every time and whichever way they left.
 - Stacking is common. A select opened inside a sheet, the account menu opened inside the sidebar drawer, a TODO
-  item's detail over the TODO drawer, the work-order task modal inside that detail: each back closes the top one
+  item's detail over the TODO drawer: each back closes the top one
   and leaves the one under it standing.
 - **What opens over another stands over it.** The one opened last is drawn on top of everything standing, takes
   the presses, and is the one back and a tap away close first, whatever order the page set them up in.
@@ -11752,7 +11685,7 @@ What a screen or a dialog that keeps settings and records is held to, after the 
   before opening the menu of the place pressed, and a tap elsewhere only closes it, so two never stand at once.
 - **Small dialogs stand in the middle, sheets are parts of the page.** On a narrow screen a sheet rising from the
   bottom is only for a part of the page taken out — a side panel, a list or tree that chooses the body, sources,
-  properties — and for a large dialog that is a screen of its own: an agent's log, a TODO item, a work-order step, a
+  properties — and for a large dialog that is a screen of its own: an agent's log, a TODO item, a
   DB row. A dialog that is no part of the page — a confirmation, one setting's form, a
   rename, a search, writing a review, filing a TODO — is a centred modal at every width, and a list to pick from
   opened at a place is a popover at every width. A modal is centred on the part of the screen that can be seen, so
@@ -13020,70 +12953,3 @@ journalctl --user -u <unit> -f
   slot the chat runs on where it holds no login (「Usage in the title bar」) — and no tally of tokens and no list of sessions.
 - A failed read of the popover's figures keeps what was read last on the title bar and in the popover, and the popover says
   the failure above them in the one error band (「How the bot is talked to」 says how a read during a restart reads).
-- The TODO detail's work order edits the intent, run instruction and builder model in the draft. If the draft's intent and
-  instruction are still the item's own words, those two cells do not stand and only a line saying so and 「따로 작성」 stand — the same
-  text already stands in the 지시 group right above, so standing them as cells makes two copies on one screen. Pressing 따로 적기 opens
-  the cell holding that text, and a draft once written separately always stands as a cell thereafter. The builder model is what the
-  item does not say so always stands. A cell nobody typed follows a draft edited elsewhere — the chat agent's edit through bmo-job — as read, and a
-  cell someone typed keeps its text until saved or left. Automatic, or a model of a provider whose program carries the worker line, can be chosen — the providers as the
-  agency's `GET /providers` lists them, in its order and by the pack's word, a provider turned off standing disabled — and
-  after progress the steps of the order are read as below. A task done in one go stands no round — every task runs once so that
-  count says nothing. A step of one task stands no some/some — calling a lone one 1/1 is the same. A task's state is one of pending, running, complete, failed, skipped, and skipped
-  carries its own name and mark so as not to mix with complete. The progress line counts complete and skipped apart too, and a
-  skipped task's modal shows the skip reason and its time. Work decided not to be done reading as work done makes the whole record
-  say something false (bmo-job's `docs/work-orders.md`). A task's modal stands the stage verb its state takes: edit-instruction for a pending,
-  failed or skipped task, skip that writes a reason, restore a skip, rerun for a complete, failed or skipped task. An in-progress or
-  stopped work order stands fold that writes a reason. An in-progress work order also stands **중지**, which writes a required reason
-  too and sends the same stop as the TODO item's: it is worded apart from the fold, since a stop keeps everything to resume from and a fold
-  ends the order for good. A work order stopped that way stands its stop reason in the progress line. Pressing sends the same request as the script's verb through the bot's one
-  door, and if the bot does not accept it the reason — because a running builder, because a previous round — is written there as is, and
-  a refusal because of a running builder names the stop as the way to end it.
-  The buttons filter by state only and the phase condition the bot judges, so the screen holds no second rulebook. Reorder and recover
-  an overwritten round are done by script only.
-- **The list is the procedure, one item to a step, with no section headings.** A step is one thing the
-  order did in turn: the plan, one stage of branches, the synthesis, one build task, the final send, and an
-  earlier round of a reopened order. Steps stand in the order they ran; a step not yet started stands after
-  them in the order the plan put it. A stage of several branches is one item, not one line per branch — a
-  stage of three votes standing as three lines made the list too long to read.
-- **A step is a head of two lines beside its state mark** on the progress stepper. The first is the step's name,
-  its role and its title, and the mark beside it says its state — read whole, `완료 · screener · Screen the
-  root-cause claims`. A stage's name is the stage title the plan gave it; a
-  single task's name is its own title, and a task with none takes its group's name. A stage mixing roles
-  names every role in it. The step's state is running while any task in it runs, failed while any failed,
-  waiting while none has started, skipped when every task was skipped, and done otherwise. The second line
-  is the model each of its tasks ran on — every distinct one the step used, each by its short name and alone
-  (「Model names where room is short」; bmo-job's `docs/work-orders.md`, 「The model a step ran on」) — then, for a step of more than one task, how many of them are settled as a some/some. How long the step
-  took stands at the right end of the first line, where every stepper keeps its time. A first line wider than
-  the row ends in an ellipsis and shows whole in the tooltip every cut line carries (「Tooltips」); a second
-  line wider than the row slides instead, since its models are names and its marks stand at its end. The some/some stands one more space off the model, since a
-  model ending in a digit followed by a place starting with one reads as one number.
-- **The time a step took, and the order's whole time, count only what was running.** A task's run opens
-  where the task started and closes where the job that ran it finished — a task still going runs to now.
-  A step's time is its own tasks' runs merged where they overlap, so a stage's branches side by side count
-  once; the order's time is every task's run merged the same way across every step. What lies between the
-  runs counts for nothing, which is the whole point of counting them: an order paused and resumed a week
-  later, a stage waiting for a place in the pool, a task rerun long after the rest of its stage — none of
-  that is work, and the total says the hour the order worked rather than the week it stood. The panel's
-  progress line carries the order's start, its end once it is done, and that worked total. A run whose end
-  the archive no longer holds is left out rather than guessed at, and a step with no measurable run at all
-  stands with no time beside it. Nothing new is recorded for any of this: a task keeps when it started, and
-  its job row keeps when it finished.
-- **Pressing a step's head unfolds its tasks in place,** and a running step stands unfolded when it first
-  appears. Each task is one line — its state mark, its role and title, its model line, and the time it took —
-  and the body holds no instruction and no result, so a long one never pushes the rest of the order down.
-- **Pressing a task opens the step in a modal at that task** — centred on a wide screen, rising from the
-  bottom on a narrow one. The head is the step's two lines. A step of more than one task has a tab per task above the
-  body, each named by the task's short title with its state mark on the left; a single task has no such
-  row. Under it the body splits into the instruction and the result, one tab each. The result tab holds the
-  run number, the time the task took, the result, the failure and the skip reason, and says none for a task
-  that has left nothing yet. The step verb stands below those tabs, about the task in the open tab. However
-  long the result, the height is the modal's and the inside scrolls.
-- Progress re-reads at once on the shared SSE's TODO event and corrects once on reconnect. No periodic query
-  or warning while broken. Resuming a stopped state preserves successful tasks and proceeds from the failed
-  (bmo-job's `docs/work-orders.md`). A stopped work order the bot resumes itself on its own, and the panel's resume
-  button resumes now without waiting in line. A stopped work order's panel shows its place in the queue —
-  whether its turn to resume, and if yielding, because of what — and the counted failure count in the same
-  words as its line in the TODO panel. A finished work order is reopened where the intent, run instruction
-  and builder model are edited, and a reopened work order's previous-round tasks stand under the draft as
-  one step per round. If auto-progress is stopped, that resume place says so — while the switch is off, even
-  a resume does not launch the next stage.

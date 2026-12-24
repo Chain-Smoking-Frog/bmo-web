@@ -16,7 +16,7 @@ Web 控制台 `bmo-web`。它由两部分组成：服务器，即基于 sumida�
 | `deploy/` | 部署时链接的用户单元：服务器的 `bmo-web-server.service` 和控制台的 `bmo-web.service` |
 | `tools/` | 工具主机为代理动词运行的托管工具 `accounts/`：清单、输入模式和手册 |
 | `.cargo/` | 本检出目录的 Cargo 配置：通过 git 程序拉取 git 依赖 sumida |
-| `docs/` | 描述控制台及其服务器行为的规范文档，以及本仓库从其拆分出来的单一仓库中所接收内容的清单 |
+| `docs/` | 描述控制台及其服务器行为的规范文档 |
 
 根目录下有成员为 `server/` 和 `server/client/` 的 Cargo 工作区清单及其锁文件；
 `testbed.toml`(测试台对本仓库如何测试、检查、构建和部署的声明)；`install.toml`(说明在新机器上安装时需要什么，由测试台的 install 动词读取)；`rustfmt.toml`；`LICENSE`(MIT)；

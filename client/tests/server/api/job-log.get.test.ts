@@ -159,7 +159,7 @@ describe("a job's own log", () => {
 });
 
 // One stage's part of a job that ran several, read by the stage each line was written under (docs/web.md,
-// 「The co-work step dialog」).
+// 「The work view」).
 describe("a job's log held to one stage of it", () => {
   test("opens on the stage's newest lines, both sends of a stage sent back and none of the stage between", async () => {
     agency.asked.length = 0;

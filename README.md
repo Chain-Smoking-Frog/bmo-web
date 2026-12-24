@@ -18,7 +18,7 @@ answers in English messages and codes, which these packs render.
 | `deploy/` | the user units a deployment links: the server's, `bmo-web-server.service`, and the console's, `bmo-web.service` |
 | `tools/` | the hosted tool the tool host runs for the agent verbs, `accounts/`: its manifest, its input schema and its manual |
 | `.cargo/` | Cargo's configuration for this checkout: sumida, a git dependency, fetched through the git program |
-| `docs/` | the canonical statements of what the console and its server do, and the inventory of what this repository took from the single repository it was separated from |
+| `docs/` | the canonical statements of what the console and its server do |
 
 At the root stand the Cargo workspace manifest, whose members are `server/` and `server/client/`, and its lockfile;
 `testbed.toml` (the testbed's declaration of how this repository is tested, checked, built and

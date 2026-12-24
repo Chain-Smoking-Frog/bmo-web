@@ -153,8 +153,8 @@
       </section>
     </div>
 
-    <!-- The log, or whatever the screen holding the view puts where the log would stand: a co-work step the work
-         has not come to has no lines of its own, and says so here (docs/web.md, 「The co-work step dialog」). It
+    <!-- The log, or whatever the screen holding the view puts where the log would stand: a stage the work
+         has not come to has no lines of its own, and says so here (docs/web.md, 「The work view」). It
          stands the whole job, or the lines of the held-open stage, so where the job's stages are read it waits for
          their first answer. -->
     <slot name="log">

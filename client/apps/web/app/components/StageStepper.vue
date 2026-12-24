@@ -44,7 +44,7 @@
             </UTooltip>
             <span v-else-if="stageOf(item).seconds !== null" class="ms-auto shrink-0 tabular-nums text-muted">{{ spanClock($t, stageOf(item).seconds!) }}</span>
           </span>
-          <!-- How many times its review sent it back (docs/web.md, the TODO modal's work order steps). -->
+          <!-- How many times its review sent it back (docs/web.md, 「The progress stepper」). -->
           <span v-if="stageOf(item).rejections > 0" class="flex flex-wrap items-center gap-1">
             <UBadge color="warning" variant="subtle" size="sm" :label="$t('todo.label.step_rejections', { n: stageOf(item).rejections })" data-stage-rejections />
           </span>
