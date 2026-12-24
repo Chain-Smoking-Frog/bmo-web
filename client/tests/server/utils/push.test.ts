@@ -219,7 +219,7 @@ describe("sending a notification", () => {
         question: { id, todoId: 0, question: "which one?", settledAt: null, dueAt: null, pausedLeft: null } as JobQuestion,
         addressee: null,
         putAt: 1,
-        told: { notice: null, createdAt: 1 }
+        told: { room: null, notice: null, createdAt: 1 }
       })),
       item: async () => ({ title: "", labels: {} }),
       logins: async () => ["owner"],

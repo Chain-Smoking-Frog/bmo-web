@@ -40,8 +40,8 @@ function bench(): Bench {
   // Room messages under TIED_FROM were said in a round a person opened, the others in the one the question's instruction opened.
   const ties = new QuestionTies({
     message: async (_, messageId) => ({ round: Number(messageId) < TIED_FROM ? null : `round:${ROOM}:1:1`, sentAt: clock }),
-    instruction: async () => "handed",
-    opened: async () => null,
+    instruction: async () => "delivered",
+    opened: async () => [40],
     failed: (error) => {
       throw error;
     }
@@ -52,7 +52,7 @@ function bench(): Bench {
       const row = rows.get(`${chatId}:${messageId}`);
       const rounds = Promise.resolve([{ room: ROOM, agent: "agent-a", messages: 0, instructions: 1, since: ROUND_SINCE }]);
 
-      return row === undefined ? null : { ...row, chatId, messageId, rounds };
+      return row === undefined ? null : { ...row, chatId, messageId, whole: true, rounds };
     },
     title: async () => "Alpha Room",
     lookingAt: (chatId) => watchers.lookingAt(chatId, clock),
@@ -201,7 +201,7 @@ describe("ringing a room", () => {
 
 describe("a room a question has just rung about", () => {
   // The question reaches the phone alone: the desk refused the kind, or its sending failed.
-  const asked = async (at: Bench) => await at.ties.ringQuestion({ notice: 40, createdAt: 1_000_000 }, async () => new Set(["phone"]));
+  const asked = async (at: Bench) => await at.ties.ringQuestion({ room: ROOM, notice: 40, createdAt: 1_000_000 }, async () => new Set(["phone"]));
   const body = (line: string) => wording("push.message.room_line", { sender: "agent-a", line });
   const bundled = (n: number) => wording("push.title.room_bundled", { room: "Alpha Room", n });
 

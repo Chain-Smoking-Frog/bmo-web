@@ -128,11 +128,11 @@ const BOARDS: Readonly<Record<string, number>> = { "account-b": 2 };
 function ringer(readings: (AskedQuestion[] | Error)[], looking: Readonly<Record<number, string>> = {}, rooms = ROOMS, item: AskedItem | null = null) {
   const rung: { login: string; payload: PushPayload; ttl: number }[] = [];
   const failures: unknown[] = [];
-  // Every line is one said in the round the question's own instruction opened.
+  // Every line is one said in the round the question's own instruction alone opened, which has ended.
   const ties = new QuestionTies({
     message: async () => ({ round: "round:101:1:1", sentAt: ASKED_AT_MS + 9_000 }),
-    instruction: async () => "handed",
-    opened: async () => null,
+    instruction: async () => "delivered",
+    opened: async () => [40],
     failed: (error) => failures.push(error)
   });
   const waits: { ms: number; run: () => void; cancelled: boolean }[] = [];
@@ -187,7 +187,7 @@ function ringer(readings: (AskedQuestion[] | Error)[], looking: Readonly<Record<
   return { questions, rung, failures, waits, loginReads, ties };
 }
 
-const asked = (over: Partial<JobQuestion> = {}): AskedQuestion => ({ question: question(over), addressee: null, putAt: ASKED_AT_MS - 1, told: { notice: 40, createdAt: ASKED_AT_MS - 1 } });
+const asked = (over: Partial<JobQuestion> = {}): AskedQuestion => ({ question: question(over), addressee: null, putAt: ASKED_AT_MS - 1, told: { room: 101, notice: 40, createdAt: ASKED_AT_MS - 1 } });
 
 describe("ringing the questions put to a person", () => {
   test("rings each once, at the room of each login that answers it, and nothing that already waited", async () => {
@@ -262,6 +262,7 @@ describe("a question and the agent's line about it", () => {
   const line: SaidLine = {
     chatId: 101,
     messageId: "1",
+    whole: true,
     rounds: Promise.resolve([{ room: 101, agent: "agent-a", messages: 0, instructions: 1, since: ASKED_AT_MS / 1000 + 5 }])
   };
 

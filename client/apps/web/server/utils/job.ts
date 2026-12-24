@@ -163,6 +163,15 @@ export async function answererNames(questions: readonly JobQuestionRow[]): Promi
 /** One of bmo-job's replies to a question, as its fixed API reads it. */
 type JobReplyRow = components["schemas"]["Reply"];
 
+/** The room a bmo-job scope names: its text where it is a room's number, and null for any other scope or none. */
+export function roomOfScope(scope: unknown): number | null {
+  if (typeof scope !== "string" || !/^-?\d+$/.test(scope)) return null;
+
+  const room = Number(scope);
+
+  return Number.isSafeInteger(room) && room !== 0 ? room : null;
+}
+
 /**
  * The number of the instruction a question's asker handed the agent to tell of it, read off `toldAs` as bmo-job's ask
  * verb writes it (bmo-job's `docs/cli.md`), or null where it holds none this console can read.

@@ -1,9 +1,9 @@
 import { exactJson } from "../utils/exact-json";
 import { agentOf, markedOf } from "../utils/archive";
 import { EVENT_IDS, exactMessage, receiver, receiverCall } from "../utils/receiver";
-import { askedNotice, consoleQuestion, job, jobCall, ownersWaitingQuestions } from "../utils/job";
+import { askedNotice, consoleQuestion, job, jobCall, ownersWaitingQuestions, roomOfScope } from "../utils/job";
 import { ringEach } from "../utils/push";
-import { liveRounds, QuestionTies } from "../utils/question-tie";
+import { liveRounds, loopMark, LoopWatch, QuestionTies } from "../utils/question-tie";
 import { questionHearer, roomHearers } from "../utils/room-hearers";
 
 import type { Marked } from "#shared/text-marks";
@@ -101,6 +101,7 @@ export default defineNitroPlugin((nitro) => {
   // the one ringer, which reads the message off the receiver and rings only an agent's, on the devices of the accounts
   // whose room list holds the room.
   const hearers = roomHearers();
+  const loops = new LoopWatch();
   const ties = new QuestionTies({
     message: async (chatId, messageId) => {
       const { round, sentAt } = await exactMessage(chatId, messageId);
@@ -121,9 +122,11 @@ export default defineNitroPlugin((nitro) => {
 
       if (row === null || line === null) return null;
 
+      // As it stood when the line was heard: the stream's next event waits for this reading.
+      const whole = loops.whole(chatId, row.agentName);
       const rounds = board.then((all) => all.filter((round) => round.agent === row.agentName));
 
-      return { sender: row.senderName, line, chatId, messageId, rounds };
+      return { sender: row.senderName, line, chatId, messageId, whole, rounds };
     },
     title: roomTitle,
     lookingAt: (chatId) => roomWatchers.lookingAt(chatId, Date.now()),
@@ -142,7 +145,7 @@ export default defineNitroPlugin((nitro) => {
       question: consoleQuestion(question),
       addressee: question.addresseeAccount ?? null,
       putAt: Math.max(question.createdAt, question.readdressedAt ?? 0),
-      told: { notice: askedNotice(question.toldAs ?? null), createdAt: question.createdAt }
+      told: { room: roomOfScope(question.scope), notice: askedNotice(question.toldAs ?? null), createdAt: question.createdAt }
     })),
     item: async (todoId) => await jobCall(job().GET("/items/{itemId}", { params: { path: { itemId: todoId } } })),
     logins: async () => [...new Set((await devicesToRing({ kind: "question" })).map((device) => device.user))],
@@ -183,14 +186,25 @@ export default defineNitroPlugin((nitro) => {
       return;
     }
 
-    let event: BotEvent;
+    let told: unknown;
 
     try {
       // The message an event names is read by its exact id (docs/web.md, 「A message's id」).
-      event = exactJson(data, EVENT_IDS) as BotEvent;
+      told = exactJson(data, EVENT_IDS);
     } catch {
       return;
     }
+
+    // A loop is of the present and carries no id, so it is heard before the cursor is looked at.
+    const loop = loopMark(told);
+
+    if (loop !== null) {
+      loops.heard(loop);
+
+      return;
+    }
+
+    const event = told as BotEvent;
 
     if (event.id <= lastId) {
       return;
@@ -223,6 +237,7 @@ export default defineNitroPlugin((nitro) => {
 
       return { url: `${unit.address}/events?${from}`, headers: { ...unitHeaders(unit), accept: "text/event-stream" } };
     },
+    opened: () => loops.clear(),
     heard: async (events) => {
       for (const event of events) await took(event.name, event.data);
     }

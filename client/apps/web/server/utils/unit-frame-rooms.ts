@@ -1,5 +1,5 @@
 import { agency, agencyCall } from "./agency";
-import { deploymentJob, jobCall } from "./job";
+import { deploymentJob, jobCall, roomOfScope } from "./job";
 import { frameEvent } from "./sse-frames";
 import { recordOf, safeInteger } from "#shared/answer-values";
 
@@ -52,11 +52,8 @@ function roomNumber(value: unknown): number | null {
   return typeof value === "number" && Number.isSafeInteger(value) && value !== 0 ? value : null;
 }
 
-/** The room a bmo-job scope names: its text where it is a room's number, none for any other scope or none. */
 function scopeRoom(scope: unknown): UnitFrameRoom {
-  if (typeof scope !== "string" || !/^-?\d+$/.test(scope)) return "none";
-
-  const room = roomNumber(Number(scope));
+  const room = roomOfScope(scope);
 
   return room === null ? "none" : { room };
 }

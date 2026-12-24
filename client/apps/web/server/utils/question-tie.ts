@@ -4,14 +4,20 @@ import type { ExactMessageId } from "#shared/types";
 
 // Which of an agent's lines tell of a question, and which devices each of the two reached, so one question does not ring
 // a device twice (docs/web.md, 「Notifications」). A question's asker hands the agent an instruction to tell of it, and a
-// line is tied to the question where it was said in a round that instruction alone opened. Time decides nothing, and a
-// line that cannot be judged is tied to nothing, so it rings.
+// line is tied to the question where it was said in the question's own room, in a round of that room which, once it has
+// ended, is known to have taken that instruction and nothing else. Time ties nothing, and a line that cannot be judged
+// is tied to nothing, so it rings.
 
 // How many questions and how many lines are kept, the oldest let go first.
 const KEPT = 200;
 
-// How long one ringing waits to learn whether, and where, the other side has already rung.
+// How long one ringing waits to learn where the other side has already rung.
 const TIE_WAIT_MS = 15_000;
+
+// How long a line's round is waited for to end, since only then does the receiver name what it took, and how long
+// after one look at its record the next is made.
+const ROUND_WAIT_MS = 30_000;
+const ROUND_LOOK_MS = 1_000;
 
 /** A round under way as the receiver's live board shows it. */
 export interface LiveRound {
@@ -28,11 +34,15 @@ export interface LiveRound {
 export interface SaidLine {
   chatId: number;
   messageId: ExactMessageId;
+  // Whether the agent's loop was known, as the line was heard, to have done nothing but this room's work.
+  whole: boolean;
   rounds: Promise<readonly LiveRound[]>;
 }
 
 /** A question as a line is tied to it. */
 export interface ToldQuestion {
+  // The room it was asked for, null where none is known.
+  room: number | null;
   // The instruction its asker handed the agent to tell of it, null where none is known.
   notice: number | null;
   // When it was asked, in epoch milliseconds.
@@ -50,6 +60,8 @@ export interface QuestionTiesDeps {
   opened: (room: number, round: string) => Promise<readonly number[] | null>;
   failed: (error: unknown) => void;
   waitMs?: number;
+  roundWaitMs?: number;
+  roundLookMs?: number;
 }
 
 type Devices = ReadonlySet<string>;
@@ -57,10 +69,11 @@ type Devices = ReadonlySet<string>;
 const NO_DEVICE: Devices = new Set();
 
 interface RungQuestion {
+  room: number;
   notice: number;
   createdAt: number;
   reached: Promise<Devices>;
-  // Whether its instruction's round has ended, or never comes: from then on only that round's own record names it.
+  // Whether its instruction's round has ended, or never comes, so it is not read again.
   settled: boolean;
 }
 
@@ -99,6 +112,64 @@ function roomOfRound(round: string): number | null {
   return named === undefined ? null : Number(named);
 }
 
+/** One word of the receiver's stream about an agent's loop, as it tells it to one room. */
+export interface LoopMark {
+  room: number;
+  agent: string;
+  on: boolean;
+  // When the loop began and when it was last seen to move, in epoch milliseconds.
+  since: number;
+  movedAt: number;
+  // Whether all the loop does now is that room's work, with no other room's words in it.
+  here: boolean;
+}
+
+/** The loop an event of the receiver's stream tells of, or null for any other event. */
+export function loopMark(event: unknown): LoopMark | null {
+  if (typeof event !== "object" || event === null || !("type" in event) || event.type !== "loop") return null;
+  if (!("chatId" in event && "speaker" in event && "on" in event && "since" in event && "movedAt" in event)) return null;
+
+  const { chatId: room, speaker, on, since, movedAt } = event;
+
+  if (typeof room !== "number" || typeof on !== "boolean" || typeof since !== "number" || typeof movedAt !== "number") return null;
+  if (typeof speaker !== "object" || speaker === null || !("name" in speaker) || typeof speaker.name !== "string") return null;
+
+  return { room, agent: speaker.name, on, since, movedAt, here: "here" in event && event.here === true };
+}
+
+/** Which loops under way have done nothing but one room's work since they began. */
+export class LoopWatch {
+  private readonly loops = new Map<string, { since: number; whole: boolean }>();
+
+  heard({ room, agent, on, since, movedAt, here }: LoopMark): void {
+    const key = loopKey(room, agent);
+
+    if (!on) {
+      this.loops.delete(key);
+
+      return;
+    }
+
+    const standing = this.loops.get(key);
+    // The stream hands a loop already under way again as it opens, saying only what it does now, so a loop whose first
+    // word is not its beginning is not known. Neither is one that runs beside another of the same agent.
+    const known = standing === undefined ? movedAt === since : standing.whole && standing.since === since;
+
+    this.loops.set(key, { since, whole: known && here });
+  }
+
+  whole(room: number, agent: string): boolean {
+    return this.loops.get(loopKey(room, agent))?.whole ?? false;
+  }
+
+  /** Forgets every loop, what was told while the stream was away being unknown. */
+  clear(): void {
+    this.loops.clear();
+  }
+}
+
+const loopKey = (room: number, agent: string): string => `${room}:${agent}`;
+
 const secondOf = (ms: number): number => Math.floor(ms / 1000);
 
 export class QuestionTies {
@@ -129,8 +200,8 @@ export class QuestionTies {
   }
 
   /** Rings a question. `send` is handed the devices a line tied to it already reached, and answers those it reached. */
-  async ringQuestion({ notice, createdAt }: ToldQuestion, send: (heard: Devices) => Promise<Devices>): Promise<void> {
-    if (notice === null) {
+  async ringQuestion({ room, notice, createdAt }: ToldQuestion, send: (heard: Devices) => Promise<Devices>): Promise<void> {
+    if (room === null || notice === null) {
       await send(NO_DEVICE);
 
       return;
@@ -138,7 +209,7 @@ export class QuestionTies {
 
     const said = [...this.lines];
     const told = Promise.withResolvers<Devices>();
-    const question: RungQuestion = { notice, createdAt, reached: told.promise, settled: false };
+    const question: RungQuestion = { room, notice, createdAt, reached: told.promise, settled: false };
 
     keep(this.questions, question);
 
@@ -146,7 +217,7 @@ export class QuestionTies {
 
     try {
       const heard = await Promise.all(
-        said.map((one) => this.inTime(async () => ((await this.tiedTo(one.line, [question])).length === 0 ? NO_DEVICE : await one.reached)))
+        said.map(async (one) => ((await this.tiedTo(one.line, [question])).length === 0 ? NO_DEVICE : await this.reached([one])))
       );
 
       reached = await send(union(heard));
@@ -163,13 +234,7 @@ export class QuestionTies {
     const leftOut = new Map(
       await Promise.all(
         lines.map(async (line) => {
-          const devices = await this.inTime(async () => {
-            const tied = await this.tiedTo(line, questions);
-
-            return union(await Promise.all(tied.map((question) => question.reached)));
-          });
-
-          return [line, devices] as const;
+          return [line, await this.reached(await this.tiedTo(line, questions))] as const;
         })
       )
     );
@@ -177,72 +242,88 @@ export class QuestionTies {
     return { leftOut, reached: await send(leftOut) };
   }
 
-  // The devices an asking answers, and none where it fails or takes too long, so what is unknown rings.
-  private async inTime(ask: () => Promise<Devices>): Promise<Devices> {
+  // The devices the other side reached, and none where that is not known in time, so what is unknown rings.
+  private async reached(rung: readonly { reached: Promise<Devices> }[]): Promise<Devices> {
+    return await this.inTime(this.deps.waitMs ?? TIE_WAIT_MS, async () => union(await Promise.all(rung.map((one) => one.reached))), NO_DEVICE);
+  }
+
+  // The questions among those given that a line is tied to, none where that is not known in time.
+  private async tiedTo(line: SaidLine, questions: readonly RungQuestion[]): Promise<readonly RungQuestion[]> {
+    const waitMs = this.deps.roundWaitMs ?? ROUND_WAIT_MS;
+
+    return await this.inTime(waitMs, async () => await this.askedBy(line, await possible(line, questions), waitMs), []);
+  }
+
+  private async inTime<T>(limitMs: number, ask: () => Promise<T>, unknown: T): Promise<T> {
     try {
-      return await within(this.deps.waitMs ?? TIE_WAIT_MS, ask());
+      return await within(limitMs, ask());
     } catch (error) {
       this.deps.failed(error);
 
-      return NO_DEVICE;
+      return unknown;
     }
   }
 
-  // The questions among those given that a line is tied to. What the live board alone rules out asks the receiver nothing.
-  private async tiedTo(line: SaidLine, questions: readonly RungQuestion[]): Promise<readonly RungQuestion[]> {
+  // The questions whose instruction is all that the round the line was said in took.
+  private async askedBy(line: SaidLine, questions: readonly RungQuestion[], waitMs: number): Promise<readonly RungQuestion[]> {
     if (questions.length === 0) return [];
-
-    const alone = (await line.rounds).filter((round) => round.messages === 0 && round.instructions === 1);
-
-    if (!questions.some((question) => alone.some((round) => round.since >= secondOf(question.createdAt)))) return [];
 
     // Read again, since a line is told of before its round is written on it.
     const { round, sentAt } = await this.deps.message(line.chatId, line.messageId);
-    const room = round === null ? null : roomOfRound(round);
-    const open = alone.find((one) => one.room === room);
+    const open = await openRound(line);
 
-    if (round === null || room === null || open === undefined || open.since >= secondOf(sentAt)) return [];
+    if (round === null || roomOfRound(round) !== line.chatId || open === undefined || open.since >= secondOf(sentAt)) return [];
 
-    const asked = questions.filter((question) => open.since >= secondOf(question.createdAt));
+    const lookMs = this.deps.roundLookMs ?? ROUND_LOOK_MS;
 
-    if (asked.length === 0) return [];
+    for (let looksLeft = Math.ceil(waitMs / lookMs); looksLeft > 0; looksLeft -= 1) {
+      const took = await this.deps.opened(line.chatId, round);
 
-    const ended = await this.deps.opened(room, round);
+      if (took !== null) return tookAlone(questions, took);
+      if (!(await this.underWay(questions))) break;
 
-    if (ended !== null) return openedBy(asked, ended);
+      await new Promise((done) => setTimeout(done, lookMs));
+    }
 
-    // The instructions first and the round after them: one that ends in between is then found by its record.
-    const handed = await this.handed(asked);
-    const endedSince = await this.deps.opened(room, round);
-
-    return endedSince === null ? handed : openedBy(asked, endedSince);
+    // Looked at once more, since the round may have ended between its record and the instructions being read.
+    return tookAlone(questions, (await this.deps.opened(line.chatId, round)) ?? []);
   }
 
-  // The questions whose instruction stands in a round that has not ended.
-  private async handed(questions: readonly RungQuestion[]): Promise<RungQuestion[]> {
-    const handed = await Promise.all(
-      questions.map(async (question) => {
-        if (question.settled) return false;
-
-        try {
+  // Whether the instruction of any of these questions stands in a round that has not ended.
+  private async underWay(questions: readonly RungQuestion[]): Promise<boolean> {
+    const states = await Promise.all(
+      questions
+        .filter((question) => !question.settled)
+        .map(async (question) => {
           const state = await this.deps.instruction(question.notice);
 
           question.settled = state === "delivered" || state === null;
 
-          return state === "handed";
-        } catch (error) {
-          this.deps.failed(error);
-
-          return false;
-        }
-      })
+          return state;
+        })
     );
 
-    return questions.filter((_, at) => handed[at]);
+    return states.includes("handed");
   }
 }
 
-function openedBy(questions: readonly RungQuestion[], instructions: readonly number[]): RungQuestion[] {
+// The agent's round under way in the room its line was said in, where an instruction alone opened it.
+async function openRound(line: SaidLine): Promise<LiveRound | undefined> {
+  return (await line.rounds).find((round) => round.room === line.chatId && round.messages === 0 && round.instructions === 1);
+}
+
+// The questions a line may be tied to, by its room, its loop and the live board alone, which ask the receiver nothing.
+async function possible(line: SaidLine, questions: readonly RungQuestion[]): Promise<readonly RungQuestion[]> {
+  const here = line.whole ? questions.filter((question) => question.room === line.chatId) : [];
+
+  if (here.length === 0) return [];
+
+  const open = await openRound(line);
+
+  return open === undefined ? [] : here.filter((question) => open.since >= secondOf(question.createdAt));
+}
+
+function tookAlone(questions: readonly RungQuestion[], instructions: readonly number[]): RungQuestion[] {
   return questions.filter((question) => instructions.length === 1 && instructions[0] === question.notice);
 }
 
