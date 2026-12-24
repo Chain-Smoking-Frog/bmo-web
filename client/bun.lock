@@ -5,7 +5,7 @@
     "": {
       "name": "bmo-web-client",
       "dependencies": {
-        "bmo-ui": "file:./vendor/bmo-ui-1.1.0-0.nightly.20261223.2.tgz",
+        "bmo-ui": "file:./vendor/bmo-ui-1.1.0-0.nightly.20261224.tgz",
       },
       "devDependencies": {
         "@happy-dom/global-registrator": "20.14.5",
@@ -1001,7 +1001,7 @@
 
     "bmo-text": ["bmo-text@../../vendor/bmo-text-0.0.0-07f90b5.tgz", {}, "sha512-usJMBxZLtX+BNpRZaG+n18lOVFfnljGkq/tZHOVf4ufn8ksOcZuN23bUnnnTDzZEqQ7gkh9dwzBFk1HEe+IA9A=="],
 
-    "bmo-ui": ["bmo-ui@./vendor/bmo-ui-1.1.0-0.nightly.20261223.2.tgz", { "dependencies": { "@iconify-json/material-icon-theme": "^1.2.72", "@iconify-json/material-symbols": "^1.2.93", "@modelcontextprotocol/sdk": "^1.32.1", "@nuxt/ui": "4.13.3", "@tanstack/vue-table": "8.21.3", "@unhead/vue": "^3.4.3", "dayjs": "^1.11.23", "mermaid": "12.0.0", "monaco-editor": "^0.56.0", "postcss": "^8.5.30", "postcss-value-parser": "^4.2.0", "tailwindcss": "^4.3.5", "vega": "6.4.2", "vega-embed": "7.5.0", "vega-interpreter": "2.3.2", "vega-lite": "6.5.0", "vue": "^3.5.24", "vue-router": "^5.2.0", "zod": "^4.6.7" }, "peerDependencies": { "@nuxtjs/i18n": "^10.6.0", "nuxt": "^4.5.2", "vue-i18n": "^11.4.8" }, "bin": { "bmo-ui": "./bin/bmo-ui.ts" } }, "sha512-3vzlWDY7HClgeQoEZReeHHR99z8zmwPrni95w4xjsOdWDTKbWwOZ/9WLzH8rN7IuhO4/iEEJH/ecYpXRRjGUdg=="],
+    "bmo-ui": ["bmo-ui@./vendor/bmo-ui-1.1.0-0.nightly.20261224.tgz", { "dependencies": { "@iconify-json/material-icon-theme": "^1.2.72", "@iconify-json/material-symbols": "^1.2.93", "@modelcontextprotocol/sdk": "^1.32.1", "@nuxt/ui": "4.13.3", "@tanstack/vue-table": "8.21.3", "@unhead/vue": "^3.4.3", "dayjs": "^1.11.23", "mermaid": "12.0.0", "monaco-editor": "^0.56.0", "postcss": "^8.5.30", "postcss-value-parser": "^4.2.0", "tailwindcss": "^4.3.5", "vega": "6.4.2", "vega-embed": "7.5.0", "vega-interpreter": "2.3.2", "vega-lite": "6.5.0", "vue": "^3.5.24", "vue-router": "^5.2.0", "zod": "^4.6.7" }, "peerDependencies": { "@nuxtjs/i18n": "^10.6.0", "nuxt": "^4.5.2", "vue-i18n": "^11.4.8" }, "bin": { "bmo-ui": "./bin/bmo-ui.ts" } }, "sha512-KQkjQpg19OqVj0n82Z98gUQHtJys2SBosWMHlJCVf8kx6L2D/vRw6n0vL98yRn/oZEQJNgVXwKdZxAM4k7sbiQ=="],
 
     "bmo-web": ["bmo-web@workspace:apps/web"],
 
