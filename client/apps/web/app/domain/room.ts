@@ -8,6 +8,8 @@ import { whoKey } from "./presence";
 import { dayKey, formatDay } from "bmo-ui/app/domain/time";
 import { roomMissing } from "./room-move";
 
+import type { KeptPage } from "./room-kept";
+
 import type { Marked } from "#shared/text-marks";
 import type {
   ArchivedMessage,
@@ -701,6 +703,13 @@ export interface RoomFeed {
   loadingOlder: Ref<boolean>;
   loadingNewer: Ref<boolean>;
   failure: Ref<string | null>;
+  // Whether what the feed holds is the saved copy, no read having replaced it.
+  kept: Ref<boolean>;
+  // Whether what the feed holds was read from the server: what a copy may be saved from.
+  fresh: Ref<boolean>;
+  // The saved copy put in a feed nothing has been read into. False where something has, or a read replacing the feed
+  // has begun.
+  stand: (page: Pick<KeptPage, "messages" | "hasMore">) => boolean;
   // The room's end, read fresh and put in the feed. A read of the end already under way is handed in
   // rather than asked again, so the end can be asked for before the screen knows it will open there.
   load: (read?: Promise<MessagePage>) => Promise<void>;
@@ -787,7 +796,12 @@ function sharesRow(held: readonly { messageId: ExactMessageId }[], page: readonl
 // `onMissing` is called whenever a read is refused as one of a room that does not stand.
 export function useRoomFeed(t: Translate, chatId: number, onMissing: () => void = () => undefined): RoomFeed {
   const describe = (error: unknown): string => {
-    if (roomMissing(error)) onMissing();
+    if (roomMissing(error)) {
+      if (kept.value) empty();
+
+      fresh.value = false;
+      onMissing();
+    }
 
     return failureText(error, t("room.error.read_failed"));
   };
@@ -800,6 +814,8 @@ export function useRoomFeed(t: Translate, chatId: number, onMissing: () => void 
   const loading = ref(true);
   const loadingOlder = ref(false);
   const loadingNewer = ref(false);
+  const kept = ref(false);
+  const fresh = ref(false);
   // Every read that replaces the feed counts itself, and a read that finished after a later one
   // began has nothing left to replace.
   let generation = 0;
@@ -828,6 +844,32 @@ export function useRoomFeed(t: Translate, chatId: number, onMissing: () => void 
     live.value = live.value.filter((judgement) => !archived.has(placeOf(judgement)));
 
     return added;
+  }
+
+  function empty(): void {
+    messages.value = [];
+    judgements.value = [];
+    older.value = false;
+    newer.value = false;
+    kept.value = false;
+  }
+
+  function stand(page: Pick<KeptPage, "messages" | "hasMore">): boolean {
+    if (generation > 0 || messages.value.length > 0 || page.messages.length === 0) return false;
+
+    messages.value = page.messages;
+    older.value = page.hasMore;
+    kept.value = true;
+
+    return true;
+  }
+
+  // The room's end in place of everything held. A saved copy is never joined to: a page sharing no row with it would
+  // leave a stretch missing between them.
+  function replace(page: MessagePage): void {
+    empty();
+    merge(page);
+    older.value = page.hasMore;
   }
 
   // Each read names a row the room holds by its exact id, as the receiver wrote it: a rounded number names no row.
@@ -873,14 +915,14 @@ export function useRoomFeed(t: Translate, chatId: number, onMissing: () => void 
         return;
       }
 
-      if (newer.value) {
-        messages.value = [];
-        judgements.value = [];
-        newer.value = false;
+      if (newer.value || kept.value) {
+        replace(page);
+      } else {
+        merge(page);
+        older.value = page.hasMore;
       }
 
-      merge(page);
-      older.value = page.hasMore;
+      fresh.value = true;
     } catch (error) {
       failure.value = describe(error);
     } finally {
@@ -891,10 +933,8 @@ export function useRoomFeed(t: Translate, chatId: number, onMissing: () => void 
   // The feed emptied before the room's end is read, since a page read joins the rows already held.
   async function restart(): Promise<void> {
     generation += 1;
-    messages.value = [];
-    judgements.value = [];
-    older.value = false;
-    newer.value = false;
+    fresh.value = false;
+    empty();
     await load();
   }
 
@@ -902,7 +942,7 @@ export function useRoomFeed(t: Translate, chatId: number, onMissing: () => void 
   async function loadOlder(): Promise<number> {
     const oldest = messages.value[0];
 
-    if (loadingOlder.value || !older.value || oldest === undefined) {
+    if (kept.value || loadingOlder.value || !older.value || oldest === undefined) {
       return 0;
     }
 
@@ -980,14 +1020,14 @@ export function useRoomFeed(t: Translate, chatId: number, onMissing: () => void 
         return false;
       }
 
-      messages.value = [];
-      judgements.value = [];
+      empty();
       merge(before);
       merge(one);
       merge(after);
       older.value = before.hasMore;
       newer.value = after.hasMore;
       failure.value = null;
+      fresh.value = true;
 
       return true;
     } catch (error) {
@@ -1018,12 +1058,15 @@ export function useRoomFeed(t: Translate, chatId: number, onMissing: () => void 
         return;
       }
 
-      if (messages.value.length > 0 && page.messages.length > 0 && !sharesRow(messages.value, page.messages)) {
+      if (kept.value) {
+        replace(page);
+      } else if (messages.value.length > 0 && page.messages.length > 0 && !sharesRow(messages.value, page.messages)) {
         await bridge(page, mine);
       } else {
         merge(page);
       }
 
+      fresh.value = true;
       failure.value = null;
     } catch (error) {
       failure.value = describe(error);
@@ -1058,6 +1101,13 @@ export function useRoomFeed(t: Translate, chatId: number, onMissing: () => void 
   // The bot said messages landed or changed in this room. What that costs is those rows rather than the
   // end of the room again: what to ask for is worked out above, and the reads go one after another.
   async function catchUp(announced: ExactMessageId | null | readonly (ExactMessageId | null)[]): Promise<void> {
+    // A saved copy takes no rows of its own reads: the end is read and takes its place.
+    if (kept.value) {
+      await refresh();
+
+      return;
+    }
+
     const ids = announced === null || typeof announced === "string" ? [announced] : announced;
     // A feed standing back in the room takes changes of the rows it holds and nothing past its end,
     // which it reads when it is read down to it.
@@ -1121,6 +1171,9 @@ export function useRoomFeed(t: Translate, chatId: number, onMissing: () => void 
     loadingOlder,
     loadingNewer,
     failure,
+    kept,
+    fresh,
+    stand,
     load,
     readEnd,
     loadOlder,

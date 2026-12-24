@@ -344,7 +344,8 @@ console runs, from the manifest that unit answers (「Screens a unit brings」).
 - **A room opened or switched to stands at its opening place from its first frame** (「Room screen」).
   Its skeleton stands while it is fetched, and the conversation replaces it at once, already at its
   end or at the message it opens at, with the day marks heading its rows. It is never drawn at one
-  place and then jumped or glided to another, and no day mark stands before the rows it heads.
+  place and then jumped or glided to another, and no day mark stands before the rows it heads. The one
+  exception is the saved copy (「The saved copy」), which stands at the end until the room's read replaces it.
 - **Which tool moves what.** A list is Vue's own `TransitionGroup`, through `MovingList`. A tab's
   panel is Vue's own `Transition` of one keyed element, through `TabSlide`. One element
   becoming another on the same page — a sent message flying from the input box to its place — is
@@ -6286,6 +6287,17 @@ supervisor's waits, and lets the talk go (`DELETE`) with the last socket of it. 
   The room screen is what sends, so lines left waiting in a room the reader moved away from go when that room
   is opened again.
   Files are kept apart from the line's state, so the state changing never writes a file again.
+- **The saved copy** — each room's newest messages, as many as one page holds, are kept in that browser's IndexedDB
+  apart from the lines on their way, under the login and the room. A copy is read only by the login and the build
+  that wrote it, the rooms saved last are the ones kept, and a sign-in or a sign-out lets go of every other login's
+  copy. A browser that keeps nothing opens every room from its read.
+  - A room opened with no message named stands the copy at its end while the room's read is on its way. The page
+    read replaces the copy whole, never joined to it, and its rows come in still. A reader who has touched the copy
+    is left where they stand; any other is taken where the room opens. Nothing is marked read off the copy.
+  - A read refused as a room that does not stand takes the copy off the screen; any other failure leaves it with
+    the failure said.
+  - The copy is written a moment after what the server answered changes while the feed stands at the room's end. It
+    is let go of where the room reads empty, is not found, is cleared, removed or given another number.
 - **Once only** — every send carries a key the browser made for it, the same on every try. This app keeps each key
   it was handed for a week in its own data folder, the one its settings name, one small file per room and key, made only where none stands, so
   of two tries of one key only one ever reaches the bot. A key whose send has answered hands that same answer to
@@ -6992,7 +7004,7 @@ supervisor's waits, and lets the talk go (`DELETE`) with the last socket of it. 
   /rooms/{roomId}/messages` (its `docs/receiver.md`, 「Clearing a room's record」). A room with a round running is
   refused 409 `round-running`; each refusal is said in the pack's sentence.
 - **The `room-cleared` event empties the room's screen everywhere:** a room screen open on the room reads its messages
-  and pins again from nothing, and the room lists read their last messages again.
+  and pins again from nothing, lets go of the room's saved copy, and the room lists read their last messages again.
 
 #### A room's menu in a room list
 
@@ -7052,6 +7064,7 @@ supervisor's waits, and lets the talk go (`DELETE`) with the last socket of it. 
     and the new room's screen sends on what had not been answered.
   - The files attached in the box, the secrets put in it and the message it answers stand in the new room's box. A
     recording under way does not.
+  - The saved copy under the old number is let go of rather than moved.
   - Each is let go of under the old number only once it is kept under the new one, so moving it twice loses nothing
     and doubles nothing, and a move that could not be made leaves the screen where it was, to go at the next read
     refused.

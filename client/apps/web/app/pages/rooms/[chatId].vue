@@ -278,7 +278,7 @@
         <UChatMessages
           :should-scroll-to-bottom="false"
           :auto-scroll="false"
-          :class="{ invisible: !opened }"
+          :class="{ invisible: !opened && !keptStood }"
           :ui="{ root: 'px-0 gap-0' }"
         >
           <!-- Each day, as its senders' runs. -->
@@ -555,6 +555,8 @@ import {
   standingKeys
 } from "~/domain/outbox";
 import { outboxStore } from "~/domain/outbox-store";
+import { keptPage, useKeptRooms } from "~/domain/room-kept";
+import { useSignedLogin } from "~/domain/signed-login";
 import { useQuoteSources } from "~/domain/quote-sources";
 import {
   answererTypists,
@@ -631,7 +633,10 @@ function handBack(): void {
   window.parent.postMessage({ kind: ROOM_BACK_MESSAGE }, window.location.origin);
 }
 
-const roomFeed = useRoomFeed(t, chatId, () => void followMove());
+const roomFeed = useRoomFeed(t, chatId, () => {
+  forgetKept();
+  void followMove();
+});
 const quoteOrigins = useQuoteOrigins(chatId, roomFeed.messages);
 const { state: liveState, opening: liveOpening, times: liveTimes, captions: liveCaptions, voices: liveVoices, taps: liveTaps, speaker: liveSpeaker, toggleSpeaker: toggleLiveSpeaker, toggle: toggleLive, stop: stopLive, heard: liveHeard } = useLiveTalk(chatId, t, () => sessionActs.value?.liveWaits);
 
@@ -1032,11 +1037,12 @@ const removed = ref(false);
 // screen goes home and says why; where this screen's removal dialog is open, once that is closed,
 // so what the removal took stays to be read.
 function leaveRemoved(): void {
+  forgetKept();
   island.say({ title: t("room.message.room_removed"), tone: "warning" });
   void router.replace("/");
 }
 
-const { followMove, following } = useRoomFollowMove({ chatId, leaving, writable, keptOutbox, outbox, replyTarget, composer, pump: () => pump(), route, router });
+const { followMove, following } = useRoomFollowMove({ chatId, leaving, writable, keptOutbox, forgetKept, outbox, replyTarget, composer, pump: () => pump(), route, router });
 
 // What the screen of the room's old number held in its box stands in this one's.
 watch(
@@ -1260,7 +1266,8 @@ watch(
   () => ({
     keys: dayRuns.value.flatMap((entry) => entry.runs.flatMap((run) => run.rows.map((row) => row.key))),
     pending: pendingRows.value.map((row) => row.key),
-    back: roomFeed.newer.value
+    // Rows read over a saved copy come in still, as rows of a stretch read back do.
+    back: roomFeed.newer.value || roomFeed.kept.value
   }),
   (now, last) => {
     const before = last ?? { keys: [], pending: [], back: false };
@@ -1424,6 +1431,8 @@ async function jumpFromTalk(messageId: ExactMessageId): Promise<void> {
 // room's unread count in the sidebar (docs/web.md, 「Sidebar」). Nothing is marked until the room has
 // taken its opening place, so the end it passes on the way to the first unread message is not read.
 const opened = ref(false);
+// Whether the saved copy stood on this screen, which keeps the list in view while the room's read replaces it.
+const keptStood = ref(false);
 // The opening view is never animated: the end is pinned at once until the reader first touches the
 // page, and only then do arriving rows glide as they otherwise would.
 let opening = true;
@@ -1435,8 +1444,45 @@ useReadMarks({
   rows: () => new Set(items.value.flatMap((item) => (item.messageId === null ? [] : [item.messageId]))),
   newer: roomFeed.newer,
   away: awayFromEnd,
-  settled: opened
+  // A saved copy in view is not yet the room being read.
+  settled: computed(() => opened.value && !roomFeed.kept.value)
 });
+
+// The room's newest messages saved for its next opening (docs/web.md, 「Room screen」, the saved copy): gathered for a
+// moment as they change, and only while the feed stands at the room's end on what the server answered.
+const keptRooms = useKeptRooms();
+const login = useSignedLogin();
+const loginOpened = login.value;
+const KEEP_AFTER_MS = 1000;
+let keeping: ReturnType<typeof setTimeout> | null = null;
+
+watch([roomFeed.messages, roomFeed.older, roomFeed.newer, roomFeed.fresh], () => {
+  if (import.meta.client && roomFeed.fresh.value) keeping ??= setTimeout(keepRoom, KEEP_AFTER_MS);
+});
+
+function stopKeeping(): void {
+  if (keeping !== null) clearTimeout(keeping);
+
+  keeping = null;
+}
+
+function keepRoom(): void {
+  stopKeeping();
+
+  if (loginOpened === null || leaving.value || !roomFeed.fresh.value || roomFeed.newer.value) return;
+
+  if (roomFeed.messages.value.length === 0) {
+    forgetKept();
+  } else {
+    void keptRooms.save(loginOpened, chatId, keptPage(roomFeed.messages.value, roomFeed.older.value, footHeight.value));
+  }
+}
+
+function forgetKept(): void {
+  stopKeeping();
+
+  if (loginOpened !== null) void keptRooms.forget(loginOpened, chatId);
+}
 
 // The first message the reader has not read, as the room list last said; null where it says none.
 function firstUnread(): ExactMessageId | null {
@@ -1492,6 +1538,21 @@ function standAtFirstUnread(): void {
 }
 
 const { send, pump, restoreOutbox, retry, discard } = useRoomSending({ chatId, roomFeed, outbox, keptOutbox, speaker, typingTeller, mentionSources, passageQuotes, replyTarget, composer, composerFoot, leaving, reachable, administrator, readControl, settle, followMove, quotesReply: (quotes) => quotesReply(quotes), stopQuote: () => stopQuote(), scrollToBottom: () => scrollToBottom(), rowOf: (messageId) => rowOf(messageId), catchUpEnd: () => bottom()?.catchUp() });
+
+// The saved copy put in view at the room's end while the room's read is still on its way.
+async function standKept(renderer: Promise<unknown>, answered: () => boolean): Promise<void> {
+  if (loginOpened === null) return;
+
+  const [page] = await Promise.all([keptRooms.load(loginOpened, chatId), renderer]);
+
+  if (page === null || answered() || opened.value || scroller() === null || !roomFeed.stand(page)) return;
+
+  keptStood.value = true;
+  keptFoot = page.foot;
+  readBars();
+  await nextTick();
+  bottom()?.jump();
+}
 
 // The panel scrolls its own body; the container this page fills it with sits inside it.
 function scroller(): HTMLElement | null {
@@ -1586,15 +1647,27 @@ onMounted(async () => {
   const renderer = loadMarkdownRenderer()
     .then((loaded) => loaded?.loadMessageReader())
     .catch(() => undefined);
+  if (endRead !== null) {
+    let answered = false;
+    const answer = (): void => {
+      answered = true;
+    };
+
+    void endRead.then(answer, answer);
+    void standKept(renderer, () => answered);
+  }
+
   // The opening position is set while the scroll container is unseen, so neither the rows nor the
-  // bar's own thumb is seen moving from the top to the place the room opens at.
+  // bar's own thumb is seen moving from the top to the place the room opens at. A saved copy in view stays in view.
   const hidden = (on: boolean): void => {
-    if (element !== null) {
+    if (element !== null && !(on && keptStood.value)) {
       element.style.visibility = on ? "hidden" : "";
     }
   };
 
   let placed = false;
+  // A reader who has touched the saved copy is left where they stand.
+  const stays = (): boolean => keptStood.value && !opening;
 
   if (endRead === null) {
     await renderer;
@@ -1604,7 +1677,7 @@ onMounted(async () => {
     const [end] = await Promise.all([endRead.catch(() => null), roomsSettled(), renderer]);
     const first = firstUnread();
 
-    if (first !== null && end?.messages.some((message) => message.messageId === first) !== true) {
+    if (!stays() && first !== null && end?.messages.some((message) => message.messageId === first) !== true) {
       hidden(true);
       placed = await openAt(first, false);
     }
@@ -1613,10 +1686,13 @@ onMounted(async () => {
   if (!placed) {
     hidden(true);
     await roomFeed.load(endRead ?? undefined);
-    await scrollToBottom();
 
-    if (asked === null) {
-      standAtFirstUnread();
+    if (!stays()) {
+      await scrollToBottom();
+
+      if (asked === null) {
+        standAtFirstUnread();
+      }
     }
   }
 
@@ -1669,11 +1745,19 @@ function letGoOfAsked(): void {
 // laid out whether choosing or not, and the bar grows by a transform, which changes no size: so
 // these are read when the bars truly change size, never frame by frame as choosing opens or closes.
 let barSizes: ResizeObserver | null = null;
+// The room the saved copy standing on this screen kept for the input bar.
+let keptFoot = 0;
+
+watch([headInitial, roomsInitial], () => void nextTick(readBars));
 
 function readBars(): void {
   headHeight.value = Math.ceil((roomNavbar.value?.getBoundingClientRect().height ?? 0));
   chooseHeight.value = chooseRow.value?.getBoundingClientRect().height ?? 0;
-  footHeight.value = Math.ceil(composerFoot.value?.offsetHeight ?? 0);
+  // Until the room's head or the list says whether this reader writes here, the saved copy's bar keeps its room, so
+  // the rows do not move as the bar comes.
+  const unsaid = shownRoom.value == null && (headInitial.value || roomsInitial.value);
+
+  footHeight.value = Math.ceil(composerFoot.value?.offsetHeight ?? (unsaid ? keptFoot : 0));
 
   const foot = composerFoot.value;
   const send = foot?.querySelector("form [type='submit']")?.getBoundingClientRect();
@@ -1714,6 +1798,9 @@ onMounted(() => {
 });
 
 onBeforeUnmount(() => {
+  // A save still gathering goes as the room is left.
+  if (keeping !== null) keepRoom();
+
   barSizes?.disconnect();
   const element = scroller();
 
@@ -1759,6 +1846,7 @@ useLiveRefresh(
   (_cause, events) => {
     if (events.length === 0) return;
 
+    forgetKept();
     void roomFeed.restart();
     void readPins();
   },

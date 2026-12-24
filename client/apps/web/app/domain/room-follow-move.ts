@@ -14,6 +14,8 @@ export function useRoomFollowMove(outer: {
   leaving: Ref<boolean>;
   writable: Readonly<Ref<boolean>>;
   keptOutbox: OutboxStore;
+  // Lets go of the saved copy under the number the room left.
+  forgetKept: () => void;
   outbox: Ref<OutboxItem[]>;
   replyTarget: Ref<Quote | null>;
   composer: Readonly<Ref<{ handOver: () => ComposerTray } | null>>;
@@ -21,7 +23,7 @@ export function useRoomFollowMove(outer: {
   route: ReturnType<typeof useRoute>;
   router: ReturnType<typeof useRouter>;
 }) {
-  const { chatId, leaving, writable, keptOutbox, outbox, replyTarget, composer, pump, route, router } = outer;
+  const { chatId, leaving, writable, keptOutbox, forgetKept, outbox, replyTarget, composer, pump, route, router } = outer;
 
   // A room its chat service gave another number is the same room there (docs/web.md, 「A room given another number」), so
   // this screen goes to it in place, whether the stream says so or a read or a send of the old number is refused, and
@@ -62,6 +64,8 @@ export function useRoomFollowMove(outer: {
     const moved = await roomMovedTo(chatId, messageOfQuery(route.query.at));
 
     if (moved === null || away()) return false;
+
+    forgetKept();
 
     const numberThere = async (messageId: ExactMessageId): Promise<ExactMessageId> => {
       const there = await roomMovedTo(chatId, messageId);

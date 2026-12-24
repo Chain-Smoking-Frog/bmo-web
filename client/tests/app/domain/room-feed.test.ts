@@ -264,3 +264,82 @@ test("a room's feed says a read was refused as a room that does not stand, and s
     globals.$fetch = held;
   }
 });
+
+// The saved copy standing while the room is read (docs/web.md, 「Room screen」, the saved copy).
+describe("a saved copy standing in the feed", () => {
+  const saved = () => ({ messages: [1, 2, 3].map(said), hasMore: true });
+
+  function standing(): ReturnType<typeof useRoomFeed> {
+    asked.length = 0;
+
+    const feed = useRoomFeed(wording, CHAT);
+
+    expect(feed.stand(saved())).toBe(true);
+
+    return feed;
+  }
+
+  const ids = (feed: ReturnType<typeof useRoomFeed>) => feed.messages.value.map((message) => message.messageId);
+
+  test("gives its place to the page read, which shares no row with it", async () => {
+    const feed = standing();
+
+    expect(await feed.loadOlder()).toBe(0);
+
+    const loading = feed.load();
+
+    takeAsked(endPage).answer(page([80, 81], true));
+    await loading;
+
+    expect([ids(feed), feed.kept.value, feed.fresh.value]).toEqual([["80", "81"], false, true]);
+  });
+
+  test("is replaced by the end when news arrives before the first read lands", async () => {
+    const feed = standing();
+    const catching = feed.catchUp("90");
+
+    expect(asked.map((one) => one.query.after)).toEqual([undefined]);
+    takeAsked(endPage).answer(page([89, 90]));
+    await catching;
+
+    expect([ids(feed), feed.older.value]).toEqual([["89", "90"], false]);
+  });
+
+  test("is replaced by the end of a read of news begun before it stood", async () => {
+    asked.length = 0;
+
+    const feed = useRoomFeed(wording, CHAT);
+    const catching = feed.catchUp("90");
+
+    expect(feed.stand(saved())).toBe(true);
+    takeAsked(endPage).answer(page([89, 90]));
+    await catching;
+
+    expect(ids(feed)).toEqual(["89", "90"]);
+  });
+
+  test("is taken off a room that does not stand, and stays where the read fails otherwise", async () => {
+    const feed = standing();
+    const failing = feed.load();
+
+    takeAsked(endPage).refuse(Object.assign(new Error("down"), { statusCode: 500 }));
+    await failing;
+    expect([ids(feed), feed.kept.value, feed.fresh.value]).toEqual([["1", "2", "3"], true, false]);
+
+    const missing = feed.load();
+
+    takeAsked(endPage).refuse(Object.assign(new Error("gone"), { statusCode: 404 }));
+    await missing;
+    expect([ids(feed), feed.kept.value, feed.fresh.value]).toEqual([[], false, false]);
+  });
+
+  test("does not stand once a read of the room has begun", () => {
+    asked.length = 0;
+
+    const feed = useRoomFeed(wording, CHAT);
+
+    void feed.load();
+
+    expect(feed.stand(saved())).toBe(false);
+  });
+});
