@@ -83,7 +83,7 @@ import { provideConsoleAgentFaces } from "~/domain/agent-face-offer";
 import { provideConsolePeople } from "~/domain/people-offer";
 import { provideConsoleRoomUnread } from "~/domain/room-unread-offer";
 import { provideConsoleTitleBar, useTitleBarTarget } from "~/domain/title-bar";
-import { useShareLinksInSide, useSideTab } from "~/domain/side-panel";
+import { useSideOpener, useSideTab } from "~/domain/side-panel";
 import { useKeptDrawer } from "~/domain/kept-drawer";
 import { provideConsoleSidePanel } from "~/domain/side-lend";
 import { provideConsoleEditors } from "~/domain/editor-lend";
@@ -123,11 +123,6 @@ const todoOpen = useState<boolean>("todo-open", () => false);
 // Whether the side panel stands beside the page; below that width it is the drawer.
 const asideShown = useNarrow("(min-width: 1280px)");
 
-// A link to a share page opens in the side panel's artifacts tab, the drawer opened for it on a narrow screen.
-useShareLinksInSide(() => {
-  if (!asideShown.value) todoOpen.value = true;
-});
-
 // The side panel lent to a screen a unit brings: a tab it chooses is shown unfolded beside the page or in the drawer.
 // A member answers no questions here, so the offer carries no way to them.
 const sideLayout = useTodoPanelLayout();
@@ -136,11 +131,16 @@ const router = useRouter();
 // The screens units bring, read for the panel's per-screen choice and the sidebar.
 const bundles = useConsoleScreens();
 
+// Shows the panel wherever it stands: unfolded beside the page, or in the drawer on a narrow screen.
+function revealSide(): void {
+  sideLayout.setCollapsed(false);
+  if (!asideShown.value) todoOpen.value = true;
+}
+
+useSideOpener(revealSide);
+
 provideConsoleSidePanel(
-  () => {
-    sideLayout.setCollapsed(false);
-    if (!asideShown.value) todoOpen.value = true;
-  },
+  revealSide,
   undefined,
   () => {
     const path = router.currentRoute.value.path;

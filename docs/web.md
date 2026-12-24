@@ -451,8 +451,9 @@ console page. No answer says which framework drew it. Strict transport is the re
   `sky`, `violet` or `pink`, the head's letter face stands on that face tone rather than the one the room's number
   draws; a picture and an agent's face stand as they do.
 - **What it leads elsewhere opens in the console's own window.** A press on a link to another console page inside
-  an embedded page opens that page in the window the frame stands in, never inside the frame; a link to a share
-  page is handed to that window, which opens it in its side panel (「The side panel」).
+  an embedded page is handed to the top window as `{ kind: "bmo-link-open", href, title }`, from the console's own
+  origin, and opened there, in its side panel or in the window itself (「The side panel」); a link with no target
+  to the page's own address stays in the frame.
 - **An item link pressed in an embedded page is handed to the framing window** as `{ kind: "bmo-todo-open", item }`,
   and the console there opens the item through `?todo=`. A press with a modifier key stays the browser's.
 
@@ -3602,13 +3603,13 @@ archive and this week's tokens remain. That is all that can actually be known th
     error sentence, in the muted colour, since it says what that try ended with and not how the item stands now
     (its state chip says that); the repair job filed for it while it was stuck, as 수리 with the job item's number,
     which opens that item on the TODO panel, the screen standing as it was; and once a document is filed, the
-    document's title linked to its share link in a new tab, with the languages its page holds and the languages
+    document's title linked to its share link, with the languages its page holds and the languages
     its narration plays as chips — 한국어, 영어, and any other as the code the unit gave.
   - **Where an item came from** stands as one line under its name, read off the origin the unit answers it with: a
     scanned item's 출처 and the source that found it, as the unit names it, or 출처 with a word that the source no
     longer stands; an ask's 요청 with the words it was asked with, and nothing beyond the 요청 chip where it was asked
     with none; a follow-up as the follow-up of its parent, named by the parent document's title, else by its
-    number, linked to the parent's share link in a new tab, with the words it was asked with after it. The same
+    number, linked to the parent's share link, with the words it was asked with after it. The same
     line stands in the item's run sheet.
   - **A finishing item** is one whose run has filed its document while its page is not yet whole, so nobody has
     been told of it yet. Its state chip is 마무리 중 in the colour 실행 중 wears, since the unit is still at work on it.
@@ -5715,8 +5716,9 @@ supervisor's waits, and lets the talk go (`DELETE`) with the last socket of it. 
   screen and a sheet from the bottom on a phone, as every properties list does.
 - **프로필 사진** — pressing the face beside a message that has a picture opens that picture in the same viewer. A face
   that is only an initial or an icon is not pressable.
-- **링크** — a web address in a message's words is a link that opens in a new tab, whether the message is plain words or
-  markdown. A markdown link `[글](주소)` goes to the address its parentheses hold and to nothing after them. A bare
+- **링크** — a web address in a message's words is a link, whether the message is plain words or markdown; one to
+  another site opens in a new tab, one to the console stays in it (「The side panel」). A markdown link `[글](주소)`
+  goes to the address its parentheses hold and to nothing after them. A bare
   address ends where the sentence takes over: at a space, at a Korean letter written straight after it — 「주소에」 — at a
   closing bracket the address did not open, and before the sentence's punctuation after it — a full stop, a comma. A pair of
   brackets inside the address, as a wiki page's name carries, stays in it. The link previews and every screen that draws
@@ -5724,7 +5726,7 @@ supervisor's waits, and lets the talk go (`DELETE`) with the last socket of it. 
   its entity names, and an address standing inside a message's code or pre is something to copy, not a page to
   visit, and is made no link. The rule reaches the words inside a quoted block as it reaches those outside one. The
   inline URL buttons Telegram attached under a message's words are links too: each stands under the message's
-  content as its label, opening its address in a new tab.
+  content as its label, opening its address as a link does.
 - **Telegram formatting** — the words of a message that is not drawn as markdown stand with the formatting the chat
   service sent them with. The receiver keeps each message's metadata as it arrived, the Telegram words and their
   entities among them; for every message whose bubble may draw its words this way — a person's message with words,
@@ -5742,7 +5744,7 @@ supervisor's waits, and lets the talk go (`DELETE`) with the last socket of it. 
     and closing again on the next, as wide as the words either way and taking no room for the lines it holds
     back; a closed one shows a soft fade over its foot, fading into the quote's own ground, so it reads apart
     from an open one, which has none; a spoiler held under cover until pressed, and covered again by the next; a text
-    link opening the address its entity carries in a new tab, the address read by the server for the row and taken
+    link opening the address its entity carries, the address read by the server for the row and taken
     only when it is a web address.
   - A block entity standing inside another stands as a block within the one holding it: a pre inside a quote
     keeps its own block there, and a nested quote its own rule one step in.
@@ -5754,11 +5756,11 @@ supervisor's waits, and lets the talk go (`DELETE`) with the last socket of it. 
     has no `buttons`. Any other button stands on no row.
   - The room screen draws a row's buttons in their order under the message's content, inside its bubble and below
     its words and files, each as a link in the link formatting above, its label the button's words, opening its
-    address in a new tab. A message carrying buttons stands in a bubble, is not one that says it is empty, and keeps
+    address as a link does. A message carrying buttons stands in a bubble, is not one that says it is empty, and keeps
     the meta line below a picture it carries; its buttons set the bubble's width beside its words.
 - **링크 미리보기** — under the words, each distinct address of a message stands a card, up to three a message, the same
-  for a message from any chat service and for either side of the room. A card is a link to the page and opens in a
-  new tab. A card is asked for only once its message comes near the screen.
+  for a message from any chat service and for either side of the room. A card is a link to the page and opens as a
+  link does. A card is asked for only once its message comes near the screen.
   - **What it shows** is what the page's head declares for sharing: the site's name, the page's title, what the page
     says of itself and the page's picture, each its Open Graph tag. A page that declares no title has its document
     title instead, and one that declares no description its meta description; a page naming no site stands its
@@ -7361,13 +7363,22 @@ supervisor's waits, and lets the talk go (`DELETE`) with the last socket of it. 
   dots and the count go at once, the notices stay in the list, and a notice says how many were marked.
   The marks are kept per account in the tab state `notice-reads`, read once for the page, so another tab or
   device shows a press made there once it is reloaded.
-- **The artifacts tab shows a share page:** a press on a link to a console share page, `<base>/<bundle>/share/<key>`, anywhere in
-  the console, opens it in this tab rather than leaving the console, the drawer opened for it on a narrow screen. A
-  share page lets the console alone frame it (`frame-ancestors 'self'`), as an embedded page does. Its head loads
-  that page again, leaving the rest of the console as it stands, copies the page's address and opens the page in a
-  new tab; a link marked `data-leaves-side` is left to the browser.
+- **A pressed link to the console stays in the console:** one handler hears every press and opens a link to an
+  address under the console's own, in the side panel or in the window it stands in, so no new tab or installed-app
+  window is made. A link to another site or to a console address with no page, such as a file under `/api/`, a
+  press with another button or a modifier key, a download and a link marked `data-leaves-side` are the browser's,
+  as is a press on a page with no sign-in outside a frame. A secret request in a message is the message's to
+  answer.
+- **The artifacts tab shows a share page:** a press on a link to a console share page, `<base>/<bundle>/share/<key>`,
+  opens it in this tab, the folded panel unfolded and the drawer opened for it on a narrow screen. A share page lets
+  the console alone frame it (`frame-ancestors 'self'`), as an embedded page does. Its head loads that page again,
+  leaving the rest of the console as it stands, copies the page's address and opens the page in a new tab.
 - **A link marked `data-opens-side` to an address of the console opens in this tab the same way,** its page framed
-  bare with `embed=1` (「A room embedded」), while the head copies and opens the plain address.
+  bare with `embed=1` (「A room embedded」), while the head copies and opens the plain address; the mark's value,
+  where it has one, is the panel's title. So does an address
+  below the screen of a unit with a kind that has a tab of its own, while a screen lends a tab that reads shares.
+- **Any other console link that asks for a new tab goes there in this window,** the drawer closed. Where lent tabs
+  none of which reads shares stand, the side panel takes no page and the link does the same.
 - **The artifacts tab keeps a width of its own:** half the window until it is dragged, then as dragged, kept in the
   browser apart from the width the notices and TODO share, from 360 pixels to all of the window but 360.
 - **A screen a unit brings may lend the panel tabs of its own** under the key `bmo-console-side-panel` (bmo-ui's

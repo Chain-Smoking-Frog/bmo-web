@@ -24,6 +24,7 @@
 import { en, ja, ko, zh_cn } from "@nuxt/ui/locale";
 import { TOOLTIP_PROVIDER } from "bmo-ui/app/domain/tooltip";
 import { consoleName } from "#shared/agent-names";
+import { useConsoleLinks } from "~/domain/console-links";
 import { useDesktopApp } from "~/domain/desktop-app";
 import { useLanguage } from "~/domain/language";
 
@@ -31,6 +32,8 @@ const { t } = useI18n();
 const { loggedIn } = useUserSession();
 const route = useRoute();
 const desktopApp = useDesktopApp();
+
+useConsoleLinks();
 
 // Nuxt UI's own words come from its locale of the reader's language (docs/web.md, 「Wording and the language
 // pack」). The sidebar's drawer names itself with keys Nuxt UI's own locales do not carry, so a screen

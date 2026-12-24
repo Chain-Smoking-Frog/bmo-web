@@ -164,16 +164,12 @@ export function sharePage(href: string, origin: string, base: string): boolean {
   return url.origin === origin && url.pathname.startsWith(root) && /^[^/]+\/share\/[^/]+\/?$/.test(url.pathname.slice(root.length));
 }
 
-/** The message a room embedded in a screen hands a share page a link in it opened to the console framing it, `href`
- * and `title` beside it (docs/web.md, 「A room embedded」). */
-export const SHARE_MESSAGE = "bmo-share-page";
-
-/** The attribute that leaves a link to a share page to the browser, as a link meant to leave the side panel does,
+/** The attribute that leaves a link to the console to the browser, as a link meant to leave the side panel does,
  * such as one that opens the page in a new tab. */
 export const SHARE_LEAVES_SIDE = "data-leaves-side";
 
 /** The attribute that marks a link to another of the console's addresses to open in the side panel rather than go
- * there, as a document a screen lists does. */
+ * there, as a document a screen lists does; its value, where it has one, is the panel's title. */
 export const OPENS_IN_SIDE = "data-opens-side";
 
 /** The address the artifacts tab frames: a share page as it stands, any other console page asked embedded. */
@@ -187,50 +183,31 @@ export function framedInSide(href: string, origin: string, base: string): string
   return url.href;
 }
 
-/** A press on a link to a share page anywhere in the console, or on a link marked to open in the side panel, opens it
- * in the artifacts tab, the drawer opened for it where the side panel is not beside the page; so does a share page an
- * embedded room hands up. */
-export function useShareLinksInSide(openDrawer: () => void): void {
+/** Opens a page in the artifacts tab, or in the lent tab that reads shares. */
+export type SideOpener = (href: string, title: string) => void;
+
+// The opener of the layout standing now, none under a page that has no side panel.
+let opener: SideOpener | null = null;
+
+export function sideOpener(): SideOpener | null {
+  return opener;
+}
+
+/** Stands this layout's side panel as the one a page opens in while the layout stands; `reveal` shows the panel. */
+export function useSideOpener(reveal: () => void): void {
   const share = useSideShare();
   const tab = useSideTab();
-  const base = useRuntimeConfig().app.baseURL;
 
-  function open(href: string, title: string): void {
+  const open: SideOpener = (href, title) => {
     share.value = { href, title };
     if (!shareInLent()) tab.value = "artifacts";
-    openDrawer();
-  }
-
-  function handed(event: MessageEvent): void {
-    const data = event.data as { kind?: unknown; href?: unknown; title?: unknown } | null;
-
-    if (event.origin !== window.location.origin || data === null || typeof data !== "object" || data.kind !== SHARE_MESSAGE) return;
-    if (typeof data.href !== "string" || !sharePage(data.href, window.location.origin, base)) return;
-
-    open(data.href, typeof data.title === "string" && data.title !== "" ? data.title : data.href);
-  }
-
-  function pressed(event: MouseEvent): void {
-    if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey) return;
-
-    const link = (event.target as Element | null)?.closest?.("a[href]") as HTMLAnchorElement | null;
-
-    if (link === null || link.hasAttribute(SHARE_LEAVES_SIDE)) return;
-
-    const marked = link.hasAttribute(OPENS_IN_SIDE) && link.origin === window.location.origin;
-
-    if (!marked && !sharePage(link.href, window.location.origin, base)) return;
-
-    event.preventDefault();
-    open(link.href, link.textContent?.trim() || link.href);
-  }
+    reveal();
+  };
 
   onMounted(() => {
-    document.addEventListener("click", pressed, true);
-    window.addEventListener("message", handed);
+    opener = open;
   });
   onBeforeUnmount(() => {
-    document.removeEventListener("click", pressed, true);
-    window.removeEventListener("message", handed);
+    if (opener === open) opener = null;
   });
 }
