@@ -1,7 +1,9 @@
 import { describe, expect, test } from "bun:test";
 
 import { BRIEFING_PAUSE_MS, BRIEFING_SETTLE_MS, BriefingDesk, CLAIM_MS } from "../../../apps/web/app/domain/briefing";
-import { handedOf, oneVoice, STILL_MS } from "../../../apps/web/app/domain/one-voice";
+import { offerOf, oneVoice, STILL_MS } from "../../../apps/web/app/domain/one-voice";
+
+import { BRIEFING_SHOWN_MS } from "../../../apps/web/shared/config";
 
 import type { BriefingShown, BriefingSound, ClaimWord, DeskDeps, HeardBriefing, SoundHandlers } from "../../../apps/web/app/domain/briefing";
 import type { SharedBrowser } from "../../../apps/web/app/domain/one-voice";
@@ -173,7 +175,7 @@ function standInBrowser(locked = true) {
       relay: (receive) => {
         relays.set(index, receive);
 
-        return { post: (left) => toOthers<unknown>(relays, index, left), close: () => void relays.delete(index) };
+        return { post: (word) => toOthers<unknown>(relays, index, word), close: () => void relays.delete(index) };
       },
       leaving: (gone) => {
         leave = gone;
@@ -208,6 +210,10 @@ function standInBrowser(locked = true) {
   return {
     open,
     pass,
+    // The tab looked at, every other one hidden.
+    look: (at: Tab) => {
+      for (const tab of tabs) tab.at.rank = tab === at ? 0 : 2;
+    },
     // Every open tab hears the briefing and they agree which of them plays it.
     tell: async (id: number, chatId: number) => {
       for (const tab of tabs) if (claims.has(tabs.indexOf(tab))) void tab.desk.hear(heardOf(id, chatId));
@@ -239,7 +245,7 @@ async function twoTabs(locked = true, coming: Coming = { flows: true, ready: tru
   const second = browser.open();
 
   await browser.tell(1, 1);
-  second.at.rank = -0.1;
+  browser.look(second);
   await browser.tell(2, 2);
 
   return { browser, first, second };
@@ -294,7 +300,7 @@ describe("briefings in two tabs of one browser", () => {
     await browser.tell(1, 1);
     expect(first.shown()?.phase).toBe("blocked");
 
-    second.at.rank = -0.1;
+    browser.look(second);
     await browser.tell(2, 2);
     expect(browser.aloud()).toEqual(["2"]);
 
@@ -311,7 +317,7 @@ describe("briefings in two tabs of one browser", () => {
     const { browser, second } = await twoTabs();
     const third = browser.open();
 
-    third.at.rank = -0.2;
+    browser.look(third);
     await browser.tell(3, 3);
     second.shown()?.stop();
     await browser.end();
@@ -324,6 +330,239 @@ describe("briefings in two tabs of one browser", () => {
     const { browser } = await twoTabs(false);
 
     expect(browser.aloud()).toEqual(["1", "2"]);
+  });
+
+  test("come to the tab looked at where the browser has no locks, though another tab has the room", async () => {
+    const { browser, first, second } = await twoTabs(false);
+
+    await browser.tell(3, 1);
+
+    expect(first.desk.queued()).toEqual([]);
+    expect(second.desk.queued()).toEqual(["briefing:3"]);
+  });
+});
+
+// A tab playing briefing 1 of room 1 with briefing 2 of it waiting, and another tab with nothing.
+async function oneRoom() {
+  const browser = standInBrowser();
+  const first = browser.open();
+
+  await browser.tell(1, 1);
+  await browser.tell(2, 1);
+
+  return { browser, first };
+}
+
+describe("a tab whose briefing has stopped", () => {
+  test("leaves its room to another tab, what waited and what comes, in order and each once", async () => {
+    const { browser, first } = await oneRoom();
+    const second = browser.open();
+
+    first.shown()?.pause();
+    await settled();
+    await browser.pass(CLAIM_MS);
+    expect(browser.aloud()).toEqual(["2"]);
+    expect(first.desk.queued()).toEqual([]);
+
+    await browser.tell(3, 1);
+    expect(second.desk.queued()).toEqual(["briefing:3"]);
+
+    await browser.end();
+    expect(browser.aloud()).toEqual(["3"]);
+
+    await browser.end();
+    expect([1, 2, 3].map(browser.starts)).toEqual([1, 1, 1]);
+  });
+
+  test("does so where the browser refuses to start it too", async () => {
+    const { browser, first } = await oneRoom();
+
+    browser.open();
+    await browser.tell(3, 1);
+    first.at.refuses = true;
+    await browser.end();
+    expect(first.shown()?.phase).toBe("blocked");
+
+    await browser.pass(CLAIM_MS);
+    expect(browser.aloud()).toEqual(["3"]);
+    await browser.tell(4, 1);
+    await browser.end();
+    expect(browser.aloud()).toEqual(["4"]);
+  });
+
+  test("keeps what waited in its place where no other tab takes it", async () => {
+    const { browser, first } = await oneRoom();
+
+    await browser.tell(3, 1);
+    first.shown()?.pause();
+    await settled();
+    await browser.tell(4, 1);
+    expect(first.desk.queued()).toEqual(["briefing:2", "briefing:3", "briefing:4"]);
+
+    first.shown()?.play();
+    await settled();
+    await browser.end();
+    expect(browser.aloud()).toEqual(["2"]);
+  });
+
+  test("does not take its room back as it plays on", async () => {
+    const { browser, first } = await oneRoom();
+    const second = browser.open();
+
+    first.shown()?.pause();
+    await settled();
+    await browser.pass(CLAIM_MS);
+    first.shown()?.play();
+    await settled();
+    await browser.tell(3, 1);
+
+    expect(browser.aloud()).toEqual(["2"]);
+    expect(second.desk.queued()).toEqual(["briefing:3"]);
+  });
+
+  test("plays nothing of what it offered once listening is stopped there", async () => {
+    const { browser, first } = await oneRoom();
+
+    first.shown()?.pause();
+    await settled();
+    first.shown()?.stop();
+    await browser.pass(BRIEFING_SETTLE_MS + BRIEFING_PAUSE_MS);
+
+    expect(first.shown()).toBeNull();
+    expect(browser.starts(2)).toBe(0);
+  });
+
+  test("hands on what has waited longer than a briefing is shown", async () => {
+    const { browser, first } = await oneRoom();
+
+    browser.open();
+    await browser.pass(BRIEFING_SHOWN_MS);
+    first.shown()?.pause();
+    await settled();
+    await browser.pass(CLAIM_MS);
+
+    expect(browser.aloud()).toEqual(["2"]);
+  });
+
+  test("hands on one that was still being claimed for it as it stopped", async () => {
+    const browser = standInBrowser();
+    const first = browser.open();
+    const second = browser.open();
+
+    await browser.tell(1, 1);
+    for (const { desk } of [first, second]) void desk.hear(heardOf(2, 1));
+    await browser.pass(CLAIM_MS - 1);
+    first.shown()?.pause();
+    await settled();
+    await browser.pass(1 + CLAIM_MS);
+
+    expect(browser.aloud()).toEqual(["2"]);
+    expect(first.desk.queued()).toEqual([]);
+  });
+
+  test("keeps the order of what it offered and what was still being claimed, where both come back", async () => {
+    const { browser, first } = await oneRoom();
+
+    void first.desk.hear(heardOf(3, 1));
+    await browser.pass(CLAIM_MS - 100);
+    first.shown()?.pause();
+    await settled();
+    await browser.pass(2 * CLAIM_MS);
+
+    expect(first.desk.queued()).toEqual(["briefing:2", "briefing:3"]);
+  });
+
+  test("starts nothing ahead of what it offered where its own briefing goes meanwhile", async () => {
+    const browser = standInBrowser();
+    const tab = browser.open();
+
+    await browser.tell(1, 1);
+    await browser.tell(2, 2);
+    void tab.desk.hear(heardOf(3, 2));
+    await browser.pass(CLAIM_MS - 100);
+    tab.shown()?.pause();
+    await settled();
+    tab.desk.silence({ chatId: 1, at: NOW });
+    await browser.pass(CLAIM_MS + BRIEFING_PAUSE_MS);
+
+    expect(browser.aloud()).toEqual(["2"]);
+    expect(tab.desk.queued()).toEqual(["briefing:3"]);
+  });
+
+  test("has an offer played once though a tab hears of it after another took it", async () => {
+    const { browser, first } = await oneRoom();
+    const second = browser.open();
+    const late = browser.open();
+
+    first.shown()?.pause();
+    await settled();
+    await browser.pass(CLAIM_MS);
+    expect(second.sounds).toHaveLength(1);
+
+    void late.desk.hear(heardOf(2, 1), "tab-0:1");
+    await browser.pass(CLAIM_MS);
+    expect(late.sounds).toEqual([]);
+  });
+
+  test("keeps what waits while the page plays a sound of its own, and offers it after that", async () => {
+    const { browser, first } = await oneRoom();
+    const second = browser.open();
+
+    first.at.page = true;
+    first.shown()?.pause();
+    await settled();
+    await browser.tell(3, 1);
+    expect(browser.aloud()).toEqual([]);
+    expect(first.desk.queued()).toEqual(["briefing:2", "briefing:3"]);
+
+    first.at.page = false;
+    first.desk.resume();
+    await browser.pass(CLAIM_MS);
+    expect(browser.aloud()).toEqual(["2"]);
+    expect(second.desk.queued()).toEqual(["briefing:3"]);
+  });
+
+  test("offers what came back to it to a tab that opens, before anything newer", async () => {
+    const { browser, first } = await oneRoom();
+
+    first.shown()?.pause();
+    await settled();
+    await browser.pass(CLAIM_MS);
+
+    const second = browser.open();
+
+    await browser.tell(3, 1);
+    expect(browser.aloud()).toEqual(["2"]);
+    expect(second.desk.queued()).toEqual(["briefing:3"]);
+  });
+
+  test.each([
+    ["is stopped for good", (tab: Tab) => tab.shown()?.stop()],
+    ["plays on", (tab: Tab) => tab.shown()?.play()]
+  ])("offers it again as the briefing of another stopped tab %s", async (_how, moves) => {
+    const { browser, first } = await oneRoom();
+    const second = browser.open();
+
+    second.at.rank = 2;
+    first.shown()?.pause();
+    await settled();
+    await browser.pass(CLAIM_MS);
+    expect(browser.aloud()).toEqual(["2"]);
+
+    await browser.tell(3, 1);
+    second.shown()?.pause();
+    await settled();
+    await browser.pass(CLAIM_MS);
+    expect(first.desk.queued()).toEqual(["briefing:3"]);
+
+    moves(second);
+    await settled();
+    await browser.pass(CLAIM_MS);
+    expect(first.desk.queued()).toEqual([]);
+
+    if (browser.aloud()[0] === "2") await browser.end();
+    expect(browser.aloud()).toEqual(["3"]);
+    expect(browser.starts(3)).toBe(1);
   });
 });
 
@@ -473,8 +712,8 @@ describe("a tab that closes", () => {
   test("is heard only in words that read as briefings", () => {
     const heard = heardOf(1, 1);
 
-    expect(handedOf([heard, { ...heard, id: "1" }, null])).toEqual([heard]);
-    expect(handedOf({ left: [heard] })).toEqual([]);
+    expect(offerOf({ offer: "tab-0:1", left: [heard, { ...heard, id: "1" }, null] })).toEqual({ offer: "tab-0:1", left: [heard] });
+    expect(offerOf([heard])).toBeNull();
   });
 });
 
@@ -486,7 +725,7 @@ describe("a muted device", () => {
 
     await browser.tell(1, 1);
     second.at.muted = true;
-    second.at.rank = -0.1;
+    browser.look(second);
     await browser.tell(2, 2);
 
     expect(second.sounds[0]?.paused).toBe(false);
@@ -505,11 +744,25 @@ describe("a muted device", () => {
 });
 
 describe("the page's own sound", () => {
+  test("keeps no room for the briefing behind it", async () => {
+    const browser = standInBrowser();
+    const first = browser.open();
+    const second = browser.open();
+
+    first.at.page = true;
+    await browser.tell(1, 1);
+    expect(first.shown()?.phase).toBe("paused");
+
+    browser.look(second);
+    await browser.tell(2, 1);
+    expect(browser.aloud()).toEqual(["2"]);
+  });
+
   test("holds back a briefing whose turn has come, which keeps no turn meanwhile", async () => {
     const { browser, second } = await twoTabs();
     const third = browser.open();
 
-    third.at.rank = -0.2;
+    browser.look(third);
     await browser.tell(3, 3);
     second.at.page = true;
     await browser.end();

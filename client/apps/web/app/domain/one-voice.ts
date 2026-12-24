@@ -3,13 +3,22 @@ import { BRIEFING_PAUSE_MS } from "./briefing";
 import type { BriefingDesk, BriefingSound, DeskDeps, HeardBriefing, SoundHandlers } from "./briefing";
 
 // One voice at a time in one browser, however many tabs it stands open in (docs/web.md, 「Messages」, the briefing's
-// player). Each heard sound of a tab's desk takes the browser's one turn, a Web Lock, before it starts, and a tab
-// closing hands the briefings nobody has heard yet to those left. A browser without Web Locks is given the desk alone.
+// player). Each heard sound of a tab's desk takes the browser's one turn, a Web Lock, before it starts, and a tab that
+// closes, or whose briefing stops, offers the ones nobody has heard yet to the others. A browser without Web Locks is
+// given the desk alone.
+
+// What the tabs tell each other: an offer of briefings under its own name, or that the telling tab can play some.
+type Said = Offer | { free: true };
+
+interface Offer {
+  offer: string;
+  left: HeardBriefing[];
+}
 
 /** What a desk shares with the browser's other tabs. */
 export interface SharedBrowser {
   locks: Pick<LockManager, "request">;
-  relay: (receive: (said: unknown) => void) => { post: (left: HeardBriefing[]) => void; close: () => void };
+  relay: (receive: (said: unknown) => void) => { post: (word: Said) => void; close: () => void };
   /** Calls back as the page goes for good; returns what stops it. */
   leaving: (gone: () => void) => () => void;
 }
@@ -29,7 +38,7 @@ function sharedBrowser(): SharedBrowser | null {
 
       channel.onmessage = (message: MessageEvent<unknown>) => receive(message.data);
 
-      return { post: (left) => channel.postMessage(left), close: () => channel.close() };
+      return { post: (word) => channel.postMessage(word), close: () => channel.close() };
     },
     leaving: (gone) => {
       const hidden = (event: PageTransitionEvent): void => {
@@ -56,10 +65,33 @@ export function oneVoice(make: (deps: DeskDeps) => BriefingDesk, deps: DeskDeps,
   }
 
   const turn = turnOf(browser.locks, deps, () => desk.resume());
-  const desk = make({ ...deps, sound: (src, on) => turn.sound((heeded) => deps.sound(src, heeded), on), pagePlaying: turn.pagePlaying });
-  const relay = browser.relay((said) => {
-    for (const heard of handedOf(said)) void desk.hear(heard, true);
+  let offers = 0;
+
+  function offer(left: HeardBriefing[]): string {
+    offers += 1;
+
+    const name = `${deps.tab}:${offers}`;
+
+    relay.post({ offer: name, left });
+
+    return name;
+  }
+
+  const desk = make({
+    ...deps,
+    sound: (src, on) => turn.sound((heeded) => deps.sound(src, heeded), on),
+    pagePlaying: turn.pagePlaying,
+    others: { offer, free: () => relay.post({ free: true }), asking: turn.asking }
   });
+  const relay = browser.relay((said) => {
+    if (isFree(said)) desk.offerAgain();
+
+    const offered = offerOf(said);
+
+    for (const heard of offered?.left ?? []) void desk.hear(heard, offered?.offer);
+  });
+
+  relay.post({ free: true });
 
   function close(): void {
     stay();
@@ -73,7 +105,7 @@ export function oneVoice(make: (deps: DeskDeps) => BriefingDesk, deps: DeskDeps,
     // Closed first, so it no longer answers the tabs' claims that it has what it hands over.
     desk.close();
 
-    if (left.length > 0) relay.post(left);
+    if (left.length > 0) offer(left);
 
     relay.close();
   });
@@ -81,9 +113,17 @@ export function oneVoice(make: (deps: DeskDeps) => BriefingDesk, deps: DeskDeps,
   return { desk, close };
 }
 
-/** The briefings another tab handed over; what does not read as one, as a tab of another build may say, is none. */
-export function handedOf(said: unknown): HeardBriefing[] {
-  return Array.isArray(said) ? said.filter(isHeard) : [];
+/** The briefings another tab offers; what does not read as one, as a tab of another build may say, is none. */
+export function offerOf(said: unknown): Offer | null {
+  if (typeof said !== "object" || said === null) return null;
+
+  const { offer, left } = said as Record<string, unknown>;
+
+  return typeof offer === "string" && Array.isArray(left) ? { offer, left: left.filter(isHeard) } : null;
+}
+
+function isFree(said: unknown): boolean {
+  return typeof said === "object" && said !== null && "free" in said;
 }
 
 function isHeard(said: unknown): said is HeardBriefing {
@@ -106,6 +146,8 @@ interface Turn {
   sound: (make: (on: SoundHandlers) => BriefingSound, on: SoundHandlers) => BriefingSound;
   /** Whether the page plays a sound of its own or this desk waits for the turn: either holds a briefing back. */
   pagePlaying: () => boolean;
+  /** Whether this desk waits for the turn. */
+  asking: () => boolean;
 }
 
 // One desk's hold on the browser's turn. `resume` plays the briefing the desk holds back.
@@ -310,5 +352,5 @@ function turnOf(locks: SharedBrowser["locks"], deps: Pick<DeskDeps, "pagePlaying
     };
   }
 
-  return { sound, pagePlaying: () => waiting || (!overPage && pagePlaying()) };
+  return { sound, pagePlaying: () => waiting || (!overPage && pagePlaying()), asking: () => waiting };
 }
