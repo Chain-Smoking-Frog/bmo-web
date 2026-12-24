@@ -870,6 +870,22 @@ describe("a tab that freezes", () => {
     expect(first.desk.queued()).toEqual(["briefing:2"]);
 
     second.thaw();
+describe("a briefing with nothing before it", () => {
+  test("reads as loading, not as waiting its turn, until its sound comes", async () => {
+    const browser = standInBrowser();
+    const tab = browser.open();
+
+    tab.at.coming = { flows: false, ready: false };
+    await browser.tell(1, 1);
+    await browser.pass(4_000);
+    expect(tab.shown()?.phase).toBe("loading");
+
+    tab.sounds[0]?.arrive();
+    await settled();
+    expect(tab.shown()?.phase).toBe("playing");
+  });
+});
+
     await browser.end();
     expect(browser.aloud()).toEqual(["2"]);
     expect(first.sounds).toHaveLength(2);

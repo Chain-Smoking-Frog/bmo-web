@@ -625,8 +625,12 @@ export class BriefingDesk {
       return;
     }
 
-    if (current.held) void this.play(current);
-    else this.offerWaiting();
+    if (current.held) {
+      this.move(current, "loading");
+      void this.play(current);
+    } else {
+      this.offerWaiting();
+    }
   }
 
   // A tab that can play has come, or the briefing playing here stopped after another was claimed for this tab, so what
