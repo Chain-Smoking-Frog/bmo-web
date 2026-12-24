@@ -2070,8 +2070,10 @@ Four groups.
     administrator alone sets it, from a room's menu (「고정」), and the receiver writes the order.
   - **The reader's own pinned rooms stand under 고정됨, in the reader's own order,** kept by the console's server for
     that account alone (`docs/accounts.md`, 「A person's own pinned rooms」), so it stands on every device. A number
-    the reader's room list no longer holds is passed over, and the order is read again where a room was given another
-    number and where the stream comes back.
+    the reader's room list no longer holds is passed over and kept. The order is read again where a room was given
+    another number and where the stream comes back, and another tab's change is seen at this one's next read or change.
+  - **A read of the reader's order that fails says so under 고정됨,** with a refresh beside it, or the refresh alone
+    while the sidebar is folded, and the order last read stands. Until one read has answered nothing is pinned or let go for the reader, so no order unread is written over.
   - **고정됨 stands whenever the sidebar is open,** once the reader's order has answered, with 고정된 방 없음 as its
     one line where nothing is pinned, the place the first pin lands; where every room is pinned, 고정되지 않은 방 없음
     under them is the place a room is carried out onto. Folded to pictures it stands only where something is pinned.
@@ -2080,8 +2082,9 @@ Four groups.
   - **A room is pinned for the reader by carrying its row into 고정됨 and let go by carrying it out,** by the handle
     at its left (「Changing an order」), or from the room's menu (「A room's menu in a room list」). A row carried within
     고정됨 is reordered, and one moved within the rest changes nothing. A room pinned or let go by a carry is said to a
-    reader of the screen, and while a row is carried the room list holds its re-read. No room is carried while the
-    sidebar is folded.
+    reader of the screen. No room is carried while the sidebar is folded.
+  - **While a row is carried every room stands where it stood,** whatever is read, pinned elsewhere or removed
+    meanwhile, and the list takes what changed once the row is down.
 - **Agents** — the agency's two axes and its places, in three branches, each read from the agency's own lists and
   naming no agent (the agency's `docs/agents.md`, 「Two axes」). Choosing an entry shows that agent's screen
   (「Agent screen」). Nothing here is held by this app: a supervisor, a role or a repository the owner adds stands
@@ -2444,8 +2447,9 @@ Four groups.
   never slides and nothing lands on it, and it stands before or after the rows that move, never between them.
 - **A set-down sends the whole order as it lands,** wherever that list keeps it: the agency for the platform's Claude
   accounts, the logins and keys a person brings and a row's roads, a repository's prefix documents, a supervisor's stage chain and
-  an organisation's catalogue, the bot for a queue line of the TODO panel, the console's server for the rooms a reader
-  pins for themselves. The rows stand in the new order while the
+  an organisation's catalogue, the bot for a queue line of the TODO panel. The rooms a reader pins for themselves send
+  the one row's change instead, so what another tab changed stands (`docs/accounts.md`, 「A person's own pinned
+  rooms」). The rows stand in the new order while the
   write is on its way; a write the service refuses puts them back where they stood.
 
 ### The progress stepper
@@ -7104,6 +7108,9 @@ supervisor's waits, and lets the talk go (`DELETE`) with the last socket of it. 
   the new one.
 - **How far each account has read the room** is the account service's to move, as the receiver tells it
   (`docs/boundary.md`, 「A room given another number」).
+- **A room the reader pinned for themselves stands in its place under the new number at the event,** since the
+  console's server answers the pins under the numbers the receiver says the rooms have now (`docs/accounts.md`, 「A
+  person's own pinned rooms」). The receiver sends no event as a move is undone, so that is seen at the next read.
 
 #### 세션 정보
 

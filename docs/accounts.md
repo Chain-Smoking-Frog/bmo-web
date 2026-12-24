@@ -460,9 +460,16 @@ The contract's text is bmo-app-sdk's `docs/attach.md`; this service keeps what i
   (`docs/web.md`, 「고정」). No other account reads or changes it.
 - **The console keeps it,** in its own table `web_pinned_rooms`, one row for each account that pinned a room, by its
   login, with the user where the sign-in has one: the room numbers as a list, first to last, at most 200.
-- **The console reads and writes it whole,** through its own `GET` and `PUT /api/pinned-rooms`, as the signed-in
-  account's alone. No route of the service carries it; a room given another number keeps its place in it
-  (`docs/boundary.md`, 「A room given another number」).
+- **The console reads it whole and changes it one room at a time,** through its own `GET` and `PATCH
+  /api/pinned-rooms`, as the signed-in account's alone. A change names a `room` and whether it is `pinned`, and may
+  name the pinned room it goes `before`, null for the end; it answers the list it leaves. Changes made at once, from
+  two tabs or two devices, are made one after another on the row, so each stands. No route of the service carries it.
+- **A new pin past 200 is refused,** 413, and never cut to fit. A pinned room the account's room list does not hold
+  counts and stays where it is, whatever is changed around it.
+- **A room given another number is read and changed under the number it has now,** which the console's server asks of
+  the receiver, so an old number is answered and stored no more even before the rows are moved
+  (`docs/boundary.md`, 「A room given another number」). A room whose new number the account does not read keeps the old
+  one. Where the receiver cannot say which rooms moved, the read or the change is refused.
 
 ### Whose BMO a supervisor is
 
@@ -2241,7 +2248,7 @@ Beside sumida's own, the schema holds:
 | `web_presence_hidden` | each account that turned its presence off, by its user, and when; an account showing its presence has no row (「Showing one's presence」) |
 | `web_own_photo_shown` | each account that turned its own photo on, by its login, with the user where the sign-in has one, and when; an account not showing it has no row (「Showing one's own photo」) |
 | `web_room_thinking_hidden` | each account that turned the thinking line off, by its login, with the user where the sign-in has one, and when; an account seeing it has no row (「Showing the thinking line」) |
-| `web_pinned_rooms` | the rooms each account pinned for itself, in its order, by its login, with the user where the sign-in has one, and when the account last wrote it; an account that never pinned one has no row (「A person's own pinned rooms」) |
+| `web_pinned_rooms` | the rooms each account pinned for itself, in its order, by its login, with the user where the sign-in has one, and when the account last changed one; an account that never pinned one has no row (「A person's own pinned rooms」) |
 | `web_room_reads` | how far each user has read each room (`docs/boundary.md`, 「A room given another number」) |
 | `web_room_leaves` | each room an account left or was taken out of on the console, when, and whether the receiver still owes taking the membership away; the row goes once the account is let in again (`docs/web.md`, 「Access」). With `web_room_reads` and `web_pinned_rooms` the only tables here that name a room |
 | `web_guides` | each account's progress through the start guide, by its user: the flow, the step reached, the supply's need as read when the flow began, whether that supply was put off, the road chosen, and when it was finished or put aside (`docs/web.md`, 「The start guide」) |
