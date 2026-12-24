@@ -6,6 +6,7 @@ import {
   mayRing,
   QuestionRinger,
   questionPush,
+  questionTtl,
   ringsFromThisServer,
   unrungQuestions
 } from "../../../apps/web/server/utils/pushnews";
@@ -94,6 +95,24 @@ describe("what one notification says", () => {
   });
 });
 
+describe("how long a push service holds a question's notification", () => {
+  const now = 1_756_800_000_000;
+
+  test("is the time the question has left, a minute at the least", () => {
+    expect(questionTtl(question({ dueAt: 1_756_800_600 }), now)).toBe(600);
+    expect(questionTtl(question({ dueAt: 1_756_800_010 }), now)).toBe(60);
+    expect(questionTtl(question({ dueAt: 1_756_799_000 }), now)).toBe(60);
+  });
+
+  test("is a day where no due time runs", () => {
+    expect(questionTtl(question({ dueAt: null }), now)).toBe(86_400);
+    expect(questionTtl(question({ pausedLeft: 0 }), now)).toBe(86_400);
+  });
+});
+
+// When the test question was asked, in epoch milliseconds.
+const ASKED_AT_MS = 1_756_800_000_000;
+
 // Two accounts answer questions, each in a room of its own; a third may answer none.
 const ROOMS: Readonly<Record<string, number | null>> = { "account-a": 101, "account-b": 102 };
 
@@ -101,7 +120,7 @@ const ROOMS: Readonly<Record<string, number | null>> = { "account-a": 101, "acco
 const BOARDS: Readonly<Record<string, number>> = { "account-b": 2 };
 
 function ringer(readings: AskedQuestion[][], looking: Readonly<Record<number, string>> = {}, rooms = ROOMS, item: AskedItem | null = null) {
-  const rung: { login: string; payload: PushPayload }[] = [];
+  const rung: { login: string; payload: PushPayload; ttl: number }[] = [];
   const failures: unknown[] = [];
   let reading = 0;
   const questions = new QuestionRinger({
@@ -115,11 +134,12 @@ function ringer(readings: AskedQuestion[][], looking: Readonly<Record<number, st
     logins: async () => ["account-a", "account-b", "account-c"],
     hearer: async (login) => (login in rooms ? { room: rooms[login] ?? null, board: BOARDS[login] ?? null } : null),
     lookingAt: (room) => new Set(looking[room] === undefined ? [] : [looking[room]]),
-    ring: async (payload, login) => {
+    ring: async (payload, login, ttl) => {
       if (login === "account-b" && payload.tag === "question:9") throw new Error("the device could not be read");
 
-      rung.push({ login, payload });
+      rung.push({ login, payload, ttl });
     },
+    now: () => ASKED_AT_MS,
     failed: (error) => failures.push(error)
   });
 
@@ -141,6 +161,7 @@ describe("ringing the questions put to a person", () => {
       ["account-a", "/bmo/rooms/101?question=8"],
       ["account-b", "/bmo/rooms/102?question=8"]
     ]);
+    expect(rung.map((one) => one.ttl)).toEqual([600, 600]);
     expect(rung[0]?.payload.title).toBe(wording("push.title.question", { id: 90 }));
   });
 

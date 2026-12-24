@@ -1,4 +1,5 @@
-import { expect, test } from "bun:test";
+import { afterAll, beforeAll, describe, expect, spyOn, test } from "bun:test";
+import { join } from "node:path";
 
 import { scratchWebDatabase } from "../../support/web-database";
 
@@ -9,8 +10,16 @@ import { scratchWebDatabase } from "../../support/web-database";
 await scratchWebDatabase();
 
 const { useWebSql } = await import("../../../apps/web/server/utils/db");
-const { askedKinds, deviceHears, devicesOf, devicesToRing, pushEndpointAllowed, receivedKinds, refusedKinds, saveDevice } = await import("../../../apps/web/server/utils/push");
+const { askedKinds, deviceHears, devicesOf, devicesToRing, pushEndpointAllowed, receivedKinds, refusedKinds, ring, saveDevice } = await import("../../../apps/web/server/utils/push");
 const { newDevicePushKinds } = await import("../../../apps/web/shared/config");
+
+// The library `push.ts` sends through, resolved as the console resolves it.
+const { default: webpush } = (await import(Bun.resolveSync("web-push", join(import.meta.dir, "../../../apps/web")))) as {
+  default: {
+    generateVAPIDKeys: () => { publicKey: string; privateKey: string };
+    sendNotification: (subscription: unknown, body: string, options?: { TTL?: number }) => Promise<unknown>;
+  };
+};
 
 (globalThis as Record<string, unknown>).useWebSql = useWebSql;
 
@@ -123,4 +132,41 @@ test("the kinds asked for, heard and refused", () => {
   expect(askedKinds(["mail", "weather", "mail"])).toEqual(["mail"]);
   expect(receivedKinds(["question", "mail"])).toEqual(["room", "system"]);
   expect(refusedKinds(["question", "mail"])).toEqual(["room", "system"]);
+});
+
+describe("sending a notification", () => {
+  const VAPID = ["BMO_VAPID_PUBLIC_KEY", "BMO_VAPID_PRIVATE_KEY", "BMO_VAPID_SUBJECT"] as const;
+  const before = VAPID.map((name) => process.env[name]);
+  const sending = spyOn(webpush, "sendNotification");
+
+  beforeAll(() => {
+    const keys = webpush.generateVAPIDKeys();
+
+    process.env.BMO_VAPID_PUBLIC_KEY = keys.publicKey;
+    process.env.BMO_VAPID_PRIVATE_KEY = keys.privateKey;
+    process.env.BMO_VAPID_SUBJECT = "mailto:tester@example.com";
+    sending.mockResolvedValue({ statusCode: 201 });
+  });
+
+  afterAll(() => {
+    sending.mockRestore();
+    VAPID.forEach((name, at) => {
+      const held = before[at];
+
+      if (held === undefined) delete process.env[name];
+      else process.env[name] = held;
+    });
+  });
+
+  test("a time to live reaches the push service alone, and one without it is left to the service's own", async () => {
+    const payload = { kind: "mail", title: "a mail", body: "a line", url: "/", tag: "mail:1" } as const;
+    const toGuest = async (user: string) => user === "guest";
+
+    expect(await ring(payload, new Set(), toGuest, 600)).toEqual({ sent: 1, gone: 0 });
+    expect(await ring(payload, new Set(), toGuest)).toEqual({ sent: 1, gone: 0 });
+    expect(sending.mock.calls.map(([, body, options]) => [JSON.parse(body), options])).toEqual([
+      [payload, { TTL: 600 }],
+      [payload, undefined]
+    ]);
+  });
 });

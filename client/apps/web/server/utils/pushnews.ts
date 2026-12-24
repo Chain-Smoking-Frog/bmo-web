@@ -41,6 +41,20 @@ function questionTitle(question: JobQuestion, itemTitle: string | null): string 
   return wording("push.title.question_titled", { id: question.todoId, title: itemTitle });
 }
 
+// The least a question's notification is held for a device out of reach, in seconds, so one about to run out still arrives.
+const QUESTION_TTL_LEAST = 60;
+
+// How long one with no due time running is held, in seconds.
+const QUESTION_TTL_UNTIMED = 24 * 60 * 60;
+
+// How many seconds a push service holds a question's notification for a device out of reach: the time the question has
+// left at `now`, in epoch milliseconds, and a day where none runs.
+export function questionTtl(question: Pick<JobQuestion, "dueAt" | "pausedLeft">, now: number): number {
+  if (question.dueAt === null || question.pausedLeft !== null) return QUESTION_TTL_UNTIMED;
+
+  return Math.max(QUESTION_TTL_LEAST, question.dueAt - Math.floor(now / 1000));
+}
+
 // A question put to a person, with the account whose person answers it, null where it names none.
 export interface AskedQuestion {
   question: JobQuestion;
@@ -63,7 +77,9 @@ export interface QuestionRingerDeps {
   hearer: QuestionHearer;
   // The logins looking at a room right now.
   lookingAt: (room: number) => ReadonlySet<string>;
-  ring: (payload: PushPayload, login: string) => Promise<void>;
+  // Rings a login's devices, the push service holding it for `ttl` seconds.
+  ring: (payload: PushPayload, login: string, ttl: number) => Promise<void>;
+  now: () => number;
   failed: (error: unknown) => void;
 }
 
@@ -102,7 +118,7 @@ export class QuestionRinger {
 
         const seen = item !== null && (answering.board === null || itemOfAccount(item.labels, answering.board));
 
-        await this.deps.ring(questionPush(this.deps.base, question, answering.room, seen ? item.title : null), login);
+        await this.deps.ring(questionPush(this.deps.base, question, answering.room, seen ? item.title : null), login, questionTtl(question, this.deps.now()));
       } catch (error) {
         this.deps.failed(error);
       }

@@ -204,15 +204,17 @@ export async function devicesToRing(payload: Pick<PushPayload, "kind">, user?: s
 
 // Rings every device that has not refused this kind of news, save those of the accounts named as
 // already looking at what it is about and, where `hears` is named, those of the accounts it says the news is not for.
+// `ttl` is how many seconds a push service holds it for a device it cannot reach; without one, the service's own time.
 export async function ring(
   payload: PushPayload,
   looking: ReadonlySet<string> = new Set(),
-  hears: (user: string) => Promise<boolean> = async () => true
+  hears: (user: string) => Promise<boolean> = async () => true,
+  ttl?: number
 ): Promise<{ sent: number; gone: number }> {
   const devices = (await devicesToRing(payload)).filter((row) => !looking.has(row.user));
   const heard = await Promise.all(devices.map(async (row) => await hears(row.user).catch(() => false)));
 
-  return await deliver(devices.filter((_, at) => heard[at]), payload);
+  return await deliver(devices.filter((_, at) => heard[at]), payload, ttl);
 }
 
 // Rings every device of one account with the test notification.
@@ -223,7 +225,7 @@ export async function ringAccount(user: string, payload: PushPayload): Promise<{
 // Sends the notification to each device. A device whose subscription is gone is forgotten as it is
 // found, and any other failure is left alone: a push service having a bad minute is not a reason to
 // stop ringing that device for good.
-async function deliver(rows: DeviceRow[], payload: PushPayload): Promise<{ sent: number; gone: number }> {
+async function deliver(rows: DeviceRow[], payload: PushPayload, ttl?: number): Promise<{ sent: number; gone: number }> {
   const keys = vapid();
 
   if (keys === null) {
@@ -242,7 +244,8 @@ async function deliver(rows: DeviceRow[], payload: PushPayload): Promise<{ sent:
     try {
       await webpush.sendNotification(
         { endpoint: row.endpoint, keys: { p256dh: row.p256dh, auth: row.auth } },
-        body
+        body,
+        ttl === undefined ? undefined : { TTL: ttl }
       );
       await useWebSql().run("UPDATE web_push_devices SET last_sent_at = $1 WHERE endpoint = $2", now, row.endpoint);
       sent += 1;

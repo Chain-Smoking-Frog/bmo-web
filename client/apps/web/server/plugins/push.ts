@@ -96,9 +96,10 @@ export default defineNitroPlugin((nitro) => {
     logins: async () => [...new Set((await devicesToRing({ kind: "question" })).map((device) => device.user))],
     hearer: questionHearer(),
     lookingAt: (room) => roomWatchers.lookingAt(room, Date.now()),
-    ring: async (payload, login) => {
-      await ring(payload, new Set(), async (user) => user === login);
+    ring: async (payload, login, ttl) => {
+      await ring(payload, new Set(), async (user) => user === login, ttl);
     },
+    now: Date.now,
     failed: questionFailed
   });
   // A question that arrives while one reading is on its way is read by the next, so none is missed.
