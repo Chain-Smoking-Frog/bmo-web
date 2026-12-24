@@ -1,4 +1,4 @@
-import { toolFace } from "./spans";
+import { toolFace } from "./tool-face";
 
 import type { AgentMode, AgentTokenUsage, ChatCompaction, LiveRun, LiveRunKind, RunProgress } from "#shared/types";
 import type { Translate } from "#shared/wording";

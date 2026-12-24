@@ -499,8 +499,6 @@ function itemOf(
     // moment the console hands the browser.
     conversation: item.conversation.map((word) => ({ who: word.speakerName, at: Math.floor(word.at / 1000), text: word.text })),
     requester: item.requesterName ?? "",
-    requesterId: null,
-    chatId: null,
     approved: approvedItem(item),
     awaitingApproval: item.state === "draft",
     recommended: item.approvals.some((approval) => approval.kind === "recommendation"),
@@ -518,17 +516,11 @@ function itemOf(
     ranOn: null,
     worker: item.assigneeName,
     attempts: 1,
-    stopped: null,
-    holding: null,
-    waiting: null,
-    deployWaits: false,
     // Where the item stands, as the agency answered it: the one thing every screen reads a row's word, its tab and
     // its acts off, whether the place is a job's, a close's, a hold winding down or a deployment carrying the change
     // (docs/web.md, the TODO panel's section).
     place,
-    orderActive: false,
     seconds: null,
-    spans: [],
     note,
     reports: reportRows(reports),
     rejections: item.rejections,
@@ -1077,12 +1069,11 @@ export async function readTodoBoard(
 
     if (row !== undefined) row.dropReason = reason;
   }
-  const found = (row: TodoItem) => query === null || filterRecords([row], (one) => todoSearchFields(wording, one, [], undefined), query).length > 0;
+  const found = (row: TodoItem) => query === null || filterRecords([row], (one) => todoSearchFields(wording, one), query).length > 0;
   const listed = (name: List, from: readonly Item[]) =>
     from.filter((item) => rowList(item, all, places, stops) === name).flatMap((item) => rows.get(item.id) ?? []).filter(found);
   const choices: TodoChoices = {
     workers: [...new Set(items.map((item) => item.assigneeName ?? WORKER_AGENT))],
-    chats: [],
     requesters: [...new Set(items.flatMap((item) => (item.requesterName === null ? [] : [item.requesterName])))]
   };
   const deployHeld = firstDeployHold(queues);

@@ -110,7 +110,7 @@ async function open(stand: Stand): Promise<BrowserContext> {
     const ids = (new URL(route.request().url()).searchParams.get("ids") ?? "").split(",").map(Number);
 
     await route.fulfill({
-      json: ids.map((id) => withPlace({ id, title: `Keep the search index fresh for item ${id}`, instruction: "", requester: "owner", requesterId: null, chatId: null, approved: true, awaitingApproval: false, recommended: false, done: false, priority: 1, position: 0, status: "leased", model: null, agent: null, worker: "agent-a" }))
+      json: ids.map((id) => withPlace({ id, title: `Keep the search index fresh for item ${id}`, instruction: "", requester: "owner", approved: true, awaitingApproval: false, recommended: false, done: false, priority: 1, position: 0, status: "leased", model: null, agent: null, worker: "agent-a" }))
     });
   });
 

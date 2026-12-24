@@ -33,9 +33,6 @@
       <!-- A job whose send stands without progress, or keeps failing one check over a checkout that did not change. -->
       <JobStuckLine v-if="jobStuck(item.place)" key="job-stuck" :item="item" :query="query" />
 
-      <!-- A long wait the running job marked for itself, which reads the panel's clock on its own. -->
-      <TodoWaitLine v-if="item.waiting !== null" key="waiting" :item="item" :query="query" />
-
       <!-- The job's own command in the testbed's queue, holding a seat or waiting its place: one line of the row, cut
            with an ellipsis, the whole command in its tooltip where cut. The place turns as the line moves up, and the
            command is machine text. -->
@@ -47,19 +44,6 @@
             <template #n><RollingNumber :value="testbedTurn.place ?? 0" /></template>
           </i18n-t>
         </HintTip>
-      </p>
-
-      <!-- A backlog deployment holding the queue until this job ends: a line of the row like the wait above, with
-           no hover or press of its own. -->
-      <p v-if="deployWaitsLine($t, item) !== null" key="deploy-waits" class="flex items-start gap-1 pt-1 text-sm break-words text-muted">
-        <UIcon name="i-material-symbols-rocket-launch-outline" class="mt-0.5 size-4 shrink-0 text-info" />
-        <SearchText class="min-w-0" :text="deployWaitsLine($t, item) ?? ''" :query="query" />
-      </p>
-
-      <!-- A stopped order at the head of its worker's queue says its place alone, one short line; what stopped it and
-           why it waits stand whole in the item's detail, and how many times it failed is a badge below. -->
-      <p v-if="stoppedLine($t, item) !== null" key="stopped" class="pt-1 text-sm break-words text-warning">
-        <SearchText :text="stoppedLine($t, item) ?? ''" :query="query" />
       </p>
 
       <!-- A held row says since when, as which kind and why, the same line the opened item stands beside its release, so
@@ -83,11 +67,6 @@
         <SearchText :text="$t('todo.label.field_merged_into', { id: item.mergedInto })" :query="query" />
       </p>
 
-      <!-- An order holding its worker's checkout and unable to use it: what is in the way, in the runner's own
-           words. The same line `bun scripts/running.ts` prints. -->
-      <p v-if="item.holding !== null" key="holding" class="pt-1 text-sm break-words text-muted">
-        <SearchText :text="$t('todo.label.field_checkout_reason', { reason: item.holding })" :query="query" />
-      </p>
     </template>
 
     <template #chips>
@@ -133,8 +112,6 @@
       <!-- How many times the item's review sent its work back, while it was sent back at all. -->
       <UBadge v-if="item.rejections > 0" color="warning" variant="subtle" size="sm" icon="i-material-symbols-undo" data-item-rejections>{{ $t("todo.label.rejections", { n: countText(item.rejections) }) }}</UBadge>
 
-      <UBadge v-if="(item.stopped?.failures ?? 0) > 0" color="warning" variant="subtle" size="sm">{{ $t("todo.label.stop_failures", { n: countText(item.stopped!.failures) }) }}</UBadge>
-
       <!-- Which worker is to do it. Only an assignment of his own stands here: a row that names none is host work in an
            empty work folder, and saying so on every row would be a badge on nearly all of them. -->
       <UBadge v-if="item.worker !== null" color="info" variant="outline" size="sm">
@@ -166,7 +143,7 @@
       <SearchText
         v-if="item.place.state === 'awaiting-approval'"
         class="text-sm text-muted"
-        :text="requesterLine(item, rooms ?? [])"
+        :text="item.requester"
         :query="query"
       />
     </template>
@@ -185,7 +162,6 @@ import { useOpenedReadings } from "~/domain/text-reading";
 import { ITEM_DEPLOY_COLOURS, itemWayLiveLabel } from "~/domain/deploy";
 import {
   canResolve,
-  deployWaitsLine,
   droppedLine,
   freeAgentWords,
   heldLine,
@@ -193,18 +169,16 @@ import {
   itemFreeAgent,
   noticesOffLine,
   reportsTip,
-  requesterLine,
   stateColour,
   stateIcon,
   stateIconClass,
   stateLabel,
-  stoppedLine,
   testbedLineKey,
   unfinishedLabel,
   waitReasonLine
 } from "~/domain/todos";
 
-import type { ItemTestbedTurn, JobQuestion, RoomSummary, TodoItem } from "#shared/types";
+import type { ItemTestbedTurn, JobQuestion, TodoItem } from "#shared/types";
 import type { ItemWayLive } from "~/domain/deploy";
 import type { SearchMatch } from "bmo-ui/shared/search";
 import type { RowOverlap } from "#shared/workspace";
@@ -225,8 +199,6 @@ const props = defineProps<{
   questions: JobQuestion[] | null;
   // Where the search found it, when it is in nothing the row shows.
   match: SearchMatch | null;
-  // The rooms a request may have come from, by which its line names the room; none until they are read.
-  rooms: RoomSummary[] | null | undefined;
   // The other items at work changing the same files, and whether git could not merge them; none where none does.
   overlap: RowOverlap | null;
 }>();

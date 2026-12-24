@@ -123,22 +123,6 @@
             </div>
           </dl>
 
-          <!-- A stopped order at the head of its worker's queue, whole: what stopped it, its place and
-               why it waits, and how many times it failed. The card in the queue says the place alone. -->
-          <dl v-if="openedStop !== null" class="flex flex-col gap-1 text-sm">
-            <div v-if="openedStop.reason !== null" class="flex min-w-0 gap-2">
-              <dt class="shrink-0 text-muted">{{ $t("todo.label.stop_reason") }}</dt>
-              <dd class="min-w-0 break-words text-highlighted">{{ openedStop.reason }}</dd>
-            </div>
-            <div class="flex min-w-0 gap-2">
-              <dt class="shrink-0 text-muted">{{ openedStop.place }}</dt>
-              <dd class="min-w-0 break-words text-highlighted">{{ openedStop.why }}</dd>
-            </div>
-          </dl>
-          <p v-if="openedStop !== null && openedStop.failures > 0" class="text-sm text-warning tabular-nums">
-            {{ $t("todo.label.stop_failures", { n: countText(openedStop.failures) }) }}
-          </p>
-
           <!-- The item's facts as one head, each name beside its value with no box round any of them: how long it took,
                across every run, the phases it was divided into and what the run went to inside them — or which run is
                going, or that none has — with its figures and stamps never parted at a dot and the time record under
@@ -1077,13 +1061,11 @@ import {
   jobRecordLine,
   mergedLine,
   placeWordOf,
-  requesterLine,
   setAside,
   stateColour,
   stateIcon,
   stateIconClass,
   stateLabel,
-  stopDetail,
   unfinishedLabel,
   waitingMoment
 } from "~/domain/todos";
@@ -1133,7 +1115,6 @@ interface Props {
     board: Ref<TodoBoard>;
     questions: Ref<JobQuestion[]>;
     now: Ref<number>;
-    rooms: Ref<RoomSummary[]>;
     act: (id: number, action: TodoAction, fields?: TodoActFields, failureKey?: string, refused?: (said: string) => void) => Promise<boolean>;
     reload: () => Promise<void>;
     fetchStray: (id: number) => Promise<void>;
@@ -1156,7 +1137,7 @@ const emit = defineEmits<{
   "job-log": [job: ItemJob, stage?: number];
 }>();
 
-const { opened, busy, board, questions, now, rooms, act, reload, fetchStray } = props.panel;
+const { opened, busy, board, questions, now, act, reload, fetchStray } = props.panel;
 
 // The repositories an item may go to, out of the one catalogue read every screen shares: the list is the agency's, so
 // this dialog holds none of its own and a repository the owner adds stands here without a change.
@@ -1186,7 +1167,7 @@ const approvalLine = computed<ApprovalCell[]>(() => {
 
   if (item === null) return [];
 
-  return approvalCells(t, item, approvalsLoading.value && approvals.value.length === 0 ? null : approvals.value, requesterLine(item, rooms.value));
+  return approvalCells(t, item, approvalsLoading.value && approvals.value.length === 0 ? null : approvals.value, item.requester);
 });
 
 // What the open item's assignment is drawn from, in the head or at the top of the manage tab alike.
@@ -1244,7 +1225,6 @@ function titleRead(title: string | null): string | null {
   return title === null ? null : (mergedTitles.value.get(title) ?? title);
 }
 
-const openedStop = computed(() => (openedItem.value === null ? null : stopDetail(t, openedItem.value)));
 
 // What this item waits for, on its own line under the state (docs/web.md, the TODO modal): the parts the agency read
 // off its `waiting-for` label, each in the console's own words, beside the note whoever set it waiting left. The

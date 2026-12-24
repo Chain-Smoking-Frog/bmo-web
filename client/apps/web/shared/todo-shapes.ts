@@ -27,24 +27,12 @@ export interface DeployHold {
   passing: string[];
 }
 
-/** What a job waits on: a unit by its name, or a process by its id. */
-export type WaitTarget = { kind: "unit"; name: string } | { kind: "pid"; pid: number };
-
 /** A stopped work order's place in its worker's queue. */
 export interface WorkQueuePlace {
   // Its place to be resumed, a place it is passing to what stands behind it, or set aside.
   state: "resume" | "passed" | "held";
   // Why it has not been resumed yet, in the judgement's own words.
   why: string;
-}
-
-/** A stopped work order's stand. */
-export interface WorkOrderStop {
-  // The first line of what the order stopped for.
-  reason: string | null;
-  // Null where the order is not first in its worker's queue, or still holds its checkout.
-  place: WorkQueuePlace | null;
-  failures: number;
 }
 
 /** What a task ran on, and whether that changed from what it was planned on. */
@@ -153,25 +141,6 @@ export interface ItemTestbedTurn {
   command: string;
   // Its place in its lane's line, counted from one; null while it holds a seat.
   place: number | null;
-}
-
-// One of the things an item's runs spent their time on, with the figures added up across every
-// run of that item: a phase of the run, a tool it called, a co-worker it opened. The kind is
-// what keeps the two levels apart — the phases divide the whole of the item's time between them
-// and everything else happened inside one of them — so nothing may add a phase to a tool.
-//
-// The name is the CLI's own and is read out through the span vocabulary rather than shown as it
-// stands. What a job spent is no length of time and is not one of these; it is read where an
-// item's cost is read.
-export interface TodoSpan {
-  kind: "phase" | "tool" | "agent";
-  name: string;
-  seconds: number;
-  // How many calls the seconds are added over — a tool called two hundred times is one of
-  // these — and the tokens whoever stated them stated, which for a Claude Workflow branch is its own
-  // figure and for everything else is nothing measured.
-  times: number;
-  tokens: number | null;
 }
 
 // One report bmo-job keeps of an item: what the one doing it told of it, as its kind — the closing account, an
@@ -418,8 +387,6 @@ export interface TodoItem {
   // filer had none to copy.
   conversation: TodoWord[];
   requester: string;
-  requesterId: number | null;
-  chatId: number | null;
   // Whether an approver's approval stands on it, and, below, whether the chat agent recommended it, which moves
   // nothing; neither says whether it still waits on the owner.
   approved: boolean;
@@ -464,19 +431,6 @@ export interface TodoItem {
   // How many times this item has been run. One run needs no saying; more than one is what makes
   // a row read as an attempt of this item rather than as a thing of its own.
   attempts: number;
-  // Where the item's stopped work order stands — what it stopped for, its place at the head of its
-  // worker's queue and why it is not resumed yet, the failures counted — as the bot left it on the
-  // order. Null where no order of the item is stopped.
-  stopped: WorkOrderStop | null;
-  // What the item's work order is standing on while it holds its worker's checkout, in the words
-  // the bot's runner wrote there. Null where no order of the item holds one or none is waiting.
-  holding: string | null;
-  // The long wait the job running this item marked for itself (the agency's docs/agent-control.md 「A job's own
-  // mark on a long wait」): what it waits on, the one thing whose life says it goes on, and when it
-  // expects to be done. Null where no job of the item carries a mark, or its target has gone.
-  waiting: { what: string; target: WaitTarget; until: number } | null;
-  // Whether a backlog deployment holding the queue is waiting for this item's job to end.
-  deployWaits: boolean;
   // Where the item stands on its whole road, as the agency answers it (its `docs/api.md`, 「item states」): the one
   // reading every screen's word for an item is made from this, and nothing of it is worked out here again. Every row
   // the console's server reads carries one, the agency's `unread` where it answered nothing, and the list is drawn
@@ -492,17 +446,10 @@ export interface TodoItem {
   // where its wait names no item, where it was written down by hand rather than read, or where the read of them
   // failed, and each of those is said as what it is.
   waitingOn?: WaitedItem[];
-  // Whether the item's work order is under way, a run of it going or not: what it has in flight —
-  // a step waiting for a place included — is what a stop ends.
-  orderActive: boolean;
   // How long the work took, in seconds: every job that carried the item added up, because an
   // attempt that failed is time the item cost. Null until a job of it has finished, and a job
   // still running counts as nothing rather than as a figure that grows while it is looked at.
   seconds: number | null;
-  // What that time went to, longest first: the phases the item's runs were divided into and
-  // everything that happened inside them, whole. Which of them a screen has room for is the
-  // screen's own to decide, so nothing is left out on the way here.
-  spans: TodoSpan[];
   // What the owner said when they approved it — a remark or a question of their own — and null
   // where they said nothing.
   note: string | null;
@@ -604,7 +551,6 @@ export interface TodoStanding {
 
 export interface TodoChoices {
   workers: string[];
-  chats: (number | null)[];
   requesters: string[];
 }
 

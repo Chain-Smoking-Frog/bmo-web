@@ -298,7 +298,6 @@
                 :testbed-turn="testbedTurns.get(item.id) ?? null"
                 :questions="askedOf.get(item.id) ?? null"
                 :match="rowMatches.get(item.id) ?? null"
-                :rooms="roomNames"
                 :overlap="overlapsOf.get(item.id) ?? null"
                 @open="toggle"
                 @question="openQuestion"
@@ -439,7 +438,6 @@ import {
   conditionCount,
   conditionQuery,
   NO_CONDITIONS,
-  NO_ROOM,
   patchedBoard,
   sameItemsKept
 } from "~/domain/todos";
@@ -449,7 +447,6 @@ import type {
   JobQuestion,
   ItemTestbedTurn,
   QueuePauseChanged,
-  RoomSummary,
   ItemJob,
   ItemRuns,
   StatusView,
@@ -501,7 +498,7 @@ const EMPTY: TodoBoard = {
   doneTotal: 0,
   dropped: [],
   droppedTotal: 0,
-  choices: { workers: [], chats: [], requesters: [] },
+  choices: { workers: [], requesters: [] },
   standing: { queue: 0, running: 0, deploy: 0, pending: 0, held: 0, merged: 0 },
   paused: false,
   deployHold: null
@@ -516,15 +513,6 @@ const TICK_MS = 1_000;
 const SEARCH_SETTLE_MS = 250;
 
 const { rooms } = useRoomSummaries();
-// The rooms a line names its request's room by, kept the same while no room's number or name moved: the room list is
-// read again on every room's message, and a line handed it anew would be drawn again for a count it does not show.
-const roomNames = computed<RoomSummary[]>((before) => {
-  const now = rooms.value;
-  const same = before !== undefined && before.length === now.length && before.every((room, at) => room.chatId === now[at]!.chatId && room.title === now[at]!.title);
-
-  return same ? before : now;
-});
-
 // The repositories an item may go to, out of the one catalogue read every screen shares: the list is the agency's,
 // so this panel holds none of its own and a repository the owner adds stands here without a change.
 const { agents } = useAgentCatalogue();
@@ -685,18 +673,6 @@ const conditionFields = computed<{ key: keyof TodoConditions; label: string; ite
       items: [any, { label: t("todo.label.unfinished_remaining"), value: "open" }, { label: t("todo.label.unfinished_resolved"), value: "resolved" }]
     },
     {
-      key: "chat",
-      label: t("todo.label.requested_room"),
-      items: [
-        any,
-        ...choices.chats.map((chat) =>
-          chat === null
-            ? { label: t("todo.label.no_room"), value: NO_ROOM }
-            : { label: (rooms.value ?? []).find((room) => room.chatId === chat)?.title ?? String(chat), value: String(chat) }
-        )
-      ]
-    },
-    {
       key: "requester",
       label: t("todo.label.requested_by"),
       items: [any, ...choices.requesters.map((name) => ({ label: name, value: name }))]
@@ -748,10 +724,9 @@ const marked = computed(() => (lent.value ? (props.query?.trim() ?? "") : search
 
 // Where each row on the screen matched the phrase it was found with, read once as the answer arrives: a wait line is
 // matched as it read in that second, so the clock redraws no row for it. An item a re-read kept as it was, found by the
-// same phrase against the same rooms, keeps where it was found, so its row is handed nothing new.
-let matchesBefore: { query: string; rooms: RoomSummary[] | null | undefined; found: WeakMap<TodoItem, SearchMatch | null> } = {
+// same phrase, keeps where it was found, so its row is handed nothing new.
+let matchesBefore: { query: string; found: WeakMap<TodoItem, SearchMatch | null> } = {
   query: "",
-  rooms: null,
   found: new WeakMap()
 };
 const rowMatches = computed(() => {
@@ -762,17 +737,17 @@ const rowMatches = computed(() => {
   }
 
   const at = toUnixSeconds(Date.now());
-  const same = matchesBefore.query === marked.value && matchesBefore.rooms === rooms.value;
+  const same = matchesBefore.query === marked.value;
   const kept = same ? matchesBefore.found : new WeakMap<TodoItem, SearchMatch | null>();
 
   for (const item of sections.value.flatMap((section) => section.items)) {
-    const match = kept.has(item) ? kept.get(item)! : matchFields(todoSearchFields(t, item, rooms.value ?? [], at), marked.value);
+    const match = kept.has(item) ? kept.get(item)! : matchFields(todoSearchFields(t, item, at), marked.value);
 
     kept.set(item, match);
     matches.set(item.id, match);
   }
 
-  matchesBefore = { query: marked.value, rooms: rooms.value, found: kept };
+  matchesBefore = { query: marked.value, found: kept };
 
   return matches;
 });
@@ -1039,7 +1014,7 @@ const detail = useTemplateRef<{
   reread: (id: number) => void;
   showQuestion: () => void;
 }>("detail");
-const shared = { opened, busy, board, questions, now, rooms, act, reload, fetchStray };
+const shared = { opened, busy, board, questions, now, act, reload, fetchStray };
 
 // What the open item shows that the board does not bring back: the words added to it, and the
 // item itself where a link opened one further back than the page. Either can be what the bot's

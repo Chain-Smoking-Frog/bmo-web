@@ -43,19 +43,13 @@ import {
   PANEL_MIN_WIDTH,
   queueOrder,
   reorderedQueue,
-  requesterLine,
   searchTally,
   stateColour,
   stateIcon,
   stateLabel,
-  stopDetail,
-  stoppedLine,
-  deployWaitsLine,
   waitReasonLine,
   testbedLineKey,
   todoSearchFields,
-  waitingLine,
-  waitingOverdue,
   waitConditionText,
   todoSections,
   todoWaitingSections,
@@ -85,7 +79,7 @@ import { todoModelPlan } from "../../../apps/web/app/domain/todo-models";
 import { receivedWord } from "../../../apps/web/app/domain/received-word";
 import { placeOf, standingOf } from "../../support/item-place";
 
-import type { ItemPlace, ItemPlaceState, JobChosenBy, JobWait, RoomSummary, TodoApproval, TodoBoard, TodoItem, TodoReport, TodoSpan, WaitTarget } from "../../../apps/web/shared/types";
+import type { ItemPlace, ItemPlaceState, JobChosenBy, JobWait, RoomSummary, TodoApproval, TodoBoard, TodoItem, TodoReport } from "../../../apps/web/shared/types";
 import type { PlaceColour, TodoConditions, TodoFilter, TodoSection } from "../../../apps/web/app/domain/todos";
 
 // The owner's own room and a worker, by neutral names.
@@ -109,8 +103,6 @@ function item(id: number, over: Partial<TodoItem> = {}): TodoItem {
     background: null,
     conversation: [],
     requester: "Owner",
-    requesterId: 42,
-    chatId: OWNER_ID,
     approved: true, awaitingApproval: false,
     recommended: false,
     done: false,
@@ -139,13 +131,7 @@ function item(id: number, over: Partial<TodoItem> = {}): TodoItem {
     mergedIntoTitle: null,
     mergedFrom: [],
     attempts: 0,
-    stopped: null,
-    holding: null,
-    waiting: null,
-    deployWaits: false,
-    orderActive: false,
     seconds: null,
-    spans: [],
     createdAt: 1_756_800_000,
     doneAt: null,
     // Where the row stands is the agency's one answer: the job service's state alone says as much as it can before
@@ -156,12 +142,12 @@ function item(id: number, over: Partial<TodoItem> = {}): TodoItem {
   };
 }
 
-const CHOICES: TodoBoard["choices"] = { workers: [], chats: [], requesters: [] };
+const CHOICES: TodoBoard["choices"] = { workers: [], requesters: [] };
 const NO_STANDING: TodoBoard["standing"] = { queue: 0, running: 0, deploy: 0, pending: 0, held: 0, merged: 0 };
 
 const board: TodoBoard = {
   queue: [item(1), item(2, { place: place(2, "working"), status: "running (Job #91)" }), item(3)],
-  pending: [item(9, { approved: false, awaitingApproval: true, requester: "Heidi", requesterId: 777, chatId: -1002 })],
+  pending: [item(9, { approved: false, awaitingApproval: true, requester: "Heidi" })],
   held: [], merged: [],
   done: [item(4, { done: true, doneAt: 1_756_900_000, status: "done" })],
   doneTotal: 1, dropped: [], droppedTotal: 0,
@@ -350,18 +336,6 @@ describe("what a row shows", () => {
     for (const held of [item(1), item(2, { place: place(2, "working"), status: "running (Job #91)", attempts: 2 }), item(4, { done: true })]) {
       expect(stateLabel(wording, held)).not.toContain("Job #");
     }
-  });
-
-  test("a waiting request names the room and the person who asked", () => {
-    expect(requesterLine(board.pending[0] as TodoItem, rooms)).toBe("Charlie Room · Heidi");
-  });
-
-  test("a room the console does not know is named by its number", () => {
-    expect(requesterLine(item(9, { chatId: -1, requester: "someone" }), rooms)).toBe("-1 · someone");
-  });
-
-  test("an item filed with no room at all is just the requester", () => {
-    expect(requesterLine(item(9, { chatId: null }), rooms)).toBe("Owner");
   });
 
   test("the model is the road of the agent the item names, and a running job's own road over it", () => {
@@ -592,14 +566,6 @@ describe("where an item stands is the code the agency answers", () => {
     expect(rowVerbs(winding, [])).toContain("release");
   });
 
-  test("a row waiting because its work order stopped is said and coloured as that, not as the queue's rest", () => {
-    const row = item(10, { stopped: { reason: "the run gave no proper answer", place: null, failures: 2 } });
-
-    expect(stateLabel(wording, row)).toBe(wording("todo.label.state_stopped"));
-    expect(stateColour(row)).toBe("warning");
-    expect(stateIcon(row)).toBe("i-material-symbols-stop-circle-outline");
-  });
-
   test("a row waiting only for its close is said, coloured and marked as that and still stands under waiting", () => {
     const row = item(11, { place: place(11, "waiting", { waitReason: "close-wait" }) });
 
@@ -607,13 +573,6 @@ describe("where an item stands is the code the agency answers", () => {
     expect(stateColour(row)).toBe("info");
     expect(stateIcon(row)).toBe("i-material-symbols-pending-actions");
     expect(shownUnder("waiting", row)).toBe(true);
-
-    const both = item(12, {
-      place: place(12, "waiting", { waitReason: "close-wait" }),
-      stopped: { reason: "the run gave no proper answer", place: null, failures: 2 }
-    });
-
-    expect(stateLabel(wording, both)).toBe(wording("todo.label.state_stopped"));
   });
 
   test("every code stands under the chip its family names, and the running chip holds every job running now", () => {
@@ -807,7 +766,7 @@ describe("a job that makes no progress", () => {
     const row = stuck({ jobStalled: { since: BEGIN } });
     const line = jobStuckLine(wording, row, NOW + 60);
 
-    expect(todoSearchFields(wording, row, [], NOW + 60).find((field) => field.label === wording("todo.label.field_job_stuck"))?.text).toBe(line);
+    expect(todoSearchFields(wording, row, NOW + 60).find((field) => field.label === wording("todo.label.field_job_stuck"))?.text).toBe(line);
   });
 });
 
@@ -935,7 +894,6 @@ describe("an item held while it still runs", () => {
 
   test("can be stopped while something of it is in flight, unless it is already his stop", () => {
     expect(canStop(item(12, { place: place(12, "working") }))).toBe(true);
-    expect(canStop(item(12, { orderActive: true }))).toBe(true);
     expect(canStop(item(12, { place: place(12, "stopping"), status: "held", heldAt: NOW }))).toBe(true);
     expect(canStop(item(12, {}))).toBe(false);
     expect(canStop(item(12, { place: place(12, "working"), status: "held", heldAt: NOW, heldKind: "stop" }))).toBe(false);
@@ -969,20 +927,18 @@ describe("the conditions beyond the state", () => {
 
   test("go to the archive as only the ones that are set", () => {
     expect(conditionQuery(NO_CONDITIONS)).toEqual({});
-    expect(conditionQuery({ ...worker, chat: "-1002" })).toEqual({ worker: "agent-a", chat: "-1002" });
+    expect(conditionQuery({ ...worker, requester: "Owner" })).toEqual({ worker: "agent-a", requester: "Owner" });
   });
 
   test("are read back from a stored view or a query, and nothing else passes for one", () => {
     expect(conditionsOf(undefined)).toEqual(NO_CONDITIONS);
-    expect(conditionsOf({ worker: " agent-a ", unfinished: "open", chat: "-1002", requester: "Owner", question: "awaiting" })).toEqual({
+    expect(conditionsOf({ worker: " agent-a ", unfinished: "open", requester: "Owner", question: "awaiting" })).toEqual({
       worker: "agent-a",
       unfinished: "open",
-      chat: "-1002",
       requester: "Owner",
       question: "awaiting"
     });
-    expect(conditionsOf({ worker: "", unfinished: "maybe", cowork: 1, chat: "room", requester: ["Owner"], question: "open" })).toEqual(NO_CONDITIONS);
-    expect(conditionsOf({ chat: "-" })).toEqual({ ...NO_CONDITIONS, chat: "-" });
+    expect(conditionsOf({ worker: "", unfinished: "maybe", cowork: 1, requester: ["Owner"], question: "open" })).toEqual(NO_CONDITIONS);
   });
 
   test("leave standing only the sections that hold something", () => {
@@ -1590,116 +1546,18 @@ describe("an item merged into another", () => {
 });
 
 describe("how long an item's work took, in the block beside its account", () => {
-  function span(kind: TodoSpan["kind"], name: string, seconds: number, over: Partial<TodoSpan> = {}): TodoSpan {
-    return { kind, name, seconds, times: 1, tokens: null, ...over };
-  }
 
-  const phases = [
-    span("phase", "agent run", 1969.8),
-    span("phase", "wait", 30),
-    span("phase", "ready", 0.2),
-    span("phase", "finish", 0.1)
-  ];
-
-  function timeline(spans: TodoSpan[], over: Partial<TodoItem> = {}) {
-    return todoTimeline(wording, item(1, { seconds: 2000, spans, ...over }));
+  function timeline(over: Partial<TodoItem> = {}) {
+    return todoTimeline(wording, item(1, { seconds: 2000, ...over }));
   }
 
   // The total of the item below, 2000 seconds, as its block says it.
   const total = wording("todo.label.time_total", { time: wording("common.label.minutes_seconds", { m: "33", s: "20" }) });
-  const PHASES = wording("todo.title.time_phases");
-  const INSIDE = wording("todo.title.time_inside");
-
-  function bar(spans: TodoSpan[], title: string) {
-    return timeline(spans)?.bars.find((one) => one.title === title);
-  }
 
   test("is the whole of it, and how many runs went into it once there is more than one", () => {
-    expect(timeline([])?.total).toBe(total);
-    expect(timeline([])?.attempts).toBeNull();
-    expect(timeline([], { attempts: 3 })?.attempts).toBe(wording("todo.label.time_attempts", { n: "3" }));
-  });
-
-  test("names the run by who ran it and on which road, never by one program's name", () => {
-    const ran = timeline([...phases, span("tool", "Bash", 10)], { worker: "worker-b", model: "auto", ranOn: { provider: "codex", model: "gpt-5.6-sol", changed: false } });
-    const runner = wording("todo.label.runner", { worker: "worker-b", road: "codex/gpt-5.6-sol" });
-
-    expect(ran?.bars[0]?.segments.map((one) => one.label)).toContain(wording("todo.label.phase_run_by", { runner }));
-    expect(ran?.bars.map((one) => one.title)).toContain(wording("todo.title.time_inside_by", { runner }));
-
-    const based = timeline(phases, { worker: null, ranOn: { provider: "claude-code", model: "claude-opus-5", changed: false } });
-
-    expect(based?.bars[0]?.segments.map((one) => one.label)).toContain(
-      wording("todo.label.phase_run_by", { runner: wording("todo.label.runner", { worker: wording("todo.label.base_worker"), road: "claude-code/claude-opus-5" }) })
-    );
-  });
-
-  test("divides the item's time into the phases, in the order a job passes through them", () => {
-    const bySection = bar(phases, PHASES);
-
-    expect(bySection?.segments.map((one) => one.label)).toEqual([wording("todo.label.phase_wait"), wording("todo.label.phase_run")]);
-    expect(bySection?.note).toBeNull();
-  });
-
-  test("counts a phase too short to read even though it draws none of it", () => {
-    const bySection = bar(phases, PHASES);
-    const listed = (bySection?.segments ?? []).reduce((sum, one) => sum + one.seconds, 0);
-
-    // The two phases that round to nothing leave the legend and the bar together, and their
-    // share stays in the max, so what is drawn is still each phase's share of the item's whole
-    // time and the track is left that much short of full.
-    expect(bySection?.max).toBeCloseTo(2000.1, 5);
-    expect(bySection?.max ?? 0).toBeGreaterThan(listed);
-  });
-
-  test("stands no bar at all where there would be nothing in it to draw", () => {
-    // Every phase under the length anybody can read, and every inside span answered the instant
-    // it was called: two bars' worth of titles over two empty tracks.
-    const nothing = [
-      span("phase", "wait", 0.1),
-      span("phase", "agent run", 0.2),
-      span("tool", "Bash", 0)
-    ];
-
-    expect(timeline(nothing)?.bars).toEqual([]);
-    expect(timeline(nothing)?.total).toBe(total);
-  });
-
-  test("has no phase bar at all for an item whose runs left none", () => {
-    expect(timeline([span("tool", "Bash", 10)])?.bars.map((one) => one.title)).toEqual([wording("todo.title.time_inside")]);
-  });
-
-  test("drops the wait on a Claude Workflow where the branches it waited on are listed", () => {
-    const inside = bar(
-      [span("tool", "TaskOutput", 1464, { times: 3 }), span("agent", "branch 1 · build · claude-opus-5", 881)],
-      INSIDE
-    );
-
-    expect(inside?.segments.map((one) => one.label)).toEqual(["build · Opus 5"]);
-    expect(inside?.max).toBe(881);
-  });
-
-  test("says beside the inside bar that what ran side by side is counted twice over", () => {
-    expect(bar([span("tool", "Bash", 10)], wording("todo.title.time_inside"))?.note).toBe(wording("todo.message.time_inside_note"));
-  });
-
-  test("folds the tail into one segment rather than colouring a dozen short spans", () => {
-    const many = ["Bash", "Read", "Edit", "Write", "Grep", "Glob", "ToolSearch"].map((name, at) =>
-      span("tool", name, 100 - at)
-    );
-    const inside = bar(many, INSIDE);
-
-    expect(inside?.segments).toHaveLength(6);
-    expect(inside?.segments[5]?.label).toBe(wording("todo.label.time_rest", { n: "2" }));
-    // The file search's 95 seconds and the tool search's 94 seconds, added into the one segment that stands for them.
-    expect(inside?.segments[5]?.seconds).toBe(189);
-    expect(inside?.max).toBe(inside?.segments.reduce((sum, one) => sum + one.seconds, 0));
-  });
-
-  test("says the tokens where the span states them, which a Claude Workflow branch does", () => {
-    const inside = bar([span("agent", "branch 1 · build · claude-opus-5", 881, { tokens: 143_553 })], INSIDE);
-
-    expect(inside?.segments[0]?.detail).toBe(wording("todo.label.span_tokens", { tokens: "144K" }));
+    expect(timeline()?.total).toBe(total);
+    expect(timeline()?.attempts).toBeNull();
+    expect(timeline({ attempts: 3 })?.attempts).toBe(wording("todo.label.time_attempts", { n: "3" }));
   });
 
   test("is nothing at all for an item no run has finished", () => {
@@ -1709,26 +1567,7 @@ describe("how long an item's work took, in the block beside its account", () => 
   test("reads a length of time the way the script's own --show reads it", () => {
     // One item, one figure: an evening-long item that read 184 minutes 3 seconds here and 3 hours 4 minutes there
     // was two answers to the same question.
-    expect(todoTimeline(wording, item(1, { seconds: 11_043, spans: [] }))?.total).toBe(wording("todo.label.time_total", { time: wording("common.label.hours_minutes", { h: "3", m: "4" }) }));
-  });
-});
-
-// The four phases are bmo-job's own words, written into every span it gathers (its docs/jobs.md, "Where a
-// job's time went"), and this module stands them in their order and gives each its colour and its word by them.
-describe("the phases this bar draws and the phases bmo-job writes", () => {
-  const words = ["wait", "ready", "agent run", "finish"];
-  const said = ["phase_wait", "phase_ready", "phase_run", "phase_finish"].map((key) => wording(`todo.label.${key}`));
-
-  test("are the same four words, in the order a job passes through them", () => {
-    // Handed in the reverse of the order a job goes through them, so what comes back is this
-    // module's own ordering and not the order of the list it was given.
-    const spans: TodoSpan[] = [...words]
-      .reverse()
-      .map((name, at) => ({ kind: "phase", name, seconds: 10 + at, times: 1, tokens: null }));
-    const bar = todoTimeline(wording, item(1, { seconds: 100, spans }))?.bars.find((one) => one.title === wording("todo.title.time_phases"));
-
-    expect(bar?.segments.map((one) => one.label)).toEqual(said);
-    expect(new Set(bar?.segments.map((one) => one.color)).size).toBe(words.length);
+    expect(todoTimeline(wording, item(1, { seconds: 11_043 }))?.total).toBe(wording("todo.label.time_total", { time: wording("common.label.hours_minutes", { h: "3", m: "4" }) }));
   });
 });
 
@@ -1845,37 +1684,6 @@ describe("the approval line and the job record of an opened item", () => {
   });
 });
 
-// A waiting row whose work order stopped (docs/web.md, the TODO panel's queue).
-describe("a row whose work order stopped", () => {
-  const stop = (place: { state: "resume" | "passed" | "held"; why: string } | null) => ({ reason: "the run gave no proper answer", place, failures: 2 });
-
-  test("wears the stopped word in the colour that asks to be looked at", () => {
-    const stopped = item(4, { stopped: stop(null) });
-
-    expect(stateLabel(wording, stopped)).toBe(wording("todo.label.state_stopped"));
-    expect(stateColour(stopped)).toBe("warning");
-    // A run going for it again is under way, whatever the order said a moment ago.
-    expect(stateLabel(wording, item(4, { place: place(4, "working"), stopped: stop(null) }))).toBe(wording("todo.label.state_working"));
-  });
-
-  test("says its place alone on the card, only while it stands at the head of its queue", () => {
-    expect(stoppedLine(wording, item(4, { stopped: stop({ state: "resume", why: "Job #7 of the worker is still open" }) }))).toBe(wording("todo.label.queue_place_resume"));
-    expect(stoppedLine(wording, item(4, { stopped: stop({ state: "held", why: "held" }) }))).toBe(wording("todo.label.queue_place_held"));
-    expect(stoppedLine(wording, item(4, { stopped: stop(null) }))).toBeNull();
-    expect(stoppedLine(wording, item(4))).toBeNull();
-  });
-
-  test("stands whole in the item's detail: what stopped it, its place with why, and the failures", () => {
-    expect(stopDetail(wording, item(4, { stopped: stop({ state: "resume", why: "Job #7 of the worker is still open" }) }))).toEqual({
-      reason: "the run gave no proper answer",
-      place: wording("todo.label.queue_place_resume"),
-      why: "Job #7 of the worker is still open",
-      failures: 2
-    });
-    expect(stopDetail(wording, item(4, { stopped: stop(null) }))).toBeNull();
-  });
-});
-
 // Why an item in the queue with no job of it under way waits, on the row's own line (docs/web.md, the TODO panel's
 // section): the note its orderer left, as it was written, ahead of the reason the agency kept on the item itself.
 describe("why an item in the queue waits, on the row's own line", () => {
@@ -1916,46 +1724,16 @@ describe("why an item in the queue waits, on the row's own line", () => {
   });
 });
 
-// A running row whose job marked a long wait, or that a deployment waits on (docs/web.md, the TODO
-// panel's queue).
-describe("a running row standing on a wait", () => {
+describe("a row found by what was written about it", () => {
   const now = 1_790_000_000;
-  const waiting = (until: number, target: WaitTarget) =>
-    item(5, { place: place(5, "working"), waiting: { what: "judgement round", target, until } });
-
-  test("says what it waits on, the target and what is left of the time it gave", () => {
-    expect(waitingLine(wording, waiting(now + 25 * 60, { kind: "unit", name: "bmo-judge-1" }), now))
-      .toBe(wording("todo.label.waiting_unit", { what: "judgement round", name: "bmo-judge-1", left: wording("common.label.left_minutes", { n: "25" }) }));
-    expect(waitingLine(wording, waiting(now + 3 * 3600, { kind: "pid", pid: 4242 }), now))
-      .toBe(wording("todo.label.waiting_pid", { what: "judgement round", pid: "4242", left: wording("common.label.left_hours", { n: "3" }) }));
-    expect(waitingOverdue(waiting(now + 60, { kind: "pid", pid: 4242 }), now)).toBe(false);
-    expect(waitingLine(wording, item(5, { place: place(5, "working") }), now)).toBeNull();
-  });
-
-  test("says the time has passed once it has, in the colour that asks to be looked at", () => {
-    const late = waiting(now - 60, { kind: "unit", name: "bmo-judge-1" });
-
-    expect(waitingLine(wording, late, now)).toBe(wording("todo.label.waiting_unit", { what: "judgement round", name: "bmo-judge-1", left: wording("todo.label.waiting_overdue") }));
-    expect(waitingOverdue(late, now)).toBe(true);
-  });
-
-  test("says a deployment waits on it, and both lines are found by a search", () => {
-    const held = item(5, { place: place(5, "working"), deployWaits: true, waiting: { what: "judgement round", target: { kind: "unit", name: "bmo-judge-1" }, until: now + 600 } });
-    const fields = todoSearchFields(wording, held, [], now);
-
-    expect(deployWaitsLine(wording, held)).toBe(wording("todo.label.deploy_waits"));
-    expect(deployWaitsLine(wording, item(5))).toBeNull();
-    expect(fields.find((field) => field.text === wording("todo.label.deploy_waits"))?.shown).toBe(true);
-    expect(fields.some((field) => field.text === waitingLine(wording, held, now))).toBe(true);
-  });
 
   test("a held row's reason and the reason its job notices are off are found by a search, as the row shows them", () => {
     const quiet = item(6, { status: "held", heldAt: now, heldReason: "waiting on a decision", noticesOff: { reason: "known", at: now } });
-    const shown = todoSearchFields(wording, quiet, [], now).filter((field) => field.shown).map((field) => field.text);
+    const shown = todoSearchFields(wording, quiet, now).filter((field) => field.shown).map((field) => field.text);
 
     expect(shown).toContain("waiting on a decision");
     expect(shown).toContain("known");
-    expect(todoSearchFields(wording, item(6), [], now).some((field) => field.text === "known")).toBe(false);
+    expect(todoSearchFields(wording, item(6), now).some((field) => field.text === "known")).toBe(false);
   });
 
   test("a row's condition and the note left beside it are found by a search, and stand outside the row's face", () => {
@@ -1974,7 +1752,7 @@ describe("a running row standing on a wait", () => {
       waitingOn: [{ item: 9, title: "fix the door", state: "working" }]
     });
     const named = `${wording("todo.label.wait_ref_state", { id: 9, title: "fix the door", state: wording("todo.label.state_working") })} ${wording("todo.label.wait_form_end")}`;
-    const fields = todoSearchFields(wording, waiting, [], now);
+    const fields = todoSearchFields(wording, waiting, now);
 
     expect(waitConditionText(wording, waiting)).toBe(`${named} · ${wording("todo.label.wait_form_seat", { seat: "coder-02" })}`);
     // Neither stands on the row's face: the row says its short words, and a row found only here says so under itself.
@@ -1982,12 +1760,12 @@ describe("a running row standing on a wait", () => {
     expect(fields.find((field) => field.label === wording("todo.label.wait_note"))?.text).toBe("the door is fixed first");
     // A row waiting on nothing carries neither, so a search finds no empty condition on it.
     expect(waitConditionText(wording, item(8))).toBeNull();
-    expect(todoSearchFields(wording, item(8), [], now).filter((field) => field.text !== null).some((field) => field.label === wording("todo.label.wait_condition") || field.label === wording("todo.label.wait_note"))).toBe(false);
+    expect(todoSearchFields(wording, item(8), now).filter((field) => field.text !== null).some((field) => field.label === wording("todo.label.wait_condition") || field.label === wording("todo.label.wait_note"))).toBe(false);
     // An agency older than the list answered no parts, which leaves the note alone to say what the item waits on.
     const older = item(8, { place: { ...place(8), wait: { named: "#4483", reason: "the change before this one goes live" } } });
 
     expect(waitConditionText(wording, older)).toBeNull();
-    expect(todoSearchFields(wording, older, [], now).find((field) => field.label === wording("todo.label.wait_note"))?.text).toBe("the change before this one goes live");
+    expect(todoSearchFields(wording, older, now).find((field) => field.label === wording("todo.label.wait_note"))?.text).toBe("the change before this one goes live");
   });
 
   test("the testbed line says a held seat by its own sentence and a wait by the one carrying its place", () => {
@@ -2206,9 +1984,9 @@ describe("what the job under way waits for", () => {
     const row = waitsFor({ for: "checkout", checkout: "repo-a" });
     const line = jobWaitLine(wording, row, NOW + 60);
 
-    expect(todoSearchFields(wording, row, [], NOW + 60).some((field) => field.text === line && field.shown)).toBe(true);
+    expect(todoSearchFields(wording, row, NOW + 60).some((field) => field.text === line && field.shown)).toBe(true);
     expect(
-      todoSearchFields(wording, item(5, { place: place(5, "working", { job: 91 }) }), [], NOW + 60).some(
+      todoSearchFields(wording, item(5, { place: place(5, "working", { job: 91 }) }), NOW + 60).some(
         (field) => field.label === wording("todo.label.field_job_wait") && field.text !== null
       )
     ).toBe(false);

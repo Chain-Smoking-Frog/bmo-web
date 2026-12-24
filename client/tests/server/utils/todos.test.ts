@@ -920,7 +920,7 @@ describe("what a row carries", () => {
   test("an unassigned row names no worker, and an item nothing has run for carries no time", async () => {
     stand([item(9)]);
 
-    expect(await readTodoItem(9)).toMatchObject({ worker: null, model: null, ranOn: null, seconds: null, spans: [] });
+    expect(await readTodoItem(9)).toMatchObject({ worker: null, model: null, ranOn: null, seconds: null });
   });
 
   test("where its job's close stands, out of the agency's one answer, and nothing where it says none", async () => {

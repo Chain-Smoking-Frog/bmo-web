@@ -21,13 +21,12 @@ const ADDRESS = "http://127.0.0.1:3999/";
 
 function item(): TodoItem {
   return withPlace({ goal: null, background: null, conversation: [],
-    id: ITEM, title: "item-title", instruction: "item-instruction", requester: "Owner", requesterId: 42, chatId: 42, approved: true,
+    id: ITEM, title: "item-title", instruction: "item-instruction", requester: "Owner", approved: true,
     awaitingApproval: false, recommended: false, done: false, place: placeOf(ITEM, "working", { job: JOB }), worker: "repo-a",
     priority: 1, position: 0, status: "leased", model: null, agent: "agent-a", ranOn: null, note: null, reports: [], unfinished: null,
     rejections: 0, unfinishedResolvedAt: null, unfinishedResolution: null, heldAt: null, heldReason: null, dropReason: null, heldKind: null,
     noticesOff: null, mergedInto: null, mergedAt: null, mergedIntoTitle: null, mergedFrom: [], attempts: 1,
-    stopped: null, holding: null, waiting: null, deployWaits: false,
-    orderActive: false, seconds: null, spans: [], createdAt: NOW - 3_600, doneAt: null
+    seconds: null, createdAt: NOW - 3_600, doneAt: null
   });
 }
 

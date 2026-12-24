@@ -36,7 +36,7 @@ onConsoleEvent((event) => heard.push(event));
 function item(id: number, over: Partial<TodoItem> = {}): TodoItem {
   return {
     id, title: `Item ${id}`, done: false, mergedInto: null, status: "pending", approved: true,
-    stopped: null, place: placeOf(id, "waiting"), ...over
+    place: placeOf(id, "waiting"), ...over
   } as TodoItem;
 }
 
@@ -108,9 +108,9 @@ test("hands on the earlier messages, and a message refused for a rest writes no 
   expect(done.failure).toBe(wording("documents.message.unanswered_resting"));
 });
 
-test("names a held item's hold, a stopped one as stopped and one still ending as stopping", () => {
+test("names a held item's hold, and one still ending as stopping", () => {
   expect(itemTopic(item(5, { status: "held" }))).toMatchObject({ held: true, hold: "pause", stopping: false });
-  expect(itemTopic(item(5, { status: "held", stopped: { reason: null, place: null, failures: 0 } as TodoItem["stopped"], place: placeOf(5, "stopping") })))
-    .toMatchObject({ held: true, hold: "stop", stopping: true });
+  expect(itemTopic(item(5, { status: "held", place: placeOf(5, "stopping") })))
+    .toMatchObject({ held: true, hold: "pause", stopping: true });
   expect(itemTopic(item(6, { mergedInto: 9, done: true }))).toMatchObject({ held: false, hold: null, mergedInto: 9, done: true });
 });

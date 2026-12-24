@@ -1,6 +1,6 @@
 import { agentNameLabel, bmoLabel } from "./agents";
 import { GENERIC_TOOL_ICON, toolCall } from "./log";
-import { toolFace } from "./spans";
+import { toolFace } from "./tool-face";
 import { tokenText } from "./usage";
 import { subjectOf as joinedSubject } from "#shared/particles";
 import { timerClock } from "bmo-ui/app/domain/time";

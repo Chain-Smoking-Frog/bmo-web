@@ -20,7 +20,6 @@ function item(id: number, over: Partial<TodoItem> = {}): TodoItem {
     heldKind: null,
     mergedInto: null,
     progress: null,
-    stopped: null,
     doneAt: null,
     ...over
   } as TodoItem);

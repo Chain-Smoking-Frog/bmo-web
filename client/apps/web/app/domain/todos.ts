@@ -1,24 +1,19 @@
 import { DONE_PAGE_SIZE } from "#shared/config";
-import { shownInside, spanFace } from "./spans";
-import { formatDateClock, formatStamp, remainingText, spanClock, toUnixSeconds } from "bmo-ui/app/domain/time";
+import { formatDateClock, formatStamp, spanClock, toUnixSeconds } from "bmo-ui/app/domain/time";
 import { receivedWord } from "./received-word";
 import { heldLabel } from "~/domain/queue-place";
-import { queuePlaceWord } from "~/domain/queue-place";
 import { jobWaitParts, jobWaitWords } from "#shared/job-wait";
 import { heldForDeploy, jobAtWork, jobGoingOn, jobLogStands, jobRunsNow, waitsForDeploy } from "#shared/item-place";
 import { waitReasonWords, waitingWords } from "#shared/queue-standing";
 import { CONVERSATION_HEAD, instructionSegments, orderedSegments, PART_ORDER, SAID_LABELS } from "#shared/todo-blocks";
-import { tokenText } from "./usage";
-import { itemRanModel } from "#shared/ran-model";
 import { shortModel } from "#shared/model-short";
 import { todoModelPlan } from "./todo-models";
 import { countText } from "./numbers";
 import { stageNameText } from "./stage-kind";
 
 import type { SearchField } from "bmo-ui/shared/search";
-import type { HeldItem, ItemPlace, ItemPlaceState, ItemTestbedTurn, JobChosenBy, RoomSummary, TodoAction, TodoApproval, TodoBoard, TodoBoardRow, TodoItem, TodoReport, TodoReview, TodoSpan } from "#shared/types";
+import type { HeldItem, ItemPlace, ItemPlaceState, ItemTestbedTurn, JobChosenBy, TodoAction, TodoApproval, TodoBoard, TodoBoardRow, TodoItem, TodoReport, TodoReview } from "#shared/types";
 import type { JobWaitPart } from "#shared/job-wait";
-import type { BarColor } from "bmo-ui/app/domain/bars";
 import type { Translate } from "#shared/wording";
 
 export interface TodoSection {
@@ -48,17 +43,12 @@ export interface TodoConditions {
   worker: string | null;
   // An outstanding note still standing, or one already resolved.
   unfinished: "open" | "resolved" | null;
-  // The room a request came from, or NO_ROOM for one filed outside every room.
-  chat: string | null;
   requester: string | null;
   // The items waiting on the owner's answer: one of their questions put to a person and not yet settled.
   question: "awaiting" | null;
 }
 
-// What the room condition's value is for a request filed outside every room.
-export const NO_ROOM = "-";
-
-export const NO_CONDITIONS: TodoConditions = { worker: null, unfinished: null, chat: null, requester: null, question: null };
+export const NO_CONDITIONS: TodoConditions = { worker: null, unfinished: null, requester: null, question: null };
 
 const CONDITION_KEYS = Object.keys(NO_CONDITIONS) as (keyof TodoConditions)[];
 
@@ -119,48 +109,6 @@ export function reportsTip(t: Translate, reports: readonly TodoReport[]): string
   const kinds = [...new Set(reports.map((report) => report.kind))].map((kind) => receivedWord(t, REPORT_KIND_LABELS, kind));
 
   return [t("todo.label.report_count", { n: reports.length }), kinds.join(", ")].join(" · ");
-}
-
-// The line a stopped row carries under its badge: what stopped it, and — while it stands at the head
-// of its worker's queue — where it stands and why it is not resumed yet, in the bot's own words.
-// The one short line a stopped order at the head of its worker's queue says on its card: its place
-// alone — "held, its place to resume". What stopped it and why it waits stand whole in the item's detail
-// (stopDetail), and how many times it failed is a badge of its own.
-export function stoppedLine(t: Translate, item: TodoItem): string | null {
-  const stop = item.stopped;
-
-  return stop === null || stop.place === null ? null : queuePlaceWord(t, stop.place);
-}
-
-// A stopped order's stand whole, for the item's detail: what stopped it, its place with why, and the
-// failures counted.
-export function stopDetail(t: Translate, item: TodoItem): { reason: string | null; place: string; why: string; failures: number } | null {
-  const stop = item.stopped;
-
-  return stop === null || stop.place === null
-    ? null
-    : { reason: stop.reason, place: queuePlaceWord(t, stop.place), why: stop.place.why, failures: stop.failures };
-}
-
-// The line a running row carries while its job stands on a long wait it marked: what it waits on,
-// the target, and what is left of the time it gave, or that the time has passed.
-export function waitingLine(t: Translate, item: TodoItem, now: number): string | null {
-  const wait = item.waiting;
-
-  if (wait === null) {
-    return null;
-  }
-
-  const left = wait.until > now ? remainingText(t, wait.until, now) : t("todo.label.waiting_overdue");
-
-  return wait.target.kind === "unit"
-    ? t("todo.label.waiting_unit", { what: wait.what, name: wait.target.name, left })
-    : t("todo.label.waiting_pid", { what: wait.what, pid: wait.target.pid, left });
-}
-
-// Whether the time a marked wait gave has passed, which the line says in the warning colour.
-export function waitingOverdue(item: TodoItem, now: number): boolean {
-  return item.waiting !== null && item.waiting.until <= now;
 }
 
 // How long a wait has stood, in the shortest true figure: seconds under a minute, whole minutes after. `since` is the
@@ -267,11 +215,6 @@ export function waitConditionText(t: Translate, item: TodoItem): string | null {
   const words = waitingWords(t, item.place.wait, item.waitingOn ?? [], waitingMoment, (state) => placeWordOf(t, state));
 
   return words === null || words.lines.length === 0 ? null : words.lines.map((one) => one.text).join(" · ");
-}
-
-// The line a running row carries while a backlog deployment holds the queue waiting for its job.
-export function deployWaitsLine(t: Translate, item: TodoItem): string | null {
-  return item.deployWaits ? t("todo.label.deploy_waits") : null;
 }
 
 // Why an item in the queue with no job of it under way waits, on the row's own line (docs/web.md, the TODO panel's
@@ -393,12 +336,6 @@ function closeWaiting(item: TodoItem): boolean {
 export function stateLabel(t: Translate, item: TodoItem): string {
   const code = item.place.state;
 
-  // A row waiting because its work order stopped says so: it is not waiting in the queue like the rows
-  // around it, and what stopped it is read under the badge.
-  if (code === "waiting" && item.stopped !== null) {
-    return t("todo.label.state_stopped");
-  }
-
   // An item whose work is done and which only waits for its close is told apart from the other waits.
   if (closeWaiting(item)) return t("todo.label.state_close_wait");
 
@@ -461,7 +398,6 @@ export const QUEUED_HOLD_FACES: Record<QueuedHold, { colour: PlaceColour; icon: 
 export function stateIcon(item: TodoItem): string {
   const code = item.place.state;
 
-  if (code === "waiting" && item.stopped !== null) return "i-material-symbols-stop-circle-outline";
   if (closeWaiting(item)) return "i-material-symbols-pending-actions";
   // The owner's own stop wears a raised hand, told apart from a hold at a glance.
   if ((code === "held" || code === "stopping") && item.heldKind === "stop") return "i-material-symbols-back-hand-outline";
@@ -475,8 +411,6 @@ export function stateIconClass(item: TodoItem): string {
 }
 
 export function stateColour(item: TodoItem): PlaceColour {
-  // Waiting because a work order stopped is what anybody reading the row would want to see first.
-  if (item.place.state === "waiting" && item.stopped !== null) return "warning";
   if (closeWaiting(item)) return "info";
   if (item.place.state === "held" && (item.heldKind === "follow" || item.heldKind === "check")) {
     return QUEUED_HOLD_FACES[item.heldKind].colour;
@@ -623,7 +557,7 @@ export function canResolve(item: TodoItem): boolean {
 // an order stopped and waiting in line — and it is not already his stop. A plain hold whose run
 // still goes can be turned into one, since the hold alone lets that run finish.
 export function canStop(item: TodoItem): boolean {
-  return !item.done && item.heldKind !== "stop" && (jobGoingOn(item.place.state) || item.orderActive || item.stopped !== null);
+  return !item.done && item.heldKind !== "stop" && jobGoingOn(item.place.state);
 }
 
 // The line a merged item carries: which item it was merged into, and since when. A finished one
@@ -711,12 +645,10 @@ export function conditionsOf(value: unknown): TodoConditions {
   const held = value === null || typeof value !== "object" ? {} : (value as Record<string, unknown>);
   const text = (raw: unknown): string | null => (typeof raw === "string" && raw.trim() !== "" ? raw.trim() : null);
   const unfinished = text(held.unfinished);
-  const chat = text(held.chat);
 
   return {
     worker: text(held.worker),
     unfinished: unfinished === "open" || unfinished === "resolved" ? unfinished : null,
-    chat: chat === NO_ROOM || (chat !== null && /^-?\d+$/.test(chat)) ? chat : null,
     requester: text(held.requester),
     question: text(held.question) === "awaiting" ? "awaiting" : null
   };
@@ -814,65 +746,12 @@ export function todoSections(
   return conditionCount(view.conditions) === 0 ? shown : shown.filter((section) => section.items.length > 0);
 }
 
-// One stretch of an item's time as a bar shows it: what it is called, what the legend says
-// after the clock, how long it was and the colour it is drawn in.
-export interface TimeSegment {
-  label: string;
-  detail: string | null;
-  seconds: number;
-  color: BarColor;
-}
-
-// One bar and what it is a bar of. The max is what the widths are shares of, and it is the
-// bar's own rather than the item's: only one of these bars divides the item's time, and a bar
-// whose parts overlap says so in its note instead of pretending to a whole.
-export interface TimeBar {
-  title: string;
-  note: string | null;
-  max: number;
-  segments: TimeSegment[];
-}
-
 // How long the item took, as the block beside its account reads it: the whole of the time, how
 // many runs went into it, and the bars that break it down.
 export interface TodoTime {
   total: string;
   attempts: string | null;
-  bars: TimeBar[];
 }
-
-// What each phase is drawn in, and the order the phases stand in — the order a job goes
-// through them, not the order of their lengths, because a partition read out of sequence is
-// harder to read than a list. A phase is the same colour on every item, so the shape of one
-// item's bar can be compared with another's at a glance.
-// The phases are named by bmo-job as it records them (bmo-job's docs/jobs.md, 「Where a job's time went」): the
-// wait for the checkout's lock, getting ready, the run and finishing. The names are data it is matched on,
-// each said by the pack's word for it; a phase it does not know stands under its own name, last.
-const PHASES: readonly { name: string; color: BarColor; label: string }[] = [
-  { name: "wait", color: "neutral", label: "todo.label.phase_wait" },
-  { name: "ready", color: "info", label: "todo.label.phase_ready" },
-  { name: "agent run", color: "primary", label: "todo.label.phase_run" },
-  { name: "finish", color: "success", label: "todo.label.phase_finish" }
-];
-
-const PHASE_ORDER = PHASES.map((phase) => phase.name);
-
-// The phase the agent's own run is, which names who ran it where that is known.
-const RUN_PHASE = "agent run";
-
-// The colours the inside bar runs through, in order. Nothing here is red: these segments are
-// what the work went to, and a red one would read as something having gone wrong.
-const INSIDE_COLORS: BarColor[] = ["primary", "info", "success", "warning", "secondary"];
-
-// How many of the things inside the run get a segment of their own. Past this the tail is
-// short spans in a panel a few hundred pixels wide, where another colour says less than one
-// segment saying how many were folded into it.
-const INSIDE_SHOWN = 5;
-
-// A phase whose seconds round to nothing is left out of the legend: it took no time anybody
-// can read, and a row saying 0 seconds is a row spent on nothing. Its width stays in the bar's max,
-// so the bar goes on being the whole of the item's time.
-const READABLE_SECONDS = 0.5;
 
 // How long the item took and what the time went to, for the block that stands under the
 // account of it. An item no run has finished has none of this — a nought would read as work
@@ -887,108 +766,8 @@ export function todoTimeline(t: Translate, item: TodoItem): TodoTime | null {
     total: t("todo.label.time_total", { time: spanClock(t, item.seconds) }),
     // Every run of the item is in that total, the ones that failed included, so a total made of
     // more than one says how many it is made of.
-    attempts: item.attempts > 1 ? t("todo.label.time_attempts", { n: item.attempts }) : null,
-    // A bar with nothing to draw is a title over an empty track, which says less than no bar at
-    // all: an item whose every phase rounds under a second has one, and so has one whose inside
-    // spans were all answered the instant they were called.
-    bars: [phaseBar(t, item.spans, runnerOf(t, item)), insideBar(t, item.spans, runnerOf(t, item))].filter(
-      (bar): bar is TimeBar => bar !== null && bar.segments.length > 0 && bar.max > 0
-    )
+    attempts: item.attempts > 1 ? t("todo.label.time_attempts", { n: item.attempts }) : null
   };
-}
-
-// Who ran the item's work and on which road, as the run's phase and the bar inside it name it: its worker — the base
-// worker where it names none — and the provider and model its work last went out on; null before any run went out.
-function runnerOf(t: Translate, item: TodoItem): string | null {
-  const ran = itemRanModel(item.model, item.ranOn);
-
-  if (item.ranOn === null || ran === null) return null;
-
-  return t("todo.label.runner", { worker: item.worker ?? t("todo.label.base_worker"), road: ran.shown });
-}
-
-// The bar that divides the item's time: the phases, in the order a job passes through them.
-// They are a true partition of what the total counts, so the widths mean exactly what they look
-// like and the bar needs no word of warning under it.
-function phaseBar(t: Translate, spans: TodoSpan[], runner: string | null): TimeBar | null {
-  const phases = spans.filter((span) => span.kind === "phase");
-
-  if (phases.length === 0) {
-    return null;
-  }
-
-  return {
-    title: t("todo.title.time_phases"),
-    note: null,
-    max: totalSeconds(phases),
-    segments: [...phases]
-      .sort((left, right) => phaseAt(left.name) - phaseAt(right.name))
-      .filter((phase) => phase.seconds >= READABLE_SECONDS)
-      .map((phase) => {
-        const known = PHASES.find((one) => one.name === phase.name);
-
-        const label = known === undefined ? phase.name : known.name === RUN_PHASE && runner !== null ? t("todo.label.phase_run_by", { runner }) : t(known.label);
-
-        return { ...segment(t, phase, known?.color ?? "neutral"), label };
-      })
-  };
-}
-
-// The bar of what happened inside the run: the tools it called and the branches it opened,
-// longest first, with the tail folded into one segment. These ran side by side and each counts
-// its own seconds, so they are shares of one another rather than of the job — which is why the
-// max is their own sum and why the bar says as much on the screen.
-function insideBar(t: Translate, spans: TodoSpan[], runner: string | null): TimeBar | null {
-  const inside = shownInside(spans.filter((span) => span.kind !== "phase")).sort(
-    (left, right) => right.seconds - left.seconds
-  );
-
-  if (inside.length === 0) {
-    return null;
-  }
-
-  const shown = inside.slice(0, INSIDE_SHOWN);
-  const tail = inside.slice(INSIDE_SHOWN);
-  const segments = shown.map((span, at) => segment(t, span, INSIDE_COLORS[at % INSIDE_COLORS.length] ?? "primary"));
-
-  if (tail.length > 0) {
-    segments.push({ label: t("todo.label.time_rest", { n: tail.length }), detail: null, seconds: totalSeconds(tail), color: "neutral" });
-  }
-
-  return {
-    title: runner === null ? t("todo.title.time_inside") : t("todo.title.time_inside_by", { runner }),
-    note: t("todo.message.time_inside_note"),
-    max: totalSeconds(segments),
-    segments
-  };
-}
-
-function segment(t: Translate, span: TodoSpan, color: BarColor): TimeSegment {
-  return { label: spanFace(t, span), detail: spanDetail(t, span), seconds: span.seconds, color };
-}
-
-// What the legend says after the clock, or nothing where the span has nothing more to say: how
-// many calls the seconds are added over, and the tokens for the one kind of span that states
-// them.
-function spanDetail(t: Translate, span: TodoSpan): string | null {
-  const parts = [
-    span.times > 1 ? t("todo.label.span_times", { n: span.times }) : null,
-    span.tokens === null ? null : t("todo.label.span_tokens", { tokens: tokenText(span.tokens) })
-  ].filter((part): part is string => part !== null);
-
-  return parts.length === 0 ? null : parts.join(" · ");
-}
-
-// Where a phase stands in the run. A phase this list does not name is one nobody has met, and
-// it goes last rather than being dropped: it is still time the item took.
-function phaseAt(name: string): number {
-  const at = PHASE_ORDER.indexOf(name);
-
-  return at === -1 ? PHASE_ORDER.length : at;
-}
-
-function totalSeconds(spans: readonly { seconds: number }[]): number {
-  return spans.reduce((sum, span) => sum + span.seconds, 0);
 }
 
 // One thing said in the conversation an item was filed from: which side said it, where the words
@@ -1130,14 +909,6 @@ export function approvalCells(t: Translate, item: TodoItem, approvals: readonly 
     ...recommended,
     { key: "approve", label: t("todo.label.approval_given"), tip: null, ...approved }
   ];
-}
-
-// Where a request came from, for a row waiting on the owner: the room and the person who asked.
-export function requesterLine(item: TodoItem, rooms: RoomSummary[]): string {
-  const room = rooms.find((candidate) => candidate.chatId === item.chatId);
-  const where = item.chatId === null ? null : (room?.title ?? String(item.chatId));
-
-  return where === null ? item.requester : `${where} · ${item.requester}`;
 }
 
 // Whether an item can go further in that direction: the first of the queue cannot go up and
@@ -1585,7 +1356,6 @@ function modelSearchText(item: TodoItem): string | null {
 export function todoSearchFields(
   t: Translate,
   item: TodoItem,
-  rooms: RoomSummary[],
   now: number = toUnixSeconds(Date.now())
 ): SearchField[] {
   const pending = item.place.state === "awaiting-approval";
@@ -1598,13 +1368,11 @@ export function todoSearchFields(
     { label: t("todo.label.field_model"), text: modelSearchText(item), shown: true },
     { label: t("todo.label.field_worker"), text: item.worker, shown: true },
     { label: t("todo.label.field_unfinished"), text: unfinishedLabel(t, item), shown: true },
-    { label: t("todo.label.field_requester"), text: pending ? requesterLine(item, rooms) : item.requester, shown: pending },
-    { label: t("todo.label.field_stopped"), text: stoppedLine(t, item), shown: true },
+    { label: t("todo.label.field_requester"), text: item.requester, shown: pending },
     // A held row's reason and the reason its job notices are off, each under the row's title.
     { label: t("todo.label.hold_reason"), text: item.heldAt === null ? null : item.heldReason, shown: true },
     { label: t("todo.label.drop_reason"), text: item.dropReason, shown: true },
     { label: t("todo.label.notices_reason"), text: item.noticesOff?.reason ?? null, shown: true },
-    { label: t("todo.label.field_waiting"), text: waitingLine(t, item, now), shown: true },
     // What the job under way waits for, which the row says on a line of its own.
     { label: t("todo.label.field_job_wait"), text: jobWaitLine(t, item, now), shown: true },
     { label: t("todo.label.field_job_stuck"), text: jobStuckLine(t, item, now), shown: true },
@@ -1613,13 +1381,7 @@ export function todoSearchFields(
     // in its instruction or its report does.
     { label: t("todo.label.wait_condition"), text: waitConditionText(t, item), shown: false },
     { label: t("todo.label.wait_note"), text: item.place?.wait?.reason ?? null, shown: false },
-    { label: t("todo.label.field_deploy_waits"), text: deployWaitsLine(t, item), shown: true },
     { label: t("todo.label.field_merged"), text: item.mergedInto === null ? null : t("todo.label.field_merged_into", { id: item.mergedInto }), shown: true },
-    {
-      label: t("todo.label.field_checkout"),
-      text: item.holding === null ? null : t("todo.label.field_checkout_reason", { reason: item.holding }),
-      shown: true
-    },
     { label: t("todo.label.field_instruction"), text: item.instruction, shown: false },
     { label: t("todo.label.field_report"), text: item.reports.length === 0 ? null : item.reports.map((report) => report.body).join("\n\n"), shown: false },
     { label: t("todo.label.field_unfinished"), text: item.unfinished, shown: false },

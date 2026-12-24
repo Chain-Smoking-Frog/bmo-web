@@ -38,8 +38,6 @@ function item(id: number, unfinished: string | null): TodoItem {
     background: null,
     conversation: [],
     requester: "Owner",
-    requesterId: 42,
-    chatId: 42,
     approved: true,
     awaitingApproval: false,
     recommended: false,
@@ -66,13 +64,7 @@ function item(id: number, unfinished: string | null): TodoItem {
     mergedIntoTitle: null,
     mergedFrom: [],
     attempts: 1,
-    stopped: null,
-    holding: null,
-    waiting: null,
-    deployWaits: false,
-    orderActive: false,
     seconds: null,
-    spans: [],
     createdAt: NOW - 120,
     doneAt: NOW - 60
   });

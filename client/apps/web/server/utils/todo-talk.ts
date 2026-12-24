@@ -67,7 +67,7 @@ export function itemTopic(item: TodoItem): Record<string, unknown> {
     done: item.done,
     mergedInto: item.mergedInto,
     held,
-    hold: held ? (item.stopped === null ? "pause" : "stop") : null,
+    hold: held ? "pause" : null,
     // A hold whose place says the item's job still ends is winding down, which is what the head of the talk says.
     stopping: item.place.state === "stopping",
     approved: item.approved,
