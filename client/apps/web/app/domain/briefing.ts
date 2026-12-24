@@ -167,6 +167,8 @@ export interface SoundHandlers {
   paused: () => void;
   // It was asked to play and waits for another tab's voice instead; the desk's `resume` plays it.
   waits: () => void;
+  // It gave the browser's turn up, as it stood still or its page froze, and asks for it again by itself.
+  gaveWay: () => void;
   // It played on, or, where `played` is false, more of its data came.
   moved?: (played: boolean) => void;
   // Enough of its data has come to play.
@@ -227,6 +229,9 @@ export const BRIEFING_PAUSE_MS = 600;
 // How long a line of a live talk waits for another tab's voice before it is dropped: it is heard on the device that
 // talks already, and said much later here it would only confuse.
 export const TALK_WAIT_MS = 3_000;
+
+// How long a line of a live talk that gave its turn up may stay away before it is dropped, so the tab's next line plays.
+export const TALK_AWAY_MS = 15_000;
 
 // How long a briefing played to its end stays in the player before it goes (docs/web.md, 「Messages」, the briefing's
 // player).
@@ -366,6 +371,8 @@ interface Current {
   // stand in another tab by then.
   roomLeft: boolean;
   byItself: boolean;
+  // When a talk's line gave the browser's turn up; none once it has asked for it again.
+  awayAt: number | null;
   // What was last told of a talk's line, none while it has not been heard.
   told: LiveVoicePhase | null;
 }
@@ -806,6 +813,7 @@ export class BriefingDesk {
       // Only a sound that is heard takes the sound from the page's other players.
       playing: () => {
         current.begun = true;
+        current.awayAt = null;
         this.goOn(current);
         this.move(current, "playing");
 
@@ -816,18 +824,20 @@ export class BriefingDesk {
       paused: () => this.paused(current),
       waits: () => {
         current.held = true;
+        current.awayAt = null;
         this.goOn(current);
         this.move(current, "waiting");
         this.tell(current);
         void this.dropAllLate();
       },
+      gaveWay: () => (playable.talkLine === null ? this.paused(current) : void this.awaitReturn(current)),
       // A talk's line has no player to stay in, so it goes at once.
       ended: () => (playable.talkLine === null ? void this.settle(current) : this.finish(key)),
       failed: () => this.fail(current, null)
     });
 
     sound.muted = silent;
-    current = { playable, sound, over: false, begun: false, held, stopped: false, offered: false, roomLeft: false, byItself, told: null };
+    current = { playable, sound, over: false, begun: false, held, stopped: false, offered: false, roomLeft: false, byItself, awayAt: null, told: null };
     this.current = current;
 
     if (playable.talkLine === null) this.show(current);
@@ -876,6 +886,23 @@ export class BriefingDesk {
     }
   }
 
+  // A talk's line that gave the turn up keeps its place, and the lines after it, until its sound asks again; one that
+  // stays away too long goes. A frozen page keeps it until it thaws.
+  private async awaitReturn(current: Current): Promise<void> {
+    if (current.over) return;
+
+    this.tell(current);
+
+    if (this.frozen) return;
+
+    const awayAt = this.deps.now();
+
+    current.awayAt = awayAt;
+    await this.deps.wait(TALK_AWAY_MS);
+
+    if (!current.over && current.awayAt === awayAt) this.finish(current.playable.key);
+  }
+
   // It will not go on by itself, so its room and what waits behind it are for the tabs that can play.
   private standStill(current: Current): void {
     if (current.stopped) return;
@@ -920,7 +947,7 @@ export class BriefingDesk {
     this.finish(current.playable.key);
   }
 
-  // A line that has been here a while goes where this tab then waits for another tab's voice.
+  // A line that has been here a while goes where this tab has waited for another tab's voice since before it came.
   private async dropLate(line: Playable): Promise<void> {
     const { others } = this.deps;
 
@@ -928,7 +955,10 @@ export class BriefingDesk {
 
     await this.talkWaitFrom(line.cameAt);
 
-    if (others.askedAt() !== null) this.dropLines((one) => one === line);
+    const askedAt = others.askedAt();
+
+    // A wait begun later has its own while, which `dropAllLate` ends.
+    if (askedAt !== null && askedAt <= line.cameAt) this.dropLines((one) => one === line);
   }
 
   // Every line that has been here a while goes once this tab has waited that long for another tab's voice.

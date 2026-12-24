@@ -362,7 +362,7 @@ function turnOf(locks: SharedBrowser["locks"], deps: Pick<DeskDeps, "pagePlaying
       away = why;
       inner.pause();
       leave();
-      on.paused();
+      on.gaveWay();
     }
 
     standing = {

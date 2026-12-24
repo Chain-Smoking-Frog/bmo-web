@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 
-import { BRIEFING_PAUSE_MS, BRIEFING_SETTLE_MS, BRIEFING_TRIAL_KEY, BriefingDesk, CLAIM_MS, TALK_WAIT_MS } from "../../../apps/web/app/domain/briefing";
+import { BRIEFING_PAUSE_MS, BRIEFING_SETTLE_MS, BRIEFING_TRIAL_KEY, BriefingDesk, CLAIM_MS, TALK_AWAY_MS, TALK_WAIT_MS } from "../../../apps/web/app/domain/briefing";
 import { offerOf, oneVoice, STILL_MS, UNPLAYED_MS } from "../../../apps/web/app/domain/one-voice";
 
 import { BRIEFING_SHOWN_MS } from "../../../apps/web/shared/config";
@@ -948,6 +948,30 @@ function sayLine(tab: Tab, id: number): void {
   void tab.desk.hear({ ...heardOf(id, 9), speech: true });
 }
 
+interface Line {
+  browser: ReturnType<typeof standInBrowser>;
+  tab: Tab;
+  sound: TabSound;
+  other: Tab;
+}
+
+// A line of a live talk given its turn just now, its data coming or not, and another tab with nothing.
+async function lineAlone(comes: boolean): Promise<Line> {
+  const browser = standInBrowser();
+  const tab = browser.open();
+  const other = browser.open();
+
+  tab.at.coming = { flows: comes, ready: comes };
+  sayLine(tab, 7);
+  await browser.pass(CLAIM_MS);
+
+  const [sound] = tab.sounds;
+
+  if (sound === undefined) throw new Error("the line has no sound");
+
+  return { browser, tab, sound, other };
+}
+
 describe("a live talk's line", () => {
   test("is dropped once it has waited a while for another tab's voice", async () => {
     const { browser, second } = await twoTabs();
@@ -1011,6 +1035,114 @@ describe("a live talk's line", () => {
 
     await browser.pass(1);
     expect(second.desk.playing()).toBeNull();
+  });
+
+  test("waits as long as any for another tab's voice where it begins to wait a while after it came", async () => {
+    const browser = standInBrowser();
+    const first = browser.open();
+    const second = browser.open();
+
+    sayLine(second, 7);
+    await browser.pass(CLAIM_MS);
+    sayLine(second, 8);
+    void first.desk.hear(heardOf(1, 1));
+    await browser.pass(CLAIM_MS + 1_000);
+    second.sounds[0]?.end();
+    await settled();
+    await browser.pass(BRIEFING_PAUSE_MS + TALK_WAIT_MS - 1);
+    expect(browser.aloud()).toEqual(["1"]);
+    expect(second.desk.playing()).toBe("briefing:8");
+
+    await browser.pass(1);
+    expect(second.desk.playing()).toBeNull();
+  });
+
+  test.each([
+    ["comes late", false, async ({ browser }: Line) => browser.pass(8_000)],
+    ["stands still before it starts", false, async ({ browser, sound }: Line) => {
+      await browser.pass(1_000);
+      sound.trickle();
+      await browser.pass(7_000);
+    }],
+    ["stops midway", true, async ({ browser, sound }: Line) => {
+      await browser.pass(9_000);
+      sound.stall();
+      await browser.pass(STILL_MS + 1_000);
+    }],
+    ["is frozen with its tab midway", true, async ({ browser, tab }: Line) => {
+      await browser.pass(2_000);
+      tab.freeze();
+      await browser.pass(60_000);
+      expect(browser.aloud()).toEqual([]);
+      tab.thaw();
+    }]
+  ])("plays to its end where it %s", async (_how, comes, meets) => {
+    const line = await lineAlone(comes);
+    const { browser, tab, sound } = line;
+
+    await meets(line);
+    expect(tab.desk.playing()).toBe("briefing:7");
+
+    sound.arrive();
+    await settled();
+    expect(browser.aloud()).toEqual(["7"]);
+
+    await browser.pass(TALK_AWAY_MS);
+    expect(browser.aloud()).toEqual(["7"]);
+
+    await browser.end();
+    expect(tab.desk.playing()).toBeNull();
+  });
+
+  test("that gave its turn up is dropped once it has waited a while for another tab's voice again", async () => {
+    const { browser, tab, sound, other } = await lineAlone(false);
+
+    void other.desk.hear(heardOf(1, 1));
+    await browser.pass(8_000);
+    expect(browser.aloud()).toEqual(["1"]);
+
+    sound.arrive();
+    await settled();
+    await browser.pass(TALK_WAIT_MS - 1);
+    expect(tab.desk.playing()).toBe("briefing:7");
+
+    await browser.pass(1);
+    expect(tab.desk.playing()).toBeNull();
+    expect(browser.aloud()).toEqual(["1"]);
+  });
+
+  test("that stayed away before its tab froze plays on where it comes back to that tab", async () => {
+    const { browser, tab, other } = await lineAlone(false);
+
+    other.leave();
+    await browser.pass(STILL_MS + 1_000);
+    tab.at.coming = { flows: true, ready: true };
+    tab.freeze();
+    await browser.pass(1_000);
+    tab.thaw();
+    await browser.pass(2 * CLAIM_MS + BRIEFING_PAUSE_MS);
+    expect(browser.aloud()).toEqual(["7"]);
+
+    await browser.pass(TALK_AWAY_MS);
+    expect(browser.aloud()).toEqual(["7"]);
+  });
+
+  test("that never comes holds up neither another tab nor, for long, the next line of its own", async () => {
+    const { browser, tab, other } = await lineAlone(false);
+
+    tab.at.coming = { flows: true, ready: true };
+    sayLine(tab, 8);
+    void other.desk.hear(heardOf(1, 1));
+    await browser.pass(STILL_MS);
+    expect(browser.aloud()).toEqual(["1"]);
+
+    await browser.end();
+    await browser.pass(TALK_AWAY_MS - BRIEFING_SETTLE_MS - BRIEFING_PAUSE_MS - 1);
+    expect(tab.desk.playing()).toBe("briefing:7");
+    expect(tab.desk.queued()).toEqual(["briefing:8"]);
+
+    await browser.pass(1 + BRIEFING_PAUSE_MS);
+    expect(browser.aloud()).toEqual(["8"]);
   });
 });
 
