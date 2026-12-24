@@ -221,6 +221,8 @@ export class LiveTalk {
   private kept: Pick<Captions, "person" | "voice"> = { person: "" };
   private readonly voices = new Map<number, LiveVoice>();
   private readonly lines = new Map<ExactMessageId, number>();
+  // The voice numbers a part told as settled.
+  private readonly settledVoices = new Set<number>();
   private endedAt = 0;
   private part: LastPart | null = null;
   // `heard` once the engine was hearing a part of what the closing talk said.
@@ -307,7 +309,8 @@ export class LiveTalk {
       // What was just said is still being cut into its part, which only an open socket keeps.
       if (waiting) {
         this.closed(this.closing?.link);
-        this.closing = { link: on.link, heard: this.hearing, calledOff: this.deps.after(LIVE_CLOSING_MS, () => this.closed(on.link)) };
+        // A voice just heard may be a part the engine has not opened yet, whose end alone closes the talk.
+        this.closing = { link: on.link, heard: this.hearing && !this.sounding(), calledOff: this.deps.after(LIVE_CLOSING_MS, () => this.closed(on.link)) };
         on.link.sound(new Int16Array((patienceMs + PAST_PATIENCE_MS) * PER_MS));
       } else {
         on.link.close();
@@ -329,6 +332,7 @@ export class LiveTalk {
     this.kept = { person: "" };
     this.voices.clear();
     this.lines.clear();
+    this.settledVoices.clear();
     this.tellVoices();
     this.caption({ person: "", agent: "" });
     this.move("off");
@@ -414,18 +418,20 @@ export class LiveTalk {
       this.hearing = event.on;
 
       if (event.on) {
+        this.holding = true;
         this.unheard?.();
         this.unheard = null;
       } else if (this.unheard === null) {
-        // A voice still awaited is not the one whose end this tells.
-        this.settle();
+        // A voice still awaited, or sounding now, is not the one whose end this tells.
+        if (this.sounding()) this.awaitHearing();
+        else this.settle();
       }
     } else if (event.type === "partial") {
       this.meet(event.voice);
 
       if (event.text !== "") this.caption({ ...this.captions, person: event.text, voice: event.voice?.number });
     } else if (event.type === "part") {
-      this.meet(event.voice, event.messageId);
+      this.meetPart(event.voice, event.messageId);
       this.answered(on, event);
     } else if (event.type === "failed") {
       // A talk whose pauses cannot be judged still cuts its parts at the patience.
@@ -445,25 +451,36 @@ export class LiveTalk {
     else if (closing.heard) this.closed(link);
   }
 
-  // What is now told of a voice; a name once told stays.
-  private meet(voice: LiveVoice | null, messageId: ExactMessageId | null = null): void {
+  // A voice the browser hears now, or heard within the pause the engine judges a part by.
+  private sounding(): boolean {
+    return this.deps.now() - this.voicedAt < (this.deps.waits() ?? LIVE_WAITS).silenceMs;
+  }
+
+  // What a part tells of its voice. Parts come in order, unlike the guesses made of the words so far.
+  private meetPart(voice: LiveVoice | null, messageId: ExactMessageId | null): void {
     if (voice === null) return;
 
-    let before = this.voices.get(voice.number);
+    // Nothing a part settled comes undone, so this number was given again: the engine started over.
+    if (!voice.settled && this.settledVoices.delete(voice.number)) {
+      this.voices.delete(voice.number);
 
-    // Nothing settled comes undone, so this number was given again: the engine started over.
-    if (before?.settled === true && !voice.settled) {
       for (const [line, number] of this.lines) if (number === voice.number) this.lines.delete(line);
-
-      before = undefined;
     }
 
+    if (voice.settled) this.settledVoices.add(voice.number);
+    if (messageId !== null) this.lines.set(messageId, voice.number);
+
+    this.meet(voice);
+  }
+
+  // What is now told of a voice; a name once told stays.
+  private meet(voice: LiveVoice | null): void {
+    if (voice === null) return;
+
+    const before = this.voices.get(voice.number);
     const speaker = voice.speaker ?? before?.speaker ?? null;
 
     this.voices.set(voice.number, { number: voice.number, speaker, unknown: speaker === null ? (voice.unknown ?? before?.unknown ?? null) : null, settled: voice.settled });
-
-    if (messageId !== null) this.lines.set(messageId, voice.number);
-
     this.tellVoices();
   }
 

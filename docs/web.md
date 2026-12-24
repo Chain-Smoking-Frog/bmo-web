@@ -4967,8 +4967,9 @@ Four bounds keep it from growing forever.
   until the voice detector says a voice has surely begun; what was held back then goes as it was heard
   (`app/domain/live-sound.ts`). In speaker mode no voice is told to begin, so only blank sound goes while the agent
   speaks.
-- **The voice detector on the microphone** stops the agent's line. What it heard begin is waited for as long as the
-  engine says a part is being said (`speaking`), or four seconds where the engine says none. A failure with a chosen
+- **The voice detector on the microphone** stops the agent's line. No line begins while the
+  engine says a part is being said (`speaking`), and what the detector heard begin is waited for four seconds where
+  the engine says none. A failure with a chosen
   service's `reason` is said as the side that failed, why and what to do. The detector's worklet, model and runtime are
   served under the console's own `/live-talk/`. It listens on the chosen microphone, the default one where that is
   gone, and how sure a voice must be follows the chosen input sensitivity (「Settings」, the voice section).

@@ -192,6 +192,7 @@ describe("what is said", () => {
     const t = await talk();
 
     t.speaks();
+    t.frames(400, false);
     t.socket().speaking(true);
     t.socket().says({ type: "partial", text: "hel", voice: null });
     expect(t.person()).toBe("hel");
@@ -221,6 +222,17 @@ describe("what is said", () => {
 
     expect([...t.voices.at(-1)!.lines]).toEqual([["12", 1]]);
     expect(t.voices.at(-1)!.voices.get(1)).toEqual(voice(null, false));
+  });
+
+  test("keeps a voice's lines where a guess about it ran ahead of the part before", async () => {
+    const t = await talk();
+
+    t.socket().part("10", "first", { number: 1, speaker: null, unknown: null, settled: false });
+    t.socket().says({ type: "partial", text: "next", voice: { number: 1, speaker: "tester", unknown: null, settled: true } });
+    t.socket().part("11", "next", { number: 1, speaker: null, unknown: null, settled: false });
+
+    expect([...t.voices.at(-1)!.lines]).toEqual([["10", 1], ["11", 1]]);
+    expect(t.voices.at(-1)!.voices.get(1)!.speaker).toBe("tester");
   });
 
   test("and a part may still be cut from is sent again first on a socket that broke, and a refused one ends the talk", async () => {
@@ -262,6 +274,7 @@ describe("what is said", () => {
     const t = await talk();
 
     t.speaks();
+    t.frames(400, false);
     t.socket().speaking(true);
     t.one.stop();
     expect(t.one.state).toBe("off");
@@ -361,6 +374,7 @@ describe("what the agent speaks", () => {
     t.one.speech("sounding", speech(1, "20"));
     t.sounds();
     t.speaks();
+    t.frames(400, false);
     t.socket().speaking(true);
     t.fire(LIVE_PART_MS);
     expect(t.speaker).toEqual(["hush"]);
@@ -390,6 +404,7 @@ describe("what the agent speaks", () => {
     t.one.speech("sounding", speech(1, "20"));
     t.sounds();
     t.speaks();
+    t.frames(400, false);
     t.socket().speaking(true);
     t.one.speech("sounding", speech(2, "21"));
     t.socket().part("30", "wait");
@@ -401,10 +416,42 @@ describe("what the agent speaks", () => {
     expect(t.socket().types()).not.toContain("uncut");
   });
 
+  test("waits for words the browser heard begin before the engine told the ones before them over", async () => {
+    const t = await talk();
+
+    t.speaks();
+    t.socket().speaking(true);
+    t.speaks();
+    t.socket().speaking(false);
+    t.socket().speaking(true);
+    t.one.speech("sounding", speech(1, "20"));
+    const real = t.socket().real;
+
+    t.frames(320, true);
+    expect(t.played).toEqual([]);
+    expect(t.socket().real - real).toBe(10 * FRAME);
+
+    t.frames(400, false);
+    t.socket().speaking(false);
+    expect(t.played).toEqual(["/sound/1"]);
+  });
+
+  test("waits for a part the engine hears though the browser heard none begin", async () => {
+    const t = await talk();
+
+    t.socket().speaking(true);
+    t.one.speech("sounding", speech(1, "20"));
+    expect(t.played).toEqual([]);
+
+    t.socket().speaking(false);
+    expect(t.played).toEqual(["/sound/1"]);
+  });
+
   test("times the first line after a part, from the end of what was said", async () => {
     const t = await talk();
 
     t.speaks();
+    t.frames(400, false);
     t.socket().speaking(true);
     t.socket().part("10", "hello", null, 400);
     t.socket().speaking(false);
