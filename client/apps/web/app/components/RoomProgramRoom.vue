@@ -56,7 +56,7 @@ async function read(): Promise<void> {
 async function unlink(): Promise<void> {
   if (busy.value) return;
 
-  const asked = { title: t("room_info.question.unlink"), item: held.value?.title ?? undefined, confirm: t("room_info.action.unlink") };
+  const asked = { title: t("room_info.title.unlink"), item: held.value?.title ?? undefined, confirm: t("room_info.action.unlink") };
 
   if (!(await confirm(asked))) return;
 
