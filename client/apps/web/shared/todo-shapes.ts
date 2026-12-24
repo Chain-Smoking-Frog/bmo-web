@@ -27,14 +27,6 @@ export interface DeployHold {
   passing: string[];
 }
 
-/** A stopped work order's place in its worker's queue. */
-export interface WorkQueuePlace {
-  // Its place to be resumed, a place it is passing to what stands behind it, or set aside.
-  state: "resume" | "passed" | "held";
-  // Why it has not been resumed yet, in the judgement's own words.
-  why: string;
-}
-
 /** What a task ran on, and whether that changed from what it was planned on. */
 /** What the jobs that carried an item say of it, for its run record and its stages (docs/web.md, the TODO modal's state tab). */
 export interface ItemRuns {

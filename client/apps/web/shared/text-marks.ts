@@ -17,7 +17,6 @@ interface TextMarks {
     forwarded: string[];
     labels: { picture: string[]; pictures: string[]; video: string[]; sticker: string[] };
   };
-  filed: { branch: string };
 }
 
 const MARKS = (data as TextMarks).marks;
@@ -37,9 +36,6 @@ function labelPattern(labels: readonly string[]): RegExp {
 
   return new RegExp(`^(?:${alternatives.join("|")})$`, "iu");
 }
-
-/** The word a Claude Workflow's branch is filed under in the name a run stores, ahead of its number. */
-export const BRANCH_WORD = (data as TextMarks).filed.branch;
 
 function escaped(text: string): string {
   return text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");

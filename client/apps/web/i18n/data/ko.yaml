@@ -32,7 +32,3 @@ marks:
     pictures: ["사진 {n}장", "{n} photos"]
     video: ["동영상", "video"]
     sticker: ["이모티콘", "emoticon"]
-
-# The word bmo-job files a co-work branch's span under in the name it stores, ahead of the branch's number.
-filed:
-  branch: "branch"
