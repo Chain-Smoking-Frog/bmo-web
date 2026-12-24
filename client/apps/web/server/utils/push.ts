@@ -202,70 +202,146 @@ export async function devicesToRing(payload: Pick<PushPayload, "kind">, user?: s
   return (await sql.all(`SELECT ${DEVICE_COLUMNS} FROM web_push_devices`) as DeviceRow[]).filter((row) => deviceHears(row.refused, payload));
 }
 
-// Rings every device that has not refused this kind of news, save those of the accounts named as
-// already looking at what it is about and, where `hears` is named, those of the accounts it says the news is not for.
-// `ttl` is how many seconds a push service holds it for a device it cannot reach; without one, the service's own time.
-export async function ring(
-  payload: PushPayload,
-  looking: ReadonlySet<string> = new Set(),
-  hears: (user: string) => Promise<boolean> = async () => true,
-  ttl?: number
-): Promise<{ sent: number; gone: number }> {
-  const devices = (await devicesToRing(payload)).filter((row) => !looking.has(row.user));
+// How long one push may take from its start to the push service's whole answer.
+const PUSH_LIMIT_MS = 10_000;
+
+export interface RingOptions {
+  // The accounts already looking at what the news is about, whose devices are passed over.
+  looking?: ReadonlySet<string>;
+  // Whether the news is for an account; without it, it is for every one.
+  hears?: (user: string) => Promise<boolean>;
+  // How many seconds a push service holds it for a device it cannot reach; without one, the service's own time.
+  ttl?: number;
+  limitMs?: number;
+}
+
+// Which devices a ringing reached, by endpoint, and how many were found gone. An endpoint is a device's own secret
+// address, so this is never answered to a browser.
+export interface Rung {
+  reached: ReadonlySet<string>;
+  gone: number;
+}
+
+// Rings every device that has not refused this kind of news with the notification `payloadFor` gives its endpoint, and
+// sends nothing to a device it gives null. A push service that did not answer within the limit has not reached its device.
+export async function ringEach(
+  kind: PushPayload["kind"],
+  payloadFor: (endpoint: string) => PushPayload | null,
+  { looking = new Set(), hears = async () => true, ttl, limitMs }: RingOptions = {}
+): Promise<Rung> {
+  const devices = (await devicesToRing({ kind })).filter((row) => !looking.has(row.user));
   const heard = await Promise.all(devices.map(async (row) => await hears(row.user).catch(() => false)));
 
-  return await deliver(devices.filter((_, at) => heard[at]), payload, ttl);
+  return await deliver(devices.filter((_, at) => heard[at]), payloadFor, ttl, limitMs);
+}
+
+// Rings every device that has not refused this kind of news with one notification, and answers how many it reached.
+export async function ring(
+  payload: PushPayload,
+  looking?: ReadonlySet<string>,
+  hears?: (user: string) => Promise<boolean>,
+  ttl?: number
+): Promise<{ sent: number; gone: number }> {
+  return counted(await ringEach(payload.kind, () => payload, { looking, hears, ttl }));
 }
 
 // Rings every device of one account with the test notification.
 export async function ringAccount(user: string, payload: PushPayload): Promise<{ sent: number; gone: number }> {
-  return await deliver(await devicesToRing({ kind: "test" }, user), payload);
+  return counted(await deliver(await devicesToRing({ kind: "test" }, user), () => payload));
 }
 
-// Sends the notification to each device. A device whose subscription is gone is forgotten as it is
-// found, and any other failure is left alone: a push service having a bad minute is not a reason to
-// stop ringing that device for good.
-async function deliver(rows: DeviceRow[], payload: PushPayload, ttl?: number): Promise<{ sent: number; gone: number }> {
+function counted({ reached, gone }: Rung): { sent: number; gone: number } {
+  return { sent: reached.size, gone };
+}
+
+// Sends each device its notification, all of them side by side, so one slow push service holds back no other device.
+async function deliver(
+  rows: DeviceRow[],
+  payloadFor: (endpoint: string) => PushPayload | null,
+  ttl?: number,
+  limitMs: number = PUSH_LIMIT_MS
+): Promise<Rung> {
   const keys = vapid();
 
   if (keys === null) {
-    return { sent: 0, gone: 0 };
+    return { reached: new Set(), gone: 0 };
   }
 
   webpush.setVapidDetails(keys.subject, keys.publicKey, keys.privateKey);
 
-  const body = JSON.stringify(payload);
-  const now = Math.floor(Date.now() / 1000);
-
-  let sent = 0;
+  const reached = new Set<string>();
   let gone = 0;
 
-  for (const row of rows) {
-    try {
-      await webpush.sendNotification(
-        { endpoint: row.endpoint, keys: { p256dh: row.p256dh, auth: row.auth } },
-        body,
-        ttl === undefined ? undefined : { TTL: ttl }
-      );
-      await useWebSql().run("UPDATE web_push_devices SET last_sent_at = $1 WHERE endpoint = $2", now, row.endpoint);
-      sent += 1;
-    } catch (error) {
-      const status = (error as { statusCode?: number }).statusCode ?? 0;
+  await Promise.all(rows.map(async (row) => {
+    const payload = payloadFor(row.endpoint);
 
-      if (isGone(status)) {
-        await useWebSql().run("DELETE FROM web_push_devices WHERE endpoint = $1", row.endpoint);
-        gone += 1;
-        continue;
-      }
+    if (payload === null) return;
 
-      // The endpoint stays: a service having a bad minute is not a device to forget. What it
-      // said is worth writing down, since a push that never arrives leaves no other trace.
-      console.error(
-        `push to a device failed${status === 0 ? "" : ` with ${status}`}:`,
-        (error as { body?: string; message?: string }).body ?? (error as Error).message
-      );
+    const outcome = await sendTo(row, payload, ttl, limitMs);
+
+    if (outcome === "reached") reached.add(row.endpoint);
+    if (outcome === "gone") gone += 1;
+  }));
+
+  return { reached, gone };
+}
+
+// Sends one device its notification. A device whose subscription is gone is forgotten as it is found, and any other
+// failure is left alone: a push service having a bad minute is not a reason to stop ringing that device for good.
+async function sendTo(row: DeviceRow, payload: PushPayload, ttl: number | undefined, limitMs: number): Promise<"reached" | "gone" | "failed"> {
+  const now = Math.floor(Date.now() / 1000);
+
+  try {
+    // The library's own limit cuts a connection that falls silent; one that keeps trickling is given up by `within`.
+    await within(limitMs, webpush.sendNotification(
+      { endpoint: row.endpoint, keys: { p256dh: row.p256dh, auth: row.auth } },
+      JSON.stringify(payload),
+      { timeout: limitMs, ...(ttl === undefined ? {} : { TTL: ttl }) }
+    ));
+  } catch (error) {
+    const status = (error as { statusCode?: number }).statusCode ?? 0;
+
+    if (isGone(status)) {
+      await noted(useWebSql().run("DELETE FROM web_push_devices WHERE endpoint = $1", row.endpoint));
+
+      return "gone";
     }
+
+    // What the service said is worth writing down, since a push that never arrives leaves no other trace.
+    console.error(
+      `push to a device failed${status === 0 ? "" : ` with ${status}`}:`,
+      (error as { body?: string; message?: string }).body ?? (error as Error).message
+    );
+
+    return "failed";
   }
 
-  return { sent, gone };
+  await noted(useWebSql().run("UPDATE web_push_devices SET last_sent_at = $1 WHERE endpoint = $2", now, row.endpoint));
+
+  return "reached";
+}
+
+// Waits for what a push's end writes on its device's row. A write that failed changes nothing about whether the device
+// was reached, and is said in the log.
+async function noted(write: Promise<unknown>): Promise<void> {
+  try {
+    await write;
+  } catch (error) {
+    console.error("a device's row could not be written after a push:", (error as Error).message);
+  }
+}
+
+async function within<T>(limitMs: number, work: Promise<T>): Promise<T> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+
+  try {
+    return await Promise.race([
+      work,
+      new Promise<never>((_, reject) => {
+        timer = setTimeout(() => reject(new Error(`no answer within ${limitMs} ms`)), limitMs);
+      })
+    ]);
+  } finally {
+    clearTimeout(timer);
+  }
 }

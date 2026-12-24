@@ -1,7 +1,9 @@
-import { afterAll, beforeAll, describe, expect, spyOn, test } from "bun:test";
+import { afterAll, beforeAll, beforeEach, describe, expect, spyOn, test } from "bun:test";
 import { join } from "node:path";
 
 import { scratchWebDatabase } from "../../support/web-database";
+
+import type { JobQuestion } from "../../../apps/web/shared/types";
 
 // Which devices a notification reaches (docs/web.md, 「Notifications」): a device stores the kinds it
 // refused, so a kind added after it subscribed reaches it; the account screen's test reaches every device
@@ -10,14 +12,15 @@ import { scratchWebDatabase } from "../../support/web-database";
 await scratchWebDatabase();
 
 const { useWebSql } = await import("../../../apps/web/server/utils/db");
-const { askedKinds, deviceHears, devicesOf, devicesToRing, pushEndpointAllowed, receivedKinds, refusedKinds, ring, saveDevice } = await import("../../../apps/web/server/utils/push");
+const { askedKinds, deviceHears, devicesOf, devicesToRing, pushEndpointAllowed, receivedKinds, refusedKinds, ring, ringAccount, ringEach, saveDevice } = await import("../../../apps/web/server/utils/push");
+const { QuestionRinger } = await import("../../../apps/web/server/utils/pushnews");
 const { newDevicePushKinds } = await import("../../../apps/web/shared/config");
 
 // The library `push.ts` sends through, resolved as the console resolves it.
 const { default: webpush } = (await import(Bun.resolveSync("web-push", join(import.meta.dir, "../../../apps/web")))) as {
   default: {
     generateVAPIDKeys: () => { publicKey: string; privateKey: string };
-    sendNotification: (subscription: unknown, body: string, options?: { TTL?: number }) => Promise<unknown>;
+    sendNotification: (subscription: { endpoint: string }, body: string, options?: { TTL?: number; timeout?: number }) => Promise<unknown>;
   };
 };
 
@@ -145,6 +148,10 @@ describe("sending a notification", () => {
     process.env.BMO_VAPID_PUBLIC_KEY = keys.publicKey;
     process.env.BMO_VAPID_PRIVATE_KEY = keys.privateKey;
     process.env.BMO_VAPID_SUBJECT = "mailto:tester@example.com";
+  });
+
+  beforeEach(() => {
+    sending.mockReset();
     sending.mockResolvedValue({ statusCode: 201 });
   });
 
@@ -165,8 +172,77 @@ describe("sending a notification", () => {
     expect(await ring(payload, new Set(), toGuest, 600)).toEqual({ sent: 1, gone: 0 });
     expect(await ring(payload, new Set(), toGuest)).toEqual({ sent: 1, gone: 0 });
     expect(sending.mock.calls.map(([, body, options]) => [JSON.parse(body), options])).toEqual([
-      [payload, { TTL: 600 }],
-      [payload, undefined]
+      [payload, { TTL: 600, timeout: 10_000 }],
+      [payload, { timeout: 10_000 }]
     ]);
+  });
+
+  // The devices that hear mail, one of them on a push service that never answers.
+  const SILENT = "https://push/phone";
+  const news = (tag: string) => ({ kind: "mail", title: "a mail", body: "a line", url: "/", tag }) as const;
+  const ownerAlone = async (user: string) => user === "owner";
+
+  function neverAnswering(silent: (endpoint: string, body: string) => boolean): void {
+    sending.mockImplementation(async ({ endpoint }, body) => (silent(endpoint, body) ? await new Promise(() => {}) : { statusCode: 201 }));
+  }
+
+  test("a push service that never answers holds back no other device, and its device is kept", async () => {
+    neverAnswering((endpoint) => endpoint === SILENT);
+
+    const rung = await ringEach("mail", () => news("mail:2"), { hears: ownerAlone, limitMs: 20 });
+
+    expect(rung).toEqual({ reached: new Set(["https://push/desk", "https://push/new", "https://push/quiet"]), gone: 0 });
+    expect(endpoints(await devicesOf("owner"))).toContain(SILENT);
+  });
+
+  test("each device is sent its own notification, and one given none is sent nothing", async () => {
+    const own: Record<string, ReturnType<typeof news>> = { "https://push/desk": news("mail:desk"), "https://push/new": news("mail:new") };
+    const rung = await ringEach("mail", (endpoint) => own[endpoint] ?? null, { hears: ownerAlone });
+
+    expect(Object.fromEntries(sending.mock.calls.map(([to, body]) => [to.endpoint, JSON.parse(body)]))).toEqual(own);
+    expect(rung.reached).toEqual(new Set(Object.keys(own)));
+  });
+
+  test("the account's test ring answers counts and names no device", async () => {
+    expect(await ringAccount("guest", { ...news("push-test"), kind: "test" })).toEqual({ sent: 1, gone: 0 });
+  });
+
+  test("a question whose sending never ends leaves the next one ringing", async () => {
+    neverAnswering((_, body) => JSON.parse(body).tag === "question:1");
+
+    const asked: number[] = [];
+    const rings: [string, number][] = [];
+    const ringer = new QuestionRinger({
+      base: "/",
+      read: async () => asked.map((id) => ({
+        question: { id, todoId: 0, question: "which one?", settledAt: null, dueAt: null, pausedLeft: null } as JobQuestion,
+        addressee: null,
+        putAt: 1
+      })),
+      item: async () => ({ title: "", labels: {} }),
+      logins: async () => ["owner"],
+      hearer: async () => ({ room: null, board: null }),
+      lookingAt: () => new Set(),
+      ring: async (payload, login, ttl) => {
+        const { reached } = await ringEach("question", () => payload, { hears: async (user) => user === login, ttl, limitMs: 20 });
+
+        rings.push([payload.tag, reached.size]);
+
+        return reached.size;
+      },
+      rang: () => () => {},
+      now: () => 0,
+      later: () => () => {},
+      failed: (error) => {
+        throw error;
+      }
+    });
+
+    asked.push(1);
+    await ringer.heard();
+    asked.push(2);
+    await ringer.heard();
+
+    expect(rings).toEqual([["question:1", 0], ["question:2", 1]]);
   });
 });
