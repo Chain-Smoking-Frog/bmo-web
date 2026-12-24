@@ -536,6 +536,31 @@ describe("a tab whose briefing has stopped", () => {
     expect(second.queued()).toEqual(["briefing:3"]);
   });
 
+  test("keeps what comes from a hidden tab that never sounded, which has it in order once it is looked at", async () => {
+    const { browser, first } = await oneRoom();
+    const second = browser.open();
+
+    browser.look(first);
+    first.shown()?.pause();
+    await settled();
+    await browser.tell(3, 1);
+    expect(browser.aloud()).toEqual([]);
+    expect(first.queued()).toEqual(["briefing:2", "briefing:3"]);
+
+    browser.look(second);
+    second.show();
+    await browser.pass(CLAIM_MS);
+    expect(browser.aloud()).toEqual(["2"]);
+    expect(second.queued()).toEqual(["briefing:3"]);
+
+    // Hidden again, it has sounded and takes what the stopped tab leaves.
+    await browser.end();
+    await browser.end();
+    browser.look(first);
+    await browser.tell(4, 1);
+    expect(browser.aloud()).toEqual(["4"]);
+  });
+
   test("hands on one that was still being claimed for it as it stopped", async () => {
     const browser = standInBrowser();
     const first = browser.open();
@@ -635,7 +660,7 @@ describe("a tab whose briefing has stopped", () => {
     const { browser, first } = await oneRoom();
     const second = browser.open();
 
-    second.at.rank = 2;
+    second.at.rank = 1;
     first.shown()?.pause();
     await settled();
     await browser.pass(CLAIM_MS);
@@ -845,7 +870,35 @@ describe("a sound that makes no progress", () => {
   });
 });
 
+describe("a briefing with nothing before it", () => {
+  test("reads as loading, not as waiting its turn, until its sound comes", async () => {
+    const browser = standInBrowser();
+    const tab = browser.open();
+
+    tab.at.coming = { flows: false, ready: false };
+    await browser.tell(1, 1);
+    await browser.pass(4_000);
+    expect(tab.shown()?.phase).toBe("loading");
+
+    tab.sounds[0]?.arrive();
+    await settled();
+    expect(tab.shown()?.phase).toBe("playing");
+  });
+});
+
 describe("a tab that freezes", () => {
+  test("comes after a hidden one that never sounded", async () => {
+    const { browser, first } = await oneRoom();
+    const second = browser.open();
+
+    browser.look(first);
+    first.freeze();
+    await browser.pass(CLAIM_MS);
+
+    expect(second.desk.playing()).toBe("briefing:2");
+    expect(browser.aloud()).toEqual(["2"]);
+  });
+
   test("lets another tab play, and plays on in its turn once it thaws", async () => {
     const { browser, first } = await twoTabs();
 
@@ -870,22 +923,6 @@ describe("a tab that freezes", () => {
     expect(first.desk.queued()).toEqual(["briefing:2"]);
 
     second.thaw();
-describe("a briefing with nothing before it", () => {
-  test("reads as loading, not as waiting its turn, until its sound comes", async () => {
-    const browser = standInBrowser();
-    const tab = browser.open();
-
-    tab.at.coming = { flows: false, ready: false };
-    await browser.tell(1, 1);
-    await browser.pass(4_000);
-    expect(tab.shown()?.phase).toBe("loading");
-
-    tab.sounds[0]?.arrive();
-    await settled();
-    expect(tab.shown()?.phase).toBe("playing");
-  });
-});
-
     await browser.end();
     expect(browser.aloud()).toEqual(["2"]);
     expect(first.sounds).toHaveLength(2);

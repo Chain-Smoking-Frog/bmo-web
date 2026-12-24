@@ -210,12 +210,21 @@ export interface Claim {
   rank: number;
 }
 
+// The rank of a tab nobody sees.
+const HIDDEN_RANK = 2;
+
 // The rank of a tab that has a briefing of the same room already, before the tab being looked at and behind the one
 // that talks, so a room's briefings stand in one tab and keep their order.
 const SAME_ROOM_RANK = -0.5;
 
-// How far a tab whose briefing has stopped, or that is frozen, falls back: behind every tab that could play the next one.
+// How far a tab whose briefing has stopped falls back: behind every tab that could play the next one.
 const STOPPED_BEHIND = 3;
+
+// How far a hidden tab that never sounded falls back, whose sound a browser may hold until it is seen: behind those.
+const UNSOUNDED_BEHIND = 6;
+
+// How far a frozen tab falls back: behind every other.
+const FROZEN_BEHIND = 12;
 
 export interface ClaimChannel {
   post: (word: ClaimWord) => void;
@@ -433,6 +442,8 @@ export class BriefingDesk {
   private readonly shelved = new Set<string>();
   // Whether the browser runs nothing of the page until it thaws.
   private frozen = false;
+  // Whether a sound of this tab has been heard.
+  private sounded = false;
   private closed = false;
   // How often listening was stopped here, so what was offered before a stop does not come back after it.
   private stops = 0;
@@ -777,10 +788,13 @@ export class BriefingDesk {
   // that stopped, nor by the page's own sound, which may be long.
   private rankFor(chatId: number): number {
     const { others } = this.deps;
-    const rank = this.deps.rank();
+    const own = this.deps.rank();
 
-    if (this.frozen) return rank + STOPPED_BEHIND;
-    if (others === undefined || rank < 0) return rank;
+    if (this.frozen) return own + FROZEN_BEHIND;
+    if (others === undefined || own < 0) return own;
+
+    const rank = own === HIDDEN_RANK && !this.sounded ? own + UNSOUNDED_BEHIND : own;
+
     if (this.lastInLine()) return rank + STOPPED_BEHIND;
     if (this.current?.stopped === true || (this.current?.held === true && others.askedAt() === null)) return rank;
 
@@ -872,7 +886,10 @@ export class BriefingDesk {
         this.asked(current);
         this.move(current, "playing");
 
-        if (!current.sound.muted) playAlone(current.sound, this.deps.players());
+        if (!current.sound.muted) {
+          this.sounded = true;
+          playAlone(current.sound, this.deps.players());
+        }
 
         this.tell(current);
       },
@@ -1285,7 +1302,7 @@ function browserChannel(hear: (word: ClaimWord) => void): ClaimChannel | null {
 
 function tabRank(): number {
   if (document.visibilityState !== "visible") {
-    return 2;
+    return HIDDEN_RANK;
   }
 
   return document.hasFocus() ? 0 : 1;
