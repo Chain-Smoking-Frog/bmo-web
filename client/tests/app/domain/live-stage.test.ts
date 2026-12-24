@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 
-import { lineName, STAGE_BINS, stageBars } from "../../../apps/web/app/domain/live-stage";
+import { lineName, spokenName, STAGE_BINS, stageBars } from "../../../apps/web/app/domain/live-stage";
 
 // The bars of a live talk's stage.
 const spectrum = Uint8Array.from({ length: STAGE_BINS }, (_, at) => (at === 0 ? 255 : 0));
@@ -28,6 +28,11 @@ describe("a line of a talk", () => {
     expect(lineName(t, "sender", voice(null, 2, false))).toBe("room.label.live_analysing");
     expect(lineName(t, "sender", voice(null, null, true))).toBe("room.label.live_analysing");
     expect(lineName(t, "sender", voice(null, 2, true))).toBe("room.label.heard_unknown 2");
+  });
+
+  test("of words still being said, with no voice told, is not the sender's", () => {
+    expect(spokenName(t, "sender", undefined, undefined)).toBe("room.label.live_analysing");
+    expect(spokenName(t, "sender", undefined, "10")).toBe("sender");
   });
 
   test("stands under its sender where nothing tells of a voice", () => {

@@ -46,6 +46,13 @@ export function lineName(t: Translate, sender: string, voice: LiveVoice | undefi
   return t("room.label.heard_unknown", { number: unknown });
 }
 
+/** The name the words last said stand under: words no message keeps yet, of no voice told, are still being told apart. */
+export function spokenName(t: Translate, sender: string, voice: LiveVoice | undefined, messageId: string | undefined, kept?: { heardSpeaker?: string; heardUnknown?: number }): string {
+  if (voice === undefined && messageId === undefined) return t("room.label.live_analysing");
+
+  return lineName(t, sender, voice, kept);
+}
+
 // The voice engine's codes for what is heard, each with the pack's key.
 const SOUND_WORDS: Readonly<Record<string, string>> = {
   shout: "room.label.sound_shout",

@@ -516,7 +516,7 @@ import { useRoomChoosing } from "~/domain/room-choosing";
 import { useRoomFindBar } from "~/domain/room-find-bar";
 import { useSectionAccess, useSectionAccessReady } from "~/domain/section-access";
 import { useInitialRead } from "bmo-ui/app/domain/loading";
-import { lineName, soundName } from "~/domain/live-stage";
+import { lineName, soundName, spokenName } from "~/domain/live-stage";
 import { useLiveTalk } from "~/domain/live-talk-room";
 import { useVoiceChipPlayer } from "~/domain/voice-chip-player";
 import { POLL_INTERVAL_MS } from "#shared/config";
@@ -1382,7 +1382,7 @@ const keptSaying = computed(() => {
 
   return messageId === undefined ? undefined : items.value.find((item) => item.messageId === messageId);
 });
-const livePerson = computed(() => lineName(t, speaker.value.name, voiceNumbered(liveCaptions.value.voice), keptSaying.value));
+const livePerson = computed(() => spokenName(t, speaker.value.name, voiceNumbered(liveCaptions.value.voice), liveCaptions.value.messageId, keptSaying.value));
 
 const liveLines = computed(() => {
   if (!liveOn.value) return [];
