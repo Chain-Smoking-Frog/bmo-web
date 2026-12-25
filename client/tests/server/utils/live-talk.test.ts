@@ -1,5 +1,6 @@
 import { describe, expect, spyOn, test } from "bun:test";
 
+import { keepAttachments, SPEECH_SLOT } from "../../../apps/web/server/utils/slots";
 import { globalsRestoredAfter } from "../../support/globals";
 import { asked, routeOf } from "../../support/nitro";
 import { answer, standIn, standInSlot } from "../../support/units";
@@ -181,17 +182,18 @@ describe("a handed turn's answer said", () => {
 
   test("says why the agent's own voice failed, an engine not reached among the reasons", async () => {
     const failed = async () => (await lines((await asked(speechRoute, message("51"))).answer)).at(-1);
-    const address = process.env.VOICE_ADDRESS;
+    const speechAt = (address: string) =>
+      keepAttachments([{ service: "speech", address, icon: "", links: [], name: { en: "speech" }, fills: [{ slot: SPEECH_SLOT }] }]);
 
     try {
       unsaid = "retired-voice";
       expect(await failed()).toMatchObject({ type: "failed", reason: "retired-voice" });
 
-      process.env.VOICE_ADDRESS = "http://127.0.0.1:1";
+      speechAt("http://127.0.0.1:1");
       expect(await failed()).toMatchObject({ type: "failed", reason: "unreachable" });
     } finally {
       unsaid = null;
-      process.env.VOICE_ADDRESS = address;
+      speechAt(voice.address);
     }
   });
 
