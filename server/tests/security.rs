@@ -1,5 +1,5 @@
 //! Account security (docs/accounts.md, 「Account security」; docs/boundary.md, 「Account security」), asked over the
-//! router as the console asks it, with a stand-in bmo-mail that keeps every mail it is handed: the system mail, an
+//! router as the console asks it, with a stand-in mail service that keeps every mail it is handed: the system mail, an
 //! email's verification, the sign-in with its guard and its second factor, a password set again by a link, the
 //! administrator's and a head's acts on an account, and the devices a person ends.
 
@@ -28,7 +28,7 @@ use tower::ServiceExt;
 const TOKEN: &str = "the server's token";
 const BASE: &str = "https://console.example.com";
 
-/// A stand-in bmo-mail: one outgoing server, and every mail it is handed kept, or refused while it is failing.
+/// A stand-in mail service: one outgoing server, and every mail it is handed kept, or refused while it is failing.
 #[derive(Clone, Default)]
 struct Mailbox(Arc<Mutex<Vec<Outgoing>>>, Arc<AtomicBool>);
 
@@ -80,7 +80,7 @@ struct World {
   member: i32,
 }
 
-/// A database the move has run on, its administrator, one member, and the stand-in bmo-mail.
+/// A database the move has run on, its administrator, one member, and the stand-in mail service.
 async fn world() -> World {
   ready();
 
@@ -182,7 +182,7 @@ async fn live(app: &Router, cookie: &str) -> bool {
   app.clone().oneshot(request).await.unwrap().status() == StatusCode::OK
 }
 
-/// The system mail set: bmo-mail's server, a sender, and no secret.
+/// The system mail set: the mail service's server, a sender, and no secret.
 async fn mail_set(world: &World) {
   let set = ask(
     &world.app,

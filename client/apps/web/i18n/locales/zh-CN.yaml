@@ -63,13 +63,8 @@ common:
     tab_machine: "设备"
     tab_install: "安装"
     tab_designations: "追加连接"
-    tab_server: "服务器"
-    tab_security: "安全与登录"
     tab_profile: "基本信息"
     tab_contact: "联系方式"
-    tab_target: "采集对象"
-    tab_schedule: "条件与周期"
-    tab_structure: "结构"
     tab_run: "执行条件"
     tab_attachments: "技能与 MCP"
     time: "时间"
@@ -248,7 +243,6 @@ common:
     item_set_down: "{name} 已放到第 {place} 个"
     link_preview_loading: 正在加载链接预览…
     loading: 正在加载…
-    loading_named: "正在加载{name}…"
     members_loading: 正在加载共享对象…
     muted: 已静音
     next_in: "{n}秒后播放"
@@ -927,10 +921,6 @@ room:
     room_add_room: 房间
     room_add_search: 搜索名称
     road_record: 对话记录
-    road_telegram: Telegram
-    road_kakao: KakaoTalk
-    road_teams: Microsoft Teams
-    road_discord: Discord
     road_other: "即时通讯工具（{key}）"
     room_add_service: 聊天服务
     room_add_supervisor: 群组主管
@@ -1104,226 +1094,19 @@ room_federation:
   error:
     act: "未能处理。"
     settings: "未能保存设置。"
-cards:
-  label:
-    block: "块 {n}"
-    blocks: "块 {from}~{to}"
-    board: 全部
-    card_alone: 仅显卡
-    card_memory: 显卡内存
-    card_of: "{node} 显卡 {n}"
-    chart: 各显卡 VRAM
-    context: "CUDA 上下文（{process}）"
-    driver: 驱动预留
-    events: 记录
-    fill: 填充
-    free: 剩余 VRAM
-    full_attention: "{n} 个全注意力块"
-    kind: 类型
-    load: 加载
-    master: 主控
-    mtp: MTP
-    nodes: 节点
-    occupant: 占用者
-    on_demand: 按需
-    others: 组外
-    outside: 服务外
-    output: 输出层
-    pool: 一组
-    priority: 优先级
-    priority_rule: "在仲裁器规则文件（{file}）中设定，无法在控制台中更改。"
-    priority_value: 优先级
-    queue: 队列
-    ram: RAM 转储
-    resident: 常驻
-    rules: 规则
-    service: 服务
-    spread: 布局
-    spread_many: 多个节点
-    spread_one: 单个节点
-    store: 转储存储
-    tier: 等级
-    turn: 轮次
-    unit: 单元
-    unload: 卸载
-    unplaced_chunk: 显卡外
-    unsplit: 驱动·上下文
-    version: 版本
-    vram: VRAM
-    waiting: 暂缓队列
-    where: 状态
-  status:
-    claim: "{who} 占用"
-    claim_on: "占用 {nodes}"
-    connected: 已连接
-    evicted: NVMe
-    expected: "预计 {t}"
-    extents: "{n} 个 extent · {s} 个槽位"
-    free_short: "剩余 {m}"
-    held: 等待中
-    in_ram: RAM
-    loading: 正在读取仲裁器
-    lost: 已断开
-    lost_since: "已断开 {t}"
-    mixed: 部分
-    no_queue: 无等待
-    no_turn: 无轮次
-    no_units: 无已加载单元
-    on_card: 已加载
-    position: "第 {n} 位"
-    ram_available: "可用 {m}"
-    ram_floor: "占用分配 {m}"
-    ram_max: "最大 {m}"
-    rules_error: 无法读取规则
-    stage: "阶段等待 {t}"
-    turns: "使用 {n}"
-    unknown: 未知
-    unplaced: 已卸载
-    waiting: "等待 {n}"
-  error:
-    master: 无法连接到主控。
 hardware:
-  title:
-    board: 主板
-    cpu_limit: 温度上限
-    live: 实时
-    name: 名称
-    name_change: "重命名\"{name}\""
-    node_removal: 删除节点
-    node_remove_ask: "要删除节点\"{name}\"吗？"
-    ownership: 归属
-    ownership_change: "更改\"{name}\"的归属"
-    record: 记录
-    storage: 存储设备
-    system: 系统
   label:
-    band_point: "{mean}（{min}~{max}）"
-    clock: 频率
-    clock_peak: 最高频率
-    column_account: 所属账号
-    column_kind: 连接方式
-    column_node: 节点
-    column_ownership: 归属
-    column_state: 状态
-    criteria_fill: "{mild} 以下绿色 · {mild} 起黄色 · {warm} 起橙色 · {hot} 起红色"
-    criteria_temperature: "上限 {limit}（{source}）· {near} 以下绿色 · {near} 起橙色 · {limit} 起红色"
-    criteria_temperature_slowdown: "上限 {limit}（{source}）· {near} 以下绿色 · {near} 起橙色 · {limit} 起红色 · 降频时红色"
-    criteria_temperature_slowdown_only: 温度上限未知 · 降频时红色
-    criteria_temperature_unknown: 温度上限未知
-    failed_services: 失败的服务
-    fan: 风扇
-    host: 主机
-    kernel: 内核
     kind_hub: Jake
-    kind_local: 本地
     kind_ssh: SSH
-    limit_source_chip: 芯片
-    limit_source_driver: 驱动
-    limit_source_set: 设置
-    load: 负载
-    memory: 内存
-    memory_clock: 内存频率
-    mount: 挂载点
-    node_leave: 从此 PC 删除 jake 并断开连接
-    node_name: 节点名称
-    no_account: 无账号
-    no_nodes: 无节点
-    no_nodes_found: 未找到节点
-    ownership: 归属
-    ownership_all: 全部
-    ownership_personal: 个人
-    ownership_personal_node: 个人节点
-    ownership_personal_of: "个人节点 · {name}"
-    ownership_shared: 公用
-    ownership_shared_node: 公用节点
-    off_named: "{label}（已关闭）"
-    power: 功耗
-    range: "{min}~{max}"
-    service_counts: "运行 {running} · 失败 {failed}"
-    services: 服务
-    span_15m: 15 分钟
-    span_1h: 1 小时
-    span_24h: 24 小时
-    span_30d: 1 个月
-    span_5m: 5 分钟
-    span_6h: 6 小时
-    span_7d: 1 周
-    state_auth: 认证失败
-    state_connected: 已连接
-    state_disconnected: 已断开
-    state_error: 错误
-    state_hostkey: 主机密钥不匹配
-    state_unknown: 尚未检查
-    state_unreachable: 无法连接
-    storage_hdd: HDD
-    storage_network: 网络
-    storage_nvme: NVMe
-    storage_ssd: SSD
-    storage_usb: USB
-    storage_virtual: WSL 虚拟磁盘
-    swap: 交换空间
-    tab_devices: 设备
     tab_logs: 日志
-    tab_nodes: 节点
-    tab_services: 服务
-    temperature: 温度
     threads: "{n} 线程"
-    tracking: 实时跟踪
-    unread: 无法读取
     unknown_account: "未知账号 {id}"
-    uptime: 运行时间
-    usage: 使用率
-    used: 已用
   aria:
-    core_usage: "{name} 使用率 {usage} 频率 {clock}"
-    live_summary: "{label} 实时：最新 {last}"
     monitor_tabs: 监控分区
-    ownership_filter: 归属筛选
-    range_summary: "{label} {span}：{range}"
-    span: 记录时段
   error:
-    bad_span: 监控不显示该时段。
-    cpu_limit_body: 请发送设备和温度上限。
-    cpu_limit_failed: 无法更改温度上限。
-    cpu_limit_range: 温度上限必须高于 0 °C 且低于 127 °C。
-    name_failed: 无法更改名称。
-    no_machine: 没有该设备。
     no_node: 没有该节点。
-    node_leave_refused: 中心未接受断开请求，因此未删除节点。请确认此 PC 上的 jake 已接入中心。
     node_name: 节点名称为一行，最多 {most} 个字符。
     node_name_taken: 已有同名节点。
-    node_remove_failed: 无法删除节点。
-    ownership_failed: 无法更改归属。
-    ownership_refused: 节点服务未接受此归属设置。
-    ownership_shape: 归属必须是公用或个人。
-    readings_failed: 无法加载设备状态。
-    record_failed: 无法加载记录。
-    tracking_direction: 请发送设备和开关值。
-    tracking_failed: 无法更改实时跟踪。
-    users_failed: 无法加载账号列表。
-  status:
-    account_loading: 正在加载所属账号…
-    board_loading: 正在加载主板…
-    cpu_loading: 正在加载 CPU…
-    memory_loading: 正在加载内存…
-    name_loading: 正在加载名称…
-    nodes_loading: 正在加载节点…
-    no_sensor_library: 无 Windows 传感器库
-    storage_loading: 正在加载存储设备…
-    system_loading: 正在加载系统…
-    tracking_loading: 正在加载实时跟踪…
-    tracking_off: 实时跟踪已关闭
-  action:
-    name_edit: 更改
-    node_remove: 删除节点
-    ownership_change: 更改归属
-    ownership_edit: 更改
-  message:
-    node_leave: jake 会从此 PC 上自行删除并离开中心。若不处理，下次检查时节点会重新出现。
-    node_leave_unattached: 此 PC 上的 jake 当前未接入中心，因此仅从列表中移除。重新接入后节点会重新出现。
-    node_removal: 将此节点从监控列表中移除。
-    node_remove_effect: 从列表中移除的节点将不再被监控。
-    personal_unmonitored: 不监控个人节点。
 monitor_logs:
   label:
     all_categories: 所有分类
@@ -1354,12 +1137,9 @@ monitor_logs:
 screens:
   label:
     agents_group: "智能体 · {name}"
-    artifact: 制品
     chat_id: 聊天编号
-    code: 代码审查
     db: DB
     documents: 文档查看器
-    files: 文件
     find_description: 前往界面、房间或智能体
     group_agents: 智能体
     section_administration: 系统服务
@@ -1368,14 +1148,10 @@ screens:
     name_original: "原文：{name}"
     internal_name: 内部名称
     live: 实时状态
-    mail: 邮件
     monitor: 监控
     organization: 平台
-    remote: 远程
-    research: 调研
     pipelines: 流水线
     search: 搜索
-    siren: 缓存警报
     rooms: 房间
     brain: Brain
     catalogue: "插件市场"
@@ -1394,7 +1170,6 @@ screens:
     agents_failed: 智能体列表获取失败
     bad_screen_name: 界面名称无效。
     no_tab_state: 没有标签页状态。
-    nodes_failed: 节点列表获取失败
     rooms_failed: 房间列表获取失败
     screen_unreachable: 服务无响应。
     screen_unfit: 与控制台版本不匹配，无法打开。
@@ -1406,69 +1181,7 @@ screens:
     screen_unread: "{name} 未读 {count} 条"
 siren:
   error:
-    load_failed: 无法加载警报。
     unreachable: 缓存警报无响应。
-  aria:
-    agent_filter: 智能体筛选
-    kind_filter: 类型筛选
-    model_filter: 模型筛选
-    request_filter: 请求筛选
-  label:
-    all_models: 全部模型
-    cache_share: 缓存复用率
-    cache_tokens_of: "缓存 {tokens}"
-    cause_deploy: 部署
-    cause_launch: 启动线变更
-    cause_reload: 文档重新加载
-    chat_session: "{title} {agent}"
-    cold_requests: 重新预填充的请求
-    filter: 筛选
-    filter_count: "筛选 {n}"
-    kind_burst: 突发
-    kind_cmd: 命令
-    kind_cold: 重新预填充
-    kind_compact: 压缩
-    kind_error: 错误
-    kind_growth: 新 token 激增
-    kind_notice: 通知
-    kind_quota: 配额
-    kind_refusal: 模型切换
-    kind_request: 请求
-    kind_start: 首次请求
-    kind_warm: 缓存
-    last_request: 最后一次请求
-    minute_tokens: "{tokens} 新 token"
-    moving_sessions: 30 分钟内活跃的会话
-    new_tokens: 最近 1 分钟新 token
-    new_tokens_of: "新 {tokens}"
-    no_known_cause: 无记录的原因
-    note_burst: "{seconds} 秒内请求 {count} 次"
-    note_compact: 压缩
-    note_effort_model: 模型·强度变更
-    note_image: 图片
-    note_model_switch: 模型切换
-    note_prefix_changed: 前缀变更
-    note_session_start: 会话首次请求
-    note_tool_search: 工具搜索
-    note_ttl_expired: 缓存 TTL 过期
-    note_unknown: 未知
-    note_usage_unavailable: 未提供用量
-    sirens: 已触发的警报
-    unnamed: 其他
-    window_last: 统计开始与最后一次请求
-    window_since: 统计开始
-  message:
-    thresholds_armed: "最近 10 分钟，每分钟新 token · 新 token 达 {threshold} 时报警 · 缓存有效期 {minutes} 分钟 · 报警已开启"
-    thresholds_quiet: "最近 10 分钟，每分钟新 token · 新 token 达 {threshold} 时报警 · 缓存有效期 {minutes} 分钟 · 报警已关闭"
-  status:
-    end: 结束
-    figures_loading: 正在加载数据…
-    more_loading: 正在加载更多…
-    no_matching: 没有符合条件的请求
-    no_requests: 无请求
-    requests_loading: 正在加载最近的请求…
-  title:
-    recent_requests: 最近的请求
 todo:
   error:
     workspace_at_work: "Job 正在工作，无法清理。"
@@ -1988,12 +1701,12 @@ settings:
   title:
     settings: 设置
   label:
+    supervisor: 主管
     col_facts: "配置"
     col_written: "写入时间"
     col_permissions: "权限"
     col_version: "版本"
     col_kind: "类型"
-    col_hits: "应用次数"
     col_attached: "已附加的智能体"
     col_origin: "来源"
     col_last_active: "最近使用"
@@ -2018,7 +1731,6 @@ settings:
     sign_ins: 登录记录
     agent: 我的主管
     briefing: 语音简报
-    hearing: "转写纠正"
     voice: 音频
     notifications: 通知
     palette: 房间
@@ -3027,79 +2739,10 @@ agent_session:
     handoff_failed: "未能交接会话。"
     reset_failed: "未能重置会话。"
 org_storage:
-  title:
-    storage: 制品存储
   label:
     tab: 制品存储
-    place: 存储位置
-    follows: "使用上级设置 · {place}"
-    optional: 可选
-    unset: 无
-    folder_help: "{'{login}'} 会替换为用户的登录名，{'{document}'} 会替换为文档编号。"
-    place_local: 本服务器
-    place_sharepoint: SharePoint
-    sharepoint_site: 站点 ID
-    sharepoint_drive: 驱动器 ID
-    sharepoint_folder: 文件夹
-    sharepoint_account: 令牌账号
-    sharepoint_account_unset: 文档所有者
   error:
     locked: 上级组织已锁定，无法更改。
-    forbidden: 你没有权限设置此组织的制品存储。
-    bad_value: 存储位置设置无效。
-    unavailable: 无法连接到制品服务。请稍后再试。
-    failed: 无法设置制品存储。
-org_mail:
-  title:
-    edit: 编辑服务器
-  label:
-    none: "没有邮件服务器"
-    address: "地址"
-    account_count: "账号数"
-    tab: 邮件服务器
-    incoming: 收件服务器
-    outgoing: 发件服务器
-    accounts: "{count} 个账户"
-    protocol: 协议
-    protocol_imap: IMAP
-    protocol_pop3: POP3
-    protocol_smtp: SMTP
-    host: 主机
-    port: 端口
-    security: 安全
-    security_tls: TLS
-    security_starttls: STARTTLS
-    security_none: 不加密
-    tls_name: 证书名称
-    auth: 登录方式
-    auth_password: 账户登录
-    auth_none: 不登录
-    test_reached: 已连接
-    test_unreached: 未连接
-  placeholder:
-    port: "{port}（默认）"
-  action:
-    add: 添加服务器
-    edit: 编辑
-    test: 测试连接
-  status:
-    loading: 正在加载邮件服务器…
-  message:
-    auth_sending_only: "仅适用于发件服务器。"
-    tls_name_used: "启用加密时使用。"
-    delete_confirm: 删除此服务器？
-    not_installed: 未安装邮件服务。
-  error:
-    forbidden: 你没有权限设置此组织的邮件服务器。
-    locked: 上级组织已锁定，无法更改。
-    in_use: 有账户正在使用此服务器，无法删除。
-    bad_value: 服务器设置无效。
-    not_found: 找不到服务器。
-    unavailable: 无法连接到邮件服务。请稍后再试。
-    not_ready: 邮件服务未设置账户服务。
-    read_failed: 无法加载邮件服务器。
-    test_failed: 无法测试连接。
-    failed: 无法设置邮件服务器。
 own_roles:
   title:
     add: "添加角色"
@@ -3415,6 +3058,7 @@ agents:
     search_depth: 搜索深度
     vitals: 智能体指标
   error:
+    research_supervisor_read_failed: 无法读取研究主管。
     output_language_read_failed: "无法读取输出语言设置。"
     peak_days_refused: "请检查星期。列表中的自动休息时间达到上限后，无法继续添加。"
     peak_time_refused: "请检查时间。"
@@ -3522,6 +3166,7 @@ agents:
     notice_setting_refused: 请输入不小于最小值的整数。
     workspace_failed: "无法保存工作区。"
   label:
+    research_supervisor: 研究主管
     output_message_language: "文字消息"
     output_voice_language: "语音消息"
     output_briefing_language: "语音简报"
@@ -3964,6 +3609,7 @@ agents:
     registry_name: 小写字母、数字、连字符
     token_path: 令牌文件的绝对路径
   status:
+    research_supervisor_loading: 正在加载研究主管
     output_language_loading: "正在读取输出语言设置"
     peak_korean: "韩国时间 {time}"
     peak_every_except: "全部供应商（{names} 除外）"
@@ -4116,323 +3762,6 @@ live:
     stop_confirm_default: 要停止运行吗？
   status:
     stopping: 正在停止
-research:
-  aria:
-    default_preset_named: "将预设 {name} 设为默认"
-    copy_preset_named: "复制预设 {name}"
-    branches_of: "{key} 的分支"
-    category_filter: 分类筛选
-    delete_source_named: "删除来源 #{id}"
-    dismiss_named: "排除{name}"
-    edit_source_named: "编辑来源 #{id}"
-    follow_up_named: "请求对{name}进行后续调查"
-    front_named: "将{name}移到最前"
-    log: 运行日志
-    minutes_of: "{key} 的时间"
-    open_run_named: "打开{name}的运行记录"
-    reask_named: "重新请求{name}"
-    repair_named: "打开修复任务 #{id}"
-    resume_named: "恢复{name}"
-    sections: 研究板块
-    state_filter: 状态筛选
-    stop_named: "停止{name}"
-    edit_topic_named: "编辑主题{name}"
-    delete_topic_named: "删除主题{name}"
-    edit_preset_named: "编辑预设 {name}"
-    delete_preset_named: "删除预设 {name}"
-    export_preset_named: "导出预设 {name}"
-    link_handle: "从 {name} 连出链接"
-  error:
-    preset_default_failed: "无法更改默认预设。"
-    preset_default_held: "默认预设无法删除。请先将另一个预设设为默认。"
-    ask_conflict: 相同条目已在等待、运行或卡住。
-    ask_failed: 无法发出请求。
-    ask_refused: 研究单元未接受此名称或地址。
-    dismiss_conflict: 此条目在当前状态下无法排除。
-    supervisor_read_failed: 无法读取研究主管。
-    dismiss_failed: 无法排除。
-    engines_unread: "无法读取搜索引擎状态：{reason}"
-    failed: 研究单元未能处理该请求。
-    follow_conflict: 相同条目已在等待、运行或卡住，或者要跟进的调查还没有文档。
-    follow_missing: 研究单元中没有此分类或要跟进的调查。
-    follow_refused: 研究单元未接受此名称、地址或要跟进的调查。
-    forbidden: 你没有权限在研究中更改此项。
-    front_conflict: 此条目在当前状态下无法移到最前。
-    front_failed: 无法移到最前。
-    no_category: 研究单元中没有此分类。
-    no_item: 研究单元中没有此条目。
-    no_run: 研究单元中没有此运行记录。
-    no_source: 研究单元中没有此来源。
-    queue_read_failed: 无法读取队列。
-    reask_conflict: 此条目未卡住，无法重新请求。
-    reask_failed: 无法重新请求。
-    refused: 研究单元未接受此值。
-    run_read_failed: 无法读取运行记录。
-    settings_read_failed: 无法读取研究设置。
-    source_delete_failed: 无法删除来源。
-    source_refused: 研究单元未接受此来源。
-    source_save_failed: 无法保存来源。
-    sources_read_failed: 无法读取来源。
-    state_change_failed: 无法更改状态。
-    state_read_failed: 无法读取研究状态。
-    unreachable: 研究单元无响应。
-    topic_refused: 研究单元未接受此主题。名称须以小写字母开头，仅含小写字母、数字和 -，不超过 32 个字符；指示不能为空；日历须有 ID；预设须仍然存在。
-    topic_taken: 该分类名称已存在。
-    topic_held: 仍有来源或等待中、运行中的条目在使用此主题，无法删除。
-    topic_name: 名称须以小写字母开头，仅含小写字母、数字和 -，不超过 32 个字符。
-    topic_save_failed: 无法保存主题。
-    topic_delete_failed: 无法删除主题。
-    preset_refused: 研究单元未接受此预设。名称和节点键只能用小写字母、数字和 -；每个节点须有韩语名称、英语名称和内容说明；链接须连接两个不同的节点。
-    no_preset: 研究单元中没有此预设。
-    preset_held: 这是 default 预设，或仍有分类在使用，无法删除。
-    presets_read_failed: 无法读取预设。
-    no_map: 此运行没有思维导图。
-    preset_name: 只能使用小写字母、数字和 -。
-    preset_taken: 该名称已被使用。
-    node_key: 只能使用小写字母、数字和 -。
-    node_key_taken: 其他节点已使用该键。
-    preset_save_failed: 未能保存预设。
-    preset_file_json: "该文件不是 JSON 文件。"
-    preset_file_format: "该文件不是预设文件。"
-    preset_file_version: "不支持该版本的文件。"
-    preset_file_shape: "文件内容与预设格式不符。"
-    preset_import_failed: "无法导入预设。"
-    preset_delete_failed: 未能删除预设。
-    map_read_failed: 未能读取思维导图。
-  message:
-    dismiss_confirm: 要将此条目从队列中排除吗？
-    dismiss_note: 已排除的条目不会再被查找。
-    every_help: 留空则使用分类周期
-    gap_help: 留空则使用网页工具设定的值
-    source_delete_confirm: "要删除来源 #{id} 吗？"
-    source_delete_note: 此来源找到的条目会保留。
-    words_help: 用逗号分隔
-    topic_delete_confirm: 要删除此主题吗？
-    topic_delete_note: 接收房间的设置也会一并删除。已发布的文档会保留。
-    topic_name_help: 创建后无法更改。
-    topic_instruction_help: 写明要查找什么以及如何整理。
-    calendar_help: 将找到的日程中带日期的记录到日历。
-    topic_preset_help: 按此预设的节点将研究整理成思维导图。
-    preset_delete_confirm: 要删除此预设吗？
-    node_key_help: 小写字母、数字和 -
-    node_optional_help: 仅在指定它的调查中包含。
-  label:
-    preset_shared: "公用"
-    preset_default: "默认"
-    address: 地址
-    all_categories: 全部分类
-    all_states: 全部状态
-    asked: 请求
-    because: 为什么 / 想了解什么
-    branch_role: 分支角色
-    branches: 分支
-    cadence: "每 {n} 分钟读取"
-    cap_counts: "等待 {waiting} · 运行 {running}"
-    category: 分类
-    closes: 网页工具关闭
-    default_road: 默认路径
-    depth: 深度
-    document: 文档
-    engine: 引擎
-    engine_gap: 引擎间隔
-    every: 周期
-    every_category: "分类周期 {n} 分钟"
-    every_value: "每 {n} 分钟"
-    exclude_words: 排除词
-    failure_count: "连续失败 {n} 次"
-    failures: 失败
-    filter: 筛选
-    filter_exclude: "排除 {words}"
-    filter_require: "包含 {words}"
-    finished: 已结束
-    fit: 符合
-    fit_nodes: "符合 · {nodes}"
-    gap_value: "{n}ms"
-    gather: "每 {n} 分钟收集"
-    held: 暂缓
-    hold_bench: 替补
-    hold_reported: 已报告
-    hold_restore: 等待恢复
-    hold_waiting_card: 等待显卡
-    hold_since: "自 {time} 起"
-    host_gap: 主机间隔
-    item_state_dismissed: 已排除
-    item_state_finishing: 收尾中
-    item_state_fit: 请求审核
-    item_state_reported: 已报告
-    item_state_running: 运行中
-    item_state_stuck: 卡住
-    item_state_taken: 已处理
-    item_state_waiting: 等待
-    key: 键
-    kind: 类型
-    kind_arxiv: arXiv
-    kind_github_releases: GitHub 发布
-    kind_huggingface_search: Hugging Face 搜索
-    kind_huggingface_trending: Hugging Face 趋势
-    kind_rss: RSS
-    language_en: 英语
-    language_ko: 韩语
-    last_try: "上次尝试 {time}"
-    last_try_untimed: 上次尝试
-    limit: 每次
-    limit_value: "{n} 条"
-    log_kind_answer: 回复
-    log_kind_asked: 请求
-    log_kind_branch: 分支
-    log_kind_ended: 结束
-    log_kind_filed: 登记
-    log_kind_round: 轮次
-    log_kind_seated: 分配
-    log_kind_told: 通知
-    loop_changed: "{time} 更改"
-    loop_running: 运行中
-    loop_stopped: 全部已停止
-    minute_unit: 分钟
-    minutes: 时间
-    minutes_value: "{n} 分钟"
-    narration: "朗读 {language}"
-    observed: 确认
-    origin_asked: "请求：{because}"
-    origin_follow_up: "“{title}”的后续调查"
-    origin_follow_up_document: "文档 #{id} 的后续调查"
-    origin_source: "来源：{source}"
-    origin_source_gone: 来源：已不存在的来源
-    outcome: 结果
-    outcome_answered: 已回复
-    outcome_cut: 中断
-    outcome_failed: 失败
-    profile_browse: 浏览
-    profile_search_basic: 基本搜索
-    profile_search_exhaustive: 极致搜索
-    profile_search_thorough: 精细搜索
-    query: 问题
-    read_at: 上次读取
-    reason: 原因
-    repair: "修复 #{id}"
-    require_words: 包含词
-    retry_at: "{time} 重试"
-    road: 路径
-    run_error: 错误
-    run_state_closed: 已结束
-    run_state_running: 运行中
-    run_state_waiting: 等待
-    search_words: 搜索词
-    shape_advisory: 安全公告
-    shape_brief: 简报
-    shape_investigation: 调查
-    shape_manual: 手册
-    shape_manual_or_investigation: 手册·调查
-    source_id: 编号
-    source_target: 地址·搜索词
-    started: 开始
-    state: 状态
-    state_degraded: 降级
-    state_healthy: 正常
-    state_running: 运行中
-    state_stopped: 已停止
-    state_suspended: 暂停
-    strategy: 获取策略
-    strategy_browser_first: 浏览器优先
-    strategy_direct_only: 仅直接
-    strategy_direct_then_browser: 直接优先
-    stuck_count: "卡住 {n}"
-    supervisor: 主管
-    suspended_until: 暂停解除
-    tab_queue: 队列
-    tab_settings: 设置
-    tab_sources: 来源
-    tries: "尝试 {n} 次"
-    unknown_value: "未知值 {value}"
-    tab_topics: 主题
-    topic: 主题
-    topic_purpose: 目的
-    topic_instruction: 指示
-    topic_period: 周期
-    topic_calendar: 日历
-    topic_running: 运行中
-    topic_stopped: 已停止
-    topic_counts: "等待 {waiting} · 运行 {running}"
-    period_unit: 周期单位
-    period_day: 天
-    period_hour: 小时
-    period_minute: 分钟
-    period_every_day: "每 {n} 天"
-    period_every_hour: "每 {n} 小时"
-    period_every_minute: "每 {n} 分钟"
-    calendar_writes: 记录到日历
-    calendar_realm: 日历类型
-    calendar_mine: 我的日历
-    calendar_organization: 组织日历
-    calendar_id: 日历 ID
-    topic_preset: 预设
-    preset_none: 无预设
-    tab_presets: 预设
-    mind_map: 思维导图
-    subject: 调查对象
-    preset_purpose: 目的
-    preset_nodes: 节点
-    preset_links: 链接
-    preset_file_counts: "节点 {nodes} · 链接 {links}"
-    node_key: 键
-    node_ko: 韩语名称
-    node_en: 英语名称
-    node_holds: 包含内容
-    node_optional: 可选节点
-    node_incomplete: 待填写
-    node_missing: 暂无内容
-    link_label: 关系
-  status:
-    no_categories: 暂无分类
-    no_engines: 没有搜索引擎。
-    no_items: 暂无条目
-    no_log: 暂无日志
-    no_sources: 暂无已添加的来源
-    queue_end: 队列末尾
-    queue_loading: 正在加载队列
-    queue_more_loading: 正在加载更多队列
-    run_loading: 正在加载运行记录
-    settings_loading: 正在加载研究设置
-    sources_loading: 正在加载来源
-    state_loading: 正在加载研究状态
-    supervisor_loading: 正在加载研究主管
-    topics_loading: 正在加载主题
-    no_topics: 暂无已添加的主题
-    no_presets: 没有预设
-    presets_loading: 正在加载预设
-    map_loading: 正在加载思维导图
-    map_unselected: 点按节点或链接即可在此编辑。
-  title:
-    ask: 请求条目
-    categories: 分类
-    engines: 搜索引擎
-    fetching: 获取
-    follow_up: 请求后续调查
-    limits: 各键限额
-    queue: 队列
-    run: 运行记录
-    source_add: 添加来源
-    source_edit: "编辑来源 #{id}"
-    sources: 来源
-    supervisor: 研究主管
-    topic_add: 添加主题
-    topic_edit: "编辑主题{name}"
-    preset_add: 添加预设
-    preset_import: "导入预设"
-    preset_edit: "编辑预设 {name}"
-  action:
-    preset_make_default: "设为默认"
-    preset_copy: "复制"
-    ask: 请求
-    dismiss: 排除
-    follow_up: 后续调查
-    front: 移到最前
-    reask: 重新请求
-    resume: 恢复
-    resume_all: 全部恢复
-    stop: 停止
-    stop_all: 全部停止
-    node_add: 添加节点
 tool:
   label:
     bash: Shell
@@ -5063,29 +4392,20 @@ briefing:
     no_engine: 此控制台未设置语音引擎。
     not_found: 找不到该语音简报。
     one_switch: 一次只能更改一个开关。
-    play_failed: 无法播放语音简报。
     settings_read_failed: 无法读取语音简报设置。
     settings_write_failed: 无法更改语音简报设置。
   action:
-    listen: 播放
-    mute: 在此设备静音
-    open: 转到该行
-    pause: 暂停
     play_trial: 试听
     reset_position: 重置
-    stop: 停止收听
     stop_trial: 停止
-    unmute: 在此设备取消静音
   label:
     pixels: px
-    played: "{at} / {length}"
     position_side: 位置
     position_top: 高度
     side_left: 左侧
     side_right: 右侧
     switch_all: 全部语音简报
     switch_all_note: 关闭后，既不生成摘要简报，也不生成整行朗读。
-    title: 语音简报
   status:
     settings_loading: 正在读取语音简报设置…
 home:
@@ -6186,9 +5506,6 @@ messengers:
     keeping_none: "没有可保留记录的即时通讯"
     sign_in_ask: "BMO 会用你的账号直接登录此服务。\n请输入登录信息。\n仅保存在你的密钥中，不会再显示。"
     sign_in_kept: "登录信息已保存在你的密钥中。\n只需填写要更改的字段，其他字段保持不变。"
-    discord_ask: "BMO 会直接用你自己的 Discord 账户登录。\n请输入账户的登录名和密码；如果开启了两步验证，也请一并输入验证器应用中的登录验证码。\n如果 Discord 发来确认新位置登录的邮件，请在邮件中批准，稍后会再次登录。\nDiscord 条款禁止自动化用户账户，违规可能被终止账户，所以是否连接你自己的账户由你自己决定。\n你输入的信息仅保存在你的密钥中，不会再显示。"
-    discord_kept: "你的 Discord 登录信息已保存在你的密钥中。\n只需填写要更改的字段，其他字段保持不变。"
-    discord_needs: "Discord 不需要在那台节点上安装或登录：它用你在这里设定的登录信息从那里连接 Discord。"
     keeping_intro: "设置是否也记录未登记聊天室的消息。\n改为不保存后，已保存的消息仍会保留。"
     keeping_rooms_empty: "没有未登记的聊天室。"
     registration: "{service} 需要先注册应用才能读取消息。请在 {url} 创建应用，并把得到的 {fields} 保存到设置中的密钥里。"
@@ -6314,25 +5631,6 @@ audio:
     output_unsupported: "此浏览器无法选择。"
   error:
     microphone: "无法打开麦克风。"
-hearing:
-  label:
-    heard: "听错的词"
-    meant: "实际的词"
-    hits: "已应用 {count} 次"
-  action:
-    add: "添加纠正"
-  status:
-    loading: "正在加载纠正。"
-  message:
-    none: "暂无纠正。"
-    delete_confirm: "要删除这条纠正吗?"
-    delete_effect: "从下一次转写起，不再纠正这个词。"
-  error:
-    bad_request: "无法保存纠正。两个词必须不同，且各不超过 64 个字符。"
-    same: "两个词相同。"
-    read_failed: "无法读取纠正。"
-    save_failed: "无法保存纠正。"
-    delete_failed: "无法删除纠正。"
 service_requests:
   title:
     list: "服务权限请求"

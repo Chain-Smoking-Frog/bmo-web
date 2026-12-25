@@ -182,6 +182,9 @@
 </template>
 
 <script setup lang="ts">
+import { useConsoleScreens } from "~/domain/console-screens";
+import type { ConsolePanelOffer } from "~/domain/panel-lend";
+import { CONSOLE_PANELS, NO_PANELS } from "~/domain/panel-lend";
 import { failureText } from "bmo-ui/app/domain/errors";
 import { useOpenedWith } from "bmo-ui/app/domain/form-save";
 import { useNarrow } from "bmo-ui/app/domain/screen";
@@ -208,7 +211,8 @@ import {
   organizationNodeAddress,
   organizationNodes,
   ORGANIZATION_GROUPS,
-  ORGANIZATION_PAGES,
+  organizationPages,
+  organizationTabs,
   organizationPageOf,
   organizationRowPages,
   organizationTabNamed,
@@ -244,6 +248,10 @@ import type { Component } from "vue";
 definePageMeta({ member: true });
 
 const route = useRoute();
+const screens = useConsoleScreens();
+const panels = inject<ConsolePanelOffer>(CONSOLE_PANELS, NO_PANELS);
+// Every tab of the screen, one whose panel's bundle did not load left out.
+const everyTab = computed(() => organizationTabs(screens.value).filter((tab) => tab.panel === undefined || !panels.missing(tab.panel.service, tab.panel.name)));
 const router = useRouter();
 const { t } = useI18n();
 const administrator = useAdministrator();
@@ -271,7 +279,7 @@ const treeUnits = computed(() => (mounted.value ? organizations.units.value : nu
 
 // Whether to restore is settled once, as the screen is entered: the screen empties its own address at times.
 onMounted(() => {
-  const kept = Object.keys(route.query).length === 0 ? readOrganizationView() : null;
+  const kept = Object.keys(route.query).length === 0 ? readOrganizationView(everyTab.value) : null;
 
   if (kept !== null) {
     restoring.value = true;
@@ -380,10 +388,12 @@ const picking = ref(false);
 // server's markup behind on the page.
 const reader = useOrganizationReader(() => (link.value !== null ? null : (chosen.value?.id ?? null)));
 
-const tabs = computed(() => organizationTabsFor(reader.value, link.value));
-const open = computed(() => organizationPageOf(route.query.tab, reader.value, link.value));
-const pageChosen = computed(() => open.value?.page.value ?? pageKeyOf(route.query.tab) ?? null);
-const rowPages = computed(() => organizationRowPages(reader.value, route.query.tab, link.value));
+const brought = panels.at("organization-tab");
+
+const tabs = computed(() => organizationTabsFor(reader.value, link.value, everyTab.value));
+const open = computed(() => organizationPageOf(route.query.tab, reader.value, link.value, everyTab.value));
+const pageChosen = computed(() => open.value?.page.value ?? pageKeyOf(route.query.tab, everyTab.value) ?? null);
+const rowPages = computed(() => organizationRowPages(reader.value, route.query.tab, link.value, everyTab.value));
 const pageName = computed(() => (open.value === null ? "" : t(open.value.page.label)));
 
 // The settings tree: the branches the node holds a page of, each holding its pages, and a page of no branch on its own
@@ -395,7 +405,7 @@ const pageNodes = computed<SideNode[] | null>(() => {
   const held = new Set(rowPages.value.map((view) => view.page.value));
   const list: SideNode[] = [];
 
-  for (const one of ORGANIZATION_PAGES) {
+  for (const one of organizationPages(everyTab.value)) {
     if (!held.has(one.value)) continue;
     if (one.group === null) {
       list.push({ key: one.value, label: t(one.label), icon: one.icon });
@@ -456,7 +466,7 @@ onMounted(() =>
 
       // A tab another one of its page shows in its place opens that one, at the person's own tab where it shows them
       // person by person.
-      const named = typeof asked === "string" ? organizationTabNamed(asked) : null;
+      const named = typeof asked === "string" ? organizationTabNamed(asked, everyTab.value) : null;
       const covering = named?.coveredBy === undefined ? undefined : list.find((one) => one.value === named.coveredBy);
 
       if (named !== null && covering !== undefined && (reader.value.known || link.value !== null)) {
@@ -482,7 +492,7 @@ onMounted(() =>
         return;
       }
 
-      if (asked !== undefined && reader.value.known && !list.some((one) => one.page === pageKeyOf(asked))) {
+      if (asked !== undefined && reader.value.known && !list.some((one) => one.page === pageKeyOf(asked, everyTab.value))) {
         void router.replace(organizationAddress(list[0]!.page, route.query));
 
         return;
@@ -608,6 +618,14 @@ const components = new Map<OrganizationTab["load"], { id: number; component: Com
 
 const shown = computed(() => {
   const tab = open.value?.tab;
+
+  if (tab?.panel !== undefined) {
+    const { service, name } = tab.panel;
+    const panel = brought.value.find((one) => one.service === service && one.name === name);
+
+    return panel === undefined || chosenNode.value === null ? null : { id: `${service}/${name}`, component: panel.component };
+  }
+
   const load = tab === undefined ? undefined : link.value !== null ? tab.links?.[link.value] : tab.load;
 
   if (load === undefined) return null;
@@ -621,6 +639,7 @@ const shownProps = computed(() => {
   const tab = open.value?.tab;
 
   if (tab === undefined) return {};
+  if (tab.panel !== undefined) return { link: link.value ?? `unit:${chosenNode.value}` };
 
   return { ...agentPropsOf(tab.value), ...tab.props, ...(filled.value || link.value === null ? { company: chosen.value } : {}) };
 });

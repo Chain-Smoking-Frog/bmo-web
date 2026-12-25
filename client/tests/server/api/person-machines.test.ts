@@ -3,7 +3,7 @@ import { describe, expect, test } from "bun:test";
 import { wording } from "../../../apps/web/shared/wording";
 import { globalsRestoredAfter } from "../../support/globals";
 import { asked, routeOf } from "../../support/nitro";
-import { answer, standIn } from "../../support/units";
+import { answer, standIn, standInSlot } from "../../support/units";
 
 import type { PersonMachineRow } from "../../../apps/web/shared/person-machine";
 
@@ -77,7 +77,7 @@ const accounts = standIn(
 );
 
 // The node service lists each machine under a node name of its own, but the ones a person's binding names alone.
-standIn("NODE", (one) => {
+standInSlot("agency/machines", (one) => {
   if (one.method === "GET" && one.path.startsWith("/nodes")) {
     const items = ["u7", "u10", "u11", "u15", "co", "shared", "foreign"].map((agent) => ({ name: `node-${agent}`, label: `Label ${agent}`, kind: "hub", agentName: agent, state: agent === "co" ? "unreachable" : "connected" }));
 

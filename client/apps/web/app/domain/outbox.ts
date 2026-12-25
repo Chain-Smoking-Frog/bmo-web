@@ -1,4 +1,4 @@
-import { TELEGRAM_CAPTION_LENGTH, TELEGRAM_MESSAGE_LENGTH } from "#shared/config";
+import { CAPTION_LENGTH, MESSAGE_LENGTH } from "#shared/config";
 
 import type { ArchivedMessage, ExactMessageId, Quote, SendOutcomeRecord, SentMessage, TextMention } from "#shared/types";
 import type { PickedFile } from "./attachments";
@@ -208,7 +208,7 @@ function matches(held: OutboxItem, message: ArchivedMessage, speakerId: number |
 
   if (held.file !== null) {
     // Words too long for a caption went ahead of the file, and the file went bare.
-    const caption = held.text.length > TELEGRAM_CAPTION_LENGTH ? "" : held.text;
+    const caption = held.text.length > CAPTION_LENGTH ? "" : held.text;
 
     // A message whose picture is not kept yet carries its send's caption alone — the archive files the caption on
     // every picture of the send — so a message of other words is never taken for a picture.
@@ -222,7 +222,7 @@ function matches(held: OutboxItem, message: ArchivedMessage, speakerId: number |
   }
 
   // Words longer than one message went as several, and the first of them stands for the row.
-  return held.text.length > TELEGRAM_MESSAGE_LENGTH
+  return held.text.length > MESSAGE_LENGTH
     ? held.text.startsWith(message.text)
     : message.text === held.text;
 }

@@ -85,8 +85,7 @@ console runs, from the manifest that unit answers (「Screens a unit brings」).
   panel body, so narrowing the box itself to 768 puts the scrollbar beside the text, not at the window
   edge. So the box fills the screen — up to the TODO panel on the right in a room screen — and what
   stands inside it stops at 768.
-  - Which box carries the scroll differs per screen. On list screens (home, cache siren,
-    research, artifact, search list) the panel body flows as is; on agent management the section box under the tab
+  - Which box carries the scroll differs per screen. On list screens (home, artifact, search list) the panel body flows as is; on agent management the section box under the tab
     row flows; on room, gate and agent-log screens the container
     inside the body holds the width and the body flows; on the DB screen the body releases the width and
     the table box flows within itself horizontally and vertically. Either way the flowing box fills the
@@ -677,8 +676,9 @@ nothing.
   the model and is the administrator's, as the routes read it.
 - **Each screen says which section it belongs to, and a member opens the ones their permission reads.** A
   console screen belongs to the section its address names, agent management's and the monitor's as their parts
-  stand, and a member opens every one of them whose section they read, each screen holding back by itself what
-  is the administrator's alone, as the research screen's 리서치 감독관. A screen whose address names no section
+  stand, and a screen a unit brings to the section its attachment states, where it states one, which closes its
+  address and its menu entry to a member who does not read it; and a member opens every one of them whose section they read, each screen holding back by itself what
+  is the administrator's alone. A screen whose address names no section
   opens to a member only where it says a member may: the marketplace (「App catalogue」), the settings sections their
   account reads and 플랫폼's 초대 where they head a unit. Beside them stand the rooms they may read, and the screens units bring whose
   manifest's role is `member` and whose section the administrator has left read — and, where the manifest asks
@@ -1559,7 +1559,7 @@ writing the words. A wording fix is an edit to the packs alone, once the guide b
   right end, before the queue button and the usage figures, from the moment a deployment begins until
   a short while after it ends, and nothing stands there otherwise. It reads the testbed's progress
   record (the testbed's `docs/deploy.md`, 「What a deployment says of itself as it runs」) of every unit
-  whose deploy root `DEPLOY_ROOTS` lists, and of every folder of the folders `DEPLOY_ROOTS_UNDER` names that holds a
+  whose deploy root is a folder of the folders `DEPLOY_ROOTS_UNDER` names that holds a
   deployment's record, running or finished, `deploy-progress.json` under each — the record is what makes a folder a
   deploy root, whatever it is called — so a deployment of any unit shows, one installed after the setting was written
   among them; a console that lists none stands no run.
@@ -1883,8 +1883,7 @@ Four groups.
   the deployment running, what the heads of the organisations set for the people under them, and the company's
   마켓플레이스 every person opens; **애플리케이션**,
   every other screen a unit brings; and **내 앱**, the reader's own screens.
-  - **시스템 서비스** holds the console's own cache siren, DB, document viewer,
-    리서치, 파이프라인 (the administrator's alone, 「Pipeline screen」), monitor, 플랫폼 and 마켓플레이스 (「App catalogue」), and every screen a unit brings whose manifest names it: the brain's (브레인),
+  - **시스템 서비스** holds the console's own DB, document viewer, 파이프라인 (the administrator's alone, 「Pipeline screen」), monitor, 플랫폼 and 마켓플레이스 (「App catalogue」), and every screen a unit brings whose manifest names it: the brain's (브레인),
     code review's, BMO's face (비모 얼굴), the tool host's (도구) and the remote
     machines' (원격) among them.
   - **플랫폼** is one entry of 시스템 서비스, the screen of the platform's settings and the organisation
@@ -1934,7 +1933,7 @@ Four groups.
   - **Each section is a group of the sidebar's own,** parted from the next by the same space the sidebar leaves
     between the rooms and the agents, and named by its heading as a navigation landmark. Folded to icons, the
     headings go as every heading does, and that space alone parts the sections.
-  - Cache siren, DB, document viewer, agent management, 리서치, monitor and 플랫폼 are the console's own and
+  - DB, document viewer, agent management, monitor and 플랫폼 are the console's own and
     stand unless the deployment's features leave one out (「The console's features」), the 플랫폼 entry standing
     in the administrator's shell whatever the features say; the screens units bring stand only while their unit answers its manifest, under the manifest's
     own name and icon (「Screens a unit brings」). The monitor's second tab is the card board, `/cards` leading
@@ -2188,7 +2187,7 @@ Four groups.
     item, where the menu would otherwise read its rows' openness once, as the region first stands. The agent
     branches carry it, so the console decides which agent rows stand open.
   - No id stands twice anywhere on a console screen.
-- The sidebar lists no nodes: the node list is the monitor's 노드 tab (「Monitor screen」).
+- The sidebar lists no nodes.
 - Folded, only icons and the rooms' own photos remain — a screen is one of a kind and stands as its
   icon, a room is an identity and stands as its own picture or letter, and an agent branch stands as
   its branch's own mark, its chat agents each as its face and its workers with the worker mark — and on a narrow
@@ -2266,8 +2265,7 @@ Four groups.
 
 ### A line longer than its box
 
-- The cache siren is a board standing several things in one line, so at phone-ish width a
-  line grows longer than its box. A line longer than its box is not cut ending in an ellipsis but flows on
+- A board standing several things in one line has, at phone-ish width, a line longer than its box. A line longer than its box is not cut ending in an ellipsis but flows on
   its own. It runs to the end and back to the start repeatedly, pausing briefly at each end so the head and
   tail can both be read. What flows is one set of letters — the same words are not copied to make it flow, so
   the line is still scraped and copied as one sentence and read by a screen reader as one sentence.
@@ -3011,108 +3009,6 @@ anything return to the start. The line is held by name and swapped in place inst
 If the bot does not answer, the model, context and current work disappear, and only the room list read from the
 archive and this week's tokens remain. That is all that can actually be known then.
 
-### Cache siren screen
-
-- The place to see whether each Claude request running on this machine went to cache or burned new tokens. What is
-  watched is not only the chat agent but all of this machine's Claude transcripts — a room's chat agent, a job worker, a session the owner
-  launched themselves all stand in one table.
-- The kind filter lists every kind the siren knows, in the siren's own order, whether the requests read hold it
-  or not; a kind only the records name stands after them.
-- The screen's own row under the title bar stands the list's three filters on the left and, on the right, 「업타임
-  <분>분 · 마지막 요청 <시각>」 while the watch is alive. If the watch does not answer, nothing stands there — the body
-  says it cannot reach in its own words, so no place opening as two blanks is left.
-- **At phone width that row folds.** The three filters fold into one 필터 button carrying how many of them narrow
-  the list, and the uptime line folds into one clock icon at the width where the usage display in the title bar
-  folds (sm), in the same shape and opening on the same press. Either way it is the library's own small ghost
-  button: the line as its words, and folded the clock as its square icon button, named in a tooltip. Pressing the
-  clock spreads uptime and last request
-  each into its own line. The folded and the spread are the same fact from
-  one place, so they cannot say different things.
-- The body stands the new tokens burned in the last minute, how many sessions moved in 30 minutes and how many
-  transcripts are watched — two to a row on a phone — and a per-minute bar of the last 10 minutes. Beside it the
-  three alarm criteria — yellow, red, 60-second burst — attach as numbers. Without the criteria the bar's height means
-  nothing. Where the screen is wide the bars take half of the 768-pixel column and those figures the other half,
-  and the bars grow to whatever height that half gives them, down to a floor of their own.
-- Below is the request list. One line is one request. Where the list is wide enough it is one row, and the
-  columns belong to the list rather than to each row: one grid is declared for the whole list and every row is
-  laid out on its lines, so a value is read straight down instead of being hunted for row by row. A row still
-  draws its own border, its own ground and its own inner room on top of those lines.
-  - The width that decides the one-line form is the **list's own width**, not the window's: a sidebar and the
-    TODO panel take theirs first, and a rule read off the window squeezes nine columns into a column of prose.
-  - The one line stands at the 768-pixel column: the list stands inside the column like every other list screen,
-    and the one-line form switches on at a list width that column holds.
-  - Time, agent and session take the width their own words ask for, each up to a ceiling of its own, and what is
-    too long for that ceiling is cut there. What the watch said of the request — the reason — is read before the
-    model: it takes the width its own words ask for from what is left, with no ceiling, and slides inside that
-    width only when even the whole remainder is too short for it. What the request went out on — mode and
-    model — takes whatever the reason leaves, down to a floor that keeps it readable, and slides inside it. The
-    new tokens and the cache-read tokens stand at the trailing end of the line, right-aligned in tabular figures.
-  - A value the watch could not give — a request with no session, a request it said nothing about — still holds
-    its column, or every cell after it slides one place to the left and the list reads ragged. The mark that
-    says a row can be pressed keeps a column too, so a row that leads nowhere stands its figures exactly where
-    the row above stands them.
-- Where the list is not wide enough the row folds into lines, and everything in it reads from the leading edge:
-  the first line stands the time, agent and session then the mode and model, the second what the watch said and
-  then the two token counts, and on a phone the time takes a line of its own above both.
-- The kind is the mark at the line head, in either form. The kind is as the siren divides it — warm (a normal cache hit), request (a repeat request with
-  no accounting attached), start (a session's first request), growth (cache hit but new tokens large), cold
-  (re-prefill), refusal (model auto-switch), burst (new tokens clustered within 60 seconds), and besides those quota,
-  error, compact, notice, and each kind wears a mark of its own in its colour at the line head. notice is not the
-  model but a note the CLI left — a line a send with no answer to return, like
-  compaction, leaves, and being no failure it does not stand as an error. A line rising red is the line the siren
-  sounds, and it stands the same colour in the list.
-- **A burst line is not one request but one 60-second window.** It is a line summing every request this machine's
-  transcripts made in the last 60 seconds measured by request time, so the new tokens and cache are the sum of the
-  requests in that window, and the line head stands the projects that requested in that window in order of large new
-  tokens — the first name made almost all of that burst. The reason place stands 「60초 동안 요청 N건」, and this N is the
-  count of API requests, not of runs. One search launching twenty co-workers makes a hundred requests a minute. So this
-  line's number differs in unit from the per-run records the console's usage display counts — the usage display counts
-  one of the bot's runs as one line and sums what that run wrote on ending, and includes even a gate that leaves no
-  transcript but not sessions outside the bot. Whether one run's sum equals the siren's summed requests can be checked
-  against that run's one session. The reason the siren attached to that request also stands, translated into Korean on
-  this screen — a session's first request, a model switch, compaction, cache lifetime passed, the prefix moved.
-- **Rolling to the end attaches more.** The list loads sixty at a time newest first, and reaching the end appends the
-  next page. With no more it ends 「끝」, and while loading a placeholder stands there — the same footing as the
-  artifact screen. But the way it asks differs. The watch does not pile up the past but holds a ring of the
-  last few hundred and serves from its end, so there is no cursor to page back by. So one more page here is **asking for
-  more**, and what comes back is always the whole list as of now. If as many came as asked, there is more behind, and if
-  fewer than asked came, the ring ended there and there is no more to ask. The ring size is the ceiling, so no more than
-  that is asked.
-- What was rolled out to grow stays even when its own clock rereads. The whole list comes anew each time but always at
-  the size now asked, so reading down does not return to the first sixty. Lines stand by the serial number the watch
-  assigned, so a reread does not stand the same line twice.
-- **Why the prefix moved.** The siren knows only that the prefix moved; what moved it — a room told to reread a
-  document, code going live, the session-opening line itself moving — is the agency's record, which no route serves
-  the console (`docs/boundary.md`, 「Gaps the console meets」). So no request stands a cause, and a line that lost its
-  prefix says only what the siren said of it.
-- **Which agent's request.** The name at the line head is the agent that made that request, called by its label. There
-  are two grounds only — the agent a row the siren took from a caller names, and a runner running in its own deploy
-  directory. Which agent holds which session is the agency's record, served by no route, so every other line stands as
-  its project name and is grouped in the filter as **그 외**. A gate leaves no transcript, so it does not stand on this
-  screen at all.
-- **Pressing goes to where that request was.** One request is one call an agent made, and where a call is written a line
-  at a time is only that agent's log, so pressing a line opens that log — at the first line of the run that request
-  belonged to. A request a room's chat agent made goes to that session's
-  log, not the room screen — what stands in a room is what was said, and what this screen says is what was burned to say
-  it. With no log line around that time, it goes to the end of that agent's log — the screen right, the place merely the
-  end.
-- **A line with nowhere to go is not pressable.** A line grouped as **그 외** has no screen in this console to open. Such a line stands not as a link but a plain line, with no finger mark or
-  press mark. A pressable line stands a chevron at the right end and its background changes on hover, so the two are told
-  apart by eye.
-- **Filters.** Three in the screen's own row — per agent, per kind and per model — and only what is actually in the list
-  now stands as a choice. The choice stays in that browser.
-- Beside those counts **the 5-hour limit and the weekly limit** stand as percents. The siren asks its quota source for those
-  values from the agency, which gathers the account windows carried in its runs' answers and serves them in the shape the
-  siren expects (the cache siren's `docs/api.md`, 「Quota source」). If the source does not answer, the two cells stay a dash.
-  What is not there is not stood up as if it were.
-- **The two limits are the active agent's.** The siren reads the slot its source marks active — the provider the road
-  answers on and the login it walks to now — and the screen names whose figures they are beside them: the account's
-  name where the provider holds more than one account, and the provider's label where the active provider holds no
-  login. With one login there is nothing to tell apart and nothing is named.
-- The screen does not attach to the siren directly. The app's server asks the siren's `GET /stats` and `GET /events` at
-  the address `CACHE_SIREN_ADDRESS` names, and the browser calls only the app's paths. It does not keep a stream open
-  either — asking once every few seconds is all, so if the siren dies the screen only writes so and nothing else is held.
-
 ### DB screen
 
 - The place to read the server's own database as tables and rows: the console's accounts, its devices, its tabs,
@@ -3283,209 +3179,18 @@ archive and this week's tokens remain. That is all that can actually be known th
 
 ### Monitor screen
 
-- **`/monitor`, 모니터, is tabs under the title bar, one level deep:** 기기, every machine's hardware, which
-  bmo-node reads; for the administrator alone 노드, the node list (「The node list」); 서비스, the card master's board
-  (「Monitor's services tab」); and for the administrator alone 로그, what the machine's background units wrote
-  (「Monitor's logs tab」). The tab stands in the address (`?tab=`), 기기 being the screen's own address, 노드
-  `?tab=nodes`, 서비스 `?tab=services` and 로그 `?tab=logs`, so a link opens the same tab and moving between them is a
-  step of the history; a member who opens an administrator's tab stands on 기기, and so does a tab the address does
-  not know. Only the open tab reads anything. The console search finds each tab as it finds a screen. On a phone
-  the tabs stand by their names alone, their marks giving way, so they fit the row.
+- **`/monitor`, 모니터, is tabs under the title bar, one level deep:** the panels services bring at `monitor-tab`
+  (「Panels」), and after them for the administrator alone 로그, what the machine's background units wrote
+  (「Monitor's logs tab」), the console's own. A service that also brings a `monitor-item` panel lists its tabs first.
+  The tab stands in the address (`?tab=` and the panel's name), the first being the screen's own address, so a link
+  opens the same tab and moving between them is a step of the history; a tab the reader is not offered, and one the
+  address does not know, stand on the first. A tab whose service is not attached, or whose bundle does not load,
+  stands not. Only the open tab reads anything. The console search finds each tab as it finds a screen. On a phone
+  the tabs stand by their names alone, their marks giving way, so they fit the row. `/monitor/<item>` draws the
+  `monitor-item` panel, handed the item, under the panel's own title and a way back.
 - `/cards` sends a reader on to `/monitor?tab=services`, so a link made to that address lands on the master's
   board, and `/live` sends a reader on to their own agents at 나 on the system and organisation screen
   (`/organization?company=me&tab=agents`), so a link made to that address lands there.
-- **기기 shows every machine at a glance** (bmo-node's `docs/hardware.md`, 「Which machines」): this machine first,
-  then the monitored nodes in the node list's order, one tile each; a node that is this machine is shown as this
-  machine's tile alone. A node is monitored where the node list says so: every shared node, and a personal node of
-  an account the node service is set to monitor. Any other personal node is no machine the monitor knows and has no
-  tile. Until the first answer of every machine's reading lands, the tiles are this machine and the monitored nodes
-  of the node list; from then on the answer decides, so a machine it stops naming, a node no longer monitored or
-  removed, loses its tile at that period. It fills the panel rather than standing in the reading column, and so does each machine's own
-  monitor.
-- **A machine goes by the label its reading hands over** — this machine by its host name — on its tile and as the
-  title of its own monitor; no name is written into the code. Until the first reading lands the name's place is a
-  skeleton, and where the reading could not be asked at all it reads as its connection type.
-- The tiles stand as many to a row as the panel holds at a width their rows read well at, so a tile is never
-  stretched to the whole panel, and every tile of a row is as tall as the row; on a phone they are one column.
-- A tile carries:
-  - its name, its live tracking switch (bmo-node's `docs/hardware.md`, 「Tracking」) and its connection type —
-    SSH or Jake for a node, 로컬 for this machine — and, for a personal node, its owner beside the connection type:
-    개인 노드 with the owning account's person's name after a middle dot where the reader is the administrator, who
-    reads every user's name, a skeleton in its place while the names are read, and 개인 노드 alone for anyone else
-    and where the names could not be read. A read of the names that failed is said once, above the tiles, in one
-    short line in the error colour, 계정 목록을 불러오지 못했습니다, where a personal node has a tile, so no tile
-    repeats it;
-  - each GPU by its short model name, the maker's and the brand's words dropped (`RTX 3070`);
-  - one row of two columns, the first four times as wide as the second: in the first a bar for each GPU's VRAM
-    and one for RAM, each with its figures in their physical units and no share beside them, in the small size, the
-    bar on a line of its own under them; in the second a small copy of its chip at one height on every tile. A
-    machine whose chip is not read gives the bars the whole row;
-  - one line for the CPU and one for every GPU, each its name in its line's colour and its latest use and
-    temperature after it, a middle dot between them — 「CPU 1% · 34°C」 — each figure in the width of its widest
-    form so nothing moves as it changes;
-  - two live charts side by side over the last minute (bmo-node's `docs/hardware.md`, 「Live」), 사용률 and 온도,
-    each drawing the CPU and every GPU as lines of their own colours on one axis, the lines above carrying their
-    latest values, so a chart stands its name alone over its drawing.
-- The OS, the CPU's model and the storage devices stand only on the machine's own monitor, so a tile's height
-  never turns on its disks or its cores. A tile opens the machine's own monitor from anywhere on it but its
-  switch: `/monitor/local` for this machine, `/monitor/<node>` for a node. A machine that cannot be read says so
-  on its tile in the error colour.
-- **A machine's own monitor** stands under its title bar its own row, holding at its left end the way back to
-  모니터, `/monitor`: the back arrow as a small icon button, its tooltip 뒤로 (「The title bar」). Under the row it
-  is the system card across the top, then one card per piece of hardware, each with
-  its live charts of the last minute and its record over the span its dropdown names, from 5분 to 1개월. Cards
-  are padded 16px and stand 16px apart. Its columns are decided by the room the monitor itself has: wide, the CPU
-  and the storage take a broader column with the memory, every GPU, board and failed services beside them in
-  that order; middling, the two columns share the width; narrow, one column in the order CPU, memory, GPU,
-  storage, board. The system card carries the live tracking switch, and the CPU card the CPU limit, each written
-  to the node service as it is set. A personal node's system card leads its facts with 소유, its owner in the
-  words its tile uses, read from the node list as the tile's is. The card's skeleton stands until the names are
-  read as well as the reading, so its facts land once, and the owner stands where the machine is not tracked or
-  cannot be read too. Where the names could not be read, the owner is 개인 노드 with the reason under it in the
-  error colour, 계정 목록을 불러오지 못했습니다.
-- **A node's screen is its own monitor, `/monitor/<node>`, for a node not monitored too.** Only a monitored node is
-  read (bmo-node's `docs/nodes.md`, 「A node's ownership」), so a node's screen asks for a reading only once the node
-  list says the node is monitored; a node that is not, always a personal one, stands one calm line in the muted
-  colour, 개인 노드는 모니터링하지 않습니다, in the cards' place, titled by the node's label. A machine that stops
-  being one while its screen is open — the node service answers it `not-found`, as it does a node no longer
-  monitored — stands the same way once that answer comes: its asking stops, the node list is read again, and its
-  cards give way to the line, a personal node's, or 기기를 찾을 수 없습니다 for any other.
-- **A node's name is set at the foot of its own screen,** by the administrator: an 이름 section above 소유, holding the
-  node service's label and a 변경 button that opens a dialog of one field, 노드 이름. 저장 sends the console's
-  `PUT /api/nodes/{name}/label`, which sends the node service's `PATCH /nodes/{nodeName}` with `label`. A refusal
-  stands under the field with the name kept as written; a saved name titles the screen at once and the node list is
-  read again.
-- **A node's ownership is set at the foot of its own screen,** by the administrator: a 소유 section above 노드 삭제,
-  saying 공용 노드 or 개인 노드 with the owning account's person's name after a middle dot, and a 변경 button opening a
-  dialog of two fields — 소유, 공용 노드 or 개인 노드, and for a personal node 소유 계정, a choice of every user by
-  their person's name (their login where none stands), searched as typed, with 계정 없음 first. One 저장 sends the
-  node service's `PATCH /nodes/{nodeName}` with both (`account` null for a shared node, which takes none). A refusal
-  stands in the dialog under the fields in the pack's words, every value kept as written; a saved change reads the
-  node again, and the screen and the node list follow it.
-  - **It is no machine binding.** The ownership is the node service's own word on a machine, what its screens show and
-    filter by and never who reaches it (bmo-node's `docs/nodes.md`, 「A node's ownership」); whose runs stand on a
-    person's PC is the account's binding to its machine, which the account service keeps and the agency records,
-    set by 기기 연결 on 플랫폼 and by the person's own 기기 (`docs/accounts.md`, 「Invitations and a person's machine」).
-    The two are different relations kept in different units, so each is set where it stands and neither writes the
-    other; a machine bound by an invitation joins the node list already marked personal by its name.
-- **A node is taken off the list at the foot of its own monitor,** by the administrator: a 노드 삭제 section under
-  the cards, never on the title bar, whose button asks first. Where the node is a hub node whose agent is attached,
-  the question offers, checked, to have jake removed from that machine and its connection ended — the node
-  service's removal with `leave`, which has the hub send the agent a leave so it uninstalls itself and departs,
-  since a hub node removed with its agent still attached comes back on the next pass; a hub node whose agent is not
-  attached says it is only taken off the list. A leave the hub does not take removes nothing and is said under the
-  section in the pack's words. Once removed, the screen goes back to the monitor's list. This machine and the
-  machine the console runs on carry no such section.
-- **How it reads.** The overview asks every second, while its tab is visible, for one answer holding every
-  machine's recorded reading (the node service's `GET /machines`, which reads no machine), so every tile stands at
-  the same moment and no machine's record can hold another tile's request. An answer still out at twice the
-  interval is let go and the next period asks again, the tiles keeping what they last read until it comes. A
-  machine's own monitor asks that machine's reading every second instead, since one machine's live read is the
-  screen's whole subject. The live charts are filled from the node service's live record on opening and on coming
-  back, and a record is a span of the node service's readings gathered into the span's points (bmo-node's
-  `docs/hardware.md`, 「History」). The console keeps no copy of either.
-- **The live drawing goes by the console's clock, never the browser's.** Every instant a reading and the record
-  carry is stamped by the machines' side, and a browser's clock may stand minutes off it, which would put every
-  reading outside the last minute and leave every use and temperature 불러오지 못함. So the console's live answer
-  carries its own clock as it answered; the screen reckons the last minute, where its charts end and which
-  readings it keeps, by that clock, carried on by the time passed since; and a first fill asks for the last minute
-  as the console counts it, a later one for what came after the last reading kept, so no instant of the browser's
-  is ever sent.
-- Every figure that is a share of a whole — a use, a fill, a power against its limit, a temperature against a
-  hundred degrees — is a bar, coloured only where its figure has steps: a temperature against its part's limit
-  and a fill, a use never. The bars of one card stand as one group: the names in a column, the bars starting on
-  one line and the figures ending on one. A figure is written in its physical unit, and a share stands after it
-  rather than in its place (bmo-node's `docs/hardware.md`, 「Units」).
-- Every figure that ticks stands in tabular figures, and a value the machine did not answer reads 불러오지 못함 rather
-  than nought.
-
-### The node list
-
-- **노드, the monitor's tab for the administrator alone, is every node of the node service** (bmo-node's
-  `docs/nodes.md`), personal ones among them, in the list's order, as one table: 노드, its letter on a colour drawn
-  from its name with its label and, where it differs, its name under it; 연결 방식, SSH or Jake; 상태, the last check's
-  state as a dot and its word; 소유, 공용 or 개인; 소유 계정, the owning account's person's name, read from the
-  account service's users by the node's account id, 알 수 없는 계정 {id} for an id no user holds, and empty for a
-  shared node. Pressing a row opens the node's screen (「Monitor screen」).
-- **The state's dot is the tone the node service hands with it:** `good` the success colour, `bad` the error colour,
-  and `unknown` the neutral grey — a node never checked, and a personal node that is disconnected or unreachable,
-  since a person's PC is switched off as a matter of course. The words are the console's: 연결됨, 연결 끊김, 인증
-  실패, 호스트 키 불일치, 연결할 수 없음, 오류, 확인 전.
-- **The list is filtered by ownership** with one select at the right end of the tab row, 전체, 공용 or 개인, kept in
-  the address as `?ownership=shared` or `personal` beside the tab. A filter that leaves no row says 찾은 노드 없음.
-- **Each row's more-menu holds the node screen's own actions,** 소유 변경 and 노드 삭제, each opening the same dialog
-  the screen opens; this machine and the machine the console runs on carry no 노드 삭제, as on their screen.
-- The list is read when the tab opens and again after a change made from it or from a node's screen.
-
-### Monitor's services tab
-
-- **The 서비스 tab of 모니터 shows every card the card master reads** (bmo-arbiter's `docs/api.md`, 「The
-  cluster」). It reads the master's picture alone, through the console's own server, and changes nothing; it is
-  read again the moment the master's picture changes, through its event stream. It fills the panel as a
-  monitoring board.
-- **The master's row** heads the board: whether the console reaches the master and its version (버전). The rules
-  stand in it only when the master could not read them, in the error colour with why. A master the console
-  cannot reach says so in one line in the error colour, and the last picture read stays under it.
-- **The whole board, 전체, stands under the master's row,** every node's card, unit and service on one view, in
-  the order the sections below take:
-  - a chart of every card as one horizontal bar on one shared MiB scale, drawn with ECharts in the form of its
-    custom-series profile: the card's capacity as a frame drawn first, so what is left empty is the free room,
-    then each unit on the card as a block in its service's colour with its part's pattern (none, stripes, dots,
-    in the order a service's parts first stand), then the memory in use that no unit accounts for, one block for
-    each share named below: a share the card's processes put on a service in that service's colour, and a share
-    no service accounts for in a neutral tone; the node's name and card on the left, or over the bar where the
-    chart is narrower than a phone's landscape, cut with an ellipsis where it would reach the figures, and on the
-    right its memory used and in all with the free room under it, which keep their place; a slider under the chart widens a stretch of the scale, so a block of a few MiB can be seen, and
-    touching or hovering a block names it with its size;
-  - each service wears one colour on the board and the tiles below alike, given in the order the services
-    stand, so no two of the first ten share one;
-  - the services, one row each in shared columns: its colour, its name, its memory on the cards (its units' and
-    its processes' own), and its standing as chips — whose claim holds a card, whose turn a card is, how many
-    tickets of it wait. A service is every name the picture carries: a unit's, a ticket's, a turn's, a claim's,
-    an occupant's on any node (the catch-all `*` aside), a process's and a unit's the rules declare;
-  - under each service, one row per card it holds anything on — the node, with the card's number where the node
-    has more than one — with the service's memory on that card, and the kind from the rules (상시, 요청 시, 채움)
-    and where its units are — 로드됨, RAM, NVMe, 일부, or 대기 중 for a unit a waiting ticket asks for that no card
-    holds — said once for the card where its units agree; the units the rules name exactly that no card holds and
-    no ticket asks for stand under a row of their own, 카드 외부, each as 언로드됨 with the size the rules measured;
-  - under each card's row, its units, never naming the node again: the part with its pattern, under it what the
-    service says the unit holds where it says — 블록 0~17, 풀 어텐션 블록 4개, MTP, 출력층 — its memory, and its
-    kind and place where they differ from the other units of the card; then the memory the service's processes
-    take on the card past its units, as CUDA 컨텍스트 with the processes' names;
-  - after the services, 서비스 외: for each card, every process no service is known for by its name, and what the
-    driver keeps that no process accounts for, 드라이버 예약; where the processes cannot be read, the memory past
-    the units stands as one share, 드라이버·컨텍스트;
-  - the waiting tickets of every card: the service, the node, the unit asked for, the place, how long it has
-    waited and the counted wait, or 대기 없음.
-  - Every name in it is the picture's: nothing on the board names a node, a service or a unit of its own.
-- **Each group of the rules** stands as a section titled with its name, its cards' memory in all and free, and a
-  bar of the whole; then a node that answers but no group chooses stands in a section of its own.
-- **Each node's card is a tile,** as many to a row as the panel holds at the width a tile reads well at, one
-  column on a phone, every tile shown whole, nothing folded or cut:
-  - its node's mark and name, the link to the master as a chip (연결됨, or 끊김 with since when), and the node's
-    own version;
-  - the occupant whose claim holds the card, by its own name, and the engine waiting at this card's stage with
-    for how long, each as a chip when it stands;
-  - the card's memory: one bar split by the units on the card, each unit in its service's colour and the free
-    room last, and under it the units in shared columns — name, with where it is beside it where it is not on the
-    card (RAM, NVMe, or 일부), its memory in MiB, and its last unload and load in ms;
-  - whose turn the card is (the service and how long it has held it), and the queue: each ticket's service,
-    place, the unit it asks for where it names one, and how long it has waited;
-  - the host memory the node's dumps take, with the most the rules let them take, what the node has available
-    and the share a standing claim keeps available, where each is known;
-  - the dump store's extents and slots in use.
-- **우선순위** stands after the nodes' tiles: the order the rules keep among the cards' occupants, read from the
-  master's picture and never written here.
-  - A table of the occupants, one row each, lowest tier first: its name, its tier as the rules give it, and the
-    nodes it stands on as an occupant.
-  - A table of the services, one row each in the order the master lists them: its name, its tier where the rules
-    give one, its priority, the nodes it may be placed on, the card memory it asks for, whether it takes one node
-    or many and whether it holds a card alone.
-  - A line under the title says the order is the rules file's, by its path, and that it is changed there and not
-    on the console.
-- **The events** stand last, newest first: what the master saw change and what it ordered, in its own words.
-- Every figure carries thousands separators and stands in tabular figures, and a value the master could not read
-  reads 불러오지 못함.
 
 ### Monitor's logs tab
 
@@ -3547,208 +3252,6 @@ archive and this week's tokens remain. That is all that can actually be known th
   - the password written into an address (`scheme://user:password@host`);
   - and any word of 32 characters or more that mixes capitals, small letters and digits, the shape a generated
     key has and a hash or a commit does not.
-
-### Research screen
-
-- **`/research`, 리서치, is where the research unit, bmo-research, is watched at work** (its `docs/api.md`,
-  「state」, 「categories」, 「queue」 and 「research runs」). It is the console's own screen, reading the unit
-  through the console's server at the address `RESEARCH_ADDRESS` names, and it stands in the reading column as a
-  list screen, its panel body the one scroll. Beside them it reads and changes the settings every research run is
-  held to and reads the search engines' state (its `docs/api.md`, 「research-settings」), reads and changes, for the
-  administrator, the research supervisor the agency's own settings hold, and adds, changes and takes away the topics, the categories of the shape `topic`; nothing else of the unit: the other categories' own settings,
-  the recipients and the stack stay the unit's routes. The console's server also relays the unit's node presets and
-  a run's mind map (its `docs/api.md`, 「presets」 and 「research runs」) at `/api/research/presets` and
-  `/api/research/runs/{runId}/map`.
-- **Five tabs,** Nuxt UI's link tabs in a row under the title bar as the agent management screen's: **대기열** first,
-  holding the categories, the queue and an item's run; **토픽**, holding the topics; **출처**, holding the sources;
-  **프리셋**, holding the node presets a mind map starts from; and
-  **설정**, holding what every research run is held to, the research supervisor and the search engines (「설정」
-  below). The tab stands in the
-  address, the first standing where it names none, and moving to another is a step of the history. The open tab's
-  own add is the tab row's grey icon at its right end at every width (「The title bar」): 항목 요청 on 대기열, 토픽 추가 on 토픽, 출처 추가
-  on 출처, 프리셋 추가 on 프리셋, and none on 설정. The one failure for the whole unit stands over either.
-- **분류** stands first on 대기열.
-  - Its head says whether the loop runs — 실행 중 while any category runs, 모두 중지됨 where every one is
-    stopped — with when a category's state last changed, and one button that changes every category at once:
-    전체 중지 while any runs, 전체 재개 once none does.
-  - Each category stands as a block in the order the unit names them: its name, its state as a chip (실행 중 or
-    중지됨, and 보류 beside it while a hold names it), its purpose, and its figures — its shape (매뉴얼·조사, 보안
-    권고 or 브리핑), its waiting and running items, how many of its items are stuck (진행 불가, in the
-    error colour while any is), how often its sources are read, for a brief how often it gathers, and its road,
-    the provider and model it names, or 기본 경로 where the settings' road stands — with a 중지 or 재개 button that
-    changes that category alone.
-  - A hold the unit reports stands under each category it names, in the warning colour: the model it waits on,
-    why — 벤치, or 복구 대기 while the model's health is awaited — since when,
-    and 보고됨 once the owner's room was told the model stays down.
-  - A change goes as it is pressed; the button spins while it goes, the blocks stand as the unit answers, and a
-    refusal is said in a notice.
-- **대기열** stands under it.
-  - Its head carries two choices, the category (전체 분류, then each category) and the state (전체 상태, then
-    each of the eight: 대기, 실행 중, 마무리 중, 보고됨, 검토 요청, 진행 불가, 처리됨, 제외됨), which the unit narrows the queue by.
-  - The items stand in the queue's order: every running item first, in the order they started; then every stuck
-    item, the oldest made first, so what needs the owner's eye stands near the top; then every item no longer
-    waiting, running or stuck — 마무리 중, 보고됨, 검토 요청, 처리됨, 제외됨 and any state the unit adds — the one whose state
-    last changed first; then the waiting, the oldest made first, the order they run in. A choice narrowing the
-    queue keeps that order within what it leaves. The unit answers its queue in its own order, so the screen
-    orders what it has read.
-  - A page is fifty items, and the list reads its next page itself as the reader reaches its end, two skeleton
-    items standing where the page will land while it comes; no button asks for more. Once the unit holds no more,
-    a list that took more than one page ends in a quiet 대기열 끝, and one that came whole says nothing. Where
-    nothing matches, 항목 없음 stands in the list's place.
-  - Each item carries its name, 해당 where the reading of its document marks it for the owner's word (with the
-    nodes a manual's fit names), 요청 where the owner asked it, and its state as a chip; under them its maker
-    linked to the address it was found at (the address's host where no maker is known), its shape, its category,
-    how many tries it took, and while it waits on a retry, waiting or stuck, when the next try is due; where its
-    latest try ended failed or interrupted, that try's outcome as 지난 시도 with the time the try ended, then its
-    error sentence, in the muted colour, since it says what that try ended with and not how the item stands now
-    (its state chip says that); the repair job filed for it while it was stuck, as 수리 with the job item's number,
-    which opens that item on the TODO panel, the screen standing as it was; and once a document is filed, the
-    document's title linked to its share link, with the languages its page holds and the languages
-    its narration plays as chips — 한국어, 영어, and any other as the code the unit gave.
-  - **Where an item came from** stands as one line under its name, read off the origin the unit answers it with: a
-    scanned item's 출처 and the source that found it, as the unit names it, or 출처 with a word that the source no
-    longer stands; an ask's 요청 with the words it was asked with, and nothing beyond the 요청 chip where it was asked
-    with none; a follow-up as the follow-up of its parent, named by the parent document's title, else by its
-    number, linked to the parent's share link, with the words it was asked with after it. The same
-    line stands in the item's run sheet.
-  - **A finishing item** is one whose run has filed its document while its page is not yet whole, so nobody has
-    been told of it yet. Its state chip is 마무리 중 in the colour 실행 중 wears, since the unit is still at work on it.
-  - **A stuck item** is one whose failed tries passed the unit's retries. The unit keeps asking it on its retry
-    wait and has filed a repair job for the helper; only the owner's dismissal takes it out of the queue. Its
-    state chip is 진행 불가 in the error colour, and two buttons stand on it beside 제외: **다시 요청**, which asks it
-    again afresh once its cause is fixed — it waits with its tries counted from none, no retry wait and no repair
-    job — and **맨 앞으로**, which makes it its category's next, its retry wait cleared. Each goes as it is pressed,
-    with no dialog, its button spinning while it goes; the item stands as the unit answers it and the queue is read
-    again, and a refusal, an item no longer stuck, is said in a notice.
-  - **후속 조사** stands on every item that has filed a document, and opens the ask as a follow-up of that item
-    (「항목 요청」 below).
-  - **제외** stands on every item the unit still takes it for — every state but 처리됨 and 제외됨 — and asks once
-    in a dialog first, naming the item, since a dismissed item's address stays seen and nothing turns it up again. The
-    item stands as the unit answers it; a refusal is said in a notice.
-- **항목 요청** opens a dialog asking the unit for one thing by its category, its name and the address of its maker's
-  page; the category is chosen from the unit's, its first one chosen as the dialog opens. Under them an optional
-  box, 알고 싶은 내용과 이유, takes the owner's words, which the ask carries as why it is made, and an ask sent with
-  the box empty carries none. The unit queues it at once, ahead of what a scan took in, and the queue is read
-  again. A refusal stands under the dialog in the pack's words: a name or an address it did not take, a category
-  it does not hold, or the same thing already waiting, running or stuck.
-  - **A follow-up** is the same dialog, titled 후속 조사 요청, naming above its fields the research it follows from.
-    Opened from an item's 후속 조사 it follows that item, its category and its maker's address filled in from the
-    item; opened by the screen's address naming a document's number (`/research?follows=<number>`, which another
-    screen links to for a document it shows) it follows that document, its category the first and its address
-    empty. The ask carries the parent's item or document number, and the unit finds the parent's title and link
-    itself. A refusal also says a parent the unit does not hold, an item that has filed no document yet, or a
-    parent it did not take. Closing the dialog takes the document's number out of the address.
-- **An item's run.** An item whose latest try went out as a research run is pressed by its name, and the run
-  opens in a sheet from the side over the list, so the list stays where it was.
-  - The sheet carries the run's facts — its depth by the voyager's name, its state (대기, 실행 중 or 종료), how it
-    ended (답변, 실패 or 중단) once it has, its provider and model, when it started, when its web tools close and
-    when it finished, how many branches it opened, the filed document's link and the error where one stands —
-    and the question it was asked, in a block of its own.
-  - Under the question stands the run's **마인드맵**, drawn on the canvas the preset editor draws on and changing
-    nothing: the subject in the middle, a card to each node the run was asked with or added, solid lines for what
-    hangs under what, dashed arrows with their relations for the links, and a card the result does not yet hold
-    drawn dashed with 내용 없음. It is read again each time the run is. A run with no map, or none written yet, says
-    the unit's sentence for that in its place. A finger on it pans and zooms the map and never scrolls the sheet,
-    which the wheel does.
-  - Under them stands the run's log, oldest first: each line's time, its kind as a chip — 요청, 배정, 답변,
-    라운드, 브랜치, 등록, 알림, 종료 — and its text. A run whose log holds nothing yet says 로그 없음.
-- **토픽**, its own tab, which names it, so the table stands with no head of its own: every category of the shape
-  `topic` the unit holds (its `docs/design.md`, 「Categories」), one row each — 토픽, its name with its purpose under
-  it; 지시, its own instruction on one line under a ceiling of its own; 주기, how often it is gathered, said in days,
-  hours or minutes, whichever divides it whole; 캘린더, the calendar its dated findings are written to — 내 캘린더 or
-  조직 캘린더 with the calendar's id — or 없음; 상태, 실행 중 or 중지됨 with how many of its items wait and run; and at
-  its end 편집 and 삭제. A unit that holds no topic says so in a line.
-  - **토픽 추가** in the tab row opens a form: 이름, a lower-case letter and then lower-case letters, digits and `-`,
-    at most 32, fixed once made; 목적, a line; 지시, what to look for and how to write it up, never empty; 프리셋, the
-    node preset its research is mapped by, 프리셋 없음 or one of the unit's; 주기, a
-    number with its unit — 분, 시간 or 일 — a day where none is set; and 캘린더에 기록, a switch that opens the choice
-    of 내 캘린더 or 조직 캘린더 and the calendar's id. It is sent as the unit's `POST /categories` with the shape
-    `topic`.
-  - **편집** opens the same form for a topic that stands, its name fixed, and sends what changed through
-    `PATCH /categories/{name}`; the switch turned off stops the topic writing to a calendar, and 프리셋 없음 takes
-    the preset off.
-  - **삭제** asks first and sends `DELETE /categories/{name}`; a topic a source or a waiting or running item still
-    names is not taken away, and the unit's refusal says so.
-  - What the unit refuses — a name taken or out of shape, an empty instruction, a calendar that names no id, a preset
-    that no longer stands — is said under the form in the pack's sentence for its code, every field kept as written.
-- **프리셋**, its own tab: the node presets a research's mind map starts from (the unit's `docs/api.md`,
-  「presets」), one row each — 이름 with its purpose under it, how many 노드 and 링크 it holds, and at its end
-  내보내기, 편집 and 삭제. 삭제 asks first; the unit refuses `default` and a preset a category names, and the notice
-  says so.
-  - **A preset is shared as a file.** A row's 내보내기 downloads `<name>.bmo-research-preset.json`: JSON holding
-    `format` `bmo-research-preset`, `version` 1, `name`, `purpose` and `map` as the list reads them. 가져오기, over
-    the table, reads a picked file in the console (`app/domain/research-preset-file.ts`): one that is not JSON, of
-    another format or version, or of another shape is shown with why and nothing is sent. The dialog holds the
-    file's name for the preset, which may be changed; a name out of shape or one a preset holds saves nothing, the
-    list being read again as the file is picked. The import sends `PUT /presets/{name}`, and what the unit refuses
-    is said in the dialog.
-  - **프리셋 추가**, and a row's 편집, open the editor in one dialog with one save, which sends the whole preset
-    (`PUT /presets/{name}`); leaving it with changes asks first. A new preset opens with `default`'s nodes and
-    links, its name in lower-case letters, digits and `-` and held by no other; the name of one that stands is
-    fixed.
-  - **The map** stands with the subject in the middle and a card to each node, a node never placed standing on a
-    ring around it. A card is dragged to place it and pressed to change it; a link is drawn from the mark under a
-    card to another card, by dragging or by pressing the mark and then the card; a link is chosen by its label, or
-    from the list in either of its nodes' fields. **노드 추가** adds an empty card under the others.
-  - The list and its dialogs are `ResearchPresets`, which calls the functions it is handed and is lent to unit screens
-    (「Lent editors」).
-  - **The chosen node's fields** stand beside the map, under it on a phone and brought into view: 키, 한국어 이름,
-    영어 이름, 담는 내용, 선택 노드 (taken only by a research that names it), its links and 삭제. A chosen link shows
-    the two it runs between, its 관계 and 삭제.
-  - The save waits for every node to be complete — a key of lower-case letters, digits and `-` that no other node
-    holds, both names and what it holds — and a card that is not is drawn in the error colour with 입력 필요.
-- **출처**, its own tab, which names it, so the table stands with no head of its own: every source the unit reads its categories' candidates from (its `docs/sources.md`), in one
-  table of the shared settings table's look, one row each by its number, scrolling sideways inside its own box
-  where the reading column is too narrow for it.
-  - A row carries the source's number, its category, its kind — Hugging Face 트렌딩, Hugging Face 검색, arXiv,
-    GitHub 릴리스, RSS, and any other as a sentence naming it — its address with its search words under it where
-    the kind takes some, its filter (포함 and 제외 with their words, or 없음), how often it is read (its own cadence,
-    or 분류 주기 with its category's where it names none), how many items one reading asks for, when it was last
-    read, and how many readings failed since the last that did not, with the last failure's sentence, in the error
-    colour.
-  - The columns are those the unit answers a source with; a figure it comes to answer stands as one more column.
-  - 출처 추가 in the tab row opens a form registering one: its category and kind, then its address (left empty
-    for the kind's own), its search words, the words its filter requires and excludes, each a comma-separated
-    list, its cadence (left empty for its category's) and how many items one reading asks for (left empty for the
-    unit's own).
-  - Each row's 편집 opens the same form without the category and the kind, which a source keeps, and sends only
-    what differs from the source as it stands; a cadence once set is changed but not given back to the category,
-    since the unit keeps every field a change leaves out. Its 삭제 asks once in a dialog first, and what
-    the source turned up stays.
-  - A refusal stands under the form in the pack's words: a source the unit did not take as written, a category or a
-    source it does not hold.
-- **설정** — what every research run is held to, as the unit holds it (its `docs/runner.md`, 「What a run is held to:
-  the research settings」), each value in a cell of its own that saves that one value at once, a refusal said under
-  its box: a value it did not take, or a failure on its side. A save sends only the value it changes, and the unit
-  keeps every other.
-  - **키별 한도** — a research line to a row, the voyager's and the seeker's: **브랜치**, how many pooled branches a
-    run of it may open, and **시간**, for how many minutes its web tools stay open.
-  - **가져오기** — one row of the four settings every line shares: **브랜치 역할**, the role a search's branches go out
-    as, chosen from the roles the agency lists that have an agent switched on; **가져오기 전략**, one of 직접 접속 우선, 브라우저 우선 and 직접 접속만;
-    and **호스트 간격** and **엔진 간격**, the milliseconds between two direct requests to one host and between two
-    requests to one search engine, each an emptied box standing for the web tools' own value, read as 「The default
-    among choices」 says.
-  - **리서치 감독관** — the administrator's alone, and not shown to a member who opens the screen: the supervisor
-    whose brain a search or browse run writes into where no supervisor delegated the run, as the agency's own
-    settings hold it (its `docs/api.md`, 「settings」, `researchSupervisor`), said in one muted line under the
-    section's head. One row whose one cell chooses it from every supervisor the agency lists, each under its own
-    label with its name under it, and 감독관 없음 after them; it is saved as it is chosen, as the tab's other cells
-    are, and one the agency refuses stays as the agency holds it, its reason said in a notice. It is read apart
-    from the research unit, once when the tab opens, so where the agency does not answer the section alone says so
-    with a way to ask again, and the research unit's sections stand as they read.
-  - **검색 엔진** — every search engine the web tools answer for, one row each: its name, its category, its state as a
-    mark and a word — 정상, 저하, 중단 — and where they are known why, when it was last seen and, for one suspended,
-    how long it stays so. Where the engines could not be read, one line says why in their place.
-  - The research unit's settings and its engines are read when the tab opens and again every fifteen seconds while
-    it is seen.
-- **How it reads.** The unit serves no event stream, so the screen asks on its own clock: the state, the
-  categories and the queue on opening and every ten seconds while the browser tab is seen, and the sources the same
-  while their own tab stands, and an open run and its log
-  every three seconds while the run has not closed. A closed run is read once.
-- **Where the research unit does not answer,** or the console names no address for it, the body is one failure
-  that says the research unit does not answer, with a way to ask again. Once something has been read, a read that
-  fails stands as that failure above what was read, which stays. The sources, read apart, say a failure of their own
-  in their section only while the rest of the screen reads.
 
 ### Pipeline screen
 
@@ -3902,9 +3405,7 @@ it is handed and is lent to unit screens (「Lent editors」).
   at its foot — the owner's words: 「테이블 행 우측마다 설정 버튼을 눌러서 그 버튼을 누르면 설정 가능한 모달이 뜨게 해서 거기서
   설정하게 해줘. 지금처럼 셀 누르면 그 값 설정하게 하는 방식은 폐기.」 A switch shows as 켬 or 끔 in its cell. The more-menu
   keeps the row's other acts — its session, a removal — and never its settings. Dialogs are the
-  row's settings and asking once before a removal. The
-  research settings alone keep cells that edit their own value, in a dropdown aligned to the cell (「the research
-  settings」).
+  row's settings and asking once before a removal. 
 - **A supervisor's own settings hold its 이름 표시** (the agency's `docs/supervisors.md`, 「Its name tag」): the words its
   answers carry before them where they go out in its owner's own account, an emoji in it as written, one line of
   at most forty characters. The field stands empty where none is set, its placeholder the default the receiver
@@ -4280,8 +3781,7 @@ table.
   공급자 tab of the administrator's platform settings with 플랫폼 전체 chosen (「System and organisation」, 「공급자」), and
   the logins and keys its 로그인·키 table (「System and organisation」, 「공급」), since they are no supervisor's, role's or
   repository's.
-- **The research unit's settings and the research supervisor** are the research screen's 설정 tab (「Research
-  screen」).
+
 - The run prompt put into a job, search or gate has nothing to do with the length of one Telegram message. A web
   control request takes up to a million characters, and whether it can enter the model is decided by the chosen
   model's context and that run's system prompt. Words sent to a room and attached to an upload take up to 100,000
@@ -6632,16 +6132,13 @@ supervisor's waits, and lets the talk go (`DELETE`) with the last socket of it. 
 
 #### A chat road's name
 
-- **Every chat road the receiver names is called by its key, in the reader's language pack.** The receiver gives
-  each road a label of its own, which is English and is never shown; the console keeps one word per road key the
-  receiver declares — its own record (대화 기록) and each chat service a receiver configuration names a road for —
-  in all four packs, and says it wherever a road is named: the labels in a room's information head, the chat services
-  채팅 서비스 방 추가 offers, the line where a room's past begins and the chat service a file past its limit names.
-- **A road the pack holds no word for is called by the pack's word for a messenger with its key beside it**
-  (「메신저 (key)」), so two such roads stay apart and the receiver's English still never shows. A road key the
-  receiver comes to declare is given its word in every pack; a test holds the keys the receiver declares, captured,
-  against the four packs.
-
+- **The console calls its own two roads by the pack's words,** its record (대화 기록) and the room shared with other
+  servers, and a chat service by the name that service states as it attaches, in the reader's language. The
+  receiver gives each road a label of its own, which is English and is never shown. The name is said wherever a road
+  is named: the labels in a room's information head, the chat services 채팅 서비스 방 추가 offers, the line where a
+  room's past begins and the chat service a file past its limit names.
+- **A road no attached service states is called by the pack's word for a messenger with its key beside it**
+  (「메신저 (key)」), so two such roads stay apart.
 #### 진행 중
 
 - **The top bar carries 진행 중 for the administrator and for whoever governs the room (「Access」), where something
@@ -7405,10 +6902,10 @@ supervisor's waits, and lets the talk go (`DELETE`) with the last socket of it. 
 
 #### Lent editors
 
-A screen a unit brings may borrow the pipeline editor under the key `bmo-console-pipeline-editor` and the preset list
-with its editor under `bmo-console-preset-editor`. Both shells offer `{ component }` under each, loaded once mounted.
+A screen a unit brings may borrow the pipeline editor under the key `bmo-console-pipeline-editor`. Both shells offer
+`{ component }` under it, loaded once mounted.
 The screen mounts the component in a window of its own, which gives it its height and padding, and hands it the
-functions of its own routes; the component asks none of the console's pipeline or preset routes.
+functions of its own routes; the component asks none of the console's pipeline routes.
 
 - **The pipeline editor** takes:
   - `api`: `list()` answering `{ default: { name, shared } | null, pipelines, shared }`, each list of `{ name, version }`;
@@ -7422,9 +6919,6 @@ functions of its own routes; the component asks none of the console's pipeline o
   - `pipeline`, optional: the pipeline opened first.
   - It emits `dirty` with whether the draft holds a change, so the window holding it can ask before closing. It asks by
     itself before another pipeline or version is chosen or the screen is left.
-- **The preset list** takes `api` (`list()` answering `{ default: { name, shared } | null, presets, shared }`;
-  `put(name, { purpose, map })`; `remove(name)`; and `setDefault(name)`, left out where there is no default to choose)
-  and `editable`. A shared preset is exported, copied under a new name and made the default, never changed or deleted.
 - **A refused call** rejects with `code`, `message` and, for a pipeline, the node keys and edges at fault as `data.nodes`
   and `data.edges`. A code the console has a sentence for is read as that sentence, any other as `message`; a
   `pipeline-invalid` with no places has them read from `message`.
@@ -8490,7 +7984,7 @@ that arrives or changes later is followed by a screen that asks as it draws.
 - **Width and folding.** The panel's left edge is the shared splitter (bmo-ui's `docs/components.md`, 「Parting two
   regions」), laid over the panel's own border. Dragging changes the width, and it does not get too narrow or too wide. Folding by
   the header button leaves one vertical band, and pressing that band unfolds it. Width and fold stay in that browser, so entering next it is as
-  left — in the same place as the cache siren's filters. A panel stood as a drawer has no width or fold. What is
+  left — in the same place as a screen's filters. A panel stood as a drawer has no width or fold. What is
   inside is as when it stands beside, and it closes by the header's close button or an outside press.
 - **One line per border.** That line is drawn by the panel in front at its end — the same as the line splitting the sidebar and the screen — and the panel behind draws nothing at its head. Drawing one more where the front already drew
   puts two 1-pixels side by side reading as one twice-thick line. The handle's line is that border itself, lit while it is dragged, never a new
@@ -8809,23 +8303,22 @@ apps and the skills their own BMO made on it, what this browser shows them, and 
 the administrator alone and so is theirs to switch. What is set for other people, and what is set for the reader's own
 link of the delegation chain — their agents, their secrets, their supply and their apps — stands on 플랫폼
 (「System and organisation」), which the sidebar lists for every reader who holds such a link; what is set for the platform
-itself stands on that screen at the platform node (「공급자」, 「비밀 종류」, 「메일」), the administrator's alone. What the
-research unit's runs are held to stands on the research screen (「Research
-screen」). The dialog is no screen of its own: `/account` takes the reader home with the dialog open at 계정.
+itself stands on that screen at the platform node (「공급자」, 「비밀 종류」, 「메일」), the administrator's alone.  The dialog is no screen of its own: `/account` takes the reader home with the dialog open at 계정.
 
 - **The dialog is a list of sections and the open section beside it.** The list stands in a column at
   the dialog's left under the title 설정, each section one line of an icon and its name; the open one
   is marked. The section's own name heads the right, with the dialog's close mark at its right end,
   and its content scrolls under it.
   - The list stands in three groups: 계정 holds 계정, 인증, 로그인 기록 and 메신저 계정; 내 정보와 앱 holds 조직에 공유한 내
-    정보, 기기, 데스크탑, 내 개인 앱, 음성, 내 스킬 and 받아쓰기 교정; 화면과 알림 holds 테마, 대화방, 알림 and 보이스브리핑. Each
+    정보, 기기, 데스크탑, 내 개인 앱, 음성, 내 스킬, and
+     after them the sections services bring (「Panels」); 화면과 알림 holds 테마, 대화방, 알림 and 보이스브리핑. Each
     section is keyed (`account`, `authentication`, `sign-ins` and so on) and holds one kind of list; a section of two
     kinds parts them into tabs: 인증 into 로그인 보호 and 로그인한 기기, 음성 into 오디오 장치 and 저장한 목소리, 메신저 계정 into 계정
     and 대화 기록, 알림 into 이 기기 and 다른 기기. Records stand in the settings list (「Settings screens」).
   - A member is shown 계정, 인증, 로그인 기록, 메신저 계정, 조직에 공유한 내 정보,
     기기, 내 개인 앱, 음성, 내 스킬, 테마 and 대화방; 데스크탑 stands for any reader, but only in the desktop
     app's window (「데스크탑」); 알림 and 보이스브리핑 are the administrator's, since the console rings and plays
-    briefings for the administrator alone, and so is 받아쓰기 교정, which holds for every transcription. A login with no
+    briefings for the administrator alone. 음성 and 보이스브리핑 stand only where something speaks and hears (「What fills a slot」). A login with no
     user of the account service, which holds no machine and made
     nothing of its own, is not shown 인증, 로그인 기록, 조직에 공유한 내 정보, 기기, 내 개인 앱, 음성 or 내 스킬, what they set
     standing against that user. A sign-in that asks the reader to enrol a second factor opens the dialog at 인증.
@@ -8919,8 +8412,7 @@ screen」). The dialog is no screen of its own: `/account` takes the reader home
   the dialog opens there. A key that names none of the dialog's sections but a tab of 플랫폼 — `secrets`, `supply`
   and `apps` among its own keys, and `organization`, `invites`, `permissions`, `providers`, `secret-kinds` and `mail` —
   takes the reader to that tab instead, a platform tab choosing the platform node as 「System and organisation」 says, as
-  do `agent` and `own-agents`, which lead to the agents tab keeping the node the address named, and `research` leads to
-  the research screen's 설정 tab, so a link made before a
+  do `agent` and `own-agents`, which lead to the agents tab keeping the node the address named, so a link made before a
   section moved still lands where it stands now. The key is
   taken off the address as the dialog opens: what
   is open over a screen is not a place (「Floating things」), so the back gesture closes the dialog, or leaves
@@ -9316,12 +8808,6 @@ their own skills alone; whether they may make one is the delegation chain's `per
     it waits behind it as another briefing would, and the player's press during it leads back to the screen it
     was tried on, with the settings open at 보이스브리핑.
 
-#### 받아쓰기 교정
-
-- The voice engine's hearing corrections (its `docs/boundary-api.md`, `/hearing-corrections`), keyed `hearing`: each
-  row a misheard word, what was said instead and how many hearings it has corrected, deleted once asked; the add
-  at the group's head writes one, a misheard word already held taking the new words.
-
 ### System and organisation
 
 플랫폼 is the screen of what is set for the platform itself and of the organisations and the people in
@@ -9346,8 +8832,8 @@ another screen reaches the same setting it is a door to this one (「App catalog
 (「Settings」). What this browser
 shows a person, the apps and the skills their own BMO made on their PC, and the voice briefing are the settings
 dialog's (「Settings」); the reader's own agents, supply, apps and secrets are set here, at 나, and the sidebar lists
-플랫폼 for every reader who holds such a link (「Sidebar」). The research supervisor stands with the research unit's
-settings on the research screen (「Research screen」).
+플랫폼 for every reader who holds such a link (「Sidebar」). The research supervisor's setting is the 리서치 감독관 tab of the
+page of agent policies, for the administrator at the platform node.
 
 - **It stands at `/organization`: a scope bar at its head, the node chosen under it.**
   - **The scope bar** stands under the title bar across the screen, one row of the link nodes and the organisation:
@@ -9388,7 +8874,7 @@ settings on the research screen (「Research screen」).
   as two regions: the settings of the node chosen, and the page open. On a narrow screen the page fills the body and
   the settings tree opens as a bottom drawer from the head row's button. The tree holds the node's pages in this order
   and under these branches: 조직 — 조직도, 사용자, 직책·종류 and 초대; 에이전트 — 에이전트, 저장소 and 조직 기억;
-  모델·공급, a page on its own; 서비스 — 앱·도구·스킬, 아티팩트 저장 and 메일; 인증 and 자격 증명, two pages on their own side by side; 정책 — 에이전트 정책 and 사용 정책; and 배포·알림, a page on its own the platform alone holds. A page never holds two lists of different kinds: how a
+  모델·공급, a page on its own; 서비스 — 앱·도구·스킬, 메일 and the pages services bring; 인증 and 자격 증명, two pages on their own side by side; 정책 — 에이전트 정책 and 사용 정책; and 배포·알림, a page on its own the platform alone holds. A page never holds two lists of different kinds: how a
   person proves who they are stands on 인증, the secrets a run may use on 자격 증명 (the 비밀 보관함 alone; 플랫폼 전체 holds
   none), the rules on the agents on 에이전트 정책 and every rule of who may use what on 사용 정책, and 모델·공급 keeps what runs go out on, with the logins and keys it
   goes out with. A branch leads
@@ -9402,8 +8888,8 @@ settings on the research screen (「Research screen」).
   (「권한」); 직책·종류 — 직책 and 조직 종류; 초대 — 초대 링크 and 기기 공동 소유 요청; 에이전트 — 에이전트, 지침 and 자동 휴식 시간, the three at 나 alone, the reader's own agents in one table, whose
   supervisor's row menu opens the agent's own detail at `/agents/<name>` for a reader who reads the supervisors; 저장소 — 저장소, at 나 the reader's own, and 내 저장소 in its place for a reader
   the table does not stand for, then the unit's own repository list with its add at a company or a unit; 조직 기억 — 기억, 제안 (검토 at 전체), 상위 조직의 기억 and 읽기 범위; 모델·공급 — 로그인·키, 공급자, 등록 모델, 모델 파일 and 크레딧 (the credits and the plans), and at 나 로그인·키, 공급 순서, 로컬 AI, 등록 모델 and 사용량;
-  앱·도구·스킬 — 목록, and 플랫폼 앱 요청 at 전체; 아티팩트 저장; 메일 — 메일 서버 and 시스템 메일; 인증 — the second factor the people under the node must hold
-  (「보안」); 자격 증명 — 비밀 보관함 alone, no page at 전체; 로그인·키 stands on 모델·공급; 에이전트 정책 — 감독관 (those given at sign-up), 구성원 에이전트, 지침·권한, 감독관 설정 권한 at a company or a unit, 역할 and 기본 프롬프트, and at 나 제공된 역할 and 내 역할; 사용 정책 — 모델 제공, 공급 규칙 (the organisation supply, the accounts' rule, the allowance and the platform's credit settings), 개인 앱, 조직 기억 쓰기 권한 and 비밀 종류; 배포·알림 — 배포, Job 알림 and 알림, at 전체 alone (「배포·알림」).
+  앱·도구·스킬 — 목록, and 플랫폼 앱 요청 at 전체; 메일 — 시스템 메일; 인증 — the second factor the people under the node must hold
+  (「보안」); 자격 증명 — 비밀 보관함 alone, no page at 전체; 로그인·키 stands on 모델·공급; 에이전트 정책 — 감독관 (those given at sign-up), 구성원 에이전트, 지침·권한, 감독관 설정 권한 at a company or a unit, 역할, 리서치 감독관 at 전체 and 기본 프롬프트, and at 나 받은 역할 and 내 역할; 사용 정책 — 모델 제공, 공급 규칙 (the organisation supply, the accounts' rule, the allowance and the platform's credit settings), 개인 앱, 조직 기억 쓰기 권한 and 비밀 종류; 배포·알림 — 배포, Job 알림 and 알림, at 전체 alone (「배포·알림」).
 - **The head row** stands over the page, as tall as a tab row: on a narrow screen the settings tree's button first,
   carrying the page's name, a name cut short reading whole in its tooltip; then the page's tabs where it holds two or
   more, else its name; the agent tabs' search where the page holds one of them; and the add of the tab open, where it
@@ -9426,7 +8912,7 @@ settings on the research screen (「Research screen」).
   사용자 with the person its `user=` names at their 권한 tab where the reader holds the people list, and the 권한 tab
   of 사용자 otherwise.
   Every section reads and writes the company of the node chosen alone, and a section that stands for one unit —
-  조직도, 사용자, 초대, 에이전트 설정, 앱·도구·스킬, 아티팩트 저장, 메일 서버, 비밀 보관함, 조직 기억, 권한 and 공급 — stands for
+  조직도, 사용자, 초대, 에이전트 설정, 앱·도구·스킬, 비밀 보관함, 조직 기억, 권한 and 공급 — stands for
   the node chosen, the company itself where a company is chosen; none of them chooses an organisation or a unit of its
   own.
   The console search finds each section as it finds every screen's tab, opening it; the sidebar lists the
@@ -9440,8 +8926,7 @@ settings on the research screen (「Research screen」).
   holding that reader's own settings. The page open stays as a link node is chosen and as a company or a unit is
   chosen from it where both hold that page, so one page is read node by node down the tree, and an address naming a
   page the node does not hold opens the node's arrival page, the first holding a view of it. Each view reads and writes that link of the kinds the section sets, in the centred reading column. 에이전트 (「에이전트」), 앱·도구·스킬 (「앱·도구·스킬」),
-  and 공급 (「공급」) declare both, 비밀 보관함 (「비밀 보관함」) 나 alone, and 조직 기억 (「조직 기억」), 메일 서버 (「메일 서버」) and 보안
-  (「보안」) declare 전체 alone; 조직도, 사용자, 직책·종류, 초대, 아티팩트 저장 and 권한 declare neither and so stand at a
+  and 공급 (「공급」) declare both, 비밀 보관함 (「비밀 보관함」) 나 alone, and 조직 기억 (「조직 기억」) and 보안 (「보안」) declare 전체 alone; 조직도, 사용자, 직책·종류, 초대 and 권한 declare neither and so stand at a
   company or a unit alone — 초대 among them setting a link made into a unit of the organisation chosen and the asks to
   share a machine into that company, which has nothing to say at a link of the chain (「초대」). An address naming a link
   node beside a unit loses the unit, replaced with no step.
@@ -9449,7 +8934,7 @@ settings on the research screen (「Research screen」).
   and `system-mail` (「공급자」, 「비밀 종류」, 「메일」).** They declare a view of 전체 and of nothing else and open for no
   reader at a company, a unit or 나, so they stand in their pages at the platform alone; since that node stands in the
   administrator's tree alone, they are the administrator's sections and no member ever counts them. They
-  stand beside their kin in their pages: 시스템 메일 after 메일 서버, 비밀 종류 after 비밀 보관함, 공급자 after 공급. An address
+  stand beside their kin in their pages:  비밀 종류 after 비밀 보관함, 공급자 after 공급. An address
   naming one of the three's keys with no node chosen — the console search's entry among them, and `mail` as the
   system mail's — chooses 전체
   for the administrator with no step of the history; the key names no tab a member opens, so a member asking it lands
@@ -9459,8 +8944,7 @@ settings on the research screen (「Research screen」).
   the account service for the link the lock stands at; 조직에서 관리 alone where the unit cannot be named, and 플랫폼에서
   관리 where the platform holds it. The control the lock holds stands disabled showing what the lock holds.
 - **A key of a section that moved away leads to where it stands now,** so a link made before it moved still lands
-  on it: `agent` and `policies` to 에이전트 정책, `own-agents` to 에이전트 and `plans` to 공급 (`credits`), each keeping the node the address named, `research` to the research
-  screen's 설정 tab, `briefing` to the settings dialog's 보이스브리핑 over this screen. The address is replaced
+  on it: `agent` and `policies` to 에이전트 정책, `own-agents` to 에이전트 and `plans` to 공급 (`credits`), each keeping the node the address named,  `briefing` to the settings dialog's 보이스브리핑 over this screen. The address is replaced
   rather than stepped, so the back gesture does not return to the old key.
 - **Who opens it.** The administrator opens every tab, the platform's three among them; 공급자, 비밀 종류 and 메일 stand
   for the administrator alone, at the platform node and nowhere else. The sidebar lists 플랫폼 among the
@@ -9468,10 +8952,9 @@ settings on the research screen (「Research screen」).
   that reader's own link, for each of them (「Sidebar」). A member who heads a unit may invite into it
   (`docs/accounts.md`, 「Invitations and a
   person's machine」), sets who under it may personalise their BMO (`docs/accounts.md`, 「A person's BMO profile」) and which
-  apps stand on under it (「앱·도구·스킬」), sets the agents of the people under it (「에이전트」) and where their documents are kept
-  (「아티팩트 저장」), sets the mail servers offered to them (「메일 서버」), keeps the unit's secrets (「비밀 보관함」) and gives its
+  apps stand on under it (「앱·도구·스킬」), sets the agents of the people under it (「에이전트」), keeps the unit's secrets (「비밀 보관함」) and gives its
   people console sections (「권한」), so their screen holds 초대, 에이전트,
-  앱·도구·스킬, 아티팩트 저장, 메일 서버, 비밀 보관함, 조직 기억 and 권한, 에이전트, 아티팩트 저장, 메일 서버, 비밀 보관함 and 권한 standing
+  앱·도구·스킬, 비밀 보관함, 조직 기억 and 권한, 에이전트, 비밀 보관함 and 권한 standing
   where they head a unit of the organisation chosen, and
   사용자 and 직책·종류 where they head a company
   (「사용자」, 「직책·종류」). A member granted a unit's org memory write without heading one (`docs/accounts.md`, 「A unit's
@@ -9636,8 +9119,7 @@ settings on the research screen (「Research screen」).
   console's server (`GET /api/organization/units/<unit>/nodes`; agency's `docs/person-nodes.md`, 「An organisation's
   nodes」), one row each: the node's label from the node list where it stands there, its name in the monospace face
   under it where the two differ, and a mark at the row's end, `{name} 노드 제거`, which takes it from the unit at once (`DELETE
-  /api/organization/units/<unit>/nodes/<node>`), spinning while it goes. 노드 추가 at the right end of its heading is a
-  searched list of the node list's hub nodes (「The node list」) but those the unit holds, and a node chosen is given to
+  /api/organization/units/<unit>/nodes/<node>`), spinning while it goes. 노드 추가 at the right end of its heading is a searched list of the hub nodes of whatever fills `agency/machines` (「The console's machines」) but those the unit holds, and a node chosen is given to
   the unit as it is chosen (`PUT /api/organization/units/<unit>/nodes/<node>`). While the list is first read its rows
   wait as a bar; with none it says 조직 노드 없음; a read that failed says so in its place with 새로고침. A member reads
   and changes the nodes of a unit they head or one under it alone, in their own company, the account service saying
@@ -10566,62 +10048,6 @@ With the platform chosen the tab also lists what services asked of one another (
 each request with its reason, where it stands, when it first came, whether it is new since the service first asked and whether it acts
 in a person's name, those waiting first. The administrator allows one or takes it back on its row (`GET` and `PUT
 /api/organization/platform/service-requests`).
-
-#### 아티팩트 저장
-
-- **It sets where the documents of the people under the node chosen are kept,** the company where none is chosen
-  (bmo-artifact's `docs/artifact.md`, 「Places」): the delegation chain's setting `artifact.storage`, bmo-artifact's
-  kind. The administrator opens it, and so does every member who heads a unit; a head reads and writes their own
-  units', the administrator only those he heads, and anyone else is told they may not set it.
-- **저장 위치** says the place standing for the unit: its own, or 상위 조직 설정 사용 · `{place}` where it follows above, 이 서버 being
-  what nothing set runs on. A place is shown by its word, 이 서버 for the local place and SharePoint for a SharePoint
-  library, and by the name bmo-artifact gives it where the pack has no word. The settings of the place shown stand
-  under it, one row each — for SharePoint 폴더 and 토큰 계정, 문서 소유자 where no account is named; 사이트 ID and
-  드라이브 ID stand in the form alone.
-- **변경 on its row opens the form** (「Forms」): 저장 위치, 상위 조직 설정 사용 or one of the places bmo-artifact offers, and a field
-  for each setting the place takes, marked 선택 where it may stay empty; 폴더 says under it that `{login}` becomes the
-  person's login and `{document}` the document's number. 저장 at its foot is open only while a field differs and
-  every setting the place needs is given, and writes the value through bmo-artifact, which judges it and writes it
-  on the chain in the reader's name; a refusal is said under the form. 변경 stands disabled where the reader may not
-  write the unit's link now.
-- **하위 조직** is what the units below may do with it, 상위 조직 설정 사용, 하위 조직 변경 허용 or 하위 조직 변경 금지, saved as it is chosen on the
-  delegation chain; under a lock above both stand disabled with 조직에서 관리 · and the locking unit's name.
-- **A saved place reaches the documents filed after it;** a document already filed stays where it was kept.
-
-#### 메일 서버
-
-- **It sets the mail servers offered to the people under the node chosen,** the company where none is chosen, and at
-  플랫폼 전체 the platform's, which everyone is offered (bmo-mail's `docs/mail.md`, 「Mail servers」): a server is kept
-  once and chosen by any number of mail accounts, so a company sets its IMAP and SMTP once and each of its people
-  adds only their address and password on the mail screen. The servers are bmo-mail's records, and which link offers
-  them is the delegation chain's setting `mail.servers`, bmo-mail's kind. The administrator opens it at 플랫폼 전체,
-  and anyone who heads a unit at the units they head, the administrator only as such a head; anyone else is told they
-  may not set it. A person's own
-  servers are the mail screen's, so the tab declares no view of 나.
-- **The platform's outgoing servers are the system mail's choice.** The system mail is the administrator's alone, set
-  on the same screen's 메일 tab with 플랫폼 전체 chosen (「메일」), and its server is one of the outgoing servers kept here at
-  플랫폼 전체 — never a company's, a unit's or a
-  person's; bmo-mail refuses a system send through any other.
-- **One list of the node's servers,** incoming (IMAP or POP3) and outgoing (SMTP) told apart by the column 종류, 받는
-  서버 or 보내는 서버: each row the server's 이름, 종류, protocol, `host:port`, the security — TLS, STARTTLS or 암호화
-  없음 — and 계정 {count}개 where accounts stand on it, with 수정 and 삭제 at its end. 메일 서버 없음 where the node holds
-  none. 서버 추가 stands as the section's add. The list keeps its place with a skeleton while it is first read, and a
-  read that failed says its reason with 새로고침.
-- **The server form** (「Forms」) asks 프로토콜 (IMAP, POP3 or SMTP, fixed once the server is kept), 이름 marked 선택
-  (the host where none is given), 호스트, 포트 (the protocol's usual port for the security chosen as its placeholder,
-  sent where none is given), 보안 (POP3 offering TLS and 암호화 없음 alone), 인증서 이름 marked 선택 where the security
-  is not 암호화 없음, and 로그인 방식, 계정 로그인 or 로그인 없음, for SMTP alone. 연결 테스트 at its foot asks bmo-mail
-  to reach the server as the form holds it and says under it 연결됨 or 연결 안 됨; 저장 is open while the form differs
-  and the host is given, and a refusal is said under the form. 삭제 asks first, naming the server, and is refused
-  while an account stands on it, said as 사용 중인 계정이 있어 삭제할 수 없습니다.
-- **Every change goes through bmo-mail,** which writes the node's list of servers on the delegation chain in the
-  reader's name, so who may change it and a lock above are the account service's word: 수정, 삭제 and 서버 추가 stand
-  disabled where the reader may not write the node's link now.
-- **하위 조직** is what the units below may do with it, 상위 조직 설정 사용, 하위 조직 변경 허용 or 하위 조직 변경 금지, saved as it is chosen on the
-  delegation chain: a unit that locks it holds its servers for everyone under it, and the servers the units below
-  hold are offered to nobody while the lock stands. Under a lock above both stand disabled with 조직에서 관리 · and the
-  locking unit's name, 플랫폼에서 관리 where the platform holds it.
-- **Where bmo-mail is not installed** the tab holds one muted line, 메일 서비스가 설치되어 있지 않습니다, and nothing else.
 
 #### 메일
 
@@ -12373,7 +11799,13 @@ title bar」), its people directory and the members of the reader's company.
   runs.
 - **Panels.** The console offers the panels the reader's bundles name (the contract's 「How a bundle mounts」) under
   `bmo-console-panels` in both shells, loading a panel's bundle once a screen asks for its place and listing it once
-  loaded; one that does not load stays out, the reason in the browser's console. A bundle's page may call a service
+  loaded; one that does not load stays out, the reason in the browser's console. The console's own screens take in
+  the places of the contract: the monitor's tabs and the screen under it (「Monitor screen」), the organisation
+  screen's tabs, the settings window's sections, and `frame`, drawn beside whatever screen stands in the page area. A
+  tab or section is listed from what the bundle declares, before the bundle has loaded. An organisation tab is open
+  to the heads of the unit chosen and to the administrator, at a unit and at the platform node; it stands on the page
+  named after the panel or its service, else on a page of its own. A settings section stands in the reader's own
+  group under the panel's name. A bundle's page may call a service
   that offers panels, its panel being drawn there, on every other term of the relay. A reader's own screen and a
   share page are handed no panel.
 - **A bundle that says `entry` false** is in no menu and no search; its address and its panels stand as any
@@ -12433,8 +11865,7 @@ reader (bmo-ui's `docs/console-bundles.md`, 「A bundle that differs per reader�
   reached for the session, the users and the grants; the agency for agents, sessions, runs and roads; bmo-job for
   the TODO queue, its work orders, its questions and its workers; the receiver for rooms, their messages, the
   owner's words and the live board; each console bundle for its own
-  screen, its share page and its notices; the cache siren and the cache warmer for their screens; bmo-research for
-  the searcher tab's settings and the research screen.
+  screen, its share page and its notices.
 - **A refusal is said in the pack's words and kept in the unit's.** The screen is handed the sentence its code
   stands for, and the unit's own status and English words stay on the server beside it, for a route that writes
   them to its log; the browser is handed neither. A unit's 400, 404, 409, 413 and 503 travel on as they are, and
@@ -12548,8 +11979,7 @@ reader (bmo-ui's `docs/console-bundles.md`, 「A bundle that differs per reader�
 - **A failed read is said in one band.** The error band carries the reason, and the refresh that reads again stands
   inside it at its trailing end, as an icon button named 새로고침 on hover; no separate button stands under or beside
   the band. Every screen says its read failures in this one band.
-- **The cache siren does not ride the stream.** Its screen runs its own clock: the siren publishes no stream the
-  console relays.
+
 - **An agent's log and its job line ride the agency's stream.** The console relays the agency's `GET /events` — its
   sends, its runs and sessions created, changed or stopped, and its jobs — and an open log, a work view's job line
   and its stepper read again the moment one of them concerns that agent. While the stream is down they read on their
@@ -12640,15 +12070,13 @@ runtime settings, never a unit's address.
 
 The console is the principal `service:web`, and its key stands in `env/identity/web.token` under the data root. The
 server reads it once per process and sends it as the bearer of every call to a unit that judges callers by their key
-(`KEYED_UNITS` in `server/utils/console-key.ts`): the agency, the receiver, bmo-job, the gate, the brain, the node
-service, the tool host, approval, attendance, the calendar, the artifact, the arbiter, the cache units, discord,
-the drive, the mail, note, project, schedule, research, review, work, remote, theater, voc, voice and face units. A
-unit outside that list is called with the token its `<NAME>_TOKEN` names; so is a keyed unit while the key's file
-stands nowhere. A keyed unit still on a release that knows only its old token refuses the key 401 or 403; the call
-is then made once more, the same request, under the token its `<NAME>_TOKEN` setting names, and that answer stands
-(`server/utils/old-token.ts`, reached through `roadFetch`, so every call, event stream and socket has it). A unit with
-no such setting, a request whose body cannot be sent twice (a stream of unknown or large length) and a call not made
-under the key are made once. The retry is told once per unit and process, and neither credential is written.
+(`server/utils/console-key.ts`): every unit but the account service, whose own token it is called with. A
+unit is called with the token its `<NAME>_TOKEN` names while the key's file stands nowhere. A unit of the foundation
+still on a release that knows only its old token refuses the key 401 or 403; the call is then made once more, the same
+request, under the token its `<NAME>_TOKEN` setting names, and that answer stands (`server/utils/old-token.ts`, reached
+through `roadFetch`, so every call, event stream and socket has it). A unit with no such setting, a request whose body
+cannot be sent twice (a stream of unknown or large length) and a call not made under the key are made once. The retry
+is told once per unit and process, and neither credential is written.
 A call made for a person carries the person in the header the unit already reads (`Acting-Account`,
 `Owner-Key`), and the unit judges that `service:web` holds `act_for` on the people of its namespace; a call made for
 nobody is `service:web` alone, judged by the relations that unit declares for it. Every call to the account service
@@ -12671,28 +12099,40 @@ Make a notification key pair like this, in `client/apps/web`. Put the two lines 
 bun scripts/vapid.ts
 ```
 
+## What fills a slot
+
+The console asks some things of whatever service fills a slot, and names no service (`docs/boundary.md`,
+「Settings」). Each page reads from `GET /api/attached` whether anything speaks and hears, and the attached chat roads'
+names and sign-in sentences.
+
+- **With `receiver/speech` empty nothing of speech stands:** the 음성 and 보이스브리핑 sections of the settings dialog,
+  the live talk's button and the playing again of a line that kept no recording. A recording a message kept plays as
+  any sound message does.
+- **A chat service's sentences stand in front of the general ones** in the messenger sign-in dialog, keyed
+  `messengers.message.<key>_ask`, `_kept` and `_needs`.
+
+## The console's machines
+
+The screens that need a node's address ask whatever fills `agency/machines` for its machines. With the slot empty
+they list none.
+
 ## The console's features
 
 A deployment may leave out parts of the console's own that its people never use: one person alone has no
-organisation, and a machine running no research, cache siren or node service has nothing for those screens to
-read. Which parts stand is the deployment's features, read from a TOML file of `true` and `false` values, the one
+organisation. Which parts stand is the deployment's features, read from a TOML file of `true` and `false` values, the one
 `WEB_FEATURES_FILE` names. The install writes it (bmo-testbed's `docs/install.md`, 「The console features」), at the
 data root's `env/console-features.toml`, from the preset installed and the units it holds.
 
 | Feature | What it leaves out where it is `false` |
 |---|---|
 | `organizations` | For members: the 플랫폼 screen's sidebar entry, search entries, tabs and address, and their `/admin` with it; and the 마켓플레이스 screen for every reader |
-| `research` | The 리서치 screen, and the research section on 플랫폼's 권한 |
-| `siren` | The cache siren screen, and its section on 플랫폼's 권한 |
-| `monitor` | The monitor screen with its card board, and its section on 플랫폼's 권한 |
 
 - **A feature the file does not name stands,** and so does every feature where no file is named, where the file does
   not stand or where it does not read: a console is whole unless a deployment says otherwise.
 - **The file is read again at each read of the features,** which every page asks for once as it is drawn, so a
   feature turned on or off reaches each page at its next load with no restart.
 - **A feature left out leaves out what leads to it, and the address with it:** its screen stands in neither the
-  sidebar, the search nor 플랫폼's 권한, and a page asked at its address, the card board's among the
-  monitor's, goes to the console's front door, whoever asks. Nothing of a unit's own screen is a feature: a screen a
+  sidebar, the search nor 플랫폼's 권한, and a page asked at its address goes to the console's front door, whoever asks. Nothing of a unit's own screen is a feature: a screen a
   unit brings stands while its unit answers its manifest.
 - **`organizations` holds no grip on the administrator:** with it off the 플랫폼 screen stands in the
   administrator's shell as an entry and as an address, its platform tabs — 공급자, 비밀 종류 and 메일 — among the

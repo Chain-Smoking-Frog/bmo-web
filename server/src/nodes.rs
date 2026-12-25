@@ -1,4 +1,4 @@
-//! The machines invited accounts run on (docs/accounts.md, 「Invitations and a person's machine」): the jake hub
+//! The machines invited accounts run on (docs/accounts.md, 「Invitations and a person's machine」): the hub
 //! asked which agents are attached, and a machine's credential made for its name alone.
 
 use std::sync::Arc;
@@ -8,9 +8,9 @@ use hmac::{Hmac, Mac};
 use bmo_web_client::{MachineKind, MachineRevoked};
 
 use crate::Refusal;
-use crate::settings::Jake;
+use crate::settings::Hub;
 
-/// The version the desktop app's built-in agent announces in its hello begins with this (jake's `docs/desktop.md`,
+/// The version the desktop app's built-in agent announces in its hello begins with this (the agent's `docs/desktop.md`,
 /// 「Pairing」); every other agent is one installed apart.
 const DESKTOP_VERSION: &str = "desktop-";
 
@@ -39,7 +39,7 @@ pub trait NodeHub: Send + Sync {
   async fn attached(&self) -> Result<Vec<AttachedAgent>, Refusal>;
 
   /// A machine name revoked: the machine attached under it sent a leave, and every later hello under it answered
-  /// with one (jake's hub control, `POST /revoke`).
+  /// with one (the hub's control, `POST /revoke`).
   async fn revoke(&self, agent: &str) -> Result<MachineRevoked, Refusal>;
 }
 
@@ -66,13 +66,13 @@ impl NodeHub for HubClient {
       .await
       .and_then(reqwest::Response::error_for_status)
       .map_err(|why| {
-        Refusal::new(axum::http::StatusCode::BAD_GATEWAY, format!("the jake hub: {why}"))
+        Refusal::new(axum::http::StatusCode::BAD_GATEWAY, format!("the hub: {why}"))
           .coded("upstream-failed")
       })?
       .json()
       .await
       .map_err(|why| {
-        Refusal::new(axum::http::StatusCode::BAD_GATEWAY, format!("the jake hub's status: {why}"))
+        Refusal::new(axum::http::StatusCode::BAD_GATEWAY, format!("the hub's status: {why}"))
           .coded("upstream-failed")
       })?;
 
@@ -96,7 +96,7 @@ impl NodeHub for HubClient {
 
   async fn revoke(&self, agent: &str) -> Result<MachineRevoked, Refusal> {
     let failed = |why: String| {
-      Refusal::new(axum::http::StatusCode::BAD_GATEWAY, format!("the jake hub's revoke: {why}"))
+      Refusal::new(axum::http::StatusCode::BAD_GATEWAY, format!("the hub's revoke: {why}"))
         .coded("upstream-failed")
     };
     let answer: serde_json::Value = self
@@ -142,7 +142,7 @@ pub struct Nodes {
 
 impl Nodes {
   /// The hub the settings name, where they name all of it.
-  pub fn from_settings(jake: &Jake) -> Option<Self> {
+  pub fn from_settings(hub: &Hub) -> Option<Self> {
     let filled = |value: &Option<String>| {
       value.as_deref().map(str::trim).filter(|value| !value.is_empty()).map(str::to_owned)
     };
@@ -150,18 +150,18 @@ impl Nodes {
     Some(Self {
       hub: Arc::new(HubClient {
         http: reqwest::Client::builder().no_proxy().build().ok()?,
-        control: filled(&jake.control)?,
-        token: filled(&jake.control_token)?,
+        control: filled(&hub.control)?,
+        token: filled(&hub.control_token)?,
       }),
-      hub_url: filled(&jake.hub_url)?,
-      install_base: filled(&jake.install_base)?.trim_end_matches('/').to_owned(),
-      agent_key: filled(&jake.agent_key)?,
-      stream_ports: jake.stream_ports.clone(),
+      hub_url: filled(&hub.hub_url)?,
+      install_base: filled(&hub.install_base)?.trim_end_matches('/').to_owned(),
+      agent_key: filled(&hub.agent_key)?,
+      stream_ports: hub.stream_ports.clone(),
     })
   }
 
   /// A machine's credential: its name, a dot, and the lowercase hex of HMAC-SHA256 over the name keyed by the
-  /// hub's agent key, as jake's hub verifies it.
+  /// hub's agent key, as the hub verifies it.
   pub fn credential(&self, agent: &str) -> String {
     let mut mac = Hmac::<sha2::Sha256>::new_from_slice(self.agent_key.as_bytes())
       .expect("HMAC takes a key of any length");
@@ -216,7 +216,7 @@ fn powershell_word(text: &str) -> String {
 
 impl Nodes {
   /// The script a node install's Linux or WSL line fetches from the console (docs/accounts.md, 「A node added by an
-  /// install code」): the deployment's own jake install, handed the hub, the machine's credential and its name, and
+  /// install code」): the deployment's own agent install, handed the hub, the machine's credential and its name, and
   /// the ports the settings name, as the invitation's line hands them.
   pub fn linux_script(&self, agent: &str) -> String {
     let ports = self.stream_ports.iter().map(u16::to_string).collect::<Vec<_>>().join(",");
@@ -227,7 +227,7 @@ impl Nodes {
     };
 
     format!(
-      "#!/usr/bin/env bash\n# Installs this machine's jake agent as the node {agent}.\nset -eu\ncurl -fsSL {} | bash -s -- \
+      "#!/usr/bin/env bash\n# Installs this machine's agent as the node {agent}.\nset -eu\ncurl -fsSL {} | bash -s -- \
        --hub-url {} --secret {} --agent-name {}{ports}\n",
       shell_word(&format!("{}/install.sh", self.install_base)),
       shell_word(&self.hub_url),
@@ -246,7 +246,7 @@ impl Nodes {
     };
 
     format!(
-      "# Installs this machine's jake agent as the node {agent}.\n& ([scriptblock]::Create((irm {}))) -HubUrl {} \
+      "# Installs this machine's agent as the node {agent}.\n& ([scriptblock]::Create((irm {}))) -HubUrl {} \
        -Secret {} -AgentName {}{ports}\n",
       powershell_word(&format!("{}/install.ps1", self.install_base)),
       powershell_word(&self.hub_url),

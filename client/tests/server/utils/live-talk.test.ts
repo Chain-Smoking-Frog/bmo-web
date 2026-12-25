@@ -2,7 +2,7 @@ import { describe, expect, spyOn, test } from "bun:test";
 
 import { globalsRestoredAfter } from "../../support/globals";
 import { asked, routeOf } from "../../support/nitro";
-import { answer, standIn } from "../../support/units";
+import { answer, standIn, standInSlot } from "../../support/units";
 
 import type { LiveTalkLine } from "../../../apps/web/shared/live-talk";
 
@@ -34,7 +34,7 @@ const receiver = standIn("RECEIVER", (one) => {
 
 standIn("AGENCY", (one) => answer(one.path.split("?")[0] === "/supervisors" ? { items: [supervisor], more: false } : {}));
 
-const voice = standIn("VOICE", (one) => {
+const voice = standInSlot("receiver/speech", (one) => {
   if (unsaid !== null) return answer({ code: unsaid, error: "No." }, 502);
 
   const sound = sounds[String(one.body?.text)];

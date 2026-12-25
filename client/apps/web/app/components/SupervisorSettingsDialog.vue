@@ -73,6 +73,7 @@
 
 <script setup lang="ts">
 import { useFormSave } from "bmo-ui/app/domain/form-save";
+import { useAttached } from "~/domain/attached";
 
 import { useAdministrator, useSignedUser } from "~/domain/access";
 import { agentPicture, profiledBmo, useAgentFaces } from "~/domain/agent-face";
@@ -121,9 +122,10 @@ const numbered = computed(() => faceRows.value.some((face) => face.name === prop
 
 // The tabs its fields stand in; the system prompt's only for a supervisor whose sends are made of pieces or a window.
 const tab = ref("general");
+const attached = useAttached();
 const tabs = computed(() => [
   { value: "general", label: t("agents.label.agent_tab_general"), fields: ["supervisor", "own", "language", "sleep"] },
-  { value: "live", label: t("agents.title.live_talk"), fields: ["live"] },
+  ...(attached.value.speech ? [{ value: "live", label: t("agents.title.live_talk"), fields: ["live"] }] : []),
   ...(supervisor.value?.promptShape === "pieces" || supervisor.value?.promptShape === "window"
     ? [{ value: "prompt", label: t("agents.label.agent_prompt"), fields: ["pieces", "documents"] }]
     : [])

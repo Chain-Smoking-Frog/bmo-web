@@ -195,10 +195,6 @@ export const TODO_REPORTS_FRESH_MS = 60_000;
 // TODO panel's section).
 export const UNFINISHED_PAIR_MS = 10_000;
 
-// How long after it ended a summary the tab hears of late still stands in the player waiting for a press; one older
-// still is left to its line, so a stream handing back what it kept does not queue the day's briefings.
-export const BRIEFING_SHOWN_MS = 30 * 60_000;
-
 // How long the words they are searching for may be. It is a phrase to find a row by, not a
 // document, and the route refuses more.
 export const TODO_SEARCH_LIMIT = 200;
@@ -222,8 +218,8 @@ export const MAX_SAY_TEXT_LENGTH = 100_000;
 
 // What one Telegram message and one caption hold. Words past the first go as a message of their
 // own and past the second go ahead of the file, so the console knows the room's copy by them.
-export const TELEGRAM_MESSAGE_LENGTH = 4096;
-export const TELEGRAM_CAPTION_LENGTH = 1024;
+export const MESSAGE_LENGTH = 4096;
+export const CAPTION_LENGTH = 1024;
 
 // A paste this long is text to hand over rather than to edit, so it stands in the prompt's tray
 // as one entry instead of filling the box.

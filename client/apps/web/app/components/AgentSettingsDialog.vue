@@ -50,7 +50,7 @@
 
               <div class="flex flex-col gap-3">
                 <USwitch v-model="switches.enabled" :label="$t('agents.label.column_enabled')" :disabled="busy || enabledHeld" />
-                <USwitch v-model="switches.projectUse" :label="$t('own_agents.label.project_use')" :disabled="busy || props.agent.fixed.includes('switch')" />
+                <USwitch v-model="switches.placeUse" :label="$t('own_agents.label.project_use')" :disabled="busy || props.agent.fixed.includes('switch')" />
                 <USwitch v-model="switches.peakRest" :label="$t('own_agents.label.peak_rest')" :disabled="busy" />
                 <p v-if="props.agent.fixed.includes('switch')" class="text-sm text-muted">{{ $t("own_agents.label.fixed") }}</p>
               </div>
@@ -204,7 +204,7 @@ const { data: providers } = useProviders();
 
 const tab = ref("general");
 const form = ref<AgentLaidForm | null>(null);
-const switches = reactive({ enabled: true, projectUse: true, peakRest: false });
+const switches = reactive({ enabled: true, placeUse: true, peakRest: false });
 const text = ref("");
 const busy = ref(false);
 const refusal = ref<{ field: string | null; text: string } | null>(null);
@@ -215,7 +215,7 @@ const stored = computed(() => props.agent.settings);
 const shown = computed(() => (form.value === null ? null : laidShown(form.value, props.role.preset)));
 
 const tabs = computed(() => [
-  { value: "general", label: t("agents.label.agent_tab_general"), fields: ["provider", "model", "followsAsker", "enabled", "projectUse", "peakRest"] },
+  { value: "general", label: t("agents.label.agent_tab_general"), fields: ["provider", "model", "followsAsker", "enabled", "placeUse", "peakRest"] },
   ...(stored.value === null ? [] : [{ value: "sessions", label: t("agents.label.column_sessions"), fields: ["sessions", "keepsCache", "foldRatio"] }]),
   { value: "prompt", label: t("agents.label.agent_prompt"), fields: ["prompt", "providerPrompts"] },
   ...(stored.value === null ? [] : [{ value: "features", label: t("agents.label.agent_tab_features"), fields: ["bundles", "skills", "mcpOff"] }])
@@ -319,7 +319,7 @@ watch(
     const carrying = props.view.providers.filter((one) => one.lines.length === 0 || one.lines.includes(props.role.line)).map((one) => one.name);
 
     form.value = stored.value === null ? null : laidFormOf(stored.value, props.role.preset, carrying);
-    Object.assign(switches, { enabled: props.agent.enabled, projectUse: props.agent.projectUse, peakRest: props.agent.peakRest });
+    Object.assign(switches, { enabled: props.agent.enabled, placeUse: props.agent.placeUse, peakRest: props.agent.peakRest });
     text.value = props.instruction?.held ?? "";
     refusal.value = null;
     tab.value = "general";

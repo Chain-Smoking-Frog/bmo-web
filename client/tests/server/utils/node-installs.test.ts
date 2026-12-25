@@ -2,7 +2,7 @@ import { afterAll, describe, expect, spyOn, test } from "bun:test";
 
 import { standInAccountService } from "../../support/account-service";
 import { globalsRestoredAfter } from "../../support/globals";
-import { answer, standIn } from "../../support/units";
+import { answer, standIn, standInSlot } from "../../support/units";
 
 import { installRound, installView, installWatch, settleInstalls, watchInstalls } from "../../../apps/web/server/utils/node-installs";
 
@@ -53,7 +53,7 @@ const listed = ["u1-a", "u3-c", "u4-d"];
 // The labels the node service keeps, which a name change replaces; the node named "Taken" is held by another node.
 const labels = new Map<string, string>();
 
-standIn("NODE", (call) => {
+standInSlot("agency/machines", (call) => {
   const items = listed.map((agent) => ({ name: `node-${agent}`, label: labels.get(`node-${agent}`) ?? agent, kind: "hub", agentName: agent, state: "connected" }));
   const named = /^\/nodes\/([^/?]+)$/.exec(call.path);
 

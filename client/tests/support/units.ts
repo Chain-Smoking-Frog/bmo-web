@@ -1,5 +1,7 @@
 import { afterAll } from "bun:test";
 
+import { keepAttachments } from "../../apps/web/server/utils/slots";
+
 // A unit stood in for on a loopback port: every call the console makes on it is kept, and answered as the test
 // says. The console finds it at the address its settings name, `<NAME>_ADDRESS`, as it finds the real one, and
 // presents the token `<NAME>_TOKEN` names: a stand-in token where the test sets none, since the console sends no
@@ -70,4 +72,30 @@ export function standIn(name: string, reply: (asked: Asked) => Response | Promis
   });
 
   return { asked, address };
+}
+
+// The stand-ins that fill a slot, each listed as the account service lists an attachment.
+const filling: Parameters<typeof keepAttachments>[0][number][] = [];
+
+/** Whatever fills `slot` stood in for until the test file ends, attached as a service named after the slot's second
+ * word. */
+export function standInSlot(slot: string, reply: (asked: Asked) => Response | Promise<Response>, options: StandInOptions = {}): StandIn {
+  const service = slot.split("/")[1]!;
+  const stood = standIn(service.toUpperCase().replaceAll("-", "_"), reply, options);
+
+  attachTo(slot, service, stood.address);
+
+  return stood;
+}
+
+/** Lists a service at `address` as filling `slot`, until the test file ends. */
+export function attachTo(slot: string, service: string, address: string): void {
+  const attachment = { service, address, icon: "", links: [], name: { en: service }, fills: [{ slot }] };
+
+  filling.push(attachment);
+  keepAttachments(filling);
+  afterAll(() => {
+    filling.splice(filling.indexOf(attachment), 1);
+    keepAttachments(filling);
+  });
 }

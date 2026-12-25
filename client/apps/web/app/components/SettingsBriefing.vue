@@ -59,7 +59,7 @@
 
 <script setup lang="ts">
 import { failureText } from "bmo-ui/app/domain/errors";
-import { BRIEFING_TRIAL_KEY, briefingState, playTrialBriefing } from "~/domain/briefing";
+import { BRIEFING_TRIAL_KEY, briefingState, useTrialBriefing } from "~/domain/briefing";
 import { BRIEFING_POSITION_DEFAULT, useBriefingPosition } from "~/domain/briefing-position";
 import { SETTINGS_QUERY } from "~/domain/settings-dialog";
 
@@ -69,6 +69,7 @@ import type { BriefingSide } from "~/domain/briefing-position";
 const { t } = useI18n();
 const route = useRoute();
 const router = useRouter();
+const playTrial = useTrialBriefing();
 
 // Where the player first stands, as the player itself keeps it: each change is kept at once and moves it.
 const { position, keep } = useBriefingPosition();
@@ -100,7 +101,7 @@ function toggleTrial(): void {
     return;
   }
 
-  playTrialBriefing(router.resolve({ path: route.path, query: { ...route.query, [SETTINGS_QUERY]: "briefing" }, hash: route.hash }).fullPath);
+  playTrial(router.resolve({ path: route.path, query: { ...route.query, [SETTINGS_QUERY]: "briefing" }, hash: route.hash }).fullPath);
 }
 
 // The voice briefing's one switch, as the receiver keeps it.

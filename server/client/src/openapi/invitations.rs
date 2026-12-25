@@ -387,7 +387,7 @@ pub(super) fn add(document: &mut Document) {
     "/node-install-scripts/{code}/{script}",
     "nodeInstallScript",
     "Node installs",
-    "The script an install line fetches by its open code, `install.sh` or `install.ps1`, as plain text: the deployment's jake install handed the machine's hub, credential and name.",
+    "The script an install line fetches by its open code, `install.sh` or `install.ps1`, as plain text: the deployment's agent install handed the machine's hub, credential and name.",
     params: vec![string_path("code"), string_path("script")],
     body: None,
     answers: vec![(200, Some(json!({ "text/plain": { "schema": { "type": "string" } } })))],

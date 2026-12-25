@@ -1,7 +1,7 @@
-import { ORGANIZATION_KEY, PERSON_NODE, UNIT_KEY, organizationAddress, organizationTabNamed } from "./organization";
+import { ORGANIZATION_KEY, ORGANIZATION_TABS, PERSON_NODE, UNIT_KEY, organizationAddress, organizationTabNamed } from "./organization";
 import { PLATFORM_NODE } from "#shared/paths";
 
-import type { LinkNode } from "./organization";
+import type { LinkNode, OrganizationTab } from "./organization";
 
 const VIEW_KEY = "bmo-web.organization-view";
 
@@ -18,13 +18,13 @@ function isPositiveInteger(value: unknown): value is number {
   return typeof value === "number" && Number.isSafeInteger(value) && value > 0;
 }
 
-export function organizationViewOf(held: unknown): OrganizationView | null {
+export function organizationViewOf(held: unknown, tabs: readonly OrganizationTab[] = ORGANIZATION_TABS): OrganizationView | null {
   if (typeof held !== "object" || held === null) return null;
 
   const { node, unit, tab } = held as { node?: unknown; unit?: unknown; tab?: unknown };
 
   if (node !== PERSON_NODE && node !== PLATFORM_NODE && !isPositiveInteger(node)) return null;
-  if (typeof tab !== "string" || organizationTabNamed(tab) === null) return null;
+  if (typeof tab !== "string" || organizationTabNamed(tab, tabs) === null) return null;
 
   return { node, unit: typeof node === "number" && isPositiveInteger(unit) ? unit : null, tab };
 }
@@ -36,11 +36,11 @@ export function keptOrganizationAddress(view: OrganizationView) {
   });
 }
 
-export function readOrganizationView(): OrganizationView | null {
+export function readOrganizationView(tabs: readonly OrganizationTab[] = ORGANIZATION_TABS): OrganizationView | null {
   try {
     const raw = window.localStorage.getItem(VIEW_KEY);
 
-    return raw === null ? null : organizationViewOf(JSON.parse(raw));
+    return raw === null ? null : organizationViewOf(JSON.parse(raw), tabs);
   } catch {
     return null;
   }

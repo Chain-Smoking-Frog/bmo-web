@@ -26,13 +26,6 @@ pub struct Settings {
   /// supply roads are readable (docs/accounts.md, 「Supply」).
   #[serde(default)]
   pub agency: Unit,
-  /// The node service, asked as a caller whether a person's node holds a chat service's app; nothing set here asks
-  /// nothing and refuses nothing for it (docs/accounts.md, 「A person's messenger accounts」).
-  #[serde(default)]
-  pub node_service: Unit,
-  /// Nothing set here leaves system mail not set up (docs/accounts.md, 「The platform's own mail」).
-  #[serde(default)]
-  pub mail: Mail,
   #[serde(default)]
   pub names: Names,
   /// Nothing set here tells every moment in UTC.
@@ -44,15 +37,15 @@ pub struct Settings {
   pub secrets: Unit,
   /// Nothing set here makes no invitation and reads every machine as gone.
   #[serde(default)]
-  pub jake: Jake,
+  pub hub: Hub,
 }
 
-/// The jake hub invited machines attach to (docs/accounts.md, 「Invitations and a person's machine」).
+/// The hub invited machines attach to (docs/accounts.md, 「Invitations and a person's machine」).
 #[derive(Clone, Debug, Default, Deserialize)]
-pub struct Jake {
+pub struct Hub {
   /// The address a machine dials, which its install names.
   pub hub_url: Option<String>,
-  /// The folder jake's install scripts are served under, `https://host/path`.
+  /// The folder the agent's install scripts are served under, `https://host/path`.
   pub install_base: Option<String>,
   /// The key a machine's credential is made with, the hub's own.
   pub agent_key: Option<String>,
@@ -63,47 +56,6 @@ pub struct Jake {
   /// agent's own default.
   #[serde(default)]
   pub stream_ports: Vec<u16>,
-}
-
-/// bmo-mail, which the platform's own mail goes through (docs/accounts.md, 「The platform's own mail」): its address,
-/// and the credential its settings name for the account service's system sends, given as itself or as the file that
-/// holds it.
-#[derive(Clone, Debug, Default, Deserialize)]
-pub struct Mail {
-  pub base: Option<String>,
-  pub token: Option<String>,
-  /// A file holding the credential, read as the service starts; a leading `~/` stands for the home of the user the
-  /// server runs as.
-  pub token_file: Option<String>,
-}
-
-impl Mail {
-  /// The credential: the one `token` names, else the one `token_file` holds, its surrounding white space trimmed;
-  /// none where neither is set, and why where the file cannot be read. The value is never said.
-  pub fn credential(&self) -> Result<Option<String>, String> {
-    if let Some(token) = self.token.as_deref().map(str::trim).filter(|token| !token.is_empty()) {
-      return Ok(Some(token.to_owned()));
-    }
-
-    let Some(file) = self.token_file.as_deref().map(str::trim).filter(|file| !file.is_empty()) else {
-      return Ok(None);
-    };
-    let path = match file.strip_prefix("~/") {
-      Some(rest) => std::env::var_os("HOME")
-        .map(|home| std::path::PathBuf::from(home).join(rest))
-        .ok_or_else(|| "`mail.token_file` names the home, and no home is known".to_owned())?,
-      None => file.into(),
-    };
-    let held = std::fs::read_to_string(&path)
-      .map_err(|why| format!("`mail.token_file` {} cannot be read: {}", path.display(), why.kind()))?;
-    let token = held.trim();
-
-    if token.is_empty() {
-      return Err(format!("`mail.token_file` {} holds no credential", path.display()));
-    }
-
-    Ok(Some(token.to_owned()))
-  }
 }
 
 /// The names the pack's lines are filled with where a line names one, since no name stands in the pack.

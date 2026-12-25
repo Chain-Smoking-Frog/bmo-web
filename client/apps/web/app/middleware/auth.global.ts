@@ -8,7 +8,7 @@ import { settingsKept } from "~/domain/settings-dialog";
 import { ensureSectionAccess } from "~/domain/section-access";
 import { featureLeftOut, featuredScreens, screensWithBundles } from "~/domain/screens";
 import { useConsoleFeatures } from "~/domain/console-features";
-import { homeFor, inConsoleSections, screenMayRead } from "#shared/sections";
+import { homeFor, inConsoleSections, screenMayRead, statedSections } from "#shared/sections";
 
 // Nothing but the login page is readable without a session; the API refuses on its own side. The
 // login screen carries the address asked for, so the next login returns there, and says the login
@@ -104,9 +104,10 @@ export default defineNuxtRouteMiddleware(async (to) => {
   if (access !== null) {
     // A console page opens on its section's read, a page under no section where it says a member may, and a unit's
     // screen where its manifest opens it to them.
-    const page = inConsoleSections(to.path) ? to.matched.length > 0 : to.meta.member === true;
-    const opens = screenMayRead(access, to.path) && (page || screen !== null);
-    const home = homeFor(access, screensWithBundles(screens, featuredScreens(features)).map((one) => one.to));
+    const stated = statedSections(screens);
+    const page = inConsoleSections(to.path, stated) ? to.matched.length > 0 : to.meta.member === true;
+    const opens = screenMayRead(access, to.path, stated) && (page || screen !== null);
+    const home = homeFor(access, screensWithBundles(screens, featuredScreens(features)).map((one) => one.to), stated);
 
     // The way to the first screen they may open never leads back to the address refused, which stands instead; a
   // settings section the address asked for opens there.

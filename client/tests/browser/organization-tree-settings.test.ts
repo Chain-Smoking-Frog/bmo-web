@@ -160,19 +160,19 @@ describe.skipIf(!origin || !touchReady())("the organisation screen's tree settin
       await page.waitForURL((url) => url.searchParams.get("user") === memberId, { timeout: 10_000 });
 
       const table = person.locator("[data-person-permissions]");
-      const research = table.getByRole("switch", { name: wording("permissions.aria.read_of", { name: wording("screens.label.research") }) });
+      const documents = table.getByRole("switch", { name: wording("permissions.aria.read_of", { name: wording("screens.label.documents") }) });
       const monitor = table.getByRole("switch", { name: wording("permissions.aria.read_of", { name: wording("screens.label.monitor") }) });
 
-      await research.waitFor({ timeout: 20_000 });
-      await settles(async () => await research.isDisabled(), false);
+      await documents.waitFor({ timeout: 20_000 });
+      await settles(async () => await documents.isDisabled(), false);
       expect(await monitor.isDisabled()).toBe(true);
 
-      // The research read the head holds, given and taken back.
-      await research.click();
-      await settles(async () => (await administer<{ section: string; read: boolean }[]>(`/api/users/${memberId}/sections`, "GET")).find((one) => one.section === "research")?.read, true);
-      await settles(async () => await research.isDisabled(), false);
-      await research.click();
-      await settles(async () => (await administer<{ section: string; read: boolean }[]>(`/api/users/${memberId}/sections`, "GET")).find((one) => one.section === "research")?.read, false);
+      // The documents read the head holds, given and taken back.
+      await documents.click();
+      await settles(async () => (await administer<{ section: string; read: boolean }[]>(`/api/users/${memberId}/sections`, "GET")).find((one) => one.section === "documents")?.read, true);
+      await settles(async () => await documents.isDisabled(), false);
+      await documents.click();
+      await settles(async () => (await administer<{ section: string; read: boolean }[]>(`/api/users/${memberId}/sections`, "GET")).find((one) => one.section === "documents")?.read, false);
     } finally {
       await context.close();
     }

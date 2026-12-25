@@ -6,7 +6,7 @@ import { BROWSER_HOOK_MS, touchReady } from "./touch";
 
 import type { Browser, BrowserContext, Page, Route } from "playwright-core";
 import type { SecretField, SecretKind, SecretKindList } from "../../apps/web/shared/secret-kinds";
-import type { ArchivedMessage, MessagePage, SecretList, TelegramFormat } from "../../apps/web/shared/types";
+import type { ArchivedMessage, MessagePage, SecretList, MessageFormat } from "../../apps/web/shared/types";
 
 // A secret handed to an agent (docs/web.md, 「Settings」, the secret store section): the form asking it in every kind the
 // server seeds, and a request link pressed in place, whose save answers the room. No value stands in any request but
@@ -56,7 +56,7 @@ class Room {
   private next = 9_000;
   private clock = Math.floor(Date.now() / 1000) - 600;
 
-  say(text: string, mine: boolean, formats?: TelegramFormat[]): ArchivedMessage {
+  say(text: string, mine: boolean, formats?: MessageFormat[]): ArchivedMessage {
     this.clock += 5;
 
     const row: ArchivedMessage = {

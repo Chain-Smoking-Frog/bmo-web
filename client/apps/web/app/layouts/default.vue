@@ -170,7 +170,7 @@ import { provideConsoleAgentFaces } from "~/domain/agent-face-offer";
 import { provideConsolePeople } from "~/domain/people-offer";
 import { provideConsoleRoomUnread } from "~/domain/room-unread-offer";
 import { provideConsoleTitleBar, useTitleBarTarget } from "~/domain/title-bar";
-import { useBriefings } from "~/domain/briefing";
+import { useDesktopApp } from "~/domain/desktop-app";
 import { useInitialRead } from "bmo-ui/app/domain/loading";
 import { useOpenings } from "bmo-ui/app/domain/openings";
 import { useAgentFolds } from "~/domain/agent-folds";
@@ -245,8 +245,6 @@ const sidebarDrawer = useKeptDrawer(open);
 const { t } = useI18n();
 // The registrations behind a model alias, for every row in this shell that names a model.
 useModelNames();
-// The voice briefings, heard for as long as the layout stands, and played in its player.
-useBriefings(t);
 const todoOpen = useState<boolean>("todo-open", () => false);
 
 // An address naming a TODO item opens that item wherever the panel stands. Below the width the

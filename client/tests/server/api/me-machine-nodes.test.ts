@@ -4,7 +4,7 @@ import { wording } from "../../../apps/web/shared/wording";
 import { standInAccountService } from "../../support/account-service";
 import { globalsRestoredAfter } from "../../support/globals";
 import { asked, routeOf } from "../../support/nitro";
-import { answer, standIn } from "../../support/units";
+import { answer, standIn, standInSlot } from "../../support/units";
 
 import type { MachineFacts } from "../../../apps/web/shared/hardware";
 import type { PersonMachine } from "../../../apps/web/server/utils/person-node";
@@ -61,7 +61,7 @@ const readings = [
 
 const patches: { node: string; label: string }[] = [];
 
-standIn("NODE", (call) => {
+standInSlot("agency/machines", (call) => {
   const named = /^\/nodes\/([^/?]+)$/.exec(call.path);
 
   if (call.method === "PATCH" && named !== null) {

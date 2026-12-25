@@ -88,12 +88,12 @@ export function carryFiles(say: Translate, one: NotCarried): string | undefined 
 /** That a message did not go to a chat service, or to any where no service carries the room. Where the service took
  * the message and left files of it out, the mark says so, since the words did go; a send that may have gone is
  * told as unknown. */
-export function undeliveredTitle(say: Translate, one: NotCarried): string {
+export function undeliveredTitle(say: Translate, one: NotCarried, names: Readonly<Record<string, string>> = {}): string {
   if (one.provider === "") {
     return say("room.status.undelivered_any");
   }
 
-  const name = roadName(say, one.provider);
+  const name = roadName(say, one.provider, names);
 
   if (one.unsure) {
     return say("room.status.undelivered_unsure", { name });
@@ -103,6 +103,6 @@ export function undeliveredTitle(say: Translate, one: NotCarried): string {
 }
 
 /** The chat services an act on a message did not reach, as one line. */
-export function actNotCarried(say: Translate, held: readonly NotCarried[]): string {
-  return say("room.error.act_not_carried", { names: held.map((one) => roadName(say, one.provider)).join(", ") });
+export function actNotCarried(say: Translate, held: readonly NotCarried[], names: Readonly<Record<string, string>> = {}): string {
+  return say("room.error.act_not_carried", { names: held.map((one) => roadName(say, one.provider, names)).join(", ") });
 }

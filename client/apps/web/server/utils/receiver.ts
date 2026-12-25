@@ -1,8 +1,10 @@
 import createClient, { type Client } from "openapi-fetch";
 
 import { CONTROL_UNREACHABLE } from "#shared/config";
+import { attachedSlots } from "./slots";
+import { roadNames } from "#shared/attached";
 import { FEDERATION_ROAD, RECORD_ROAD, roadName } from "#shared/roads";
-import { wording } from "#shared/wording";
+import { spokenLanguage, wording } from "#shared/wording";
 
 import { exactJson, exactJsonText } from "./exact-json";
 import { roadFetch } from "./road";
@@ -320,10 +322,10 @@ export async function roomMovedTo(roomId: number, messageId: ExactMessageId | nu
   }
 }
 
-/** A chat road's name in the reader's language, by its key from the pack (docs/web.md, 「A chat road's name」); the label the
- * receiver gives a road is its own English and is never shown. */
+/** A chat road's name in the reader's language, by its key (docs/web.md, 「A chat road's name」); the label the receiver
+ * gives a road is its own English and is never shown. */
 export function chatRoadName(key: string): string {
-  return roadName(wording, key);
+  return roadName(wording, key, roadNames(attachedSlots(), spokenLanguage()));
 }
 
 /**

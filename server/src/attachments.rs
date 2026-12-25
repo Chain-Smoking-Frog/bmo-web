@@ -10,6 +10,7 @@ use axum::routing::{delete, get};
 use axum::{Json, Router};
 use bmo_web_client::{AttachedKind, Attachment, AttachmentList, AttachmentWrite, Extends};
 use reqwest::Url;
+use sea_orm::ConnectionTrait;
 
 use crate::callers::Caller;
 use crate::relations::named;
@@ -168,6 +169,50 @@ struct Offered {
   extends: Extends,
 }
 
+/// Every attachment, in name order.
+pub(crate) async fn standing<C: ConnectionTrait>(db: &C) -> Result<Vec<Attachment>, Refusal> {
+  let rows = all(
+    db,
+    r#"SELECT "service", "address", "offer" FROM "attachments" ORDER BY "service""#,
+    vec![],
+  )
+  .await?;
+
+  rows
+    .iter()
+    .map(|row| {
+      let offer: String = row.try_get("", "offer")?;
+      let Offered {
+        name,
+        icon,
+        links,
+        extends,
+      } = serde_json::from_str(&offer)
+        .map_err(|why| Refusal::new(StatusCode::INTERNAL_SERVER_ERROR, why.to_string()))?;
+
+      Ok(Attachment {
+        service: row.try_get("", "service")?,
+        address: row.try_get("", "address")?,
+        name,
+        icon,
+        links,
+        extends,
+      })
+    })
+    .collect()
+}
+
+/// The address of the service filling `slot`, the first by name; none where nothing fills it.
+pub(crate) async fn filling<C: ConnectionTrait>(db: &C, slot: &str) -> Result<Option<String>, Refusal> {
+  Ok(
+    standing(db)
+      .await?
+      .into_iter()
+      .find(|attachment| attachment.extends.fills.iter().any(|fill| fill.slot == slot))
+      .map(|attachment| attachment.address.trim_end_matches('/').to_owned()),
+  )
+}
+
 async fn put_route(
   State(service): State<Service>,
   Extension(caller): Extension<Caller>,
@@ -190,6 +235,7 @@ async fn put_route(
     vec![namespace.into(), ask.address.into(), offered.into()],
   )
   .await?;
+  crate::sections::grant_attached(&service.db).await?;
 
   Ok(StatusCode::NO_CONTENT)
 }
@@ -222,34 +268,7 @@ async fn remove_route(
 }
 
 async fn list_route(State(service): State<Service>) -> Answer<AttachmentList> {
-  let rows = all(
-    &service.db,
-    r#"SELECT "service", "address", "offer" FROM "attachments" ORDER BY "service""#,
-    vec![],
-  )
-  .await?;
-  let attachments = rows
-    .iter()
-    .map(|row| {
-      let offer: String = row.try_get("", "offer")?;
-      let Offered {
-        name,
-        icon,
-        links,
-        extends,
-      } = serde_json::from_str(&offer)
-        .map_err(|why| Refusal::new(StatusCode::INTERNAL_SERVER_ERROR, why.to_string()))?;
-
-      Ok(Attachment {
-        service: row.try_get("", "service")?,
-        address: row.try_get("", "address")?,
-        name,
-        icon,
-        links,
-        extends,
-      })
-    })
-    .collect::<Result<_, Refusal>>()?;
-
-  Ok(Json(AttachmentList { attachments }))
+  Ok(Json(AttachmentList {
+    attachments: standing(&service.db).await?,
+  }))
 }

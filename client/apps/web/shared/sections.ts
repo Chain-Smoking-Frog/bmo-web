@@ -1,5 +1,5 @@
 // The console's sections, the unit of a person's permission (docs/accounts.md, 「Console sections」;
-// docs/web.md, 「Access」): one entry of the navigation from the mail down to the brain, the rooms and the
+// docs/web.md, 「Access」): one entry of the console's own navigation down to the brain, the rooms and the
 // account beside the flat group, and `live`, what runs now, which no one screen holds. A section is named by the first part of the screen's path.
 
 /** The five parts of agent management, each its own permission (docs/accounts.md, 「Console sections」). */
@@ -12,8 +12,7 @@ export const AGENT_DETAIL_SECTIONS: readonly AgentSection[] = ["supervisors", "r
 
 /** The sections the console serves, in the order its navigation stands them. */
 export const CONSOLE_SECTIONS = [
-  "live", "mail", "siren", "db", "files", "artifact", "documents", "code", ...AGENT_SECTIONS, "research",
-  "monitor", "remote", "brain", "rooms", "account"
+  "live", "db", "documents", ...AGENT_SECTIONS, "monitor", "brain", "rooms", "account"
 ] as const;
 
 export type ConsoleSection = (typeof CONSOLE_SECTIONS)[number];
@@ -39,12 +38,31 @@ export function isConsoleSection(section: string): section is ConsoleSection {
   return (CONSOLE_SECTIONS as readonly string[]).includes(section);
 }
 
+/** The section each screen a unit brings states, by the screen's address. */
+export type StatedSections = readonly { path: string; section: string }[];
+
+/** The stated sections of a list of screens. */
+export function statedSections(screens: readonly { screenPath: string; section?: string }[]): StatedSections {
+  return screens.flatMap(({ screenPath, section }) => (section === undefined ? [] : [{ path: screenPath, section }]));
+}
+
+// The section stated for the screen a path stands under, the longest screen address winning.
+function statedFor(stated: StatedSections, path: string): string | null {
+  const under = stated.filter((one) => path === one.path || path.startsWith(`${one.path}/`));
+
+  return under.toSorted((one, other) => other.path.length - one.path.length)[0]?.section ?? null;
+}
+
 /**
  * The sections a screen's path stands under: agent management's five parts where it stands, its own page's three
  * where an agent's page stands, `monitor` for the card board's own address, and none for the console's front door,
- * the login screen and whatever stands outside a screen.
+ * the login screen and whatever stands outside a screen. A screen a unit brings stands under the section it states.
  */
-export function sectionsOfPath(path: string): readonly string[] {
+export function sectionsOfPath(path: string, stated: StatedSections = []): readonly string[] {
+  const own = statedFor(stated, path);
+
+  if (own !== null) return [own];
+
   const parts = path.split("/").filter((part) => part !== "");
   const first = parts[0] ?? null;
 
@@ -90,14 +108,17 @@ export function mayReadAny(access: SectionAccessMap, sections: readonly string[]
  * Whether a person may open a screen's path: any of the sections it stands under. A screen whose path names no
  * console section is a unit's own, opened by its manifest's role alone.
  */
-export function screenMayRead(access: SectionAccessMap, path: string): boolean {
-  if (!inConsoleSections(path)) return true;
+export function screenMayRead(access: SectionAccessMap, path: string, stated: StatedSections = []): boolean {
+  if (!inConsoleSections(path, stated)) return true;
 
-  return mayReadAny(access, sectionsOfPath(path));
+  return mayReadAny(access, sectionsOfPath(path, stated));
 }
 
-/** Whether a screen's path stands under the console's own sections, so its section, not the screen, says who opens it. */
-export function inConsoleSections(path: string): boolean {
+/** Whether a screen's path stands under a section, the console's own or one its unit states, so the section, not the
+ * screen, says who opens it. */
+export function inConsoleSections(path: string, stated: StatedSections = []): boolean {
+  if (statedFor(stated, path) !== null) return true;
+
   const sections = sectionsOfPath(path);
 
   return sections.length > 0 && sections.every(isConsoleSection);
@@ -112,6 +133,6 @@ export function accessMap(rows: readonly SectionRow[]): SectionAccessMap {
  * The first screen a reader may open, for an address they may not (docs/web.md, 「Access」): the first of the
  * navigation's screens, given in its order, that stands under a section they read, else their rooms.
  */
-export function homeFor(access: SectionAccessMap, screens: readonly string[]): string {
-  return screens.find((path) => inConsoleSections(path) && screenMayRead(access, path)) ?? "/rooms";
+export function homeFor(access: SectionAccessMap, screens: readonly string[], stated: StatedSections = []): string {
+  return screens.find((path) => inConsoleSections(path, stated) && screenMayRead(access, path, stated)) ?? "/rooms";
 }

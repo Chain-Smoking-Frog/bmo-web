@@ -27,15 +27,18 @@ interface Visit {
   address: string;
   ready?: string;
   page?: string;
+  // The log list keeps a loading row for its older lines, so the screen never stops being busy.
+  tails?: boolean;
 }
 
-const ADMINISTRATOR_READER: OrganizationReader = { known: true, administrator: true, roster: false, supply: false, memory: false, heads: false, agents: [] };
+const ADMINISTRATOR_READER: OrganizationReader = { known: true, administrator: true, roster: false, supply: false, memory: false, heads: false, agents: [], speech: true };
 
 // Each organisation page at the node that holds it: the company, else a link of the reader's or the platform's.
 function organizationVisits(company: number): Visit[] {
   const nodes = [[company, null], [PLATFORM_NODE, PLATFORM_NODE], [PERSON_NODE, PERSON_NODE]] as const;
 
-  return ORGANIZATION_PAGES.map(({ value }) => {
+  // A page no tab of the console's own holds is a service's panel, which stands only where that service does.
+  return ORGANIZATION_PAGES.filter(({ value }) => ORGANIZATION_TABS.some((tab) => tab.page === value)).map(({ value }) => {
     const held = nodes.find(([, link]) => organizationPagesFor(ADMINISTRATOR_READER, link).some((view) => view.page.value === value));
 
     return { address: `${ORGANIZATION_PATH}?company=${held?.[0] ?? company}&tab=${value}`, ready: "[data-organization-section]", page: value };
@@ -44,7 +47,7 @@ function organizationVisits(company: number): Visit[] {
 
 function signedInVisits(company: number): Visit[] {
   return [
-    ...[...harnessScreens(), `/rooms/${ROOM}`, `/rooms/${RECORD_ROOM}`, "/agents/agent-a"].map((address) => ({ address })),
+    ...[...harnessScreens(), `/rooms/${ROOM}`, `/rooms/${RECORD_ROOM}`, "/agents/agent-a"].map((address) => ({ address, tails: address === "/monitor" })),
     { address: "/?settings=account", ready: '[role="dialog"]' },
     ...organizationVisits(company)
   ];
@@ -159,9 +162,10 @@ async function faults(page: Page): Promise<string[]> {
 }
 
 // Once the screen answers and nothing on it still loads, after the layout has had two frames at its width.
-async function settled(page: Page): Promise<void> {
+async function settled(page: Page, tails = false): Promise<void> {
   await page.waitForFunction(() => window.useNuxtApp?.().isHydrating === false, null, { timeout: 30_000 });
   await page.evaluate(() => new Promise((drawn) => requestAnimationFrame(() => requestAnimationFrame(drawn))));
+  if (tails) return;
   await page.waitForFunction(() => [...document.querySelectorAll('[aria-busy="true"]')].every((one) => !one.checkVisibility()), null, { timeout: 30_000 });
 }
 
@@ -175,7 +179,7 @@ async function sweep(page: Page, visit: Visit): Promise<string[]> {
 
     for (const size of [DESK, PHONE]) {
       await page.setViewportSize(size);
-      await settled(page);
+      await settled(page, visit.tails);
       if (visit.ready !== undefined) {
         await page.locator(visit.ready).first().waitFor({ timeout: 30_000 });
         await settled(page);

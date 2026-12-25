@@ -14,6 +14,7 @@ import { forgetRoomList } from "./receiver";
 import { roadFetch } from "./road";
 import { accountReads } from "./room-reach";
 import { sectionAccessOf } from "./section-access";
+import { SPEECH_SLOT } from "./slots";
 import { unitAt, unitHeaders } from "./units";
 
 import type { LiveHeard, LiveSocketEvent, LiveSocketWord, LiveStages, LiveVoice } from "#shared/live-talk";
@@ -330,7 +331,7 @@ export class LiveSocket {
   }
 
   private hear({ agent, talk, heard }: Talk, language: string): void {
-    const unit = unitAt("VOICE");
+    const unit = unitAt(SPEECH_SLOT);
 
     if (unit === null) return this.fail("unreachable", FAILED);
 

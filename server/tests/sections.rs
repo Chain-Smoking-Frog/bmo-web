@@ -121,13 +121,11 @@ async fn a_user_made_is_given_the_defaults_in_force() {
 
   assert_eq!(status, StatusCode::OK, "{said}");
 
-  // Their rooms, which they read and speak in, their own account, which they keep, and the screens units bring that a
-  // member could open before this surface did.
+  // Their rooms, which they read and speak in, their own account, which they keep, and the brain's screen.
   assert_eq!(section(&said, "rooms")["read"], true, "{said}");
   assert_eq!(section(&said, "rooms")["write"], true, "{said}");
   assert_eq!(section(&said, "account")["read"], true, "{said}");
   assert_eq!(section(&said, "account")["write"], true, "{said}");
-  assert_eq!(section(&said, "mail")["read"], true, "{said}");
   assert_eq!(section(&said, "brain")["read"], true, "{said}");
 
   // Nothing else, which is the console as it stands today, agent management's five parts included.
@@ -141,6 +139,89 @@ async fn a_user_made_is_given_the_defaults_in_force() {
   assert!(check(scratch.db(), &user, "read", "rooms").await);
   assert!(check(scratch.db(), &user, "write", "rooms").await);
   assert!(!check(scratch.db(), &user, "read", "live").await);
+}
+
+/// A service attached under `service`, stating its section as it would.
+async fn attached(scratch: &Scratch, service: &str, section: &str, default: &str) {
+  let offer = json!({
+    "name": { "en": service },
+    "icon": "i-material-symbols-extension-outline",
+    "links": [],
+    "section": { "id": section, "default": default, "writes": false }
+  });
+
+  scratch
+    .run(
+      r#"INSERT INTO "attachments" ("service", "address", "offer") VALUES ($1, $2, $3)"#,
+      vec![service.into(), "http://127.0.0.1:1".into(), offer.to_string().into()],
+    )
+    .await;
+}
+
+#[tokio::test]
+async fn an_attached_section_gives_new_accounts_its_default_and_moves_no_grant_that_stands() {
+  ready();
+  let scratch = fresh().await;
+  let app = app(&scratch).await;
+  let boss = owner(&app).await;
+  let before = set_sign_in(scratch.db(), "member-before", "the password", false)
+    .await
+    .unwrap()
+    .user
+    .to_string();
+
+  // `files` is a section some account was given before its service attached this way; `mail` is one nobody was.
+  let (status, said) = asked(
+    &app,
+    Method::PUT,
+    &format!("/users/{boss}/sections"),
+    Some(json!({ "sections": [{ "section": "files", "read": true, "write": false }] })),
+    Some(&boss),
+  )
+  .await;
+
+  assert_eq!(status, StatusCode::OK, "{said}");
+
+  attached(&scratch, "drive", "files", "read").await;
+  attached(&scratch, "mail", "mail", "read").await;
+  attached(&scratch, "research", "research", "none").await;
+  attached(&scratch, "stranger", "monitor", "read").await;
+  bmo_web_server::sections::grant_attached(scratch.db()).await.unwrap();
+
+  assert!(check(scratch.db(), &before, "read", "mail").await);
+  assert!(!check(scratch.db(), &before, "write", "mail").await);
+
+  for closed in ["files", "research", "monitor"] {
+    assert!(!check(scratch.db(), &before, "read", closed).await, "{closed}");
+  }
+
+  let after = set_sign_in(scratch.db(), "member-after", "the password", false)
+    .await
+    .unwrap()
+    .user
+    .to_string();
+  let (status, said) =
+    asked(&app, Method::GET, &format!("/users/{after}/sections"), None, Some(&after)).await;
+
+  assert_eq!(status, StatusCode::OK, "{said}");
+  assert_eq!(section(&said, "mail")["read"], true, "{said}");
+  assert_eq!(section(&said, "files")["read"], true, "{said}");
+  assert_eq!(section(&said, "research")["read"], false, "{said}");
+  assert_eq!(section(&said, "monitor")["read"], false, "{said}");
+
+  // What an administrator takes away stays taken as the service attaches again.
+  let (status, said) = asked(
+    &app,
+    Method::PUT,
+    &format!("/users/{before}/sections"),
+    Some(json!({ "sections": [] })),
+    Some(&boss),
+  )
+  .await;
+
+  assert_eq!(status, StatusCode::OK, "{said}");
+  bmo_web_server::sections::grant_attached(scratch.db()).await.unwrap();
+  assert!(!check(scratch.db(), &before, "read", "mail").await);
 }
 
 #[tokio::test]

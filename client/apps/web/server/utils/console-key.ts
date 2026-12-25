@@ -13,40 +13,9 @@ export const CONSOLE_NAMESPACE = "web";
 /** The folder under the data root the units' keys stand in, one `<namespace>.token` file each. */
 export const IDENTITY_FOLDER = "env/identity";
 
-// The units that judge a caller by its key, by the setting prefix their address stands under (`<NAME>_ADDRESS`):
-// the console sends them its key as the bearer. A unit the list does not name is called with the token its own
-// setting names, as before; the list is the console's own and changes where a unit begins to take keys.
-export const KEYED_UNITS: ReadonlySet<string> = new Set([
-  "AGENCY",
-  "RECEIVER",
-  "FACE",
-  "JOB",
-  "GATE",
-  "BRAIN",
-  "ORG_BRAIN",
-  "NODE",
-  "POCKET",
-  "APPROVAL",
-  "ATTENDANCE",
-  "CALENDAR",
-  "ARTIFACT",
-  "ARBITER",
-  "CACHE_SIREN",
-  "CACHE_WARMER",
-  "DISCORD",
-  "DRIVE",
-  "MAIL",
-  "NOTE",
-  "PROJECT",
-  "SCHEDULE",
-  "RESEARCH",
-  "REVIEW",
-  "WORK",
-  "REMOTE",
-  "THEATER",
-  "VOC",
-  "VOICE"
-]);
+// The platform's own units beside the account service, by the setting prefix their address stands under
+// (`<NAME>_ADDRESS`): the ones the console knows by its settings. Every other unit is one an attachment states.
+export const CORE_UNITS: ReadonlySet<string> = new Set(["AGENCY", "RECEIVER", "JOB", "GATE", "BRAIN", "ORG_BRAIN", "POCKET"]);
 
 // The setting prefix of the account service, which takes the key as the header `Caller-Key` beside its own bearer.
 export const ACCOUNT_SERVICE_UNIT = "WEB_SERVER";

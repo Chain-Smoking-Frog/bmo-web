@@ -13,7 +13,7 @@ import type { ConsoleScreen } from "../../../apps/web/shared/console-bundles";
 // its section by the name the reader sees, lit on its own address and, where it is nested, on the pages below it.
 
 test("every screen of the console's own is listed, named from the pack, and stands always", () => {
-  expect(SCREENS.map((screen) => screen.to).sort()).toEqual(["/db", "/documents", "/marketplace", "/monitor", "/organization", "/pipelines", "/research", "/siren"]);
+  expect(SCREENS.map((screen) => screen.to).sort()).toEqual(["/db", "/documents", "/marketplace", "/monitor", "/organization", "/pipelines"]);
   expect(SCREENS.some((screen) => screen.brought === true)).toBe(false);
   expect(screensWithBundles([]).map((screen) => screen.to)).toEqual(SCREENS.map((screen) => screen.to));
   expect(screenItems(wording, "/").map((item) => item.label)).toEqual(SCREENS.map((screen) => wording(screen.label)));
@@ -87,7 +87,7 @@ function brought(screenPath: string, name: string, over: Partial<ConsoleScreen> 
 }
 
 test("a bundle's sidebar count stands at the line's end as a count badge, and folded as the number over the icon", () => {
-  const screens = screensWithBundles([brought("/mail", "mail", { counted: true, title: "screens.label.mail" })]);
+  const screens = screensWithBundles([brought("/mail", "mail", { counted: true, title: "screens.label.rooms" })]);
   const counts = { "/mail": 12 };
   const spread = screenItems(wording, "/", undefined, false, screens, counts).find((item) => item.to === "/mail")!;
   const folded = screenItems(wording, "/", undefined, true, screens, counts).find((item) => item.to === "/mail")!;
@@ -96,11 +96,11 @@ test("a bundle's sidebar count stands at the line's end as a count badge, and fo
   expect(spread.chip).toBeUndefined();
   expect(folded.chip).toMatchObject({ text: "12", color: "primary" });
   expect(folded.badge).toBeUndefined();
-  expect(spread["aria-description"]).toBe(wording("screens.aria.screen_unread", { name: wording("screens.label.mail"), count: "12" }));
+  expect(spread["aria-description"]).toBe(wording("screens.aria.screen_unread", { name: wording("screens.label.rooms"), count: "12" }));
 });
 
 test("no count draws nothing, and a count above ninety-nine reads as ninety-nine and more", () => {
-  const screens = screensWithBundles([brought("/mail", "mail", { counted: true, title: "screens.label.mail" })]);
+  const screens = screensWithBundles([brought("/mail", "mail", { counted: true, title: "screens.label.rooms" })]);
   const none = screenItems(wording, "/", undefined, false, screens, {}).find((item) => item.to === "/mail")!;
   const many = screenItems(wording, "/", undefined, false, screens, { "/mail": 4210 }).find((item) => item.to === "/mail")!;
 
@@ -110,7 +110,7 @@ test("no count draws nothing, and a count above ninety-nine reads as ninety-nine
 });
 
 test("a screen whose bundle names no count never draws one, whatever the counts hold", () => {
-  const screens = screensWithBundles([brought("/mail", "mail", { title: "screens.label.mail" })]);
+  const screens = screensWithBundles([brought("/mail", "mail", { title: "screens.label.rooms" })]);
 
   expect(screens.find((screen) => screen.to === "/mail")!.counted).toBeUndefined();
   expect(screenItems(wording, "/", undefined, false, screens, { "/mail": 3 }).find((item) => item.to === "/mail")!.badge).toBeUndefined();
@@ -143,13 +143,13 @@ test("a screen a unit brings into the reader's own menu stands in no section of 
 });
 
 test("the user menu's screen stands under its name and icon, leads to its address, and carries a positive count as a badge said with it", () => {
-  const screens = screensWithBundles([brought("/voc", "voc", { sidebarSection: "account", counted: true, title: "screens.label.mail" })]);
+  const screens = screensWithBundles([brought("/voc", "voc", { sidebarSection: "account", counted: true, title: "screens.label.rooms" })]);
   const [quiet] = accountItems(wording, screens, {});
   const [counted] = accountItems(wording, screens, { "/voc": 3 });
 
-  expect(quiet).toEqual({ label: wording("screens.label.mail"), icon: "i-material-symbols-circle", to: "/voc", slot: ACCOUNT_ITEM_SLOT });
+  expect(quiet).toEqual({ label: wording("screens.label.rooms"), icon: "i-material-symbols-circle", to: "/voc", slot: ACCOUNT_ITEM_SLOT });
   expect(counted!.badge).toMatchObject({ label: "3", color: "primary" });
-  expect(counted!["aria-description"]).toBe(wording("screens.aria.screen_unread", { name: wording("screens.label.mail"), count: "3" }));
+  expect(counted!["aria-description"]).toBe(wording("screens.aria.screen_unread", { name: wording("screens.label.rooms"), count: "3" }));
   expect(accountUnread(wording, screens, {})).toBeNull();
   expect(accountUnread(wording, screens, { "/voc": 3 })).toBe(counted!["aria-description"]);
 });
@@ -162,9 +162,9 @@ test("a count on a screen of the sidebar puts nothing on the user menu", () => {
 });
 
 test("a manifest at the address of a screen of the list keeps that screen's section", () => {
-  const screen = screensWithBundles([brought("/siren", "siren")]).find((entry) => entry.to === "/siren")!;
+  const screen = screensWithBundles([brought("/db", "db")]).find((entry) => entry.to === "/db")!;
 
-  expect(screen.label).toBe("siren.title.screen");
+  expect(screen.label).toBe("db.title.screen");
   expect(screen.section).toBe("administration");
 });
 
@@ -179,11 +179,11 @@ test("within a section the screens stand by their names, Latin a to z with case 
       ...["/brain", "/code", "/remote"].map((path) => brought(path, path.slice(1), { sidebarSection: "administration" })),
       ...["/mail", "/note", "/theater"].map((path) => brought(path, path.slice(1)))
     ],
-    [SCREENS.find((screen) => screen.to === "/db")!, SCREENS.find((screen) => screen.to === "/siren")!]
+    [SCREENS.find((screen) => screen.to === "/db")!, SCREENS.find((screen) => screen.to === "/monitor")!]
   );
   const t = named({
     "screens.label.db": "DB",
-    "screens.label.siren": KO.ha_na,
+    "screens.label.monitor": KO.ha_na,
     "brain.title.screen": KO.ga_na,
     "code.title.screen": "alpha",
     "remote.title.screen": "Zulu",
@@ -200,7 +200,7 @@ test("within a section the screens stand by their names, Latin a to z with case 
 });
 
 test("each section is a menu of its own named from the pack under its name, and a section with no screen does not stand", () => {
-  const mail = brought("/mail", "mail", { title: "screens.label.mail" });
+  const mail = brought("/mail", "mail", { title: "screens.label.rooms" });
   const both = sectionItems(wording, "/", undefined, false, screensWithBundles([mail]));
   const names = (menus: typeof both) => menus.map((menu) => menu.name);
 
@@ -212,7 +212,7 @@ test("each section is a menu of its own named from the pack under its name, and 
 });
 
 test("a nested screen is lit on its own address and on the pages below it, and nowhere else", () => {
-  const artifact = screensWithBundles([brought("/artifact", "artifact", { title: "screens.label.artifact" })]).find((screen) => screen.to === "/artifact")!;
+  const artifact = screensWithBundles([brought("/artifact", "artifact", { title: "screens.label.brain" })]).find((screen) => screen.to === "/artifact")!;
 
   expect(isScreenActive(artifact, "/artifact")).toBe(true);
   expect(isScreenActive(artifact, "/artifact/58")).toBe(true);
@@ -222,14 +222,14 @@ test("a nested screen is lit on its own address and on the pages below it, and n
 
 test("a screen's tab stands at the screen's own address when it is the first, and under its key otherwise", () => {
   const screen: Screen = {
-    label: "screens.label.artifact",
+    label: "screens.label.brain",
     to: "/somewhere",
     icon: "i-material-symbols-circle",
     nested: false,
     section: "application",
     tabs: [
-      { value: "first", label: "screens.label.artifact", icon: "i-material-symbols-circle" },
-      { value: "second one", label: "screens.label.artifact", icon: "i-material-symbols-circle" }
+      { value: "first", label: "screens.label.brain", icon: "i-material-symbols-circle" },
+      { value: "second one", label: "screens.label.brain", icon: "i-material-symbols-circle" }
     ]
   };
 
@@ -239,13 +239,13 @@ test("a screen's tab stands at the screen's own address when it is the first, an
 
 test("a screen that opens where it was left names its first tab as well", () => {
   const screen: Screen = {
-    label: "screens.label.artifact",
+    label: "screens.label.brain",
     to: "/somewhere",
     icon: "i-material-symbols-circle",
     nested: false,
     section: "application",
     opensWhereLeft: true,
-    tabs: [{ value: "first", label: "screens.label.artifact", icon: "i-material-symbols-circle" }]
+    tabs: [{ value: "first", label: "screens.label.brain", icon: "i-material-symbols-circle" }]
   };
 
   expect(tabAddress(screen, screen.tabs![0]!)).toBe("/somewhere?tab=first");

@@ -3,7 +3,7 @@ import { wording } from "#shared/wording";
 import { agentChangeIn, changeOwnAgent } from "../../../utils/own-agents";
 
 // One of the reader's agents laid on another road, `road` null to follow the asker, switched on or off, `enabled`, set
-// to use projects or not, `projectUse`, to rest at peak hours or not, `peakRest`, told to work through the peak it
+// to use projects or not, `placeUse`, to rest at peak hours or not, `peakRest`, told to work through the peak it
 // rests for, `peakWork`, or given its own settings over its role's, a field null following the role or taking its
 // default again (docs/web.md, 「Settings」, the own-agents section).
 export default defineEventHandler(async (event): Promise<{ ok: true }> => {

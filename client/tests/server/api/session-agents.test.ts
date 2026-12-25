@@ -2,7 +2,7 @@ import { describe, expect, test } from "bun:test";
 
 import { globalsRestoredAfter } from "../../support/globals";
 import { asked, routeOf } from "../../support/nitro";
-import { answer, standIn } from "../../support/units";
+import { answer, standIn, standInSlot } from "../../support/units";
 
 import type { RoomSessionActs } from "../../../apps/web/shared/types";
 
@@ -35,6 +35,8 @@ standIn("RECEIVER", (one) => {
 
   return answer({ code: "failed", error: "Not served here." }, 500);
 });
+
+standInSlot("receiver/speech", () => answer({}));
 
 standIn("AGENCY", (one) => {
   if (one.method === "GET" && one.path.split("?")[0] === "/supervisors") {

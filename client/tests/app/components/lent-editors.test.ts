@@ -10,20 +10,17 @@ const { defineComponent, h, nextTick, ref, shallowRef } = vue;
 
 import type { App, Component } from "vue";
 import type { PipelineEditorApi } from "../../../apps/web/app/domain/pipeline-editor";
-import type { PresetEditorApi } from "../../../apps/web/app/domain/preset-editor";
 
-// What the lent editors offer (docs/web.md, 「Lent editors」): an owner's own item is changed and a shared one is not,
+// What the lent editor offers (docs/web.md, 「Lent editors」): an owner's own item is changed and a shared one is not,
 // and a reader who may not edit changes nothing. They are mounted with the library's controls stood in for.
 
 // The question asked before a removal stands on Nuxt's own modules, and no test here removes anything.
 mock.module(new URL("../../../apps/web/app/domain/confirm.ts", import.meta.url).pathname, () => ({ useConfirm: () => async () => false }));
 
 const Editor = ((await import(new URL("../../../apps/web/app/components/PipelineEditor.vue", import.meta.url).pathname)) as { default: Component }).default;
-const Presets = ((await import(new URL("../../../apps/web/app/components/ResearchPresets.vue", import.meta.url).pathname)) as { default: Component }).default;
 
 const node = { key: "a", name: "a", kind: "work" as const, agent: "coder", instruction: "", tool: null, repeat: null, commits: false, seat: null, declare: null, aside: false };
 const listed = (name: string) => ({ name, version: 1 });
-const preset = (name: string) => ({ name, purpose: name, updatedAt: 0, map: { nodes: [], links: [] } });
 
 const pipelines = (): PipelineEditorApi => ({
   list: async () => ({ default: null, pipelines: [listed("own")], shared: [listed("common")] }),
@@ -33,12 +30,6 @@ const pipelines = (): PipelineEditorApi => ({
   remove: async () => undefined,
   setDefault: async () => undefined,
   choices: async () => ({ roles: [], agents: [] })
-});
-
-const presets = (): PresetEditorApi => ({
-  list: async () => ({ default: null, presets: [preset("own")], shared: [preset("common")] }),
-  put: async () => undefined,
-  remove: async () => undefined
 });
 
 beforeAll(() => {
@@ -175,47 +166,6 @@ describe("the lent pipeline editor", () => {
     expect(saves(root)).toBe(0);
     expect(canvasEditable).toBe(false);
     expect(menu).toEqual(["common.action.export"]);
-    app.unmount();
-  });
-});
-
-const tableStubs: Record<string, Component> = {
-  DataTable: defineComponent({
-    props: { data: { type: Array, required: true } },
-    setup: (props, { slots }) => () => h("div", (props.data as { name: string }[]).map((original) => h("div", { "data-row": original.name }, slots["actions-cell"]?.({ row: { original } }))))
-  }),
-  UTooltip: passed,
-  UButton: defineComponent({
-    inheritAttrs: false,
-    props: { label: { type: String, default: "" }, icon: { type: String, default: "" } },
-    setup: (props, { attrs }) => () => h("button", { ...attrs, "data-icon": props.icon }, props.label)
-  }),
-  UBadge: nothing,
-  ReadFailure: nothing,
-  DataTableSkeleton: nothing,
-  EmptyState: nothing,
-  ResearchPresetDialog: nothing,
-  ResearchPresetImportDialog: nothing
-};
-
-const acts = (root: HTMLElement, name: string): string[] =>
-  [...root.querySelectorAll(`[data-row="${name}"] button`)].map((one) => one.getAttribute("data-icon")!.replace("i-material-symbols-", ""));
-
-describe("the lent preset list", () => {
-  test("changes an owner's own preset and copies a shared one, with no default to choose where none is handed", async () => {
-    const { app, root } = await mounted(Presets, { api: presets(), editable: true }, tableStubs);
-
-    expect(acts(root, "own")).toEqual(["download", "edit-outline", "delete-outline"]);
-    expect(acts(root, "common")).toEqual(["content-copy-outline", "download"]);
-    expect(root.querySelector("[data-preset-add]")).not.toBeNull();
-    app.unmount();
-  });
-
-  test("leaves the add to a host that holds it, and offers the default where it can be chosen", async () => {
-    const { app, root } = await mounted(Presets, { api: { ...presets(), setDefault: async () => undefined }, editable: true, hostAdds: true }, tableStubs);
-
-    expect(acts(root, "common")).toContain("star-outline");
-    expect(root.querySelector("[data-preset-add]")).toBeNull();
     app.unmount();
   });
 });

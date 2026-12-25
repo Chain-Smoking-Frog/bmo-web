@@ -72,7 +72,7 @@ describe("the console's screens", () => {
   });
 
   test("the screens of the user menu are found after the sidebar's", () => {
-    const bundle = { name: "voc", title: "screens.label.mail", icon: "i-material-symbols-circle", role: "member" as const, module: "/m.js", stylesheet: null, words: {}, counted: false };
+    const bundle = { name: "voc", title: "screens.label.rooms", icon: "i-material-symbols-circle", role: "member" as const, module: "/m.js", stylesheet: null, words: {}, counted: false };
     const screens = screensWithBundles([{ ...bundle, screenPath: "/voc", sidebarSection: "account" }]);
     const listed = screenGroup(wording, screens).entries.filter((entry) => entry.prefix === undefined).map((entry) => entry.to);
 

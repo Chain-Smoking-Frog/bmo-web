@@ -2,17 +2,20 @@
 import type { Component, ComputedRef, Ref } from "vue";
 import type { LocationQuery } from "vue-router";
 import type { InviteUnit, UnitRow } from "@web/server-client";
+import type { ConsoleScreen } from "#shared/console-bundles";
 import type { OrgMemoryUnitView } from "#shared/org-memory";
 import type { AgentSection } from "#shared/sections";
 import type { AgentTab } from "./agent-settings";
 import type { SideNode } from "bmo-ui/app/domain/side-parts";
 import type { AvatarProps } from "@nuxt/ui";
 
+import { useAttached } from "./attached";
 import { useAdministrator } from "./access";
 import { AGENT_TABS } from "./agent-settings";
 import { pictureMark } from "./avatars";
 import { appUrl } from "./urls";
 import { inviteCompanies } from "./invites";
+import { declaredPanels } from "./panel-lend";
 import { PERSON_PANE_KEY } from "./person-panes";
 import { useRosterCompanies } from "./roster";
 import { useSectionAccess, useSectionAccessReady } from "./section-access";
@@ -59,6 +62,8 @@ export interface OrganizationReader {
   // Which of the agency's agent sections the reader may read, from the account service's grants; whole for the
   // administrator whatever that read has yet answered. The agent tabs stand where their section is read.
   agents: readonly AgentSection[];
+  // Whether anything speaks and hears.
+  speech: boolean;
   known: boolean;
 }
 
@@ -130,8 +135,11 @@ export interface OrganizationTab {
   wide: boolean;
   // What the component is handed besides what every tab's is.
   props?: Readonly<Record<string, unknown>>;
-  // The tab's own component, loaded when it is first opened.
-  load: () => Promise<{ default: Component }>;
+  // The tab's own component, loaded when it is first opened; a tab a service brings draws its panel instead.
+  load?: () => Promise<{ default: Component }>;
+  panel?: { service: string; name: string };
+  // Stands only where something speaks and hears.
+  speech?: true;
   // The components it shows while a link node is chosen, each reading and writing that link of the tab's settings:
   // the platform's own, and the reader's own. These are the whole of what a link node offers: a tab holding no view
   // of a link holds nothing to set there and is not offered at it. Where a link's view still turns on the reader's
@@ -289,7 +297,7 @@ export const ORGANIZATION_TABS: readonly OrganizationTab[] = [
   // They stand for whoever holds the supply's policy, as the supply page's own parts do.
   { value: "supply-credentials", label: "organization.label.supply_credentials", page: "supply", icon: "i-material-symbols-passkey-outline", opens: supplyPolicyOpens, keys: [], wide: true, load: supplyCredentials, links: { platform: supplyCredentials, me: supplyCredentials } },
   // The services that hear and say a live talk: the platform's at its link, the reader's own at theirs.
-  { value: "speech-services", label: "organization.label.tab_speech_services", page: "supply", icon: "i-material-symbols-record-voice-over-outline", opens: platformNodeOnlyOpens, keys: [], wide: true, load: () => import("~/components/SpeechServices.vue"), links: { platform: () => import("~/components/SpeechServices.vue"), me: () => import("~/components/SpeechServices.vue") } },
+  { value: "speech-services", speech: true, label: "organization.label.tab_speech_services", page: "supply", icon: "i-material-symbols-record-voice-over-outline", opens: platformNodeOnlyOpens, keys: [], wide: true, load: () => import("~/components/SpeechServices.vue"), links: { platform: () => import("~/components/SpeechServices.vue"), me: () => import("~/components/SpeechServices.vue") } },
   { value: "providers", label: "settings.label.providers", page: "supply", icon: "i-material-symbols-hub-outline", opens: platformNodeOnlyOpens, keys: [], wide: false, load: () => import("~/components/OrganizationProviders.vue"), links: { platform: () => import("~/components/OrganizationProviders.vue") } },
   // The reader's own supply, at their own node alone: their local AIs, the order their runs walk the sources in and
   // what they spent.
@@ -314,8 +322,6 @@ export const ORGANIZATION_TABS: readonly OrganizationTab[] = [
   { value: "apps", label: "apps.label.tab_list", page: "apps", icon: "i-material-symbols-apps", opens: everyReaderOpens, keys: ["item"], wide: false, load: () => import("~/components/OrganizationApps.vue"), links: { platform: () => import("~/components/OrganizationPlatformApps.vue"), me: () => import("~/components/OrganizationPersonApps.vue") } },
   // The requests to make a shared personal app a platform app, at the platform's own link.
   { value: "app-requests", label: "app_catalogue.label.promotions", page: "apps", icon: "i-material-symbols-move-to-inbox-outline", opens: platformNodeOnlyOpens, keys: [], wide: false, load: () => import("~/components/OrganizationAppRequests.vue"), links: { platform: () => import("~/components/OrganizationAppRequests.vue") } },
-  { value: "storage", label: "org_storage.label.tab", page: "storage", icon: "i-material-symbols-hard-drive-outline", opens: headReaderOpens, keys: [], wide: false, load: () => import("~/components/OrganizationArtifactStorage.vue") },
-  { value: "mail-servers", label: "org_mail.label.tab", page: "mail", icon: "i-material-symbols-mail-outline", opens: headReaderOpens, keys: [], wide: false, load: () => import("~/components/OrganizationMailServers.vue"), links: { platform: () => import("~/components/OrganizationPlatformMailServers.vue") } },
   // The platform's system mail, beside the servers it sends through. Its own content and its platform view are the
   // one component, since the tab stands nowhere else.
   { value: "system-mail", label: "security.label.mail_tab", page: "mail", icon: "i-material-symbols-outgoing-mail", opens: platformNodeOnlyOpens, keys: [], wide: false, load: () => import("~/components/OrganizationSystemMail.vue"), links: { platform: () => import("~/components/OrganizationSystemMail.vue") } },
@@ -333,6 +339,9 @@ export const ORGANIZATION_TABS: readonly OrganizationTab[] = [
   // The reader's own roles, at their own node alone: those supplied to them, then those they made.
   { value: "supplied-roles", page: "agent-policies", label: "own_roles.title.supplied", icon: agentIcon("roles"), opens: platformNodeOnlyOpens, keys: [], wide: false, props: { part: "supplied" }, load: ownRoles, links: { me: ownRoles } },
   { value: "own-roles", page: "agent-policies", label: "own_roles.title.own", icon: "i-material-symbols-person-edit-outline", opens: platformNodeOnlyOpens, keys: [], wide: false, props: { part: "made" }, load: ownRoles, links: { me: ownRoles } },
+  // The supervisor a search or browse run no supervisor delegated writes its brain for, as the agency's settings hold
+  // it, at the platform's own link and the administrator's alone.
+  { value: "research-supervisor", page: "agent-policies", label: "agents.label.research_supervisor", icon: "i-material-symbols-travel-explore", opens: platformNodeOnlyOpens, keys: [], wide: false, load: () => import("~/components/ResearchSupervisor.vue"), links: { platform: () => import("~/components/ResearchSupervisor.vue") }, opensLink: administratorOpens },
   // The base prompts a run's system prompt may open with, at the platform's own link and the administrator's alone, as
   // the agency lets the owner alone change them (the agency's `docs/base-prompts.md`).
   {
@@ -364,8 +373,7 @@ export const ORGANIZATION_TABS: readonly OrganizationTab[] = [
 ];
 
 // Where a section that once stood here as a tab stands now, by the key its tab had, so a link made before it moved
-// still lands on it: the research supervisor with the research unit's settings, and the voice briefing in the
-// settings dialog over this screen. `carries` names the
+// still lands on it: the voice briefing in the settings dialog over this screen. `carries` names the
 // keys of the old address the new one keeps, such as the person it was open at.
 const MOVED_AWAY: Readonly<Record<string, { path: string; query: LocationQuery; carries?: readonly string[] }>> = {
   // A company's BMO default and the one policies page stand on the agent policies, an address still naming the
@@ -376,7 +384,6 @@ const MOVED_AWAY: Readonly<Record<string, { path: string; query: LocationQuery; 
   plans: { path: ORGANIZATION_PATH, query: { tab: "credits" }, carries: [ORGANIZATION_KEY, UNIT_KEY] },
   // The provider tools' secrets stand in their provider's settings.
   "provider-secrets": { path: ORGANIZATION_PATH, query: { tab: "providers" }, carries: [ORGANIZATION_KEY] },
-  research: { path: "/research", query: { tab: "settings" } },
   briefing: { path: ORGANIZATION_PATH, query: { [SETTINGS_QUERY]: "briefing" } }
 };
 
@@ -407,7 +414,13 @@ export function organizationMovedAway(key: unknown, query: LocationQuery = {}): 
 // the chain, only where the section declares its view of that link, which is what the node can show at all. A section
 // holding no view of a link is not offered there, so no page falls back to saying it has nothing to set.
 function opensAt(tab: OrganizationTab, reader: OrganizationReader, link: LinkNode | null): boolean {
-  return link === null ? tab.opens(reader) : tab.links?.[link] !== undefined && (tab.opensLink?.(reader, link) ?? true);
+  if (tab.speech === true && !reader.speech) return false;
+
+  if (link === null) return tab.opens(reader);
+  // A panel is handed the platform's link or a unit's, never the reader's own.
+  if (tab.panel !== undefined) return link === PLATFORM_NODE && reader.administrator;
+
+  return tab.links?.[link] !== undefined && (tab.opensLink?.(reader, link) ?? true);
 }
 
 // The sections of a list that stand, a section another of the list shows person by person left out.
@@ -417,8 +430,34 @@ function uncovered(list: readonly OrganizationTab[]): OrganizationTab[] {
 
 /** The sections a reader opens at the node chosen: each reader's own say at a company or a unit of one, the views the
  * section declares of that link at a link of the chain, a section another one shows person by person left out. */
-export function organizationTabsFor(reader: OrganizationReader, link: LinkNode | null = null): OrganizationTab[] {
-  return uncovered(ORGANIZATION_TABS.filter((tab) => opensAt(tab, reader, link)));
+export function organizationTabsFor(reader: OrganizationReader, link: LinkNode | null = null, all: readonly OrganizationTab[] = ORGANIZATION_TABS): OrganizationTab[] {
+  return uncovered(all.filter((tab) => opensAt(tab, reader, link)));
+}
+
+/** Every tab of the screen: those the reader's screens bring as panels, each open to a unit's heads, before the
+ * console's own. One stands on the page named after it or after its service, else on a page of its own. */
+export function organizationTabs(screens: readonly ConsoleScreen[]): readonly OrganizationTab[] {
+  const brought = declaredPanels(screens, "organization-tab").map(
+    ({ service, name, title, icon }): OrganizationTab => ({
+      value: name,
+      page: ORGANIZATION_PAGES.find((page) => page.value === name || page.value === service)?.value ?? name,
+      label: title,
+      icon,
+      opens: headReaderOpens,
+      keys: [],
+      wide: false,
+      panel: { service, name }
+    })
+  );
+
+  return brought.length === 0 ? ORGANIZATION_TABS : [...brought, ...ORGANIZATION_TABS];
+}
+
+/** The tree's pages, and after them one for each tab standing on no page of the tree. */
+export function organizationPages(all: readonly OrganizationTab[]): readonly OrganizationPage[] {
+  const own = all.filter((tab) => !ORGANIZATION_PAGES.some((page) => page.value === tab.page));
+
+  return [...ORGANIZATION_PAGES, ...own.map((tab): OrganizationPage => ({ value: tab.page, label: tab.label, icon: tab.icon, group: "services" }))];
 }
 
 /** One page as the node holds it: the page, and the sections of it that stand there, in their order. */
@@ -429,23 +468,23 @@ export interface PageView {
 
 // The pages a list of sections fills, in the tree's order, each with its sections; a page with none stands not.
 function pagesOf(sections: readonly OrganizationTab[]): PageView[] {
-  return ORGANIZATION_PAGES.map((page) => ({ page, sections: sections.filter((tab) => tab.page === page.value) })).filter((view) => view.sections.length > 0);
+  return organizationPages(sections).map((page) => ({ page, sections: sections.filter((tab) => tab.page === page.value) })).filter((view) => view.sections.length > 0);
 }
 
 /** The page a key of the address names: a page by its own key, or the page a section's key stands on; none for any
  * other key. */
-export function pageKeyOf(asked: unknown): string | undefined {
+export function pageKeyOf(asked: unknown, all: readonly OrganizationTab[] = ORGANIZATION_TABS): string | undefined {
   const key = Array.isArray(asked) ? asked[0] : asked;
 
   if (typeof key !== "string") return undefined;
-  if (ORGANIZATION_PAGES.some((page) => page.value === key)) return key;
+  if (organizationPages(all).some((page) => page.value === key)) return key;
 
-  return ORGANIZATION_TABS.find((tab) => tab.value === key)?.page;
+  return all.find((tab) => tab.value === key)?.page;
 }
 
 /** The pages a reader opens at the node chosen, each with the sections of it that stand there. */
-export function organizationPagesFor(reader: OrganizationReader, link: LinkNode | null = null): PageView[] {
-  return pagesOf(organizationTabsFor(reader, link));
+export function organizationPagesFor(reader: OrganizationReader, link: LinkNode | null = null, all: readonly OrganizationTab[] = ORGANIZATION_TABS): PageView[] {
+  return pagesOf(organizationTabsFor(reader, link, all));
 }
 
 /**
@@ -453,10 +492,10 @@ export function organizationPagesFor(reader: OrganizationReader, link: LinkNode 
  * well, so the page asked for stands chosen from the server's picture on. A link node's tree is its declared views
  * alone, which no unread reader widens: a page with no view there is never offered, nor chosen.
  */
-export function organizationRowPages(reader: OrganizationReader, asked: unknown, link: LinkNode | null = null): PageView[] {
-  const page = pageKeyOf(asked);
+export function organizationRowPages(reader: OrganizationReader, asked: unknown, link: LinkNode | null = null, all: readonly OrganizationTab[] = ORGANIZATION_TABS): PageView[] {
+  const page = pageKeyOf(asked, all);
 
-  return pagesOf(uncovered(ORGANIZATION_TABS.filter((tab) => opensAt(tab, reader, link) || (link === null && !reader.known && tab.page === page))));
+  return pagesOf(uncovered(all.filter((tab) => opensAt(tab, reader, link) || (link === null && !reader.known && tab.page === page))));
 }
 
 // Where a node arrives with no page named: an organisation on the screen's own page, the chart, and a link of the
@@ -476,10 +515,10 @@ export interface OpenPage extends PageView {
  * reader opens. While who reads is still read, only the tab named or the page's own first one is drawn, so the
  * server's picture never holds a tab the browser then takes away.
  */
-export function organizationPageOf(asked: unknown, reader: OrganizationReader, link: LinkNode | null = null): OpenPage | null {
-  const pages = organizationPagesFor(reader, link);
+export function organizationPageOf(asked: unknown, reader: OrganizationReader, link: LinkNode | null = null, all: readonly OrganizationTab[] = ORGANIZATION_TABS): OpenPage | null {
+  const pages = organizationPagesFor(reader, link, all);
   const named = Array.isArray(asked) ? asked[0] : asked;
-  const key = asked === undefined ? arrivalPage(pages, link) : pageKeyOf(asked);
+  const key = asked === undefined ? arrivalPage(pages, link) : pageKeyOf(asked, all);
   // A link node's tree stands whatever the reader rights turn out to be, so it is answered on the spot.
   const settled = reader.known || link !== null;
   const view = pages.find((one) => one.page.value === key) ?? (settled ? pages[0] : undefined);
@@ -492,7 +531,7 @@ export function organizationPageOf(asked: unknown, reader: OrganizationReader, l
 
   const first = view.sections[0]!;
 
-  return settled || first === ORGANIZATION_TABS.find((tab) => tab.page === view.page.value) ? { ...view, tab: first } : null;
+  return settled || first === all.find((tab) => tab.page === view.page.value) ? { ...view, tab: first } : null;
 }
 
 // Every key a tab owns, so whichever tab the address stood on, its keys go as the reader moves to another.
@@ -692,13 +731,13 @@ export function memberOrganizations(inviteUnits: readonly InviteUnit[], ...more:
 }
 
 /** The tab of the organisation screen a key names, where it names one. */
-export function organizationTabNamed(key: string): OrganizationTab | null {
-  return ORGANIZATION_TABS.find((tab) => tab.value === key) ?? null;
+export function organizationTabNamed(key: string, all: readonly OrganizationTab[] = ORGANIZATION_TABS): OrganizationTab | null {
+  return all.find((tab) => tab.value === key) ?? null;
 }
 
 // A reader who holds every part of the screen, for asking which tabs stand by their own say at any node: a tab not
 // open to even this reader stands only where a link node's row takes it in.
-const EVERY_REACH: OrganizationReader = { administrator: true, roster: true, supply: true, memory: true, heads: true, agents: AGENT_SECTIONS, known: true };
+const EVERY_REACH: OrganizationReader = { administrator: true, speech: true, roster: true, supply: true, memory: true, heads: true, agents: AGENT_SECTIONS, known: true };
 
 // A key an address without a node may still carry for a platform tab that now stands under another: the system
 // mail's, which its page now holds.
@@ -771,6 +810,7 @@ export function useOrganizationReader(chosen: () => number | null = () => null):
   const headed = useHeadedUnits();
   const sections = useSectionAccess();
   const sectionsReady = useSectionAccessReady();
+  const attached = useAttached();
   const rosterAnswered = useAnswered(status);
   const memoryAnswered = useAnswered(memory.status);
   const headsAnswered = useAnswered(headed.status);
@@ -787,6 +827,7 @@ export function useOrganizationReader(chosen: () => number | null = () => null):
     memory: covers(memory.units.value.map((one) => one.company)),
     heads: covers(headed.units.value.map((one) => one.company)),
     agents: administrator.value ? AGENT_SECTIONS : sectionsReady.value ? agentSectionsRead(sections.value) : [],
+    speech: attached.value.speech,
     known: administrator.value || (rosterAnswered.value && supply.value.known && memoryAnswered.value && headsAnswered.value && sectionsReady.value)
   }));
 }

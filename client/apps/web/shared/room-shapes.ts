@@ -122,7 +122,7 @@ export interface MediaShape {
   height: number;
 }
 
-export interface TelegramExpression {
+export interface MessageExpression {
   offset: number;
   length: number;
   attachment: MessageAttachment;
@@ -132,12 +132,12 @@ export interface TelegramExpression {
 // with and placed on the same base as the expressions, so its offset runs from the head of the words the row
 // stands. Kinds overlap and nest as the chat sent them; only the address of a text link and the language of a
 // pre ride on the kind.
-export type TelegramFormatKind = "bold" | "italic" | "underline" | "strikethrough" | "spoiler" | "code" | "pre" | "link" | "quote" | "expandable_quote";
+export type MessageFormatKind = "bold" | "italic" | "underline" | "strikethrough" | "spoiler" | "code" | "pre" | "link" | "quote" | "expandable_quote";
 
-export interface TelegramFormat {
+export interface MessageFormat {
   offset: number;
   length: number;
-  kind: TelegramFormatKind;
+  kind: MessageFormatKind;
   // The address a text link opens, taken for the row only when it is a web address.
   url?: string;
   // The language a pre's fence named.
@@ -146,16 +146,16 @@ export interface TelegramFormat {
 
 // A button a Telegram message attached under its words, in the order its buttons stood: its words and the address it
 // opens. The row carries only a button whose words are not empty and whose address is a web address.
-export interface TelegramButton {
+export interface MessageButton {
   text: string;
   url: string;
 }
 
 // What a message's words stand under: the custom emoji and the formatting entities read off its metadata, in
 // the coordinates of the words as the archive holds them.
-export interface TelegramWords {
-  expressions: TelegramExpression[];
-  formats: TelegramFormat[];
+export interface MessageWords {
+  expressions: MessageExpression[];
+  formats: MessageFormat[];
 }
 
 // Where a room given another number is now, as the console's own route answers it (docs/web.md, 「A room given another
@@ -284,13 +284,13 @@ export interface ArchivedMessage {
   // What was heard in a sound of a live talk that is no speech; absent on any other message.
   sounds?: HeardSound[] | null;
   attachments?: MessageAttachment[];
-  expressions?: TelegramExpression[];
+  expressions?: MessageExpression[];
   // The formatting entities its words were sent with, on the same base as the expressions; absent where none
   // were read, which draws the words as they were before formatting was read.
-  formats?: TelegramFormat[];
+  formats?: MessageFormat[];
   // The buttons its message attached under its words, each a web address with its words; absent where it carried
   // none.
-  buttons?: TelegramButton[];
+  buttons?: MessageButton[];
   // Whether an agent wrote this message, whichever supervisor it is: the mark the receiver kept on the line when it
   // filed it, never a reading of its number; a screen draws an agent's answer by it rather than by any name. Absent
   // where the server did not say, which a screen reads as a person's words.

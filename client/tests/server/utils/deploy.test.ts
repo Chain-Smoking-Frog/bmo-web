@@ -57,22 +57,7 @@ const record: DeployProgress = {
 const hold = { since: 1, until: 2, commits: [], breaks: [], waitingOn: [], waitingFor: [], passing: [] };
 
 describe("the record", () => {
-  test("is read under every deploy root the setting lists, as the testbed writes it, named by its root's folder", () => {
-    const root = join(scratch, "unit-a");
-
-    mkdirSync(root, { recursive: true });
-    writeFileSync(join(root, "deploy-progress.json"), `${JSON.stringify(record, null, 2)}\n`);
-
-    expect(deployRoots({ DEPLOY_ROOTS: `${root}: ${join(scratch, "unit-b")} :` })).toEqual([root, join(scratch, "unit-b")]);
-
-    const [read, none] = readDeployReadings([root, join(scratch, "unit-b")]);
-
-    expect(read).toMatchObject({ unitName: "unit-a", record, root });
-    expect(read!.writtenAt).toBeGreaterThan(0);
-    expect(none).toEqual({ unitName: "unit-b", record: null, writtenAt: null, root: join(scratch, "unit-b") });
-  });
-
-  test("is read under every folder of the folders the second setting names that holds a deployment's record, whatever it is called, each root once", () => {
+  test("is read under every folder of the named folders that holds a deployment's record, whatever it is called, each root once", () => {
     const under = join(scratch, "installed");
     const listed = join(under, "bmo-listed");
     const added = join(under, "bmo-added-later");
@@ -80,12 +65,20 @@ describe("the record", () => {
     const otherName = join(under, "hub-root");
 
     for (const root of [listed, added, finished, otherName, join(under, "never-deployed")]) mkdirSync(root, { recursive: true });
-    writeFileSync(join(listed, "deploy-progress.json"), `${JSON.stringify(record)}\n`);
+    writeFileSync(join(listed, "deploy-progress.json"), `${JSON.stringify(record, null, 2)}\n`);
     writeFileSync(join(added, "deploy-progress.json"), `${JSON.stringify(record)}\n`);
     writeFileSync(join(finished, "deployed.json"), "{}\n");
     writeFileSync(join(otherName, "deploy-progress.json"), `${JSON.stringify(record)}\n`);
 
-    expect(deployRoots({ DEPLOY_ROOTS: listed, DEPLOY_ROOTS_UNDER: `${under}:${join(scratch, "missing")}` })).toEqual([listed, added, finished, otherName]);
+    const roots = deployRoots({ DEPLOY_ROOTS_UNDER: `${under}: ${join(scratch, "missing")} :${under}` });
+
+    expect(roots).toEqual([added, finished, listed, otherName]);
+
+    const [read, none] = readDeployReadings([listed, finished]);
+
+    expect(read).toMatchObject({ unitName: "bmo-listed", record, root: listed });
+    expect(read!.writtenAt).toBeGreaterThan(0);
+    expect(none).toEqual({ unitName: "bmo-finished", record: null, writtenAt: null, root: finished });
   });
 
   test("is none where no path is named, the file is missing or it does not read as a record", () => {

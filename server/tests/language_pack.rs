@@ -13,7 +13,7 @@ fn every_part_reads_as_its_type() {
   assert!(fixed_lines::FIXED_LINES.rest_begins.until.contains("{until}"));
   assert!(!particles::PARTICLES.subject.unknown.is_empty());
   assert!(!secret_kinds::SECRET_KINDS.kinds.is_empty());
-  assert!(!roads::ROAD_WORDS.telegram.kinds.photo.is_empty());
+  assert!(!roads::ROAD_WORDS.service.stopping.restarting.is_empty());
 }
 
 // Every language holds every part of the source, key for key in the source's order, each line carrying the marks
@@ -97,7 +97,7 @@ fn every_part_the_server_reads_reads_in_every_language() {
     assert_eq!(rest_begins.months.len(), 12);
     assert!(job_titles::JOB_TITLES.in_language(language).both.contains("{rank}"));
     let _ = &particles::PARTICLES.in_language(language).subject;
-    assert!(!roads::ROAD_WORDS.in_language(language).telegram.kinds.photo.is_empty());
+    assert!(!roads::ROAD_WORDS.in_language(language).service.stopping.restarting.is_empty());
     assert!(!secret_kinds::SECRET_KINDS.in_language(language).kinds.is_empty());
     assert!(!supervisors::SUPERVISOR_WORDS.in_language(language).engine_error.failed.is_empty());
   }

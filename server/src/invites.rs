@@ -1,6 +1,6 @@
 //! Invitations and a person's machine (docs/accounts.md, 「Invitations and a person's machine」; docs/boundary.md,
 //! 「Invitations」): a link that makes one disabled account in one unit, bound to the machine named after it, and the
-//! account enabled once the jake hub holds that machine.
+//! account enabled once the hub holds that machine.
 
 use std::collections::HashMap;
 
@@ -60,7 +60,7 @@ pub(crate) async fn login<C: ConnectionTrait>(db: &C, headers: &HeaderMap) -> Re
 
 pub(crate) fn hub(service: &Service) -> Result<&Nodes, Refusal> {
   service.nodes.as_deref().ok_or_else(|| {
-    Refusal::new(StatusCode::SERVICE_UNAVAILABLE, "no jake hub is set, so no machine can be proven")
+    Refusal::new(StatusCode::SERVICE_UNAVAILABLE, "no hub is set, so no machine can be proven")
       .coded("no-hub")
   })
 }
@@ -156,7 +156,7 @@ pub async fn make<C: ConnectionTrait>(
   unit_and_company(db, unit).await?;
   let hours = ask.hours.unwrap_or(DEFAULT_HOURS).clamp(1, MOST_HOURS);
   let now = now_ms();
-  // Bare of the mark: the desktop app's link (jake's `bmo://connect`) takes a token only as 48 hex characters.
+  // Bare of the mark: the desktop app's link (the agent's `bmo://connect`) takes a token only as 48 hex characters.
   let token = unmarked();
 
   run(

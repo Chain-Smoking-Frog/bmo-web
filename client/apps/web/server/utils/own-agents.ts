@@ -69,7 +69,7 @@ interface AgencyRoad {
 
 interface AgencyAgent {
   name?: unknown;
-  agent?: (AgencySettings & { label?: unknown; provider?: unknown; model?: unknown; effort?: unknown; enabled?: unknown; projectUse?: unknown; peakRest?: unknown; carries?: unknown; roads?: Parameters<typeof agentRoadsOf>[0] }) | null;
+  agent?: (AgencySettings & { label?: unknown; provider?: unknown; model?: unknown; effort?: unknown; enabled?: unknown; placeUse?: unknown; peakRest?: unknown; carries?: unknown; roads?: Parameters<typeof agentRoadsOf>[0] }) | null;
   supplied?: { road?: AgencyRoad | null; from?: unknown; editable?: unknown; fixed?: unknown } | null;
   changed?: unknown;
   fixed?: unknown;
@@ -202,7 +202,7 @@ async function agentOf(value: AgencyAgent, name: (link: unknown) => Promise<Deci
     road: agent === null ? roadOf(supplied?.road) : roadOf(agent),
     roads: agentRoadsOf(agent?.roads),
     enabled: agent === null ? false : agent.enabled !== false,
-    projectUse: agent === null ? true : agent.projectUse !== false,
+    placeUse: agent === null ? true : agent.placeUse !== false,
     peakRest: agent?.peakRest === true,
     carries: agent?.carries === true,
     // A seat no link named is the platform's own rule.
@@ -296,7 +296,7 @@ export async function addOwnAgent(signed: SignedIn, role: string, label: string 
 
 const CHANGE_SHAPES: Readonly<Record<Exclude<keyof OwnAgentChange, "road">, Shape>> = {
   enabled: flagShape,
-  projectUse: flagShape,
+  placeUse: flagShape,
   peakRest: flagShape,
   peakWork: flagShape,
   prompt: orNullShape(textShape),

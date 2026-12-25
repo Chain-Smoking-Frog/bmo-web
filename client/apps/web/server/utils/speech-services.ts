@@ -7,6 +7,7 @@ import { requireAdministrator, signedInUser } from "./accounts";
 import { fail } from "./fail";
 import { requireOwnerKey } from "./owner-key";
 import { secretFailure } from "./secrets";
+import { SPEECH_SLOT } from "./slots";
 import { unitFetch } from "./units";
 
 import type { SpeechKind, SpeechProvider, SpeechService, SpeechServiceTested } from "#shared/speech-services";
@@ -78,7 +79,7 @@ export function serviceId(event: H3Event): number {
 
 async function asked<T>(owner: string | null, path: string, method = "GET", body?: Record<string, unknown>): Promise<T> {
   return await unitFetch<T>(
-    "VOICE",
+    SPEECH_SLOT,
     path,
     {
       method,

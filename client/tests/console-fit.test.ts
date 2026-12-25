@@ -63,8 +63,18 @@ async function fit(args: string[], environment: Record<string, string> = {}, inp
 }
 
 const single = (address: string) => fit([], {}, JSON.stringify({ address, token: TOKEN, name: "mail" }));
-// The session bus's address stands beside the units' in an environment and is no unit's.
-const live = (address: string) => fit(["--live"], { MAIL_ADDRESS: address, MAIL_TOKEN: TOKEN, DBUS_SESSION_BUS_ADDRESS: "unix:path=/nowhere" });
+// The account service as the program asks it, listing one attached unit at `address`.
+function listing(address: string): string {
+  const attachment = { service: "mail", address, icon: "", links: [], name: { en: "Mail" } };
+  const server = Bun.serve({ hostname: "127.0.0.1", port: 0, fetch: () => Response.json({ attachments: [attachment] }) });
+
+  servers.push(server);
+
+  return `http://127.0.0.1:${server.port}`;
+}
+
+// The session bus's address stands beside the account service's in an environment and is no unit's.
+const live = (address: string) => fit(["--live"], { WEB_SERVER_ADDRESS: listing(address), WEB_SERVER_TOKEN: TOKEN, DBUS_SESSION_BUS_ADDRESS: "unix:path=/nowhere" });
 
 const FITTING = 'import{ref}from"vue";export default{routes:[]}';
 const LACKING = 'import{ref,GONE}from"vue";export default{routes:[]}';

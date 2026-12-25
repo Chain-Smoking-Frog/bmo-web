@@ -12,7 +12,7 @@ use bmo_web_server::data_move::{MoveAsk, run_move};
 use bmo_web_server::issued::marked;
 use bmo_web_server::receiver::{Receiver, ReceiverClient};
 use bmo_web_server::routes::in_force;
-use bmo_web_server::security::mail::{MailClient, MailService, Outgoing};
+use bmo_web_server::security::mail::{MailService, Outgoing, SlotMail};
 use bmo_web_server::users::{link, set_sign_in, user_for_sender};
 use http_body_util::BodyExt;
 use serde_json::{Value, json};
@@ -752,8 +752,9 @@ fn the_service_s_own_key_is_read_from_the_identity_folder_and_an_empty_one_is_no
 }
 
 #[tokio::test]
-async fn the_mail_client_presents_its_key_first_and_the_token_once_where_the_key_is_refused() {
+async fn mail_goes_to_whatever_fills_the_slot_under_the_service_s_own_key_and_nowhere_when_it_is_empty() {
   ready();
+  let scratch = Scratch::new().await;
   let heard = std::sync::Arc::<std::sync::Mutex<Vec<String>>>::default();
   let seen = heard.clone();
   let app = Router::new().fallback(move |uri: axum::http::Uri, headers: axum::http::HeaderMap| {
@@ -763,11 +764,6 @@ async fn the_mail_client_presents_its_key_first_and_the_token_once_where_the_key
       let bearer = headers.get("authorization").and_then(|value| value.to_str().ok()).unwrap_or_default();
 
       seen.lock().unwrap().push(format!("{} {bearer}", uri.path()));
-
-      if bearer == "Bearer a key the unit does not know" {
-        return (StatusCode::UNAUTHORIZED, axum::Json(json!({})));
-      }
-
       (StatusCode::OK, axum::Json(json!({ "items": [] })))
     }
   });
@@ -776,7 +772,7 @@ async fn the_mail_client_presents_its_key_first_and_the_token_once_where_the_key
 
   tokio::spawn(async move { axum::serve(listener, app).await });
 
-  let client = |key: &str| MailClient::new(&address, "the token").unwrap().keyed(Some(key.to_owned()));
+  let slot = SlotMail::new(scratch.db().clone(), Some("the key".to_owned()));
   let mail = Outgoing {
     server: "1".to_owned(),
     from: "a@example.com".to_owned(),
@@ -789,17 +785,20 @@ async fn the_mail_client_presents_its_key_first_and_the_token_once_where_the_key
     kind: "test".to_owned(),
   };
 
-  client("the key").send(&mail).await.unwrap();
-  client("a key the unit does not know").send(&mail).await.unwrap();
-  assert!(client("a key the unit does not know").servers().await.unwrap().is_empty());
-  assert_eq!(
-    heard.lock().unwrap().as_slice(),
-    [
-      "/system-mails Bearer the key",
-      "/system-mails Bearer a key the unit does not know",
-      "/system-mails Bearer the token",
-      "/outgoing-servers Bearer a key the unit does not know",
-      "/outgoing-servers Bearer the token"
-    ]
-  );
+  assert!(!slot.named().await);
+  assert_eq!(slot.send(&mail).await.unwrap_err().code, "mail-unset");
+
+  let offer =
+    json!({ "name": { "en": "Mail" }, "icon": "i-x", "links": [], "fills": [{ "slot": "web/mail" }] });
+
+  scratch
+    .run(
+      r#"INSERT INTO "attachments" ("service", "address", "offer") VALUES ($1, $2, $3)"#,
+      vec!["letters".into(), address.into(), offer.to_string().into()],
+    )
+    .await;
+
+  assert!(slot.named().await);
+  slot.send(&mail).await.unwrap();
+  assert_eq!(heard.lock().unwrap().as_slice(), ["/system-mails Bearer the key"]);
 }

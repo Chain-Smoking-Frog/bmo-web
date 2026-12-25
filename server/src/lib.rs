@@ -106,18 +106,18 @@ pub struct Service {
   pub watching: Arc<Mutex<watching::Watching>>,
   /// bmo-secret, the secret store, none where the settings name none (docs/accounts.md, 「The secret store」).
   pub secrets: Option<Arc<secrets::SecretService>>,
-  /// The jake hub invited machines attach to, none where the settings name none.
+  /// The hub invited machines attach to, none where the settings name none.
   pub nodes: Option<Arc<nodes::Nodes>>,
   /// The desktop pairings standing now, held in memory alone.
   pub pairings: Arc<pairings::Pairings>,
   /// The agency the supply hook is registered at and whose personal supply an administrator reads, one that
   /// refuses every read where the settings name none (docs/accounts.md, 「Supply」).
   pub agency: Arc<dyn agency::Agency>,
-  /// What a person's node is asked of whether it holds a chat service's app; nothing where no node service is named.
+  /// What a person's node is asked of whether it holds a chat service's app; nothing where nothing fills the slot.
   pub node_probe: Arc<dyn node_probe::NodeProbe>,
   /// The owner's time zone, which a fixed line naming a moment tells it in; UTC until it is set.
   pub zone: chrono_tz::Tz,
-  /// bmo-mail, which the platform's own mail goes through; one that sends nothing where the settings name none.
+  /// The mail service the platform's own mail goes through; one that sends nothing where there is none.
   pub mail: Arc<dyn security::mail::MailService>,
   /// The second factor's tickets standing, held in memory alone.
   pub tickets: Arc<security::sign_in::Tickets>,

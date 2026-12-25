@@ -130,7 +130,7 @@ const agency = standIn("AGENCY", (call) => {
     return answer({
       items: [
         { name: "node-a", label: "Node A", kind: "ssh", role: null, state: "connected", checkedAt: null, takesJobs: true, jobsRefusal: null },
-        { name: "node-b", label: "Node B", kind: "jake", role: null, state: "connected", checkedAt: null, takesJobs: false, jobsRefusal: "No SSH route." }
+        { name: "node-b", label: "Node B", kind: "hub", role: null, state: "connected", checkedAt: null, takesJobs: false, jobsRefusal: "No SSH route." }
       ],
       more: false
     });

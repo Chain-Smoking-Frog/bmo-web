@@ -70,7 +70,7 @@ export interface OwnAgentChange extends OwnSettingsChange {
   // null follows the asker.
   road?: OwnRoad | null;
   enabled?: boolean;
-  projectUse?: boolean;
+  placeUse?: boolean;
   peakRest?: boolean;
   // true works through the peak it rests for now.
   peakWork?: boolean;
@@ -89,7 +89,7 @@ export interface OwnAgentView {
   roads: AgentRoadView[];
   enabled: boolean;
   // Whether it may be copied into projects and take project work; off leaves it only at its global seat.
-  projectUse: boolean;
+  placeUse: boolean;
   // Whether it rests while the provider of its road is at its peak hours (the agency's `docs/peak-hours.md`).
   peakRest: boolean;
   // Whether it carries a run now.

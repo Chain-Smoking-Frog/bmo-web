@@ -164,7 +164,6 @@ POCKET_SESSION_TOKEN_FILE={{data_root}}/tool-host/held/console.token
 KEEPALIVE_CONSUMER=receiver
 BMO_WEB_SERVER_BIN={{prefix}}/bmo-web/deploy/bin/bmo-web-server
 BMO_WEB_SERVER_DIR={{prefix}}/bmo-web/deploy/server
-DEPLOY_ROOTS={{prefix}}/bmo-cli:{{prefix}}/bmo-pocket:{{prefix}}/bmo-testbed:{{prefix}}/bmo-web:{{prefix}}/bmo-job:{{prefix}}/bmo-brain:{{prefix}}/bmo-cache-warmer:{{prefix}}/bmo-agency:{{prefix}}/bmo-receiver:{{prefix}}/bmo-gate:{{prefix}}/bmo-explorer:{{prefix}}/bmo-telegram:{{prefix}}/bmo-discord:{{prefix}}/bmo-artifact:{{prefix}}/bmo-note:{{prefix}}/bmo-calendar:{{prefix}}/bmo-drive:{{prefix}}/bmo-mail:{{prefix}}/bmo-remote:{{prefix}}/bmo-review:{{prefix}}/bmo-research:{{prefix}}/bmo-node:{{prefix}}/bmo-arbiter:{{prefix}}/bmo-voice:{{prefix}}/bmo-eye:{{prefix}}/bmo-face:{{prefix}}/bmo-voc:{{prefix}}/bmo-cache-siren:{{prefix}}/bmo-theater:{{prefix}}/jake-hub
 DEPLOY_ROOTS_UNDER={{prefix}}
 '''
 
@@ -193,17 +192,17 @@ WEB_TOKEN={{token.web.server}}
 '''
 
 # The console's held session on the tool host (bmo-pocket's docs/api.md, 「A console's tool session」): the two
-# explorer entries a link card's page and picture are read through, and no other (docs/boundary.md, 「The web beyond
+# slots a link card's page and picture are read through, and no tool else (docs/boundary.md, 「The web beyond
 # the units」). The host issues it and writes its token beside it, the file POCKET_SESSION_TOKEN_FILE names.
 [[settings]]
 file = "tool-host/held/console.json"
 text = '''
 {
   "holderName": "console",
-  "namespaces": ["explorer"],
+  "namespaces": [],
   "capabilities": [],
   "grants": [],
-  "entries": ["explorer/link_preview", "explorer/fetch_raster"],
+  "slots": ["web/link-preview", "web/raster"],
   "variables": { "BMO_DATA_DIR": "{{data_root}}" }
 }
 '''

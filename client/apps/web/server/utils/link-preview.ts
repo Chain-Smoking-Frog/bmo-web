@@ -1,17 +1,17 @@
 import { callHostedTool, HostedToolFailed, settingsToolSession } from "./tool-host";
 import { nonEmptyText } from "#shared/answer-values";
 
-import type { ToolResult } from "./tool-host";
+import type { HostedTarget, ToolResult } from "./tool-host";
 
-// A link card's page and picture, read through bmo-explorer's entries on the tool host once per address and kept
+// A link card's page and picture, read through whatever fills their slots on the tool host once per address and kept
 // (docs/web.md, the link previews rule): a page's head for six hours, a page that could not be read for fifteen
-// minutes, and the picture's card form as long as its page. bmo-explorer bounds no call by a clock, so each call is
+// minutes, and the picture's card form as long as its page. The tools bound no call by a clock, so each call is
 // bounded by the console's own wait.
 
-const LINK_PREVIEW = { namespace: "explorer", name: "link_preview" };
-const FETCH_RASTER = { namespace: "explorer", name: "fetch_raster" };
+const LINK_PREVIEW = { slot: "web/link-preview" };
+const FETCH_RASTER = { slot: "web/raster" };
 
-// Whose requests bmo-explorer paces together: every link card the console reads.
+// Whose requests the tool paces together: every link card the console reads.
 const PACING = "link-cards";
 
 const PAGE_WAIT_MS = 5_000;
@@ -42,7 +42,7 @@ export interface CardPicture {
 /** How a page and a picture are read: one hosted tool's call, waited on at most so long, and the clock their keeping
  * is measured by. */
 export interface PreviewReading {
-  call: (tool: { namespace: string; name: string }, input: Record<string, unknown>, waitMs: number) => Promise<ToolResult>;
+  call: (tool: HostedTarget, input: Record<string, unknown>, waitMs: number) => Promise<ToolResult>;
   now: () => number;
 }
 

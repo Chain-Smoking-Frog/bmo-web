@@ -4,6 +4,7 @@ import { accountRooms } from "./console-rooms";
 import { receiverCall, receiver, receiverRoute } from "./receiver";
 import { roadFetch } from "./road";
 import { privacyIn } from "./room-privacy";
+import { SPEECH_SLOT } from "./slots";
 import { unitAt, unitHeaders } from "./units";
 
 import type { LiveTalkLine } from "#shared/live-talk";
@@ -54,7 +55,7 @@ const numbered = (value: unknown): number | null => (typeof value === "number" ?
  * that agent is the person's, has the live talk on and a voice or a speech service to speak it in.
  */
 export async function liveAgent(chatId: number, signed: SignedIn, ownSupervisor: string | null): Promise<LiveAgent | null> {
-  if (signed.id === null) return null;
+  if (signed.id === null || unitAt(SPEECH_SLOT) === null) return null;
 
   let name = ownSupervisor ?? "";
 
@@ -183,7 +184,7 @@ function speaking({ voice, speech, account }: AnswerVoice, write: (line: LiveTal
   let broken: { reason?: string } | null = null;
 
   const one = async (index: number, text: string): Promise<void> => {
-    const unit = unitAt("VOICE");
+    const unit = unitAt(SPEECH_SLOT);
 
     if (broken !== null || signal.aborted) return;
     if (unit === null) throw new Error("no voice engine is named");

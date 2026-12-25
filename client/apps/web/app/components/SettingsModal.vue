@@ -60,8 +60,12 @@
 import { useAdministrator, useSignedUser } from "~/domain/access";
 import { useDesktopApp } from "~/domain/desktop-app";
 import { useOpenings } from "bmo-ui/app/domain/openings";
-import { organizationMovedAway, pageKeyOf } from "~/domain/organization";
-import { SETTINGS_GROUPS, SETTINGS_SECTIONS, openSettings, sectionOf, sectionsFor, settingsAsked, useSettings } from "~/domain/settings-dialog";
+import { loadBundle } from "~/domain/bundle-loader";
+import { useConsoleScreens } from "~/domain/console-screens";
+import { consolePanels } from "~/domain/panel-lend";
+import { organizationMovedAway, organizationTabs, pageKeyOf } from "~/domain/organization";
+import { useAttached } from "~/domain/attached";
+import { SETTINGS_GROUPS, openSettings, sectionOf, sectionsFor, settingsAsked, settingsSections, useSettings } from "~/domain/settings-dialog";
 import { useNarrow } from "bmo-ui/app/domain/screen";
 import { ORGANIZATION_PATH } from "#shared/paths";
 
@@ -102,7 +106,16 @@ const SHEET = focusing(() => sheetBody.value);
 
 // The desktop section stands only in the desktop app's window, told by the app's bridge answering.
 const desktopApp = useDesktopApp();
-const sections = computed(() => sectionsFor(administrator.value, signedUser.value !== null, desktopApp.value !== null));
+// The dialog stands outside the layouts, so it draws the screens' panels of its own.
+const screens = useConsoleScreens();
+const panels = consolePanels(screens, loadBundle);
+const brought = panels.at("settings-section");
+// Every section, one whose panel's bundle did not load left out.
+const attached = useAttached();
+const everySection = computed(() => settingsSections(screens.value)
+  .filter((one) => one.speech !== true || attached.value.speech)
+  .filter((one) => one.panel === undefined || !panels.missing(one.panel.service, one.panel.name)));
+const sections = computed(() => sectionsFor(administrator.value, signedUser.value !== null, desktopApp.value !== null, everySection.value));
 const section = computed(() => sectionOf(state.value.section, sections.value));
 const sectionLabel = computed(() => t(section.value.label));
 
@@ -129,13 +142,14 @@ const entered = computed({
 // Each section's component, made once and loaded the first time it is opened.
 const components = new Map<string, Component>();
 const sectionComponent = computed(() => {
-  const { key, load } = section.value;
+  const { key, load, panel } = section.value;
 
-  if (!components.has(key)) {
+  if (panel !== undefined) return brought.value.find((one) => one.service === panel.service && one.name === panel.name)?.component;
+  if (load !== undefined && !components.has(key)) {
     components.set(key, defineAsyncComponent(load));
   }
 
-  return components.get(key)!;
+  return components.get(key);
 });
 
 const listItems = computed<NavigationMenuItem[][]>(() =>
@@ -168,8 +182,8 @@ async function answerAddress(): Promise<void> {
   // A key the dialog holds no section for was made before its section moved away: one a page or tab of the
   // organisation screen holds leads there, and one that moved on from there to where it stands now — the administrator's
   // screen among them — the dialog staying shut (docs/web.md, 「Settings」).
-  const own = SETTINGS_SECTIONS.some((one) => one.key === asked.key);
-  const moved = own ? null : pageKeyOf(asked.key) !== undefined ? { path: ORGANIZATION_PATH, query: { tab: asked.key } } : organizationMovedAway(asked.key, asked.rest);
+  const own = everySection.value.some((one) => one.key === asked.key);
+  const moved = own ? null : pageKeyOf(asked.key, organizationTabs(screens.value)) !== undefined ? { path: ORGANIZATION_PATH, query: { tab: asked.key } } : organizationMovedAway(asked.key, asked.rest);
 
   if (moved !== null) {
     await router.replace(moved);

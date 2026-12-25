@@ -8,7 +8,7 @@ import { asked, routeOf } from "../../support/nitro";
 import { signInWith } from "../../../apps/web/server/utils/account-security";
 import { desktopWatch, settleDesktopMachines } from "../../../apps/web/server/utils/desktop-machines";
 import { sealSignIn } from "../../../apps/web/server/utils/sign-in";
-import { answer, standIn } from "../../support/units";
+import { answer, standIn, standInSlot } from "../../support/units";
 
 import type { RouteEvent } from "../../support/nitro";
 import type { PairingApproved, PairingCredential, UserNode } from "../../../packages/server-client/src/index";
@@ -48,7 +48,7 @@ const labels = new Map<string, string>();
 
 // The node service lists every machine the hub holds, and u4, under a node name of its own, which agency's records
 // name it by; a node is labelled anew where no other node reads alike.
-standIn("NODE", (call) => {
+standInSlot("agency/machines", (call) => {
   const items = [...new Set([...service.hub, "u4"])].map((agent) => ({ name: `node-${agent}`, label: labels.get(`node-${agent}`) ?? agent, kind: "hub", agentName: agent, state: "connected" }));
   const labelled = /^\/nodes\/([^/]+)$/.exec(call.path);
 

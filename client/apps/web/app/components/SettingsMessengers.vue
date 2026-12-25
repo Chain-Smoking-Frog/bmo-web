@@ -107,6 +107,8 @@
 import { failureText } from "bmo-ui/app/domain/errors";
 import { useOpenedWith } from "bmo-ui/app/domain/form-save";
 
+import { useAttached, useRoadNames } from "~/domain/attached";
+import { statedIn } from "#shared/attached";
 import { roadName } from "#shared/roads";
 
 interface Account {
@@ -185,35 +187,30 @@ function held(field: string): boolean {
 // values are kept, and what has to stand on the node for a node account to work.
 type Said = "ask" | "kept" | "needs";
 
-// The general sentence for each, which the pack's own for a service stands in front of where it holds one.
+// The general sentence for each, which a service's own stands in front of where it states one.
 const GENERAL: Record<Said, string> = {
   ask: "messengers.message.sign_in_ask",
   kept: "messengers.message.sign_in_kept",
   needs: "messengers.message.node_needs"
 };
 
-// The sentences a service has words of its own for, by the service's key. A service opened by a value the reader
-// supplies, rather than by a sign-in walked for them and an app installed where it connects, has its own to say
-// so: Discord's asks for the account's login and password and says what automating one costs.
-const SERVICE_WORDS: Readonly<Record<string, Record<Said, string>>> = {
-  discord: {
-    ask: "messengers.message.discord_ask",
-    kept: "messengers.message.discord_kept",
-    needs: "messengers.message.discord_needs"
-  }
-};
+const attached = useAttached();
+const roadNamed = useRoadNames();
+const { locale } = useI18n();
 
-// One sentence of the dialog, in the pack's words for the service being changed where the pack holds any and the
-// general ones else.
+// One sentence of the dialog, in the words the service being changed states of itself where it states any and the
+// general ones else: a service opened by a value the reader supplies says so, and what automating it costs.
 function said(kind: Said): string {
-  const service = editingItem.value?.service;
-  const words = service === undefined || !Object.hasOwn(SERVICE_WORDS, service) ? undefined : SERVICE_WORDS[service];
-  const own = words === undefined ? undefined : words[kind];
+  const service = editingItem.value?.service ?? "";
+  const stated = Object.hasOwn(attached.value.roads, service) ? attached.value.roads[service]!.words[`${service}_${kind}`] : undefined;
+  const own = statedIn(stated, locale.value);
+
+  if (own !== undefined) return own;
 
   // A node service a unit declared is a program on the PC, never a messenger.
-  if (own === undefined && kind === "needs" && editingItem.value?.label) return t("messengers.message.node_service_needs");
+  if (kind === "needs" && editingItem.value?.label) return t("messengers.message.node_service_needs");
 
-  return own === undefined ? t(GENERAL[kind]) : t(own);
+  return t(GENERAL[kind]);
 }
 
 // A sign-in field by the pack's word for it where the pack holds one, else by its name as the service declares it.
@@ -237,7 +234,7 @@ const modes = computed(() => {
 
 // A service by the name its declaration gives, else as the console names a chat road by its key.
 function nameOf(item: Item): string {
-  return item.label ?? roadName(t, item.service);
+  return item.label ?? roadName(t, item.service, roadNamed.value);
 }
 
 // A node's label with its host name after it in brackets, where the host says more than the label does.

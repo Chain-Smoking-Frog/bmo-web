@@ -4,6 +4,7 @@ import { onConsoleEvent } from "./console-events";
 import { exactJson } from "./exact-json";
 import { EVENT_IDS } from "./receiver";
 import { BRIEFING_MESSAGE_IDS } from "./voice";
+import { SPEECH_SLOT } from "./slots";
 import { unitAt, unitHeaders } from "./units";
 import { holdRelay } from "./relays";
 import { consoleFrame, frameEvent, KEEPALIVE_FRAME, RelayOutput, rewrittenFrame } from "./sse-frames";
@@ -344,7 +345,19 @@ export function relayBotStream(cursors: RelayCursors, aborted: AbortController, 
 
       // One of bmo-job's or the agency's streams, kept open beside the receiver's for as long as the relay is.
       function keepUnit(name: string, path: () => string, frames: (frame: string) => string[], refused?: (status: number) => void): void {
-        if (stopped || unitAt(name) === null) return;
+        if (stopped) return;
+
+        const again = () => {
+          const retry = setTimeout(() => {
+            retries.delete(retry);
+            keepUnit(name, path, frames, refused);
+          }, retryMs);
+
+          retries.add(retry);
+        };
+
+        // A slot may be filled while the relay stands open, so an empty one is looked at again.
+        if (unitAt(name) === null) return again();
 
         const unit = new RelayOutput(write, () => false, frames);
 
@@ -355,14 +368,7 @@ export function relayBotStream(cursors: RelayCursors, aborted: AbortController, 
             if (Number.isInteger(status)) refused?.(status);
           })
           .then(() => {
-            if (stopped) return;
-
-            const retry = setTimeout(() => {
-              retries.delete(retry);
-              keepUnit(name, path, frames, refused);
-            }, retryMs);
-
-            retries.add(retry);
+            if (!stopped) again();
           });
       }
 
@@ -381,7 +387,7 @@ export function relayBotStream(cursors: RelayCursors, aborted: AbortController, 
           }
         );
         keepUnit("AGENCY", () => `/events?kinds=${AGENCY_KINDS.join(",")}`, unitFrames(agencyFrames));
-        keepUnit("VOICE", () => `/events?kinds=${VOICE_KINDS.join(",")}`, unitFrames(voiceFrames));
+        keepUnit(SPEECH_SLOT, () => `/events?kinds=${VOICE_KINDS.join(",")}`, unitFrames(voiceFrames));
       }
 
       const { after, run } = cursors.receiver;

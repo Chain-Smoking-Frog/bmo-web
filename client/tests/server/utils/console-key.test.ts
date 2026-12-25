@@ -7,7 +7,7 @@ import { scratchDir } from "../../support/scratch";
 import { answer, standIn } from "../../support/units";
 
 import { modelState } from "../../../apps/web/server/utils/account-service";
-import { KEYED_UNITS, consoleKey, consoleKeyFile, forgetConsoleKeys } from "../../../apps/web/server/utils/console-key";
+import { consoleKey, consoleKeyFile, forgetConsoleKeys } from "../../../apps/web/server/utils/console-key";
 import { fail } from "../../../apps/web/server/utils/fail";
 import { noSignInLines, noSignInRoutes, relayNoSignIn } from "../../../apps/web/server/utils/opened-routes";
 import { unitAt, unitFetch, unitHeaders } from "../../../apps/web/server/utils/units";
@@ -69,19 +69,10 @@ describe("the console's key", () => {
 });
 
 describe("the bearer a unit is called with", () => {
-  test("a unit that judges callers by key gets the console's key, whatever token its setting names", () => {
-    for (const name of KEYED_UNITS) {
+  test("a unit of any name gets the console's key, whatever token its setting names", () => {
+    for (const name of ["AGENCY", "A_NAME_NEVER_HEARD_OF"]) {
       expect(unitAt(name, { ...environment, [`${name}_ADDRESS`]: "http://[::1]:1", [`${name}_TOKEN`]: "old-token" })?.token).toBe(KEY);
     }
-  });
-
-  test("the face service judges the console by its key", () => {
-    expect(unitAt("FACE", { ...environment, FACE_ADDRESS: "http://[::1]:1", FACE_TOKEN: "face-token" })?.token).toBe(KEY);
-  });
-
-  test("any other unit keeps the token its setting names", () => {
-    expect(unitAt("UNLISTED", { ...environment, UNLISTED_ADDRESS: "http://[::1]:1", UNLISTED_TOKEN: "unlisted-token" })?.token).toBe("unlisted-token");
-    expect(unitAt("UNLISTED", { ...environment, UNLISTED_ADDRESS: "http://[::1]:1" })?.token).toBeNull();
   });
 
   test("the unit's setting token is the bearer only where the key's file stands nowhere", () => {
@@ -102,21 +93,13 @@ describe("the bearer a unit is called with", () => {
 
 describe("what goes over the wire", () => {
   const agency = standIn("AGENCY", () => answer({ ok: true }), { headers: true });
-  const unlisted = standIn("UNLISTED", () => answer({ ok: true }), { headers: true });
   const refusing = standIn("JOB", () => answer({ error: `no, ${KEY}` }, 403), { headers: true });
   const accounts = standIn("WEB_SERVER", () => answer({ inForce: true }), { headers: true });
 
-  test("a call to a keyed unit carries the key as its bearer", async () => {
+  test("a call to a unit carries the key as its bearer", async () => {
     await unitFetch("AGENCY", "/agents");
 
     expect(agency.asked.at(-1)?.headers?.authorization).toBe(`Bearer ${KEY}`);
-  });
-
-  test("a call to an unkeyed unit carries its own token and never the key", async () => {
-    await unitFetch("UNLISTED", "/servers");
-
-    expect(unlisted.asked.at(-1)?.headers?.authorization).toBe("Bearer stand-in-unlisted");
-    expect(JSON.stringify(unlisted.asked.at(-1)?.headers)).not.toContain(KEY);
   });
 
   test("a call to the account service carries Caller-Key beside its bearer", async () => {

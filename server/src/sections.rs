@@ -11,7 +11,7 @@ use axum::Router;
 use axum::extract::{Extension, Path, State};
 use axum::http::HeaderMap;
 use axum::routing::get;
-use bmo_web_client::{SectionRow, Sections, UserList, UserSummary};
+use bmo_web_client::{SectionDefault, SectionRow, Sections, UserList, UserSummary};
 use sea_orm::{ConnectionTrait, TransactionTrait};
 use sumida::api::authz::Authz;
 use sumida::api::authz::write::{SubjectKey, TupleFilter, TupleWrite};
@@ -28,40 +28,35 @@ pub const KIND: &str = "bmo_section";
 /// the registered models and the model files.
 pub const AGENT_SECTIONS: [&str; 5] = ["supervisors", "roles", "repositories", "models", "model-files"];
 
-/// The sections the console serves, in the order its navigation stands them: the console's own screens and the
-/// screen the brain brings, with agent management's five parts where its screen stands. `rooms` is the list of
-/// the reader's rooms and `account` the reader's own account, neither of which stands in the navigation's flat
-/// group.
-pub const SECTIONS: [&str; 20] = [
+/// The console's own sections, in the order its navigation stands them, with agent management's five parts where
+/// its screen stands. `rooms` is the list of the reader's rooms and `account` the reader's own account, neither of
+/// which stands in the navigation's flat group. A service plugged into the console states its own section as it
+/// attaches.
+pub const SECTIONS: [&str; 13] = [
   "live",
-  "mail",
-  "siren",
   "db",
-  "files",
-  "artifact",
   "documents",
-  "code",
   "supervisors",
   "roles",
   "repositories",
   "models",
   "model-files",
-  "research",
   "monitor",
-  "remote",
   "brain",
   "rooms",
   "account",
   "supply",
 ];
 
-/// What a reader may use today, and so what a user made without an administrator's word is given: their rooms,
-/// their own account and their own supply, and the screens units bring that a member may open. A screen whose
-/// manifest names the administrator alone stays closed to them by that manifest, whatever its section says.
-pub const DEFAULT_READ: [&str; 9] =
-  ["mail", "files", "artifact", "code", "remote", "brain", "rooms", "account", "supply"];
+/// What a user made without an administrator's word is given of the console's own sections: their rooms, their own
+/// account, their own supply and the brain's screen. A screen whose manifest names the administrator alone stays
+/// closed to them by that manifest, whatever its section says.
+pub const DEFAULT_READ: [&str; 4] = ["brain", "rooms", "account", "supply"];
 /// The default sections a reader may write.
 pub const DEFAULT_WRITE: [&str; 3] = ["account", "rooms", "supply"];
+
+/// The settings key that marks an attached section's default as dealt with, with the section's id after it.
+const ATTACHED: &str = "sections_attached:";
 
 /// The settings key the one-time default seeding is marked under.
 const SEEDED: &str = "sections_seeded_at";
@@ -90,17 +85,38 @@ pub fn section_id_ok(section: &str) -> bool {
       .all(|byte| byte.is_ascii_lowercase() || byte.is_ascii_digit() || matches!(byte, b'-' | b'_' | b'/'))
 }
 
-/// The canonical section list with every id a user holds a grant on beyond it, in canonical order.
-fn sections_with(granted: &[String]) -> Vec<String> {
-  let mut listed: Vec<String> = SECTIONS.iter().map(|section| (*section).to_owned()).collect();
+/// The sections the attached services state that are none of the console's own, each once, in the services' name
+/// order, with whether a new account reads it. A service cannot give anyone a grant on a section of the console's
+/// own by naming its id.
+async fn attached<C: ConnectionTrait>(db: &C) -> Result<Vec<(String, bool)>, Refusal> {
+  let mut stated: Vec<(String, bool)> = Vec::new();
 
-  for section in granted {
-    if !listed.contains(section) {
-      listed.push(section.clone());
+  for attachment in crate::attachments::standing(db).await? {
+    let Some(section) = attachment.extends.section else {
+      continue;
+    };
+    let taken = SECTIONS.contains(&section.id.as_str()) || stated.iter().any(|(id, _)| *id == section.id);
+
+    if !taken && section_id_ok(&section.id) {
+      stated.push((section.id, matches!(section.default, SectionDefault::Read)));
     }
   }
 
-  listed
+  Ok(stated)
+}
+
+/// The console's own sections, then the attached services', then every id a user holds a grant on beyond those.
+async fn sections_with<C: ConnectionTrait>(db: &C, granted: &[String]) -> Result<Vec<String>, Refusal> {
+  let mut listed: Vec<String> = SECTIONS.iter().map(|section| (*section).to_owned()).collect();
+  let stated = attached(db).await?.into_iter().map(|(id, _)| id);
+
+  for section in stated.chain(granted.iter().cloned()) {
+    if !listed.contains(&section) {
+      listed.push(section);
+    }
+  }
+
+  Ok(listed)
 }
 
 /// The sections a user holds a grant on, from the tuples written for them.
@@ -134,7 +150,7 @@ pub async fn of<C: ConnectionTrait>(db: &C, user: i32) -> Result<Vec<SectionRow>
   let held = granted(db, user).await?;
   let mut rows = Vec::new();
 
-  for section in sections_with(&held) {
+  for section in sections_with(db, &held).await? {
     rows.push(SectionRow {
       read: Authz::check(KIND, section.as_str(), "may_read", &subject, db).await?,
       write: Authz::check(KIND, section.as_str(), "may_write", &subject, db).await?,
@@ -145,7 +161,7 @@ pub async fn of<C: ConnectionTrait>(db: &C, user: i32) -> Result<Vec<SectionRow>
   Ok(rows)
 }
 
-/// A user given the defaults in force: their rooms and their account read and written.
+/// A user given the defaults in force: the console's own, and the read of each attached section that states one.
 pub async fn seed_defaults<C: ConnectionTrait>(db: &C, user: i32, granter: &str) -> Result<(), Refusal> {
   let subject = SubjectKey::user(user);
 
@@ -156,6 +172,59 @@ pub async fn seed_defaults<C: ConnectionTrait>(db: &C, user: i32, granter: &str)
   for section in DEFAULT_WRITE {
     Authz::write_unchecked(TupleWrite::new(KIND, section, "write", subject.clone()), granter, db).await?;
   }
+
+  for (section, read) in attached(db).await? {
+    if read {
+      Authz::write_unchecked(TupleWrite::new(KIND, &section, "read", subject.clone()), granter, db).await?;
+    }
+  }
+
+  Ok(())
+}
+
+/// The read of an attached section that states it, given once to the accounts that stand, the first time its id is
+/// attached and only where no grant on it was ever written: an account's grants neither grow nor shrink as a
+/// service comes back. A database with no user yet keeps no mark, as every other seeding keeps none.
+pub async fn grant_attached<C: ConnectionTrait + TransactionTrait>(db: &C) -> Result<(), Refusal> {
+  let txn = db.begin().await?;
+
+  if one(&txn, r#"SELECT 1 AS "held" FROM "users" LIMIT 1"#, vec![]).await?.is_none() {
+    txn.rollback().await?;
+
+    return Ok(());
+  }
+
+  for (section, read) in attached(&txn).await? {
+    let marked = run(
+      &txn,
+      r#"INSERT INTO "settings" ("key", "value") VALUES ($1, $2) ON CONFLICT ("key") DO NOTHING"#,
+      vec![format!("{ATTACHED}{section}").into(), crate::now_ms().to_string().into()],
+    )
+    .await?;
+
+    if marked == 0 || !read {
+      continue;
+    }
+
+    let granted = one(
+      &txn,
+      r#"SELECT 1 AS "held" FROM "relation_tuples" WHERE "resource_type" = $1 AND "resource_id" = $2 LIMIT 1"#,
+      vec![KIND.into(), section.clone().into()],
+    )
+    .await?;
+
+    if granted.is_some() {
+      continue;
+    }
+
+    for row in crate::all(&txn, r#"SELECT "id" FROM "users" ORDER BY "id""#, vec![]).await? {
+      let subject = SubjectKey::user(row.try_get("", "id")?);
+
+      Authz::write_unchecked(TupleWrite::new(KIND, &section, "read", subject), DEFAULTS, &txn).await?;
+    }
+  }
+
+  txn.commit().await?;
 
   Ok(())
 }
@@ -303,7 +372,7 @@ pub async fn set<C: ConnectionTrait + TransactionTrait>(
   let txn = db.begin().await?;
   let subject = SubjectKey::user(user);
   let held = granted(&txn, user).await?;
-  let mut touched = sections_with(&held);
+  let mut touched = sections_with(&txn, &held).await?;
 
   for row in &wanted {
     if !touched.contains(&row.section) {

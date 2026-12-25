@@ -1,27 +1,26 @@
 <template>
-  <!-- The research supervisor on the research screen's settings tab (docs/web.md, 「Research screen」, its settings
-       tab): the supervisor a search or browse run no supervisor delegated writes its brain for, as the agency's own
-       settings hold it, chosen in one cell that saves it at once. It is the agency's, read apart from the research
-       unit, so the agency's silence is said in this section alone. -->
+  <!-- The research supervisor on the agent policies (docs/web.md, 「System and organisation」): the supervisor a search
+       or browse run no supervisor delegated writes its brain for, as the agency's own settings hold it, chosen in one
+       cell that saves it at once. -->
   <section class="flex min-w-0 flex-col" aria-labelledby="research-supervisor-title">
     <div class="flex min-h-12 items-center gap-2 border-y border-default px-4 py-2">
-      <h2 id="research-supervisor-title" class="text-base font-semibold text-highlighted">{{ $t("research.title.supervisor") }}</h2>
+      <h2 id="research-supervisor-title" class="text-base font-semibold text-highlighted">{{ $t("agents.label.research_supervisor") }}</h2>
     </div>
 
     <ReadFailure
       v-if="error && !held"
       class="mx-4 my-4 w-auto"
       :failure="readFailure"
-      :message="failureText(error, $t('research.error.supervisor_read_failed'))"
+      :message="failureText(error, $t('agents.error.research_supervisor_read_failed'))"
       :reading="status === 'pending'"
       @retry="refresh()"
     />
 
-    <DataTableSkeleton v-else-if="!held" :headers="tableHeaders(columns)" :rows="1" :label="$t('research.status.supervisor_loading')" />
+    <DataTableSkeleton v-else-if="!held" :headers="tableHeaders(columns)" :rows="1" :label="$t('agents.status.research_supervisor_loading')" />
 
     <DataTable v-else :data="[held]" :columns="columns">
       <template #supervisor-cell="{ row }">
-        <SettingsChoiceCell :value="row.original.supervisor ?? NONE" :items="items" :label="$t('research.label.supervisor')" :save="choose">
+        <SettingsChoiceCell :value="row.original.supervisor ?? NONE" :items="items" :label="$t('settings.label.supervisor')" :save="choose">
           <SearchText class="ps-2 font-medium text-highlighted" :text="chosen.label" :query="props.query" />
           <span v-if="chosen.name !== null" class="ps-2 text-muted">{{ chosen.name }}</span>
         </SettingsChoiceCell>
@@ -85,7 +84,7 @@ const chosen = computed<{ label: string; name: string | null }>(() => {
   return listed === undefined || listed.label === name ? { label: name, name: null } : { label: listed.label, name };
 });
 
-const columns = computed<TableColumn<SupervisorRow>[]>(() => [{ accessorKey: "supervisor", header: t("research.label.supervisor") }]);
+const columns = computed<TableColumn<SupervisorRow>[]>(() => [{ accessorKey: "supervisor", header: t("settings.label.supervisor") }]);
 
 // The choice saved, the row standing as the agency then holds it; its refusal, in the pack's words, said by the cell.
 async function choose(value: string | number): Promise<string | null> {

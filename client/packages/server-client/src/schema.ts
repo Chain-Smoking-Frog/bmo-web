@@ -809,7 +809,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** The script an install line fetches by its open code, `install.sh` or `install.ps1`, as plain text: the deployment's jake install handed the machine's hub, credential and name. */
+        /** The script an install line fetches by its open code, `install.sh` or `install.ps1`, as plain text: the deployment's agent install handed the machine's hub, credential and name. */
         get: operations["nodeInstallScript"];
         put?: never;
         post?: never;

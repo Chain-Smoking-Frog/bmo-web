@@ -13,14 +13,14 @@ describe("the screen's sections", () => {
     for (const [value, component] of [["roles", "AgentsRoles"], ["repositories", "AgentsRepositories"], ["models", "AgentsRegistry"], ["model-files", "AgentsCatalogue"]] as const) {
       const tab = rows.find((one) => one.value === value)!;
 
-      expect(tab.load.toString()).toContain(component);
+      expect(tab.load!.toString()).toContain(component);
       expect(Object.keys(tab.links ?? {}).sort()).toEqual(value === "model-files" || value === "roles" ? ["platform"] : ["me", "platform"]);
       expect(tab.wide).toBe(true);
     }
 
     // The roles and the model files are the platform's presets and files: they open for no reader at a company however
     // their sections read. At one's own node the roles tab shows the reader's own roles.
-    const head = { administrator: false, roster: true, supply: true, memory: true, heads: true, known: true };
+    const head = { administrator: false, roster: true, supply: true, memory: true, heads: true, speech: true, known: true };
 
     for (const value of ["roles", "model-files"]) expect(rows.find((one) => one.value === value)!.opens({ ...head, agents: ["roles", "model-files"] })).toBe(false);
 

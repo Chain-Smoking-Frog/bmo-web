@@ -50,6 +50,8 @@ const replies: Record<string, () => Response> = {
 const service = standIn(
   "WEB_SERVER",
   (call) => {
+    if (call.path === "/attachments") return answer({ attachments: [] });
+
     const reply = replies[`${call.method} ${call.path}`];
 
     if (reply === undefined) return answer({ code: "not-found", error: "no such route" }, 404);
@@ -97,8 +99,11 @@ describe("a head's tree edit from the console", () => {
       service.asked.length = 0;
 
       expect({ route: route.name, status: (await asked(route.handler, route.event)).status }).toEqual({ route: route.name, status: 200 });
-      expect(service.asked.map((call) => `${call.method} ${call.path}`)).toEqual(route.asks);
-      expect(new Set(service.asked.map((call) => call.headers?.["owner-key"]))).toEqual(new Set([HEAD]));
+      // A removal reads which services are attached as the console's own, naming no person.
+      const own = service.asked.filter((call) => call.path !== "/attachments");
+
+      expect(own.map((call) => `${call.method} ${call.path}`)).toEqual(route.asks);
+      expect(new Set(own.map((call) => call.headers?.["owner-key"]))).toEqual(new Set([HEAD]));
       expect(service.asked.filter((call) => call.headers?.["owner-role"] !== undefined)).toEqual([]);
     }
   });

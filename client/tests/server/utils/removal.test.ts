@@ -19,7 +19,7 @@ const CHILD = 41;
 const COMPANY = 10;
 
 // What the account service stand-in holds.
-const service = { left: false, removed: false, unitRemoved: false, kept: [] as unknown[] };
+const service = { left: false, removed: false, unitRemoved: false, kept: [] as unknown[], attachments: [] as { service: string; address: string; removal?: string }[] };
 
 function personRead(): Response {
   if (service.removed) return answer({ code: "not-found", error: "No such user." }, 404);
@@ -30,6 +30,7 @@ function personRead(): Response {
 const accounts = standIn(
   "REMOVAL_WEB_SERVER",
   (one) => {
+    if (one.method === "GET" && one.path === "/attachments") return answer({ attachments: service.attachments });
     if (one.method === "GET" && one.path === `/users/${PERSON}/removal`) return personRead();
     if (one.method === "POST" && one.path === `/users/${PERSON}/leave`) {
       service.left = true;
@@ -87,13 +88,14 @@ const UNITS: ContentUnit[] = [
 
 const context = (): RemovalContext => ({
   administrator: "1",
-  environment: { REMOVAL_FIRST_ADDRESS: first.address, REMOVAL_SECOND_ADDRESS: second.address },
+  // A settings table of a test's own names the data root too, or the console's key is looked for under the home folder.
+  environment: { BMO_DATA_DIR: process.env.BMO_DATA_DIR, REMOVAL_FIRST_ADDRESS: first.address, REMOVAL_SECOND_ADDRESS: second.address },
   service: { address: accounts.address, token: "the token" },
   units: UNITS
 });
 
 beforeEach(() => {
-  Object.assign(service, { left: false, removed: false, unitRemoved: false, kept: [] });
+  Object.assign(service, { left: false, removed: false, unitRemoved: false, kept: [], attachments: [] });
   failing = false;
   for (const stood of [accounts, first, second]) stood.asked.length = 0;
 });
@@ -210,13 +212,42 @@ describe("a unit's counts as the dialog says them", () => {
   });
 });
 
-describe("a unit that keeps nothing per organisation unit", () => {
-  test("is asked of an account's removal and of no organisation unit's", async () => {
-    const units: ContentUnit[] = [...UNITS.slice(0, 1), { name: "voice", setting: "REMOVAL_SECOND", accounts: "/accounts", asAdministrator: false, orgUnits: false }];
-    const run = await runUnitRemoval(UNIT, { withPeople: true }, { ...context(), units });
+describe("the units a removal asks", () => {
+  // The cascade as a deployment runs it: the units are the platform's own and the attached ones, none handed in.
+  const attachedContext = (): RemovalContext => ({ ...context(), units: undefined });
+
+  test("take a service of a name never heard of between the platform's own, and pass over one that states no removal", async () => {
+    service.attachments = [
+      { service: "new-thing", address: first.address, removal: "/owned" },
+      { service: "quiet", address: second.address }
+    ];
+
+    const run = await runAccountRemoval(PERSON, { leave: true }, attachedContext());
 
     expect(run.finished).toBe(true);
-    expect(deletes(second)).toEqual([`/accounts/${PERSON}`]);
-    expect(run.steps.map((step) => step.unit)).toEqual(["agency", "web"]);
+    expect(run.steps.map((step) => [step.unit, step.state])).toEqual([
+      ["agency", "skipped"],
+      ["receiver", "skipped"],
+      ["brain", "skipped"],
+      ["new-thing", "removed"],
+      ["pocket", "skipped"],
+      ["web", "removed"]
+    ]);
+    expect(deletes(first)).toEqual([`/owned/${PERSON}`]);
+    expect(deletes(second)).toEqual([]);
+  });
+
+  test("stop at an attached service that does not answer, with nothing after it asked", async () => {
+    service.attachments = [{ service: "stopped", address: "http://127.0.0.1:1", removal: "/accounts" }];
+
+    const run = await runAccountRemoval(PERSON, { leave: true }, attachedContext());
+
+    expect(run.finished).toBe(false);
+    expect(run.steps.slice(-3).map((step) => [step.unit, step.state])).toEqual([
+      ["stopped", "failed"],
+      ["pocket", "pending"],
+      ["web", "pending"]
+    ]);
+    expect(service.removed).toBe(false);
   });
 });

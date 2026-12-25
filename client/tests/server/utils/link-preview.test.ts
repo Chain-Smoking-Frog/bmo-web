@@ -10,7 +10,7 @@ import type { PreviewReading } from "../../../apps/web/server/utils/link-preview
 import type { ToolResult } from "../../../apps/web/server/utils/tool-host";
 import type { ExactMessageId } from "../../../apps/web/shared/types";
 
-// A link card's page and picture as the server reads them through bmo-explorer's entries and keeps them per address
+// A link card's page and picture as the server reads them through the slots' entries and keeps them per address
 // (docs/web.md, the link previews rule), and the cards of a room's message filled from them. The tool host is stood
 // in by a table of answers by entry and address, and the clock by a number.
 
@@ -30,7 +30,7 @@ function standIn(answers: Record<string, ToolResult | Error>) {
   const reading: PreviewReading = {
     now: () => now,
     call: async (tool, input, waitMs) => {
-      const entry = `${tool.namespace}/${tool.name}`;
+      const entry = "slot" in tool ? tool.slot : `${tool.namespace}/${tool.name}`;
 
       calls.push({ entry, input, waitMs });
 
@@ -45,8 +45,8 @@ function standIn(answers: Record<string, ToolResult | Error>) {
   return { reading, calls, move: (by: number) => (now += by) };
 }
 
-const pageOf = (answer: ToolResult | Error) => ({ [`explorer/link_preview ${PAGE}`]: answer });
-const pictureOf = (answer: ToolResult | Error) => ({ [`explorer/fetch_raster ${PICTURE}`]: answer });
+const pageOf = (answer: ToolResult | Error) => ({ [`web/link-preview ${PAGE}`]: answer });
+const pictureOf = (answer: ToolResult | Error) => ({ [`web/raster ${PICTURE}`]: answer });
 
 describe("LinkPreviews", () => {
   test("reads what the link preview entry answers within the page's wait, and an address asked again is not read again", async () => {
@@ -55,7 +55,7 @@ describe("LinkPreviews", () => {
 
     expect(await previews.head(PAGE)).toEqual({ title: "Page title", description: "Page description", siteName: "Site", image: PICTURE });
     await previews.head(PAGE);
-    expect(host.calls).toEqual([{ entry: "explorer/link_preview", input: { address: PAGE, pacing: "link-cards" }, waitMs: 5_000 }]);
+    expect(host.calls).toEqual([{ entry: "web/link-preview", input: { address: PAGE, pacing: "link-cards" }, waitMs: 5_000 }]);
   });
 
   test("stands null for each field the page declares nothing for", async () => {
@@ -92,7 +92,7 @@ describe("LinkPreviews", () => {
     const drawn = await new LinkPreviews(host.reading).picture(PICTURE);
 
     expect(drawn).toEqual({ bytes: JPEG, type: "image/jpeg" });
-    expect(host.calls).toEqual([{ entry: "explorer/fetch_raster", input: { address: PICTURE, pacing: "link-cards", square: CARD_PICTURE_PIXELS }, waitMs: 8_000 }]);
+    expect(host.calls).toEqual([{ entry: "web/raster", input: { address: PICTURE, pacing: "link-cards", square: CARD_PICTURE_PIXELS }, waitMs: 8_000 }]);
   });
 
   test("answers no picture where the call fails or its answer carries no picture", async () => {
@@ -151,7 +151,7 @@ describe("a room message's link cards", () => {
     const host = standIn({
       ...pageOf(preview(HEAD)),
       ...pictureOf(raster(JPEG)),
-      [`explorer/link_preview ${SECRET}`]: preview({ url: SECRET, title: "Console room", description: null, siteName: "Console", image: null })
+      [`web/link-preview ${SECRET}`]: preview({ url: SECRET, title: "Console room", description: null, siteName: "Console", image: null })
     });
 
     const cards = await roomLinkPreviews(1, message, BASES, new LinkPreviews(host.reading));

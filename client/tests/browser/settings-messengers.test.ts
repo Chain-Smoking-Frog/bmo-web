@@ -42,7 +42,7 @@ describe.skipIf(!origin || !touchReady())("the settings' messengers section", ()
 
     const page = await context.newPage();
 
-    await page.goto(`${origin}/siren?settings=messengers`, { waitUntil: "load" });
+    await page.goto(`${origin}/db?settings=messengers`, { waitUntil: "load" });
 
     return { context, page };
   }
@@ -75,7 +75,7 @@ describe.skipIf(!origin || !touchReady())("the settings' messengers section", ()
       await row.getByText("tester").waitFor({ timeout: 15_000 });
 
       // Read back on a fresh open, as it stands on the account service.
-      await page.goto(`${origin}/siren?settings=messengers`, { waitUntil: "load" });
+      await page.goto(`${origin}/db?settings=messengers`, { waitUntil: "load" });
       await row.getByText("tester").waitFor({ timeout: 30_000 });
 
       const again = await editing(page, "chat-a", 0);
@@ -104,7 +104,7 @@ describe.skipIf(!origin || !touchReady())("the settings' messengers section", ()
       await form.waitFor({ state: "detached", timeout: 15_000 });
 
       // Opened again on a fresh page, the value is not read back.
-      await page.goto(`${origin}/siren?settings=messengers`, { waitUntil: "load" });
+      await page.goto(`${origin}/db?settings=messengers`, { waitUntil: "load" });
 
       const again = await editing(page, "chat-b", 1);
       const held = again.form.locator("[data-messenger-sign-in='token']");

@@ -34,11 +34,8 @@ const MODELS = ["models"];
 const MODEL_FILES = ["model-files"];
 const AGENT_PARTS = ["supervisors", "roles", "repositories", "models", "model-files"];
 const AGENT_DETAIL = ["supervisors", "roles", "repositories"];
-const RESEARCH = ["research"];
-const MONITOR = ["monitor"];
 const DOCUMENTS = ["documents"];
 const ACCOUNT = ["account"];
-const SIREN = ["siren"];
 
 // A section's GET routes read it, and every other method writes it.
 function section(sections: readonly string[], method: string, path: RegExp): OpenedRoute {
@@ -76,6 +73,7 @@ export const openedRoutes: readonly OpenedRoute[] = [
   { method: "DELETE", path: /^\/api\/_auth\/session$/, scope: "user" },
   { method: "GET", path: /^\/api\/_nuxt_icon\/[^/]+\.json$/, scope: "user" },
   { method: "GET", path: /^\/api\/console-bundles(?:\/unread)?$/, scope: "user" },
+  { method: "GET", path: /^\/api\/attached$/, scope: "user" },
   // Invitations: every signed-in login asks, and the account service decides what each may invite into; the join
   // page's reads, which stand with or without a session.
   { method: "GET", path: /^\/api\/invites(?:\/units)?$/, scope: "user" },
@@ -112,18 +110,6 @@ export const openedRoutes: readonly OpenedRoute[] = [
   // 「How an order is resolved」).
   { method: "GET", path: /^\/api\/organization\/units\/\d+\/supply\/(?:accounts|allowance)$/, scope: "user" },
   { method: "PUT", path: /^\/api\/organization\/units\/\d+\/supply\/(?:accounts|allowance)$/, scope: "user" },
-  // Where a unit's documents are kept: every signed-in login asks, and the account service decides who writes the
-  // unit's link of the delegation chain, bmo-artifact judging the value (docs/web.md, 「System and organisation」, the storage tab).
-  { method: "GET", path: /^\/api\/organization\/storage$/, scope: "user" },
-  { method: "PUT", path: /^\/api\/organization\/storage$/, scope: "user" },
-  // A node's mail servers and what the units below may do with them: every signed-in login asks, and the account
-  // service decides who writes the node's link of the delegation chain, bmo-mail judging the servers (docs/web.md,
-  // 「System and organisation」, the mail servers tab).
-  { method: "GET", path: /^\/api\/organization\/mail-servers$/, scope: "user" },
-  { method: "POST", path: /^\/api\/organization\/(?:mail-servers|mail-server-tests)$/, scope: "user" },
-  { method: "PATCH", path: /^\/api\/organization\/mail-servers$/, scope: "user" },
-  { method: "DELETE", path: /^\/api\/organization\/mail-servers$/, scope: "user" },
-  { method: "PUT", path: /^\/api\/organization\/mail-servers$/, scope: "user" },
   // An organisation's agent settings — its instructions, its persona's choice, repository management — and its own
   // repositories: every signed-in login asks, and the account service and the agency decide who heads what
   // (docs/web.md, 「System and organisation」, the agents tab).
@@ -454,20 +440,8 @@ export const openedRoutes: readonly OpenedRoute[] = [
   section(AGENT_DETAIL, "POST", /^\/api\/(launch|worker-word)(?:\/.*)?$/),
   section(["live", "supervisors", "roles"], "POST", /^\/api\/run-stop(?:\/.*)?$/),
 
-  // The research unit's queue, runs and sources, and the settings every run is held to.
-  section(RESEARCH, "GET", /^\/api\/research(?:\/.*)?$/),
-  section(RESEARCH, "PUT", /^\/api\/research-settings$/),
-  section(RESEARCH, "GET", /^\/api\/research-settings$/),
-  section(RESEARCH, "POST", /^\/api\/research\/(queue|sources|topics)$/),
-  section(RESEARCH, "PATCH", /^\/api\/research\/(queue\/[^/]+|sources\/[^/]+|topics\/[^/]+|state)$/),
-  section(RESEARCH, "PUT", /^\/api\/research\/presets\/[^/]+$/),
-  section(RESEARCH, "DELETE", /^\/api\/research\/(sources|topics|presets)\/[^/]+$/),
-
-  // Every machine's hardware and the card master's board.
-  section(MONITOR, "GET", /^\/api\/(hardware\/machines\/[^/]+|hardware\/machines\/[^/]+\/(history|live)|cards\/(state|events))$/),
-  // The nodes a repository's jobs run on are named on its tab as well as on the monitor.
+  // The nodes a repository's jobs run on are named on its tab.
   section(["monitor", "repositories"], "GET", /^\/api\/nodes$/),
-  section(MONITOR, "POST", /^\/api\/hardware\/(tracking|cpu-limit)$/),
 
   // The console's own database, read as tables and rows.
   section(["db"], "GET", /^\/api\/db\/.*$/),
@@ -480,8 +454,6 @@ export const openedRoutes: readonly OpenedRoute[] = [
   // reader's own screens' names among them (docs/web.md, 「The original, and its translation in its place」).
   { method: "POST", path: /^\/api\/translations$/, scope: "user" },
 
-  // What the provider's prompt cache did, as the siren on this machine saw it.
-  section(SIREN, "GET", /^\/api\/siren$/),
 
   // Supply (docs/web.md, the supply sections): the relay stands as one spread of route files under `/api/supply`,
   // one method each, so no path of it stands apart to be opened apart. Every method of it is opened whole under

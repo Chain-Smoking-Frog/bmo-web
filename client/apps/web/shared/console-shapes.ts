@@ -3,12 +3,8 @@
 import type { AgentMode } from "./agent-shapes";
 import type { ChatCompaction, LiveRun } from "./live-shapes";
 
-// A machine's hardware as the monitor screen reads it, stated once in the module that holds it.
-export type {
-  BoardView, ChipView, CoreView, CpuView, DieView, GpuView, HardwareCpuLimitChanged, HardwareTrackingChanged, HardwareView,
-  HistoryBand, HistoryRange, HistorySpan, LiveRange, MachineHardware, MemoryView, MonitorNode, NodeOwnership,
-  NodeOwnershipChange, StorageKind, StorageView
-} from "./hardware";
+// A node as the console's screens read it, stated once in the module that holds it.
+export type { MonitorNode, NodeOwnership } from "./hardware";
 
 export interface JobRecord {
   id: number;

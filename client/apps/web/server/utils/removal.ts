@@ -8,7 +8,8 @@
 // The module imports what it reads by path and asks nothing of the framework, so the console's removal script runs
 // the same cascade as the screen's routes.
 
-import { AccountRefusal, accountRemoval, markLeft, removeAccount, removeUnit, unitRemoval } from "./account-service";
+import { AccountRefusal, accountRemoval, attachmentList, markLeft, removeAccount, removeUnit, unitRemoval } from "./account-service";
+import { consoleKey } from "./console-key";
 import { unitAt, unitHeaders } from "./units";
 
 import type { ProfileCaller, RemovalUnits, ServiceOptions } from "./account-service";
@@ -17,29 +18,25 @@ import type { RemovalCounts, RemovalFailure, RemovalOutcome, RemovalStep, Remova
 import { roadFetch } from "./road";
 
 /** One content unit the cascade asks: its name, the key its result is kept under; the settings prefix its address
- * stands under; the path its account removal stands at; and whether it reads the administrator from the call's
+ * stands under, and the address its attachment states where no setting names it; the path its account removal stands
+ * at; and whether it reads the administrator from the call's
  * `Owner-Key` and `Owner-Role` or judges the call by the relation the console's key, `service:web`, holds. */
 export interface ContentUnit {
   name: string;
   setting: string;
   accounts: string;
   asAdministrator: boolean;
-  // False for a unit that keeps nothing per organisation unit and so is asked of no unit's removal.
-  orgUnits?: false;
+  address?: string;
 }
 
-/** The content units in the order the cascade asks them (docs/boundary.md, 「Calls the console makes」). */
-export const REMOVAL_UNITS: readonly ContentUnit[] = [
+// The platform's own content units, asked before and after the attached services (docs/boundary.md, 「Calls the
+// console makes」).
+const BEFORE_ATTACHED: readonly ContentUnit[] = [
   { name: "agency", setting: "AGENCY", accounts: "/owners", asAdministrator: true },
   { name: "receiver", setting: "RECEIVER", accounts: "/accounts", asAdministrator: true },
-  { name: "brain", setting: "ORG_BRAIN", accounts: "/accounts", asAdministrator: false },
-  { name: "artifact", setting: "ARTIFACT", accounts: "/accounts", asAdministrator: true },
-  { name: "note", setting: "NOTE", accounts: "/accounts", asAdministrator: true },
-  { name: "mail", setting: "MAIL", accounts: "/owners", asAdministrator: true },
-  { name: "pocket", setting: "POCKET", accounts: "/accounts", asAdministrator: true },
-  { name: "calendar", setting: "CALENDAR", accounts: "/accounts", asAdministrator: true },
-  { name: "voice", setting: "VOICE", accounts: "/accounts", asAdministrator: false, orgUnits: false }
+  { name: "brain", setting: "ORG_BRAIN", accounts: "/accounts", asAdministrator: false }
 ];
+const AFTER_ATTACHED: readonly ContentUnit[] = [{ name: "pocket", setting: "POCKET", accounts: "/accounts", asAdministrator: true }];
 
 /** The name the account service's own step is kept under. */
 export const SERVICE_UNIT = "web";
@@ -76,11 +73,28 @@ function serviceCaller(context: RemovalContext): ProfileCaller {
   return { key: context.administrator };
 }
 
-function unitsOf(context: RemovalContext): readonly ContentUnit[] {
-  return context.units ?? REMOVAL_UNITS;
-}
+// The units a removal asks: the platform's own, and between them every attached service that states a removal path.
+// A list that cannot be read throws, so nothing is removed while a service's part could be passed over.
+async function unitsOf(context: RemovalContext): Promise<readonly ContentUnit[]> {
+  if (context.units !== undefined) return context.units;
 
-const orgUnitUnits = (context: RemovalContext): readonly ContentUnit[] => unitsOf(context).filter((unit) => unit.orgUnits !== false);
+  const own = new Set([...BEFORE_ATTACHED, ...AFTER_ATTACHED].map((unit) => unit.name));
+  const attached = (await attachmentList(context.service)).flatMap((attachment): ContentUnit[] =>
+    typeof attachment.removal !== "string" || own.has(attachment.service)
+      ? []
+      : [
+          {
+            name: attachment.service,
+            setting: attachment.service.toUpperCase().replaceAll("-", "_"),
+            accounts: attachment.removal,
+            asAdministrator: true,
+            address: attachment.address.replace(/\/+$/, "")
+          }
+        ]
+  );
+
+  return [...BEFORE_ATTACHED, ...attached, ...AFTER_ATTACHED];
+}
 
 // A unit's answer read as each kind and a whole number, from the field it carries them in.
 function countsIn(body: unknown, field: "counts" | "removed"): RemovalCounts | null {
@@ -101,7 +115,9 @@ function countsIn(body: unknown, field: "counts" | "removed"): RemovalCounts | n
 }
 
 async function unitCall(unit: ContentUnit, context: RemovalContext, method: "GET" | "DELETE", path: string, field: "counts" | "removed"): Promise<UnitAnswer> {
-  const address = unitAt(unit.setting, context.environment);
+  const address =
+    unitAt(unit.setting, context.environment) ??
+    (unit.address === undefined ? null : { address: unit.address, token: consoleKey(context.environment) });
 
   if (address === null) return { state: "unset" };
 
@@ -156,8 +172,10 @@ function serviceFailure(error: unknown): { failure: RemovalFailure; said: string
 
 /** What every content unit counts of a subject, asked side by side, in the cascade's order. */
 async function unitCounts(context: RemovalContext, path: (unit: ContentUnit) => string): Promise<RemovalUnitCount[]> {
+  const units = await unitsOf(context);
+
   return await Promise.all(
-    unitsOf(context).map(async (unit): Promise<RemovalUnitCount> => {
+    units.map(async (unit): Promise<RemovalUnitCount> => {
       const answer = await unitCall(unit, context, "GET", path(unit), "counts");
 
       if (answer.state === "answered") return { unit: unit.name, state: "counted", counts: answer.counts };
@@ -185,8 +203,9 @@ export async function unitRemovalPreview(unit: number, context: RemovalContext):
 
   if (plan === null) return null;
 
+  const contents = await unitsOf(context);
   const units = await Promise.all(
-    orgUnitUnits(context).map(async (content): Promise<RemovalUnitCount> => {
+    contents.map(async (content): Promise<RemovalUnitCount> => {
       const summed: RemovalCounts = {};
 
       for (const each of plan.units) {
@@ -259,6 +278,7 @@ async function contentSteps(context: RemovalContext, units: readonly ContentUnit
  * the account service's own last. */
 export async function runAccountRemoval(user: string, ask: { leave: boolean }, context: RemovalContext): Promise<RemovalRun> {
   const stopped = (refusal: string): RemovalRun => ({ finished: false, already: false, refusal, steps: [], people: [] });
+  const contents = await unitsOf(context);
   const plan = await accountRemoval(user, context.administrator, context.service);
 
   if (plan === null) return { finished: true, already: true, refusal: null, steps: [], people: [] };
@@ -278,7 +298,7 @@ export async function runAccountRemoval(user: string, ask: { leave: boolean }, c
     return stopped(plan.refusal);
   }
 
-  const content = await contentSteps(context, unitsOf(context), user, (unit) => [accountPath(unit, user)]);
+  const content = await contentSteps(context, contents, user, (unit) => [accountPath(unit, user)]);
 
   if (content.failed) return { finished: false, already: false, refusal: null, steps: content.steps, people: [] };
 
@@ -323,7 +343,7 @@ export async function runUnitRemoval(unit: number, ask: { withPeople: boolean },
   }
 
   const subject = String(unit);
-  const content = await contentSteps(context, orgUnitUnits(context), subject, () => plan.units.map((each) => orgUnitPath(each.id, plan.company)));
+  const content = await contentSteps(context, await unitsOf(context), subject, () => plan.units.map((each) => orgUnitPath(each.id, plan.company)));
 
   if (content.failed) return { finished: false, already: false, refusal: null, steps: content.steps, people };
 

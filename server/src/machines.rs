@@ -224,7 +224,7 @@ pub(crate) async fn administrator_or_itself<C: ConnectionTrait>(
 
 fn hub(service: &Service) -> Result<&Nodes, Refusal> {
   service.nodes.as_deref().ok_or_else(|| {
-    Refusal::new(StatusCode::SERVICE_UNAVAILABLE, "no jake hub is set, so no machine can be bound")
+    Refusal::new(StatusCode::SERVICE_UNAVAILABLE, "no hub is set, so no machine can be bound")
       .coded("no-hub")
   })
 }

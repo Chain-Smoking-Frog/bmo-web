@@ -28,7 +28,7 @@ describe("the sections a screen's path stands under", () => {
   test("names the console's own sections alone, so a unit's screen keeps its manifest's role", () => {
     expect(isConsoleSection("supervisors")).toBe(true);
     expect(isConsoleSection("model-files")).toBe(true);
-    expect(isConsoleSection("mail")).toBe(true);
+    expect(isConsoleSection("mail")).toBe(false);
     expect(isConsoleSection("brain")).toBe(true);
     expect(isConsoleSection("agents")).toBe(false);
     expect(isConsoleSection("a-unit-screen")).toBe(false);
@@ -68,17 +68,17 @@ describe("a person's permission on a section", () => {
   });
 
   test("the home is the first screen of the navigation under a section the person reads, else their rooms", () => {
-    const navigation = ["/mail", "/db", "/agents", "/research", "/monitor"];
+    const navigation = ["/mail", "/db", "/agents", "/documents", "/monitor"];
 
     expect(homeFor(access, navigation)).toBe("/agents");
-    expect(homeFor(accessMap([{ section: "research", read: true, write: false }]), navigation)).toBe("/research");
+    expect(homeFor(accessMap([{ section: "documents", read: true, write: false }]), navigation)).toBe("/documents");
     expect(homeFor(accessMap([{ section: "rooms", read: true, write: false }]), navigation)).toBe("/rooms");
     // A section no screen of the navigation stands for is never answered as one.
     expect(homeFor(accessMap([{ section: "live", read: true, write: false }]), navigation)).toBe("/rooms");
   });
 
   test("a path stands under the console's sections where every section it names is the console's", () => {
-    expect(inConsoleSections("/research")).toBe(true);
+    expect(inConsoleSections("/documents")).toBe(true);
     expect(inConsoleSections("/agents/agent-a")).toBe(true);
     expect(inConsoleSections("/")).toBe(false);
     expect(inConsoleSections("/organization")).toBe(false);
@@ -90,8 +90,8 @@ describe("the sections the administrator's screen lists", () => {
     const listed = permissionSections([]);
 
     expect(listed.map((section) => section.id)).toEqual([
-      "live", "mail", "siren", "db", "files", "artifact", "documents", "code", "supervisors", "roles",
-      "repositories", "models", "model-files", "research", "monitor", "remote", "brain", "rooms", "account"
+      "live", "db", "documents", "supervisors", "roles",
+      "repositories", "models", "model-files", "monitor", "brain", "rooms", "account"
     ]);
     expect(listed.find((section) => section.id === "supervisors")?.label).toBe("agents.label.tab_supervisors");
     expect(listed.find((section) => section.id === "model-files")?.label).toBe("agents.label.tab_model_files");

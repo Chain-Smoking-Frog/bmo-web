@@ -1,13 +1,14 @@
 import { CONTROL_UNREACHABLE } from "#shared/config";
 import { wording } from "#shared/wording";
 
-import { ACCOUNT_SERVICE_UNIT, CALLER_KEY_HEADER, KEYED_UNITS, consoleKey } from "./console-key";
+import { ACCOUNT_SERVICE_UNIT, CALLER_KEY_HEADER, consoleKey } from "./console-key";
 import { exactJson } from "./exact-json";
 import { roadFetch } from "./road";
+import { slotAt } from "./slots";
 
 // Where another unit is reached (docs/boundary.md, 「Settings」): each by the base address its settings name,
-// `<NAME>_ADDRESS` in the console's environment. A unit that judges callers by their key is called under the
-// console's own key as the bearer (`console-key.ts`); any other unit with the token `<NAME>_TOKEN` names. A caller
+// `<NAME>_ADDRESS` in the console's environment. A unit is called under the console's own key as the bearer
+// (`console-key.ts`), the account service beside its own token. A caller
 // names the unit it calls; a unit whose address is not set is none, and the screen that needs it stands as for a
 // unit not yet split, making no call. Every call is made here on the console's server: the browser only ever talks
 // to this app's own routes, and no address, token or key reaches it.
@@ -20,8 +21,11 @@ export interface UnitAddress {
   callerKey?: string | null;
 }
 
-/** The unit the environment names under `name`, such as `AGENCY` or `CACHE_SIREN`, or null where none is set. */
+/** The unit the environment names under `name`, such as `AGENCY`, or whatever fills `name` where it names a slot
+ * (`slots.ts`); null where none stands. */
 export function unitAt(name: string, environment: Record<string, string | undefined> = process.env): UnitAddress | null {
+  if (name.includes("/")) return slotAt(name, environment);
+
   const address = environment[`${name}_ADDRESS`]?.trim() ?? "";
 
   if (address === "") return null;
@@ -34,12 +38,11 @@ export function unitAt(name: string, environment: Record<string, string | undefi
 }
 
 /**
- * The bearer a unit is called with: the console's key for a unit that judges callers by their key. Where the key's
- * file stands nowhere the unit's own setting names the token, which such a unit still takes until the tokens are
- * taken away; every other unit is called with its setting's token alone.
+ * The bearer a unit is called with: the console's key. Where the key's file stands nowhere the unit's own setting
+ * names the token, and the account service is always called with its setting's token, the key travelling beside it.
  */
 export function bearerOf(name: string, environment: Record<string, string | undefined> = process.env): string | null {
-  const key = KEYED_UNITS.has(name) ? consoleKey(environment) : null;
+  const key = name === ACCOUNT_SERVICE_UNIT ? null : consoleKey(environment);
 
   if (key !== null) return key;
 

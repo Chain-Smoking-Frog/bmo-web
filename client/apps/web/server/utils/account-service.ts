@@ -195,6 +195,11 @@ export async function reportWatching(rooms: number[], options: ServiceOptions = 
   );
 }
 
+/** Every attached service as it states itself, in the services' name order. */
+export async function attachmentList(options: ServiceOptions = {}): Promise<Wire["Attachment"][]> {
+  return answered(await sent(options, clientOf(options).GET("/attachments"))).attachments;
+}
+
 /** Every service's declared lines, with what became of each it asked (docs/accounts.md, 「Relations」). */
 export async function designedRelations(options: ServiceOptions = {}): Promise<Wire["DesignedList"]> {
   const client = clientOf(options);

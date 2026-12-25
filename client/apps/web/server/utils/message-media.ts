@@ -6,7 +6,7 @@ import { receiver, receiverCall } from "./receiver";
 
 import type { ReceivedFile } from "./media";
 import type { Marked, MediaKind } from "#shared/text-marks";
-import type { ExactMessageId, MediaShape, MessageAttachment, TelegramButton, TelegramExpression, TelegramFormat, TelegramFormatKind } from "#shared/types";
+import type { ExactMessageId, MediaShape, MessageAttachment, MessageButton, MessageExpression, MessageFormat, MessageFormatKind } from "#shared/types";
 
 // What a message carried, as the room screen draws it: its files, each with its size and type and whether it can be
 // received, and its words read over the metadata the chat service handed over beside it (the receiver's
@@ -79,9 +79,9 @@ function assetOf(file: ReceivedFile): Asset {
  * none. */
 export interface MessageMedia {
   attachments: MessageAttachment[];
-  expressions: TelegramExpression[];
-  formats: TelegramFormat[];
-  buttons: TelegramButton[];
+  expressions: MessageExpression[];
+  formats: MessageFormat[];
+  buttons: MessageButton[];
   stickerEmoji: string | null;
 }
 
@@ -215,13 +215,13 @@ function drawnOf(metadata: Record<string, unknown> | null): Drawn[] {
 
 // The pictures a message's words drew in place, each over the stretch of the words it stands for. They are paired
 // only with the words the chat service handed over as they were, since the room's line may carry marks before them.
-function expressionsOf(text: string, metadata: Record<string, unknown> | null, assets: readonly Asset[]): TelegramExpression[] {
+function expressionsOf(text: string, metadata: Record<string, unknown> | null, assets: readonly Asset[]): MessageExpression[] {
   const held = metadataWords(text, metadata);
 
   if (held === null) return [];
 
   const { words, base } = held;
-  const expressions: TelegramExpression[] = [];
+  const expressions: MessageExpression[] = [];
   let end = 0;
 
   for (const { offset, length, names } of drawnOf(metadata).sort((a, b) => a.offset - b.offset)) {
@@ -240,7 +240,7 @@ function expressionsOf(text: string, metadata: Record<string, unknown> | null, a
 
 // The formatting each entity type stands for, by the name the row carries it under. An entity of no kind listed
 // here is left unread, as every entity was before the formatting was drawn.
-const FORMAT_KINDS: Record<string, TelegramFormatKind> = {
+const FORMAT_KINDS: Record<string, MessageFormatKind> = {
   bold: "bold",
   italic: "italic",
   underline: "underline",
@@ -257,13 +257,13 @@ const FORMAT_KINDS: Record<string, TelegramFormatKind> = {
 // same base as the expressions. Entities nest and overlap as the chat sent them, so no one of them bounds the
 // next; only one that could not stand in the metadata's words at all is dropped. A text link's address is carried
 // only when it is an address to a web page.
-function formatsOf(text: string, metadata: Record<string, unknown> | null): TelegramFormat[] {
+function formatsOf(text: string, metadata: Record<string, unknown> | null): MessageFormat[] {
   const held = metadataWords(text, metadata);
 
   if (held === null) return [];
 
   const { words, base } = held;
-  const formats: TelegramFormat[] = [];
+  const formats: MessageFormat[] = [];
 
   for (const entity of Array.isArray(metadata?.entities) ? (metadata.entities as Record<string, unknown>[]) : []) {
     const kind = FORMAT_KINDS[String(entity.type) as string];
@@ -296,7 +296,7 @@ function formatsOf(text: string, metadata: Record<string, unknown> | null): Tele
 
 // The buttons a message attached under its words, in their order, each a web address with its words. A button naming no
 // words or opening anything but a web page is left off.
-function buttonsOf(metadata: Record<string, unknown> | null): TelegramButton[] {
+function buttonsOf(metadata: Record<string, unknown> | null): MessageButton[] {
   return (Array.isArray(metadata?.buttons) ? (metadata.buttons as Record<string, unknown>[]) : []).flatMap((button) => {
     const { text, url } = button as { text?: unknown; url?: unknown };
 

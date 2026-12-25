@@ -6,17 +6,16 @@ import { BROWSER_HOOK_MS, touchReady } from "./touch";
 import type { Browser, BrowserContext, Page } from "playwright-core";
 
 // A member opens each of the console's own screens whose section they read, in the member's shell, and an address
-// they may not open takes them to the first screen they may (docs/web.md, 「Access」). The research screen holds back
-// its research supervisor, the administrator's alone. Its two members are the test console's own, each with the
+// they may not open takes them to the first screen they may (docs/web.md, 「Access」). Its two members are the test console's own, each with the
 // sections tests/support/browser-console.ts writes for them.
 //
 // It drives the console given in BMO_CONSOLE_TEST_URL, the one tests/support/browser-console.ts stands up.
 
 const origin = process.env.BMO_CONSOLE_TEST_URL;
-const RESEARCH_READER = { name: "research-reader", password: "fixture-password-2880" };
+const DOCUMENTS_READER = { name: "documents-reader", password: "fixture-password-2880" };
 const SECTION_READER = { name: "section-reader", password: "fixture-password-2881" };
 // The console's own screens the section reader reads, one section each.
-const SCREENS = ["/siren", "/db", "/documents", "/organization", "/research", "/monitor"];
+const SCREENS = ["/db", "/documents", "/organization", "/monitor"];
 // The member's shell, by the sidebar it stands.
 const MEMBER_SHELL = "#console-sidebar-member";
 
@@ -34,7 +33,7 @@ async function login(account: { name: string; password: string }): Promise<strin
 beforeAll(async () => {
   if (!origin || !touchReady()) return;
 
-  cookies.set(RESEARCH_READER.name, await login(RESEARCH_READER));
+  cookies.set(DOCUMENTS_READER.name, await login(DOCUMENTS_READER));
   cookies.set(SECTION_READER.name, await login(SECTION_READER));
   browser = await chromium.launch();
 }, BROWSER_HOOK_MS);
@@ -79,18 +78,15 @@ describe.skipIf(!origin || !touchReady())("a member's own console screens", () =
     }
   }, 180_000);
 
-  test("an address a member may not open leads to the first screen they may, with no research supervisor there", async () => {
-    const context = await contextFor(RESEARCH_READER.name);
+  test("an address a member may not open leads to the first screen they may", async () => {
+    const context = await contextFor(DOCUMENTS_READER.name);
 
     try {
       const page = await context.newPage();
 
       // A screen of a section they do not read, and the administrator's home.
-      expect(await opened(page, "/db")).toEqual({ status: 200, path: "/research" });
-      expect(await opened(page, "/")).toEqual({ status: 200, path: "/research" });
-      expect(await opened(page, "/research?tab=settings")).toEqual({ status: 200, path: "/research" });
-      await page.locator("#research-engines-title").waitFor({ timeout: 20_000 });
-      expect(await page.locator("#research-supervisor-title").count()).toBe(0);
+      expect(await opened(page, "/db")).toEqual({ status: 200, path: "/documents" });
+      expect(await opened(page, "/")).toEqual({ status: 200, path: "/documents" });
     } finally {
       await context.close();
     }

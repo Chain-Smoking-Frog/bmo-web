@@ -387,7 +387,7 @@ fn reader(headers: &HeaderMap) -> Result<i32, Refusal> {
 
 fn hub(service: &Service) -> Result<&Nodes, Refusal> {
   service.nodes.as_deref().ok_or_else(|| {
-    Refusal::new(StatusCode::SERVICE_UNAVAILABLE, "no jake hub is set, so no machine can be paired")
+    Refusal::new(StatusCode::SERVICE_UNAVAILABLE, "no hub is set, so no machine can be paired")
       .coded("no-hub")
   })
 }

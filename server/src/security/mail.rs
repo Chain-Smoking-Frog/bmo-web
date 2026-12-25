@@ -1,10 +1,8 @@
 //! The platform's own mail (docs/accounts.md, 「The platform's own mail」): the system mail the administrator sets —
-//! one of bmo-mail's outgoing servers, the sender, and the name of the secret the server is signed in with — kept as
-//! the setting kind `mail.system` on the delegation chain at the platform link, with each mail sent through bmo-mail's
+//! one of the mail service's outgoing servers, the sender, and the name of the secret the server is signed in with — kept as
+//! the setting kind `mail.system` on the delegation chain at the platform link, with each mail sent through the mail service's
 //! system send in its reader's language. An organisation unit may hold its own as the same kind at its unit link.
-//! The service never reads the secret's value: bmo-mail reads it by its name.
-
-use std::sync::Arc;
+//! The service never reads the secret's value: the mail service reads it by its name.
 
 use axum::Json;
 use axum::Router;
@@ -31,7 +29,7 @@ const SETTING: &str = "mail.system";
 /// The chain kind the system mail now stands under, declared by this service.
 pub const KIND: &str = "mail.system";
 
-/// What a mail is kept by in bmo-mail's log.
+/// What a mail is kept by in the mail service's log.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum MailKind {
   Test,
@@ -55,7 +53,7 @@ impl MailKind {
   }
 }
 
-/// One mail as bmo-mail's system send takes it.
+/// One mail as the mail service's system send takes it.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Outgoing {
@@ -70,22 +68,22 @@ pub struct Outgoing {
   pub kind: String,
 }
 
-/// bmo-mail, as the service asks it.
+/// The mail service, as the service asks it.
 #[async_trait::async_trait]
 pub trait MailService: Send + Sync {
-  /// The outgoing server records bmo-mail keeps.
+  /// The outgoing server records the mail service keeps.
   async fn servers(&self) -> Result<Vec<MailServer>, Refusal>;
 
-  /// One mail sent; a refusal carries bmo-mail's sentence.
+  /// One mail sent; a refusal carries the mail service's sentence.
   async fn send(&self, mail: &Outgoing) -> Result<(), Refusal>;
 
-  /// Whether bmo-mail is named at all.
-  fn named(&self) -> bool {
+  /// Whether there is a mail service to call at all.
+  async fn named(&self) -> bool {
     true
   }
 }
 
-/// No bmo-mail named: no server is offered and nothing is sent.
+/// No mail service: no server is offered and nothing is sent.
 pub struct NoMail;
 
 #[async_trait::async_trait]
@@ -98,51 +96,81 @@ impl MailService for NoMail {
     Err(unset())
   }
 
-  fn named(&self) -> bool {
+  async fn named(&self) -> bool {
     false
   }
 }
 
-/// bmo-mail over HTTP, at its base address: called under the service's own key where one is held, and with the
-/// credential its settings name for the account service.
+/// The slot the mail service fills.
+pub const SLOT: &str = "web/mail";
+
+/// Whatever fills the mail slot as each call is made, called under the service's own key; nothing where the slot is
+/// empty or no key is held.
+pub struct SlotMail {
+  db: DatabaseConnection,
+  key: Option<String>,
+}
+
+impl SlotMail {
+  pub fn new(db: DatabaseConnection, key: Option<String>) -> Self {
+    Self { db, key }
+  }
+
+  async fn client(&self) -> Result<Option<MailClient>, Refusal> {
+    let Some(key) = &self.key else {
+      return Ok(None);
+    };
+
+    crate::attachments::filling(&self.db, SLOT)
+      .await?
+      .map(|base| MailClient::new(&base, key).map_err(unreached))
+      .transpose()
+  }
+}
+
+#[async_trait::async_trait]
+impl MailService for SlotMail {
+  async fn servers(&self) -> Result<Vec<MailServer>, Refusal> {
+    self.client().await?.ok_or_else(unset)?.servers().await
+  }
+
+  async fn send(&self, mail: &Outgoing) -> Result<(), Refusal> {
+    self.client().await?.ok_or_else(unset)?.send(mail).await
+  }
+
+  // A read that fails counts as no mail service: the act refuses as unset rather than going on.
+  async fn named(&self) -> bool {
+    matches!(self.client().await, Ok(Some(_)))
+  }
+}
+
+/// A mail service over HTTP, at its base address, called under the service's own key.
 pub struct MailClient {
   base: String,
-  token: String,
-  key: Option<String>,
+  key: String,
   http: reqwest::Client,
 }
 
 impl MailClient {
-  /// The same client calling under the service's own `key`, where one is held.
-  #[must_use]
-  pub fn keyed(mut self, key: Option<String>) -> Self {
-    self.key = key;
-    self
-  }
-
-  pub fn new(base: &str, token: &str) -> Result<Self, String> {
-    if !base.starts_with("http://") {
-      return Err(format!("bmo-mail's address {base} is not an http: address"));
-    }
-
+  pub fn new(base: &str, key: &str) -> Result<Self, String> {
     let base = base.trim_end_matches('/').to_owned();
-    // The road is the base's: bmo-mail's socket where one answers beside its port on this machine.
+    // The road is the base's: the mail service's socket where one answers beside its port on this machine.
     let http = bmo_app_transport::apply(
       reqwest::Client::builder().timeout(std::time::Duration::from_secs(60)),
       &base,
     )
     .build()
     .map_err(|why| why.to_string())?;
+
     Ok(Self {
       base,
-      token: token.to_owned(),
-      key: None,
+      key: key.to_owned(),
       http,
     })
   }
 }
 
-/// bmo-mail's outgoing servers as it answers them: each id a number, kept here as the opaque string the console
+/// the mail service's outgoing servers as it answers them: each id a number, kept here as the opaque string the console
 /// names a server by.
 #[derive(Deserialize)]
 struct Servers {
@@ -172,7 +200,7 @@ impl WireServer {
   }
 }
 
-/// One mail as bmo-mail's system send reads it: the server by its number where the kept id is one.
+/// One mail as the mail service's system send reads it: the server by its number where the kept id is one.
 fn wire(mail: &Outgoing) -> serde_json::Value {
   let mut body = serde_json::to_value(mail).unwrap_or_default();
 
@@ -190,19 +218,20 @@ struct MailRefusal {
 }
 
 fn unreached(why: impl std::fmt::Display) -> Refusal {
-  Refusal::new(StatusCode::BAD_GATEWAY, format!("bmo-mail did not answer: {why}")).coded("mail-failed")
+  Refusal::new(StatusCode::BAD_GATEWAY, format!("the mail service did not answer: {why}"))
+    .coded("mail-failed")
 }
 
 #[async_trait::async_trait]
 impl MailService for MailClient {
   async fn servers(&self) -> Result<Vec<MailServer>, Refusal> {
-    let answer = crate::keyed::send(
-      self.http.get(format!("{}/outgoing-servers", self.base)),
-      self.key.as_deref(),
-      &self.token,
-    )
-    .await
-    .map_err(unreached)?;
+    let answer = self
+      .http
+      .get(format!("{}/outgoing-servers", self.base))
+      .bearer_auth(&self.key)
+      .send()
+      .await
+      .map_err(unreached)?;
 
     if !answer.status().is_success() {
       return Err(unreached(format!("it answered {}", answer.status())));
@@ -221,13 +250,14 @@ impl MailService for MailClient {
   }
 
   async fn send(&self, mail: &Outgoing) -> Result<(), Refusal> {
-    let answer = crate::keyed::send(
-      self.http.post(format!("{}/system-mails", self.base)).json(&wire(mail)),
-      self.key.as_deref(),
-      &self.token,
-    )
-    .await
-    .map_err(unreached)?;
+    let answer = self
+      .http
+      .post(format!("{}/system-mails", self.base))
+      .bearer_auth(&self.key)
+      .json(&wire(mail))
+      .send()
+      .await
+      .map_err(unreached)?;
 
     if answer.status().is_success() {
       return Ok(());
@@ -239,7 +269,11 @@ impl MailService for MailClient {
     Err(
       Refusal::new(
         StatusCode::BAD_GATEWAY,
-        if why.is_empty() { format!("bmo-mail refused the mail: {status}") } else { why },
+        if why.is_empty() {
+          format!("the mail service refused the mail: {status}")
+        } else {
+          why
+        },
       )
       .coded("mail-failed"),
     )
@@ -273,7 +307,7 @@ pub fn system_kind() -> ChainKind {
     key: KIND.to_owned(),
     declared_by: crate::UNIT.to_owned(),
     description:
-      "A link's system outgoing mail: its bmo-mail outgoing server, the sender's address and name, and \
+      "A link's system outgoing mail: its the mail service outgoing server, the sender's address and name, and \
                   the name of the secret in that link's own space it signs in with."
         .to_owned(),
     shape: ChainShape::Json,
@@ -353,17 +387,17 @@ pub async fn write_platform(db: &DatabaseConnection, by: i32, kept: &Kept) -> Re
   crate::chain::put_value(db, &system_kind(), Link::Platform, Some(&value), Some(by)).await
 }
 
-/// Whether the platform link's system mail is set up: bmo-mail named, a server chosen and a sender's address
+/// Whether the platform link's system mail is set up: a mail service there, a server chosen and a sender's address
 /// standing.
 pub async fn configured(service: &Service) -> Result<Option<Kept>, Refusal> {
   let kept = kept(&service.db).await?;
 
-  Ok((service.mail.named() && usable(&kept)).then_some(kept))
+  Ok((usable(&kept) && service.mail.named().await).then_some(kept))
 }
 
-/// Whether a mail to `recipient` can go: bmo-mail named, and their chain's nearest mail usable.
+/// Whether a mail to `recipient` can go: a mail service there, and their chain's nearest mail usable.
 pub async fn configured_for(service: &Service, recipient: i32) -> Result<Option<Kept>, Refusal> {
-  if !service.mail.named() {
+  if !service.mail.named().await {
     return Ok(None);
   }
 
@@ -535,7 +569,7 @@ async fn view(service: &Service) -> Result<SystemMail, Refusal> {
   };
 
   Ok(SystemMail {
-    configured: service.mail.named() && kept.server.is_some() && !kept.from.trim().is_empty(),
+    configured: kept.server.is_some() && service.mail.named().await && !kept.from.trim().is_empty(),
     server: kept.server,
     from: kept.from,
     from_name: kept.from_name,
@@ -567,13 +601,13 @@ async fn write_route(
     return Err(Refusal::bad("`from` is no mail address").coded("bad-mail"));
   }
 
-  // The server is one bmo-mail offers the platform, where bmo-mail answers its list.
+  // The server is one the mail service offers the platform, where the mail service answers its list.
   if let Some(server) = &server
     && let Ok(servers) = service.mail.servers().await
     && !servers.iter().any(|offered| &offered.id == server)
   {
     return Err(
-      Refusal::bad("`server` is none of the outgoing servers bmo-mail offers the platform")
+      Refusal::bad("`server` is none of the outgoing servers the mail service offers the platform")
         .coded("bad-mail"),
     );
   }
@@ -628,18 +662,5 @@ pub fn plausible_address(text: &str) -> bool {
         && !text.contains(char::is_whitespace)
     }
     None => false,
-  }
-}
-
-/// The service's bmo-mail, as the settings name it.
-pub fn named(
-  base: Option<&String>,
-  token: Option<&String>,
-  key: Option<String>,
-) -> Result<Arc<dyn MailService>, String> {
-  match (base, token) {
-    (Some(base), Some(token)) => Ok(Arc::new(MailClient::new(base, token)?.keyed(key))),
-    (None, None) => Ok(Arc::new(NoMail)),
-    _ => Err("bmo-mail's settings name its address and its token together, or neither".to_owned()),
   }
 }

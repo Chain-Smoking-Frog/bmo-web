@@ -10,7 +10,7 @@ import type { DeployProgress, ProcessStands } from "#shared/deploy-progress";
 
 // The deployment as the title bar reads it (docs/web.md, 「Deployment in the title bar」): the testbed's progress
 // record (the testbed's `docs/deploy.md`, 「What a deployment says of itself as it runs」) of every unit whose deploy
-// root the `DEPLOY_ROOTS` setting lists or a folder of `DEPLOY_ROOTS_UNDER` holds, whether the run behind each still runs, the commits the deploy carries,
+// root a folder of the `DEPLOY_ROOTS_UNDER` setting holds, whether the run behind each still runs, the commits the deploy carries,
 // and the deployment's hold, which bmo-job keeps. None of the records asks a unit, so the reading stands while the
 // units restart under a deployment; a console that lists no root has no deployment to show.
 
@@ -38,11 +38,10 @@ function rootsUnder(folder: string): string[] {
   }
 }
 
-/** The deploy roots: those the setting lists, separated by `:`, then every one the folders `DEPLOY_ROOTS_UNDER` names
- * hold, each once. */
+/** The deploy roots: every one the folders `DEPLOY_ROOTS_UNDER` names, separated by `:`, hold, each once. */
 export function deployRoots(environment: Record<string, string | undefined> = process.env): string[] {
   const listOf = (value: string | undefined): string[] => (value ?? "").split(":").map((root) => root.trim()).filter((root) => root !== "");
-  const roots = [...listOf(environment.DEPLOY_ROOTS), ...listOf(environment.DEPLOY_ROOTS_UNDER).flatMap(rootsUnder)];
+  const roots = listOf(environment.DEPLOY_ROOTS_UNDER).flatMap(rootsUnder);
 
   return roots.filter((root, at) => roots.findIndex((other) => resolve(other) === resolve(root)) === at);
 }

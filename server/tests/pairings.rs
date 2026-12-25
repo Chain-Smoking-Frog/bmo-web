@@ -87,7 +87,7 @@ async fn stood() -> Stood {
   let nodes = Nodes {
     hub: Arc::new(hub.clone()),
     hub_url: "wss://hub.invalid".into(),
-    install_base: "https://install.invalid/jake".into(),
+    install_base: "https://install.invalid/agent".into(),
     agent_key: AGENT_KEY.into(),
     stream_ports: Vec::new(),
   };
@@ -211,7 +211,7 @@ impl Stood {
   }
 }
 
-/// The credential jake's hub accepts for a machine: its name, a dot, and HMAC-SHA256 over the name keyed by the
+/// The credential the hub accepts for a machine: its name, a dot, and HMAC-SHA256 over the name keyed by the
 /// hub's agent key, in lowercase hex.
 fn verified(credential: &str, machine: &str) -> bool {
   let Some((name, hex)) = credential.split_once('.') else {

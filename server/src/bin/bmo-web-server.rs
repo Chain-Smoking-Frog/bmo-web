@@ -160,7 +160,6 @@ fn standing(settings: &Settings) -> Result<String, String> {
   }
 
   settings.time.zone()?;
-  settings.mail.credential()?;
 
   Ok(token)
 }
@@ -204,7 +203,7 @@ async fn serve(settings: Settings) -> Result<(), String> {
     Some(store) => service.calling_secrets(store),
     None => service,
   };
-  let service = match bmo_web_server::nodes::Nodes::from_settings(&settings.jake) {
+  let service = match bmo_web_server::nodes::Nodes::from_settings(&settings.hub) {
     Some(nodes) => service.with_nodes(nodes),
     None => service,
   };
@@ -218,23 +217,13 @@ async fn serve(settings: Settings) -> Result<(), String> {
     eprintln!("bmo-web-server: the links standing were not given their relations: {}", why.detail);
   }
 
-  let mail_token = settings.mail.credential()?;
-  let mail =
-    bmo_web_server::security::mail::named(settings.mail.base.as_ref(), mail_token.as_ref(), own_key())?;
-  let probe: Arc<dyn bmo_web_server::node_probe::NodeProbe> =
-    match (&settings.node_service.base, &settings.node_service.token) {
-      (Some(base), Some(token)) => Arc::new(
-        bmo_web_server::node_probe::NodeService::new(base, token)
-          .map_err(|why| why.to_string())?
-          .keyed(own_key()),
-      ),
-      (None, None) => Arc::new(bmo_web_server::node_probe::NoProbe),
-      _ => {
-        return Err(
-          "the node service's settings name its address and its token together, or neither".to_owned(),
-        );
-      }
-    };
+  // The attachments standing from before this start are given their sections' defaults, once each.
+  if let Err(why) = bmo_web_server::sections::grant_attached(&service.db).await {
+    eprintln!("bmo-web-server: the attached sections were not given their defaults: {}", why.detail);
+  }
+
+  let mail = Arc::new(bmo_web_server::security::mail::SlotMail::new(service.db.clone(), own_key()));
+  let probe = Arc::new(bmo_web_server::node_probe::SlotProbe::new(service.db.clone(), own_key()));
   let service = service.calling_agency(agency.clone()).probing_nodes(probe).sending_mail(mail);
   // The membership domain's expiry, renewal and notices, run hourly on this service's own state and its
   // own advisory lock, as sumida's membership guide asks (docs/accounts.md, 「Supply」).

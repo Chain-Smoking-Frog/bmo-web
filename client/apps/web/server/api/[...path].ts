@@ -15,6 +15,7 @@ import { bodyToReplay } from "../utils/old-token";
 import { ownerHeaders } from "../utils/owner-key";
 import { personalName, personalPageService, readerScreen, relayPersonal } from "../utils/personal-screens";
 import { requestStream } from "../utils/streamed-forms";
+import { CORE_UNITS } from "../utils/console-key";
 import { unitAt } from "../utils/units";
 import { roadFetch } from "../utils/road";
 
@@ -116,7 +117,8 @@ async function relayed(event: H3Event): Promise<Response> {
   if (personalName(service)) return await relayedPersonal(event, service, rest, fromPersonal);
 
   const attached = attachedService(service);
-  const unit = attached?.unit ?? unitAt(service.replaceAll("-", "_").toUpperCase());
+  const setting = service.replaceAll("-", "_").toUpperCase();
+  const unit = attached?.unit ?? (CORE_UNITS.has(setting) ? unitAt(setting) : null);
   const method = getMethod(event).toUpperCase();
 
   const reading = method === "GET" || method === "HEAD";

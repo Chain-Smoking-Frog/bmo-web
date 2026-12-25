@@ -10,7 +10,7 @@ import { signIn } from "../../../apps/web/server/utils/account-service";
 import { forgetSectionAccess } from "../../../apps/web/server/utils/section-access";
 import { wordingIn } from "../../../apps/web/shared/wording";
 import { standInAccountService } from "../../support/account-service";
-import { answer, standIn } from "../../support/units";
+import { answer, attachTo, standIn } from "../../support/units";
 import { scratchWebDatabase } from "../../support/web-database";
 
 import type { Server, WebSocketHandler } from "bun";
@@ -122,8 +122,7 @@ const voice = Bun.serve({
   }
 });
 
-process.env.VOICE_ADDRESS = `http://127.0.0.1:${voice.port}`;
-process.env.VOICE_TOKEN = "stand-in";
+attachTo("receiver/speech", "voice", `http://127.0.0.1:${voice.port}`);
 
 interface Adapter {
   handleUpgrade: (request: Request, server: Server<unknown>) => Promise<Response | undefined>;
@@ -161,7 +160,7 @@ afterAll(() => {
   void receiver.stop(true);
   accounts.stop();
 
-  for (const name of ["WEB_SERVER", "RECEIVER", "VOICE"]) {
+  for (const name of ["WEB_SERVER", "RECEIVER"]) {
     delete process.env[`${name}_ADDRESS`];
     delete process.env[`${name}_TOKEN`];
   }

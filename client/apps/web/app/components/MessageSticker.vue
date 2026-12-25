@@ -5,7 +5,7 @@
        as it stands, and stands still on its first frame where the reader asked for less movement; one that cannot be
        read stands as its words (docs/web.md, the room screen's wordless messages). -->
   <div :class="failed ? '' : 'size-(--chat-sticker) shrink-0'">
-    <TelegramAsset
+    <MessageAsset
       v-if="props.attachment !== null"
       class="size-full"
       :attachment="props.attachment"

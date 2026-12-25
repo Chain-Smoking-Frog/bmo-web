@@ -3,7 +3,7 @@ import { afterAll, describe, expect, test } from "bun:test";
 import { wording } from "../../../apps/web/shared/wording";
 import { globalsRestoredAfter } from "../../support/globals";
 import { asked, routeOf } from "../../support/nitro";
-import { answer, standIn } from "../../support/units";
+import { answer, standIn, standInSlot } from "../../support/units";
 
 import type { ShareAnswer } from "../../../packages/server-client/src/index";
 
@@ -32,7 +32,7 @@ const service = standIn("WEB_SERVER", (call) => {
 });
 
 // The node service lists the machine under a node name of its own, which agency's records name it by.
-standIn("NODE", (call) =>
+standInSlot("agency/machines", (call) =>
   call.method === "GET" && call.path.startsWith("/nodes")
     ? answer({ items: [{ name: "node-pc-a", label: "PC A", kind: "hub", agentName: "pc-a", state: "connected" }], more: false })
     : answer({ code: "no-route", error: "no route" }, 404)

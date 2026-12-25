@@ -4,7 +4,7 @@ import { wording } from "../../../apps/web/shared/wording";
 import { standInAccountService } from "../../support/account-service";
 import { globalsRestoredAfter } from "../../support/globals";
 import { asked, routeOf } from "../../support/nitro";
-import { answer, standIn } from "../../support/units";
+import { answer, standIn, standInSlot } from "../../support/units";
 
 // The reader's own machine taken away from the settings (docs/accounts.md, 「Invitations and a person's machine」;
 // docs/web.md, 「Settings」, the machine section): a member who is not the administrator takes their own away, agency's
@@ -38,7 +38,7 @@ afterAll(() => {
 });
 
 // The node service names member-a's machine by a node name of its own; every other machine stands under its agent's name.
-standIn("NODE", (call) => {
+standInSlot("agency/machines", (call) => {
   const items = ["Desk_A", "u3", "desk-team", "u5", "u7"].map((agent) => ({ name: agent === "Desk_A" ? "desk-a" : agent, label: agent, kind: "hub", agentName: agent, state: "connected" }));
 
   return call.method === "GET" && call.path.startsWith("/nodes") ? answer({ items, more: false }) : answer({ code: "no-route", error: "no route" }, 404);

@@ -1,5 +1,7 @@
 import { MEMBER_HOME } from "~/domain/access";
+import { declaredPanels } from "~/domain/panel-lend";
 
+import type { ConsoleScreen } from "#shared/console-bundles";
 import type { Component, Ref } from "vue";
 import type { LocationQuery, RouteLocationRaw } from "vue-router";
 
@@ -31,8 +33,11 @@ export interface SettingsSection {
   // Whether it stands only in the desktop app's window, what it sets being the app's (docs/web.md, 「Settings」, the
   // desktop section).
   app?: boolean;
-  // The section's own component, loaded when it is first opened.
-  load: () => Promise<{ default: Component }>;
+  // Stands only where something speaks and hears.
+  speech?: true;
+  // The section's own component, loaded when it is first opened; a section a service brings draws its panel instead.
+  load?: () => Promise<{ default: Component }>;
+  panel?: { service: string; name: string };
 }
 
 export const SETTINGS_SECTIONS: readonly SettingsSection[] = [
@@ -44,22 +49,31 @@ export const SETTINGS_SECTIONS: readonly SettingsSection[] = [
   { key: "machine", label: "settings.label.machine", icon: "i-material-symbols-computer-outline", group: "mine", administrator: false, user: true, load: () => import("~/components/SettingsMachine.vue") },
   { key: "desktop", label: "settings.label.desktop", icon: "i-material-symbols-desktop-windows-outline", group: "mine", administrator: false, user: false, app: true, load: () => import("~/components/SettingsDesktop.vue") },
   { key: "personal-apps", label: "settings.label.personal_apps", icon: "i-material-symbols-widgets-outline", group: "mine", administrator: false, user: true, load: () => import("~/components/SettingsPersonalApps.vue") },
-  { key: "voice", label: "settings.label.voice", icon: "i-material-symbols-mic-outline", group: "mine", administrator: false, user: true, load: () => import("~/components/SettingsVoice.vue") },
+  { key: "voice", speech: true, label: "settings.label.voice", icon: "i-material-symbols-mic-outline", group: "mine", administrator: false, user: true, load: () => import("~/components/SettingsVoice.vue") },
   { key: "skills", label: "settings.label.skills", icon: "i-material-symbols-menu-book-outline", group: "mine", administrator: false, user: true, load: () => import("~/components/SettingsSkills.vue") },
-  { key: "hearing", label: "settings.label.hearing", icon: "i-material-symbols-spellcheck", group: "mine", administrator: true, user: false, load: () => import("~/components/SettingsHearing.vue") },
   { key: "theme", label: "settings.label.theme", icon: "i-material-symbols-contrast", group: "screen", administrator: false, user: false, load: () => import("~/components/SettingsTheme.vue") },
   { key: "palette", label: "settings.label.palette", icon: "i-material-symbols-chat-bubble-outline", group: "screen", administrator: false, user: false, load: () => import("~/components/SettingsPalette.vue") },
   { key: "notifications", label: "settings.label.notifications", icon: "i-material-symbols-notifications-outline", group: "screen", administrator: true, user: false, load: () => import("~/components/SettingsNotifications.vue") },
-  { key: "briefing", label: "settings.label.briefing", icon: "i-material-symbols-record-voice-over-outline", group: "screen", administrator: true, user: false, load: () => import("~/components/SettingsBriefing.vue") }
+  { key: "briefing", speech: true, label: "settings.label.briefing", icon: "i-material-symbols-record-voice-over-outline", group: "screen", administrator: true, user: false, load: () => import("~/components/SettingsBriefing.vue") }
 ];
+
+/** Every section of the dialog: the console's own, and those the reader's screens bring as panels, which stand in the
+ * reader's own group under the panel's name. */
+export function settingsSections(screens: readonly ConsoleScreen[]): readonly SettingsSection[] {
+  const brought = declaredPanels(screens, "settings-section").map(
+    ({ service, name, title, icon }): SettingsSection => ({ key: name, label: title, icon, group: "mine", administrator: false, user: false, panel: { service, name } })
+  );
+
+  return [...SETTINGS_SECTIONS, ...brought];
+}
 
 // The key an address opens the dialog by.
 export const SETTINGS_QUERY = "settings";
 
 // The sections a reader may open, in the list's order: by whether they are the administrator, whether they have a
 // user of the account service, and whether the console runs in the desktop app's window.
-export function sectionsFor(administrator: boolean, user: boolean, app = false): SettingsSection[] {
-  return SETTINGS_SECTIONS.filter((section) => (administrator || !section.administrator) && (user || !section.user) && (app || section.app !== true));
+export function sectionsFor(administrator: boolean, user: boolean, app = false, all: readonly SettingsSection[] = SETTINGS_SECTIONS): SettingsSection[] {
+  return all.filter((section) => (administrator || !section.administrator) && (user || !section.user) && (app || section.app !== true));
 }
 
 // The section a key names among those a reader may open, the first of them where it names none. A key of a section

@@ -1,6 +1,6 @@
-import { KEYED_UNITS, consoleKey } from "./console-key";
+import { CORE_UNITS, consoleKey } from "./console-key";
 
-// The one retry of a call to a unit that judges callers by key. The console sends such a unit its key as the bearer
+// The one retry of a call to one of the platform's own units. The console sends such a unit its key as the bearer
 // (`console-key.ts`); a unit still on a release that knows only its old token refuses the key with 401 or 403, and
 // the call is then made once more, the same request, with the token that unit's `<NAME>_TOKEN` setting names. The
 // old token is the answer's last word: a refusal under it stands, and there is no third try. A call that carries no
@@ -19,11 +19,11 @@ export function oldTokenOf(name: string, environment: Environment = process.env)
   return token === "" ? null : token;
 }
 
-/** The keyed unit whose address stands at the front of `url`, longest address first, or null where none does. */
+/** The platform unit whose address stands at the front of `url`, longest address first, or null where none does. */
 function keyedUnitAt(url: string, environment: Environment): string | null {
   let found: { name: string; length: number } | null = null;
 
-  for (const name of KEYED_UNITS) {
+  for (const name of CORE_UNITS) {
     const address = (environment[`${name}_ADDRESS`]?.trim() ?? "").replace(/\/+$/, "");
 
     const stands = url === address || (url.startsWith(address) && /^[/?#]/.test(url.slice(address.length)));
@@ -36,7 +36,7 @@ function keyedUnitAt(url: string, environment: Environment): string | null {
 }
 
 /** What a call to `url` carrying `headers` is retried under: the unit and its old token, or null where the call is no
- * call under the console's key to a keyed unit, or the unit has no old token to try. */
+ * call under the console's key to a platform unit, or the unit has no old token to try. */
 export function retryUnder(url: string, headers: Headers, environment: Environment = process.env): { name: string; token: string } | null {
   const key = consoleKey(environment);
 

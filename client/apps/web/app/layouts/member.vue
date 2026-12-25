@@ -107,7 +107,7 @@ import { useConsoleFeatures } from "~/domain/console-features";
 import { SIDEBAR_GROUP, SIDEBAR_WIDTH } from "~/domain/sidebar-width";
 import { useSidebarUnread } from "~/domain/sidebar-unread";
 import { useAgentAvatars } from "~/domain/agent-face";
-import { accessOf, homeFor } from "#shared/sections";
+import { accessOf, homeFor, statedSections } from "#shared/sections";
 
 import type { NavigationMenuItem } from "@nuxt/ui";
 import type { ReadNameSection } from "~/domain/own-screen-names";
@@ -201,7 +201,7 @@ const roomEntries = computed<NavigationMenuItem[]>(() => roomItems(t, rooms.valu
 const features = useConsoleFeatures();
 const access = useSectionAccess();
 const accessReady = useSectionAccessReady();
-const home = computed(() => (accessReady.value ? homeFor(access.value, screensWithBundles(bundles.value, featuredScreens(features.value)).map((one) => one.to)) : MEMBER_HOME));
+const home = computed(() => (accessReady.value ? homeFor(access.value, screensWithBundles(bundles.value, featuredScreens(features.value)).map((one) => one.to), statedSections(bundles.value)) : MEMBER_HOME));
 // The rooms list is the section's own; a reader whose rooms section is closed sees none of it.
 const roomsRead = computed(() => !accessReady.value || accessOf(access.value, "rooms").read);
 // A reader whose rooms section writes opens a group room, which stands in the list at once, and the console goes to it.

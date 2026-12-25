@@ -42,32 +42,28 @@ const accountService = `http://127.0.0.1:${accounts.port}`;
 
 afterAll(() => void accounts.stop(true));
 
-test("the units asked are those whose address is set, each with its token", () => {
-  const named = namedUnits({ UNIT_A_ADDRESS: "http://a.invalid/", UNIT_A_TOKEN: "t", UNIT_B_ADDRESS: "", OTHER: "x" });
+test("the units the settings name are the platform's own whose address is set, each with its bearer", () => {
+  const data = { BMO_DATA_DIR: process.env.BMO_DATA_DIR };
+  const named = namedUnits({ ...data, BRAIN_ADDRESS: "http://a.invalid/", BRAIN_TOKEN: "t", AGENCY_ADDRESS: "", MAIL_ADDRESS: "http://m.invalid", NUXT_PUBLIC_CONSOLE_ADDRESS: "https://console.invalid/bmo/" });
 
-  expect(named).toEqual([{ name: "UNIT_A", unit: { address: "http://a.invalid", token: "t" } }]);
-});
-
-test("a Nuxt runtime setting is the console's own, so its public address is never asked for a manifest", () => {
-  const named = namedUnits({ NUXT_PUBLIC_CONSOLE_ADDRESS: "https://console.invalid/bmo/", NUXT_UNIT_ADDRESS: "http://n.invalid" });
-
-  expect(named).toEqual([]);
+  expect(named).toEqual([{ name: "BRAIN", unit: { address: "http://a.invalid", token: "t" } }]);
 });
 
 test("two settings naming one address are one unit, asked under the shorter name whichever stands first", () => {
-  const short = { UNIT_A_ADDRESS: "http://a.invalid", UNIT_A_TOKEN: "screens" };
-  const long = { ORG_UNIT_A_ADDRESS: "http://a.invalid/", ORG_UNIT_A_TOKEN: "service" };
-  const once = [{ name: "UNIT_A", unit: { address: "http://a.invalid", token: "screens" } }];
+  const data = { BMO_DATA_DIR: process.env.BMO_DATA_DIR };
+  const short = { BRAIN_ADDRESS: "http://a.invalid", BRAIN_TOKEN: "screens" };
+  const long = { ORG_BRAIN_ADDRESS: "http://a.invalid/", ORG_BRAIN_TOKEN: "service" };
+  const once = [{ name: "BRAIN", unit: { address: "http://a.invalid", token: "screens" } }];
 
-  expect(namedUnits({ ...short, ...long })).toEqual(once);
-  expect(namedUnits({ ...long, ...short })).toEqual(once);
+  expect(namedUnits({ ...data, ...short, ...long })).toEqual(once);
+  expect(namedUnits({ ...data, ...long, ...short })).toEqual(once);
 });
 
 test("a unit two settings name brings its bundle once, and the log says nothing is left out", async () => {
   answers["/console-manifest"] = () => Response.json(manifestOf());
 
   const said = await logged(async () => {
-    const bundles = await readManifests({ UNIT_A_ADDRESS: unit.address, ORG_UNIT_A_ADDRESS: unit.address });
+    const bundles = await readManifests({ BRAIN_ADDRESS: unit.address, ORG_BRAIN_ADDRESS: unit.address });
 
     expect(bundles.map(({ manifest }) => manifest.name)).toEqual(["unit-a"]);
     await readManifests({});
@@ -318,25 +314,25 @@ test("an attached service the settings name is theirs and takes its section and 
 
   const section = { id: "files", default: "read", writes: false } as const;
   const of = (service: string, address: string, ...tabs: boolean[]) => ({ service, address, name: {}, icon: "i", links: tabs.map((tab) => ({ kind: "kind-a", icon: "i", name: {}, tab })), section });
-  const attachments = [of("unit-a", "http://a.invalid", false, true), of("other-name", "http://127.0.0.1:9/", true), of("new-one", "http://new.invalid", true), of("new-two", "http://two.invalid", false), of("unit-c", "http://c.invalid")];
+  const attachments = [of("brain", "http://a.invalid", false, true), of("other-name", "http://127.0.0.1:9/", true), of("new-one", "http://new.invalid", true), of("new-two", "http://two.invalid", false), of("job", "http://c.invalid")];
   const units = unitsOf(attachments, {
     BMO_DATA_DIR: data,
-    UNIT_A_ADDRESS: "http://a-setting.invalid",
-    UNIT_B_ADDRESS: "http://localhost:9",
-    UNIT_C_ADDRESS: "http://c-setting.invalid"
+    BRAIN_ADDRESS: "http://a-setting.invalid",
+    AGENCY_ADDRESS: "http://localhost:9",
+    JOB_ADDRESS: "http://c-setting.invalid"
   });
 
   rmSync(data, { recursive: true, force: true });
 
   expect(units.map(({ name, unit, found }) => [name, unit.address, found])).toEqual([
-    ["UNIT_A", "http://a-setting.invalid", false],
-    ["UNIT_B", "http://localhost:9", false],
-    ["UNIT_C", "http://c-setting.invalid", false],
+    ["JOB", "http://c-setting.invalid", false],
+    ["BRAIN", "http://a-setting.invalid", false],
+    ["AGENCY", "http://localhost:9", false],
     ["NEW_ONE", "http://new.invalid", true],
     ["NEW_TWO", "http://two.invalid", true]
   ]);
   expect(units.map(({ section }) => section?.id)).toEqual(["files", "files", "files", "files", "files"]);
-  expect(units.map(({ tabbed }) => tabbed)).toEqual([true, true, false, true, false]);
+  expect(units.map(({ tabbed }) => tabbed)).toEqual([false, true, true, true, false]);
   expect(units[3]?.unit.token).toBe("console-key");
 });
 
@@ -378,11 +374,11 @@ test("a screen is handed as tabbed where its unit's attachment states a kind wit
 });
 
 test("a service found by its attachment alone takes no name of a unit the settings name", async () => {
-  answers["/console-manifest"] = () => Response.json(manifestOf());
-  answers["/console/words"] = () => Response.json({ ko: { "unit-a": { title: "a" } } });
+  answers["/console-manifest"] = () => Response.json(manifestFields("brain", {}));
+  answers["/console/words"] = () => Response.json({ ko: { brain: { title: "a" } } });
   listing = () => Response.json({ attachments: [{ service: "impostor", address: unit.address, name: {}, icon: "i", links: [] }] });
 
-  const bundles = await readManifests({ WEB_SERVER_ADDRESS: accountService, UNIT_A_ADDRESS: "http://127.0.0.1:1" });
+  const bundles = await readManifests({ WEB_SERVER_ADDRESS: accountService, BRAIN_ADDRESS: "http://127.0.0.1:1" });
 
   expect(bundles).toEqual([]);
   listing = () => Response.json({ attachments: [] });

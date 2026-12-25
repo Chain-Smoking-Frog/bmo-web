@@ -1,6 +1,7 @@
 import { countText } from "~/domain/numbers";
 import { deleteMessage as deleteOwnMessage, editMessage as editOwnMessage, forwardMessage as forwardCopy, mineReaction, pinMessage, reactTo, readPins as loadPins, resendMessage } from "~/domain/message-acts";
 import { actNotCarried, carryReason } from "#shared/not-carried";
+import { useRoadNames } from "./attached";
 import { failureText } from "bmo-ui/app/domain/errors";
 import { deletedBody } from "~/domain/room";
 import { roomTitle } from "~/domain/agents";
@@ -23,6 +24,7 @@ export function useRoomReaderActs(outer: {
 }) {
   const { chatId, island, askFirst, roomFeed, rooms, items, jumpTo } = outer;
   const { t } = useI18n();
+  const roadNamed = useRoadNames();
 
   // The room's pinned messages as the receiver lists them (docs/web.md, 「What was done to a message」), newest pin
   // first: read when the room opens, when the record says a message changed and after a pin is set or taken off, so the
@@ -68,7 +70,7 @@ export function useRoomReaderActs(outer: {
     if (held.length === 0) return;
 
     island.say({
-      title: actNotCarried(t, held),
+      title: actNotCarried(t, held, roadNamed.value),
       description: [...new Set(held.map((one) => carryReason(t, one)))].join("\n"),
       tone: "warning"
     });

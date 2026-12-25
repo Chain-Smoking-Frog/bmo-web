@@ -42,12 +42,12 @@ afterAll(() => {
   delete process.env.WEB_SERVER_TOKEN;
 });
 
-const unit = standIn("RELAYED", () => answer({ ok: true }));
+const unit = standIn("GATE", () => answer({ ok: true }));
 const handler = await routeOf<Response>(import("../../../apps/web/server/api/[...path]"));
 
 // What h3 hands the route as its path parameter: the request's path past the relay base, escapes untouched.
 function asking(path: string): RouteEvent {
-  return { params: { path: `relayed/${path}` }, node: {} } as RouteEvent;
+  return { params: { path: `gate/${path}` }, node: {} } as RouteEvent;
 }
 
 describe("the relay's path", () => {
@@ -134,7 +134,7 @@ describe("the relay's path", () => {
     globals.signedInUser = async () => ({ id: 73, name: "member", administrator: false });
 
     const status = async (id: string, path: string, method = "GET") => {
-      attachBundles([{ manifest: manifestOf("relayed"), unit: { address: unit.address, token: null }, words: {}, section: { id, default: "none", writes: true, open: ["/open"] } }]);
+      attachBundles([{ manifest: manifestOf("gate"), unit: { address: unit.address, token: null }, words: {}, section: { id, default: "none", writes: true, open: ["/open"] } }]);
 
       return await handler({ ...asking(path), method } as RouteEvent).then(
         (response) => response.status,
@@ -196,14 +196,14 @@ describe("the relay's owner key and role", () => {
     }
   });
 
-  process.env.KEYED_ADDRESS = `http://127.0.0.1:${keyed.port}`;
+  process.env.AGENCY_ADDRESS = `http://127.0.0.1:${keyed.port}`;
   afterAll(() => {
     void keyed.stop(true);
-    delete process.env.KEYED_ADDRESS;
+    delete process.env.AGENCY_ADDRESS;
   });
 
   test("is the signed-in login's user id and role, in place of the ones the browser sent", async () => {
-    const response = await handler({ params: { path: "keyed/accounts" }, headers: { "owner-key": "browser-chosen", "owner-role": "administrator" }, node: {} } as RouteEvent);
+    const response = await handler({ params: { path: "agency/accounts" }, headers: { "owner-key": "browser-chosen", "owner-role": "administrator" }, node: {} } as RouteEvent);
 
     expect(response.status).toBe(200);
     expect(heard.at(-1)).toBe("1");
@@ -211,11 +211,11 @@ describe("the relay's owner key and role", () => {
   });
 
   test("names the person a read of a unit the console calls directly acts for, never one the browser sent", async () => {
-    await handler({ params: { path: "keyed/accounts" }, headers: { "acting-account": "9" }, node: {}, context: { actingAccount: 1 } } as RouteEvent);
+    await handler({ params: { path: "agency/accounts" }, headers: { "acting-account": "9" }, node: {}, context: { actingAccount: 1 } } as RouteEvent);
 
     expect(acting.at(-1)).toBe("1");
 
-    await handler({ params: { path: "keyed/accounts" }, headers: { "acting-account": "9" }, node: {}, context: {} } as RouteEvent);
+    await handler({ params: { path: "agency/accounts" }, headers: { "acting-account": "9" }, node: {}, context: {} } as RouteEvent);
 
     expect(acting.at(-1)).toBeNull();
   });
@@ -226,7 +226,7 @@ describe("the relay's owner key and role", () => {
     globals.signedInUser = async () => ({ id: 2, name: "member-a", administrator: false });
 
     try {
-      await handler({ params: { path: "keyed/accounts" }, headers: { "owner-role": "administrator" }, node: {} } as RouteEvent);
+      await handler({ params: { path: "agency/accounts" }, headers: { "owner-role": "administrator" }, node: {} } as RouteEvent);
     } finally {
       globals.signedInUser = administrator;
     }
@@ -622,7 +622,7 @@ describe("a bundle's file its unit no longer serves", () => {
       return Response.json({ code: "not-found" }, { status: 404 });
     }
   });
-  const settings = { RELEASED_ADDRESS: `http://127.0.0.1:${released.port}` };
+  const settings = { AGENCY_ADDRESS: `http://127.0.0.1:${released.port}` };
   const manifestAsks = () => asked.filter((path) => path === "/console-manifest").length;
   const read = (path: string) => handler({ params: { path: `released${path}` }, node: {} } as RouteEvent).then((response) => response.status);
 
@@ -670,9 +670,9 @@ describe("the translator's ask of a unit the console calls directly", () => {
     );
 
   beforeAll(() => {
-    globals.useRuntimeConfig = () => ({ app: { baseURL: "/" }, public: { bmoUi: { translator: { service: "relayed", path: "/translations" } } } });
+    globals.useRuntimeConfig = () => ({ app: { baseURL: "/" }, public: { bmoUi: { translator: { service: "gate", path: "/translations" } } } });
     attachBundles([
-      { manifest: manifestOf("reader", { apiPrefix: "/console", calls: ["relayed"] }), unit: { address: unit.address, token: null }, words: {} },
+      { manifest: manifestOf("reader", { apiPrefix: "/console", calls: ["gate"] }), unit: { address: unit.address, token: null }, words: {} },
       { manifest: manifestOf("other", { apiPrefix: "/console" }), unit: { address: unit.address, token: null }, words: {} }
     ]);
   });

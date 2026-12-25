@@ -218,6 +218,44 @@ if [ ! -s "$key" ]; then
 fi
 '''
 
+# The hub's settings table under the name this release reads it by, the file as it stood kept beside it for the
+# release before this one. A file without the old table is left as it is.
+[[deploy.step]]
+id = "hub-settings"
+phase = "before-flip"
+command = '''
+set -eu
+settings="${BMO_DATA_DIR:-$HOME/.local/share/bmo/data}/env/web.toml"
+
+[ -f "$settings" ] || exit 0
+grep -qE '^[[:space:]]*\[jake[].]' "$settings" || exit 0
+cp -p "$settings" "$settings.before-hub"
+sed --follow-symlinks -i -E 's/^([[:space:]]*)\[jake([].])/\1[hub\2/' "$settings"
+echo "the hub's settings table renamed; the file as it stood is kept at $settings.before-hub"
+'''
+
+# What the console's settings files keep from an earlier install that this release reads otherwise: the deploy roots
+# are found under their folder alone, and the console's tool session names the slots it calls rather than the tools.
+[[deploy.step]]
+id = "console-settings"
+phase = "before-flip"
+command = '''
+set -eu
+data="${BMO_DATA_DIR:-$HOME/.local/share/bmo/data}"
+environment="$data/env/web-console.env"
+session="$data/tool-host/held/console.json"
+
+if [ -f "$environment" ] && grep -q '^DEPLOY_ROOTS=' "$environment" && grep -q '^DEPLOY_ROOTS_UNDER=' "$environment"; then
+  cp -p "$environment" "$environment.before-slots"
+  sed --follow-symlinks -i '/^DEPLOY_ROOTS=/d' "$environment"
+fi
+
+if [ -f "$session" ] && jq -e 'has("entries")' "$session" >/dev/null; then
+  cp -p "$session" "$session.before-slots"
+  jq '.namespaces -= ["explorer"] | del(.entries) | .slots = ["web/link-preview", "web/raster"]' "$session.before-slots" >"$session"
+fi
+'''
+
 # The server's settings held to what it stands on before the flip: a release is never put live on settings that
 # name no token or no chat agent (docs/boundary.md, 「Settings」), since `serve` refuses to stand without either.
 [[deploy.step]]

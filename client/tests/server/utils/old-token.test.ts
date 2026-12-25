@@ -201,7 +201,7 @@ describe("a call that carries no key", () => {
     expect(bearers(brain)).toEqual([OLD]);
   });
 
-  test("a refusal is not repeated where the address is no keyed unit's", async () => {
+  test("a refusal is not repeated where the address is no platform unit's", async () => {
     const response = await roadFetch(`${unlisted.address}/servers`, { headers: { authorization: `Bearer ${KEY}` } });
 
     expect(response.status).toBe(401);
@@ -230,8 +230,8 @@ describe("a socket opened to a unit", () => {
   afterAll(() => void server.stop(true));
 
   test("a refused socket is opened once more under the old token, and the first one's end is no end told", async () => {
-    process.env.CALENDAR_ADDRESS = `http://127.0.0.1:${server.port}`;
-    process.env.CALENDAR_TOKEN = OLD;
+    process.env.POCKET_ADDRESS = `http://127.0.0.1:${server.port}`;
+    process.env.POCKET_TOKEN = OLD;
     seen.length = 0;
 
     const ends: number[] = [];
@@ -251,7 +251,7 @@ describe("a socket opened to a unit", () => {
     expect(made).toHaveLength(2);
     expect(ends).toEqual([]);
     socket.close();
-    delete process.env.CALENDAR_ADDRESS;
-    delete process.env.CALENDAR_TOKEN;
+    delete process.env.POCKET_ADDRESS;
+    delete process.env.POCKET_TOKEN;
   });
 });

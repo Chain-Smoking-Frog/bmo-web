@@ -2,8 +2,9 @@ import { CONSOLE_MANIFEST_ROUTE, LAYER_BOUND, LAYER_VERSION, consoleManifest, mi
 
 import { ownerKeyOf, ownerRoleOf } from "./owner-key";
 import { personalName, personalPath } from "./personal-screens";
-import { ACCOUNT_SERVICE_UNIT, consoleKey } from "./console-key";
+import { ACCOUNT_SERVICE_UNIT, CORE_UNITS, consoleKey } from "./console-key";
 import { sectionAccessOf } from "./section-access";
+import { keepAttachments } from "./slots";
 import { bearerOf, unitAt, unitHeaders } from "./units";
 
 import type { SignedIn } from "./accounts";
@@ -15,7 +16,7 @@ import { mayRead, mayWrite } from "#shared/sections";
 import type { components } from "@web/server-client";
 
 // The console bundles the units bring (docs/web.md, 「Screens a unit brings」; bmo-ui's `docs/console-bundles.md`):
-// every unit the settings name or an attachment states is asked for its manifest, and a unit whose manifest reads,
+// every platform unit the settings name and every unit an attachment states is asked for its manifest, and a unit whose manifest reads,
 // on a release inside the range of the layer the console runs, brings its bundle, its words and its relay. The list
 // is the console's own and names no unit; a unit is whatever its manifest says.
 
@@ -77,11 +78,8 @@ export function onBundlesRead(listener: (bundles: readonly AttachedBundle[]) => 
   return () => listeners.delete(listener);
 }
 
-/** The prefix of Nuxt's runtime settings: the console's own, never a unit's address. */
-const CONSOLE_SETTING_PREFIX = "NUXT_";
-
-/** Every unit the settings name, as `<NAME>_ADDRESS` with an address set, with its token, each address once: of the
- * settings naming one address the shortest name is the unit's, and a longer one is a further credential on it. */
+/** Every platform unit the settings name, as `<NAME>_ADDRESS` with an address set, with its bearer, each address once:
+ * of the settings naming one address the shortest name is the unit's, and a longer one is a further credential on it. */
 export function namedUnits(environment: Record<string, string | undefined> = process.env): { name: string; unit: UnitAddress }[] {
   const named = new Map<string, { name: string; unit: UnitAddress }>();
   const keys = Object.keys(environment).toSorted((one, other) => one.length - other.length || one.localeCompare(other));
@@ -90,7 +88,7 @@ export function namedUnits(environment: Record<string, string | undefined> = pro
     const name = /^([A-Z][A-Z0-9_]*)_ADDRESS$/.exec(key)?.[1];
     const set = environment[key]?.trim() ?? "";
 
-    if (name === undefined || name.startsWith(CONSOLE_SETTING_PREFIX) || set === "") continue;
+    if (name === undefined || !CORE_UNITS.has(name) || set === "") continue;
 
     const address = set.replace(/\/+$/, "");
 
@@ -113,7 +111,7 @@ function sameAddress(address: string): string {
   }
 }
 
-/** The units the settings name, each with what the attachment of its name or address says of it, then each other
+/** The platform units the settings name, each with what the attachment of its name or address says of it, then each other
  * attached service at the address it states, called with the console's key. */
 export function unitsOf(attachments: readonly Attachment[], environment: Record<string, string | undefined> = process.env): NamedUnit[] {
   const units: NamedUnit[] = namedUnits(environment).map((named) => ({ ...named, section: null, tabbed: false, found: false }));
@@ -144,11 +142,15 @@ let listed: readonly Attachment[] = [];
 export async function attachmentsRead(environment: Record<string, string | undefined>, signal?: AbortSignal): Promise<readonly Attachment[]> {
   const account = unitAt(ACCOUNT_SERVICE_UNIT, environment);
 
-  if (account === null) return (listed = []);
+  if (account === null) {
+    keepAttachments([]);
+
+    return (listed = []);
+  }
 
   const value = (await answered(account, "/attachments", signal)) as { attachments?: unknown } | undefined;
 
-  if (Array.isArray(value?.attachments)) listed = value.attachments as Attachment[];
+  if (Array.isArray(value?.attachments)) keepAttachments((listed = value.attachments as Attachment[]));
 
   return listed;
 }
@@ -387,6 +389,7 @@ export function screenOf(bundle: AttachedBundle, baseURL: string, role: ConsoleR
     module: relayPath(baseURL, manifest, manifest.bundle),
     stylesheet: manifest.stylesheet === undefined ? null : relayPath(baseURL, manifest, manifest.stylesheet),
     words: bundle.words,
+    ...(bundle.section == null ? {} : { section: bundle.section.id }),
     counted: manifest.sidebarUnread !== undefined,
     ...(bundle.tabbed === true ? { tabbed: true as const } : {}),
     sidebarSection: role === null ? manifest.sidebarSection : sectionFor(manifest, role),

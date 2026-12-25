@@ -127,6 +127,10 @@ const features = useConsoleFeatures();
 const sections = computed(() => permissionSections(screens.value, features.value));
 const address = computed(() => `/api/users/${encodeURIComponent(props.user)}/sections`);
 
+// The set as the account service last answered it. A save is written whole, so what it holds of a section the table
+// lists no row for is handed back as it stands: a service that is away must not cost anyone a grant.
+let answered: readonly SectionRow[] = [];
+
 // Every section with what the person holds of it; one the answer leaves out is held neither way.
 function rowsOf(held: readonly SectionRow[]): PermissionRow[] {
   const bySection = new Map(held.map((row) => [row.section, row]));
@@ -140,12 +144,16 @@ function rowsOf(held: readonly SectionRow[]): PermissionRow[] {
   }));
 }
 
+const unlisted = (listed: readonly PermissionRow[]): SectionRow[] =>
+  answered.filter((held) => (held.read || held.write) && !listed.some((row) => row.section === held.section));
+
 // A failure stands in the table's place until a read goes through, a read asked again spinning on its button.
 async function read(): Promise<void> {
   reading.value = true;
 
   try {
-    rows.value = rowsOf(await $fetch<SectionRow[]>(address.value));
+    answered = await $fetch<SectionRow[]>(address.value);
+    rows.value = rowsOf(answered);
     failure.value = "";
   } catch (error) {
     failure.value = failureText(error, t("permissions.error.sections_read_failed"));
@@ -176,9 +184,10 @@ async function change(row: PermissionRow, field: "read" | "write", on: boolean):
   try {
     const written = await $fetch<SectionRow[]>(address.value, {
       method: "PUT",
-      body: { sections: rows.value.map(({ section, read, write }) => ({ section, read, write })) }
+      body: { sections: [...unlisted(rows.value), ...rows.value].map(({ section, read, write }) => ({ section, read, write })) }
     });
 
+    answered = written;
     rows.value = rowsOf(written);
   } catch (error) {
     Object.assign(row, before);

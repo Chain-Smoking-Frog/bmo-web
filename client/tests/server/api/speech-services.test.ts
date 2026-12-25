@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, test } from "bun:test";
 
 import { globalsRestoredAfter } from "../../support/globals";
 import { asked, routeOf } from "../../support/nitro";
-import { answer, standIn } from "../../support/units";
+import { answer, standIn, standInSlot } from "../../support/units";
 
 // The registration routes of a live talk's speech services (docs/web.md, 「Live talk」): whose the call is by its
 // scope, the key written to the secret store alone, and what stays where one step fails.
@@ -28,8 +28,8 @@ const store = standIn(
   { headers: true }
 );
 
-const voice = standIn(
-  "VOICE",
+const voice = standInSlot(
+  "receiver/speech",
   (one) => {
     const path = one.path.split("?")[0];
 

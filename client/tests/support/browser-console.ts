@@ -11,7 +11,7 @@
 // exit code.
 
 import { join } from "node:path";
-import { existsSync, mkdtempSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { SQL } from "bun";
 
@@ -216,7 +216,8 @@ try {
       const path = new URL(request.url).pathname;
 
       if (path === "/sent") return Response.json({ mails: sentMails });
-      if (request.headers.get("authorization") !== `Bearer ${TOKEN}`) return Response.json({ code: "unauthorized", error: "no token" }, { status: 401 });
+      // The account server calls what fills its mail slot under its own key.
+      if (request.headers.get("authorization") !== "Bearer web-key") return Response.json({ code: "unauthorized", error: "no key" }, { status: 401 });
       if (path === "/outgoing-servers") return Response.json({ items: [{ id: "relay-a", name: "Relay A", host: "relay.example.test" }], more: false });
 
       if (path === "/system-mails" && request.method === "POST") {
@@ -367,7 +368,15 @@ try {
   // The socket is opened after every unit's port, and refuses a caller without the token once it stands.
   await answering("the stand-ins", toolSocket, 30, async () => (await fetch("http://stand-ins/", { unix: toolSocket })).status === 401);
 
+  // The server's own data root, where the units' keys stand.
+  const serverData = join(scratch, "server-data");
+  const unitKeys = join(serverData, "env", "identity");
+
+  mkdirSync(unitKeys, { recursive: true });
+  writeFileSync(join(unitKeys, "web.token"), "web-key");
+
   const serverEnv = {
+    BMO_DATA_DIR: serverData,
     BMO_WEB_SERVER_DATABASE__URL: databaseUrl,
     BMO_WEB_SERVER_SERVER__TOKEN: TOKEN,
     BMO_WEB_SERVER_SERVER__LISTEN: `127.0.0.1:${serverPort}`,
@@ -380,9 +389,7 @@ try {
     BMO_WEB_SERVER_RECEIVER__TOKEN: TOKEN,
     // The bmo-secret stand-in, the store the account service's secret routes front.
     BMO_WEB_SERVER_SECRETS__BASE: `http://127.0.0.1:${secretStore.port}`,
-    BMO_WEB_SERVER_SECRETS__TOKEN: TOKEN,
-    BMO_WEB_SERVER_MAIL__BASE: mailAddress,
-    BMO_WEB_SERVER_MAIL__TOKEN: TOKEN
+    BMO_WEB_SERVER_SECRETS__TOKEN: TOKEN
   };
 
   const buildEnv = {
@@ -405,7 +412,7 @@ try {
     NUXT_PUBLIC_BMO_UI_TRANSLATOR_SERVICE: "gate",
     NUXT_PUBLIC_BMO_UI_TRANSLATOR_PATH: "/translations",
     KEEPALIVE_CONSUMER: "console",
-    DEPLOY_ROOTS: scratch,
+    DEPLOY_ROOTS_UNDER: join(scratch, "deploys"),
     // No testbed program stands there, so the console reads the testbed's queue as empty and never the machine's own;
     // the test that reads a row's testbed line answers it through the page's own route.
     TESTBED_BIN: join(scratch, "no-testbed"),
@@ -450,7 +457,11 @@ try {
   await answering("the account service", `http://127.0.0.1:${serverPort}/health`, 30);
 
   // The user script runs the account command once the model is in force, so it is told the service to run.
-  const consoleEnv = { ...buildEnv, BMO_WEB_SERVER_BIN: binary };
+  const consoleEnv = { ...buildEnv, BMO_WEB_SERVER_BIN: binary, BMO_DATA_DIR: serverData };
+
+  // This process calls the account service as the console too. Set only now, so the testbed runs above keep the
+  // machine's data root.
+  process.env.BMO_DATA_DIR = serverData;
 
   // The user script's account command runs the service binary, which reads the settings the service was started
   // on, so it is given them too.
@@ -539,12 +550,12 @@ try {
   // The account service asked in the first account's name.
   const service = (path: string, init: RequestInit = {}): Promise<Response> =>
     fetch(`http://127.0.0.1:${serverPort}${path}`, {
-      ...init,
       headers: {
         authorization: `Bearer ${TOKEN}`,
         "owner-key": users.find((user) => user.name === ACCOUNTS[0]![0])!.user,
         "content-type": "application/json"
-      }
+      },
+      ...init
     });
   // The second stand-in screen is an app (docs/accounts.md, 「An app's two settings」): its two kinds declared as the
   // unit publishing it would declare them — its `on` kind raising at a person's own link alone — offered and on
@@ -649,44 +660,23 @@ try {
     if (!declared.ok) throw new Error(`the brain's kind ${key} was refused: ${declared.status} ${await declared.text()}`);
   }
 
-  // bmo-artifact's storage setting, declared as bmo-artifact declares it as it stands (its `docs/artifact.md`, 「The
-  // setting」).
-  const storage = await service("/chain/kinds/artifact.storage", {
-    method: "PUT",
-    body: JSON.stringify({
-      key: "artifact.storage",
-      declaredBy: "artifact",
-      description: "artifact.storage",
-      shape: "json",
-      choices: [],
-      mode: "nearest",
-      rules: false,
-      levels: ["platform", "unit"],
-      unitPermission: "manage",
-      personWriter: "heads"
-    })
-  });
+  // The units filling the console's slots, each stating its own under its key (docs/web.md, 「What fills a slot」).
+  for (const [namespace, address, slot, settings] of [
+    ["node", units.NODE_ADDRESS, "agency/machines", {}],
+    ["telegram", units.TELEGRAM_ADDRESS, "receiver/road", { key: "telegram" }],
+    ["mail", mailAddress, "web/mail", {}]
+  ] as const) {
 
-  if (!storage.ok) throw new Error(`the artifact's storage kind was refused: ${storage.status} ${await storage.text()}`);
+    writeFileSync(join(unitKeys, `${namespace}.token`), `${namespace}-key`);
 
-  // bmo-mail's servers a link offers, declared as bmo-mail declares it as it stands (its `docs/api.md`, 「Servers」).
-  const mailServers = await service("/chain/kinds/mail.servers", {
-    method: "PUT",
-    body: JSON.stringify({
-      key: "mail.servers",
-      declaredBy: "mail",
-      description: "mail.servers",
-      shape: "json",
-      choices: [],
-      mode: "layered",
-      rules: false,
-      levels: ["platform", "unit"],
-      unitPermission: "manage",
-      personWriter: "heads"
-    })
-  });
+    const attached = await service("/attachments", {
+      method: "PUT",
+      headers: { authorization: `Bearer ${TOKEN}`, "caller-key": `${namespace}-key`, "content-type": "application/json" },
+      body: JSON.stringify({ address, name: { en: namespace }, icon: "i-material-symbols-dns-outline", fills: [{ slot, settings }] })
+    });
 
-  if (!mailServers.ok) throw new Error(`the mail servers kind was refused: ${mailServers.status} ${await mailServers.text()}`);
+    if (!attached.ok) throw new Error(`the attachment of ${namespace} was refused: ${attached.status} ${await attached.text()}`);
+  }
 
   // The media room's reader and the session test's each have a sender of their own, linked as the administrator links
   // one, naming himself.

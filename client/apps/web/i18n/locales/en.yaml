@@ -63,13 +63,8 @@ common:
     tab_machine: "Machine"
     tab_install: "Install"
     tab_designations: "Additional machines"
-    tab_server: "Server"
-    tab_security: "Security and sign-in"
     tab_profile: "Profile"
     tab_contact: "Contact"
-    tab_target: "What to collect"
-    tab_schedule: "Filters and cadence"
-    tab_structure: "Structure"
     tab_run: "Run conditions"
     tab_attachments: "Skills and MCP"
     time: "Time"
@@ -248,7 +243,6 @@ common:
     item_set_down: "{name} set down at place {place}"
     link_preview_loading: Loading link preview…
     loading: Loading…
-    loading_named: "Loading {name}…"
     members_loading: Loading people shared with…
     muted: Muted
     next_in: "Playing in {n}s"
@@ -927,10 +921,6 @@ room:
     room_add_room: Room
     room_add_search: Search names
     road_record: Room record
-    road_telegram: Telegram
-    road_kakao: KakaoTalk
-    road_teams: Microsoft Teams
-    road_discord: Discord
     road_other: "Messenger ({key})"
     room_add_service: Chat service
     room_add_supervisor: Group supervisor
@@ -1104,226 +1094,19 @@ room_federation:
   error:
     act: "That did not go through."
     settings: "The settings were not saved."
-cards:
-  label:
-    block: "Block {n}"
-    blocks: "Blocks {from}–{to}"
-    board: All
-    card_alone: Card only
-    card_memory: Card memory
-    card_of: "{node} card {n}"
-    chart: VRAM by card
-    context: "CUDA context ({process})"
-    driver: Driver reserved
-    events: History
-    fill: Fill
-    free: Free VRAM
-    full_attention: "{n} full-attention blocks"
-    kind: Kind
-    load: Load
-    master: Master
-    mtp: MTP
-    nodes: Nodes
-    occupant: Occupant
-    on_demand: On demand
-    others: Outside the group
-    outside: Outside services
-    output: Output layer
-    pool: One pool
-    priority: Priority
-    priority_rule: "Set in the arbiter's rules file ({file}); it can't be changed from the console."
-    priority_value: Priority
-    queue: Queue
-    ram: RAM dump
-    resident: Resident
-    rules: Rules
-    service: Service
-    spread: Placement
-    spread_many: Several nodes
-    spread_one: One node
-    store: Dump store
-    tier: Tier
-    turn: Turn
-    unit: Unit
-    unload: Unload
-    unplaced_chunk: Off card
-    unsplit: Driver and context
-    version: Version
-    vram: VRAM
-    waiting: On-hold queue
-    where: State
-  status:
-    claim: "Claimed by {who}"
-    claim_on: "Claimed on {nodes}"
-    connected: Connected
-    evicted: NVMe
-    expected: "Expected {t}"
-    extents: "{n} extents · {s} slots"
-    free_short: "{m} free"
-    held: Waiting
-    in_ram: RAM
-    loading: Reading the arbiter
-    lost: Disconnected
-    lost_since: "Disconnected for {t}"
-    mixed: Partial
-    no_queue: Nothing waiting
-    no_turn: No turn
-    no_units: No units loaded
-    on_card: Loaded
-    position: "No. {n}"
-    ram_available: "{m} available"
-    ram_floor: "{m} reserved for claims"
-    ram_max: "Max {m}"
-    rules_error: "Couldn't read the rules"
-    stage: "Stage wait {t}"
-    turns: "Used {n}"
-    unknown: Unknown
-    unplaced: Unloaded
-    waiting: "{n} waiting"
-  error:
-    master: "Can't connect to the master."
 hardware:
-  title:
-    board: Motherboard
-    cpu_limit: Temperature limit
-    live: Live
-    name: Name
-    name_change: "Rename \"{name}\""
-    node_removal: Remove node
-    node_remove_ask: "Remove the node \"{name}\"?"
-    ownership: Ownership
-    ownership_change: "Change ownership of \"{name}\""
-    record: History
-    storage: Storage
-    system: System
   label:
-    band_point: "{mean} ({min}–{max})"
-    clock: Clock
-    clock_peak: Peak clock
-    column_account: Owner account
-    column_kind: Connection
-    column_node: Node
-    column_ownership: Ownership
-    column_state: State
-    criteria_fill: "Green below {mild} · yellow from {mild} · orange from {warm} · red from {hot}"
-    criteria_temperature: "Limit {limit} ({source}) · green below {near} · orange from {near} · red from {limit}"
-    criteria_temperature_slowdown: "Limit {limit} ({source}) · green below {near} · orange from {near} · red from {limit} · red while throttling"
-    criteria_temperature_slowdown_only: Limit unknown · red while throttling
-    criteria_temperature_unknown: Limit unknown
-    failed_services: Failed services
-    fan: Fan
-    host: Host
-    kernel: Kernel
     kind_hub: Jake
-    kind_local: Local
     kind_ssh: SSH
-    limit_source_chip: chip
-    limit_source_driver: driver
-    limit_source_set: set
-    load: Load
-    memory: Memory
-    memory_clock: Memory clock
-    mount: Mount
-    node_leave: Remove jake from this PC and disconnect
-    node_name: Node name
-    no_account: No account
-    no_nodes: No nodes
-    no_nodes_found: No nodes found
-    ownership: Ownership
-    ownership_all: All
-    ownership_personal: Personal
-    ownership_personal_node: Personal node
-    ownership_personal_of: "Personal node · {name}"
-    ownership_shared: Shared
-    ownership_shared_node: Shared node
-    off_named: "{label} (off)"
-    power: Power
-    range: "{min}–{max}"
-    service_counts: "Running {running} · failed {failed}"
-    services: Services
-    span_15m: 15 min
-    span_1h: 1 hour
-    span_24h: 24 hours
-    span_30d: 1 month
-    span_5m: 5 min
-    span_6h: 6 hours
-    span_7d: 1 week
-    state_auth: Authentication failed
-    state_connected: Connected
-    state_disconnected: Disconnected
-    state_error: Error
-    state_hostkey: Host key mismatch
-    state_unknown: Not checked yet
-    state_unreachable: Unreachable
-    storage_hdd: HDD
-    storage_network: Network
-    storage_nvme: NVMe
-    storage_ssd: SSD
-    storage_usb: USB
-    storage_virtual: WSL virtual disk
-    swap: Swap
-    tab_devices: Devices
     tab_logs: Logs
-    tab_nodes: Nodes
-    tab_services: Services
-    temperature: Temperature
     threads: "{n} threads"
-    tracking: Live tracking
-    unread: "Couldn't read"
     unknown_account: "Unknown account {id}"
-    uptime: Uptime
-    usage: Usage
-    used: Used
   aria:
-    core_usage: "{name} usage {usage} clock {clock}"
-    live_summary: "{label} live: latest {last}"
     monitor_tabs: Monitor sections
-    ownership_filter: Ownership filter
-    range_summary: "{label} {span}: {range}"
-    span: History period
   error:
-    bad_span: "The monitor doesn't render that period."
-    cpu_limit_body: Send the device and the temperature limit.
-    cpu_limit_failed: "Couldn't change the temperature limit."
-    cpu_limit_range: The temperature limit must be above 0 °C and below 127 °C.
-    name_failed: "Couldn't change the name."
-    no_machine: No such device.
     no_node: No such node.
-    node_leave_refused: "The hub didn't accept the disconnect, so the node wasn't removed. Check that jake on this PC is attached to the hub."
     node_name: "A node name is one line of at most {most} characters."
     node_name_taken: "A node with the same name already exists."
-    node_remove_failed: "Couldn't remove the node."
-    ownership_failed: "Couldn't change the ownership."
-    ownership_refused: "The node service didn't accept this ownership setting."
-    ownership_shape: Ownership must be shared or personal.
-    readings_failed: "Couldn't load the device status."
-    record_failed: "Couldn't load the history."
-    tracking_direction: Send the device and an on or off value.
-    tracking_failed: "Couldn't change live tracking."
-    users_failed: "Couldn't load the account list."
-  status:
-    account_loading: Loading owner account…
-    board_loading: Loading motherboard…
-    cpu_loading: Loading CPU…
-    memory_loading: Loading memory…
-    name_loading: Loading name…
-    nodes_loading: Loading nodes…
-    no_sensor_library: No Windows sensor library
-    storage_loading: Loading storage…
-    system_loading: Loading system…
-    tracking_loading: Loading live tracking…
-    tracking_off: Live tracking off
-  action:
-    name_edit: Change
-    node_remove: Remove node
-    ownership_change: Change ownership
-    ownership_edit: Change
-  message:
-    node_leave: jake removes itself from this PC and leaves the hub. Otherwise the node comes back at the next check.
-    node_leave_unattached: "jake on this PC isn't attached to the hub right now, so it's only taken off the list. The node comes back when it reattaches."
-    node_removal: Takes this node off the monitor list.
-    node_remove_effect: A node taken off the list is no longer monitored.
-    personal_unmonitored: "Personal nodes aren't monitored."
 monitor_logs:
   label:
     all_categories: All categories
@@ -1354,12 +1137,9 @@ monitor_logs:
 screens:
   label:
     agents_group: "Agents · {name}"
-    artifact: Artifacts
     chat_id: Chat ID
-    code: Code review
     db: DB
     documents: Document viewer
-    files: Files
     find_description: "Go to a screen, room or agent"
     group_agents: Agents
     section_administration: System services
@@ -1368,14 +1148,10 @@ screens:
     name_original: "Original: {name}"
     internal_name: Internal name
     live: Live status
-    mail: Mail
     monitor: Monitor
     organization: Platform
-    remote: Remote
-    research: Research
     pipelines: Pipelines
     search: Search
-    siren: Cache siren
     rooms: Rooms
     brain: Brain
     catalogue: "Marketplace"
@@ -1394,7 +1170,6 @@ screens:
     agents_failed: "Couldn't load agents"
     bad_screen_name: Invalid screen name.
     no_tab_state: No tab state.
-    nodes_failed: "Couldn't load nodes"
     rooms_failed: "Couldn't load rooms"
     screen_unreachable: "The service isn't responding."
     screen_unfit: "This screen and the console are on versions that don't match, so it can't be opened."
@@ -1406,69 +1181,7 @@ screens:
     screen_unread: "{name}: {count} unread"
 siren:
   error:
-    load_failed: "Couldn't load the siren."
     unreachable: "The cache siren isn't responding."
-  aria:
-    agent_filter: Agent filter
-    kind_filter: Kind filter
-    model_filter: Model filter
-    request_filter: Request filter
-  label:
-    all_models: All models
-    cache_share: Cache reuse rate
-    cache_tokens_of: "Cache {tokens}"
-    cause_deploy: Deploy
-    cause_launch: Launch line moved
-    cause_reload: Document reload
-    chat_session: "{title} {agent}"
-    cold_requests: Re-prefill requests
-    filter: Filter
-    filter_count: "Filters {n}"
-    kind_burst: Burst
-    kind_cmd: Command
-    kind_cold: Re-prefill
-    kind_compact: Compaction
-    kind_error: Error
-    kind_growth: New-token spike
-    kind_notice: Notice
-    kind_quota: Quota
-    kind_refusal: Model switch
-    kind_request: Request
-    kind_start: First request
-    kind_warm: Cache
-    last_request: Last request
-    minute_tokens: "{tokens} new tokens"
-    moving_sessions: Sessions active in the last 30 min
-    new_tokens: New tokens in the last minute
-    new_tokens_of: "New {tokens}"
-    no_known_cause: No recorded cause
-    note_burst: "{count} requests in {seconds}s"
-    note_compact: Compaction
-    note_effort_model: Model or effort changed
-    note_image: Image
-    note_model_switch: Model switch
-    note_prefix_changed: Prefix changed
-    note_session_start: First request of the session
-    note_tool_search: Tool search
-    note_ttl_expired: Cache TTL expired
-    note_unknown: Unknown
-    note_usage_unavailable: Usage not provided
-    sirens: Sirens raised
-    unnamed: Other
-    window_last: Tally start and last request
-    window_since: Tally start
-  message:
-    thresholds_armed: "Last 10 min, new tokens per minute · alarm from {threshold} new tokens · cache lifetime {minutes} min · alarm on"
-    thresholds_quiet: "Last 10 min, new tokens per minute · alarm from {threshold} new tokens · cache lifetime {minutes} min · alarm off"
-  status:
-    end: End
-    figures_loading: Loading figures…
-    more_loading: Loading more…
-    no_matching: No matching requests
-    no_requests: No requests
-    requests_loading: Loading recent requests…
-  title:
-    recent_requests: Recent requests
 todo:
   error:
     workspace_at_work: "A job is at work, so the workspace cannot be cleaned."
@@ -1984,12 +1697,12 @@ settings:
   title:
     settings: Settings
   label:
+    supervisor: Supervisor
     col_facts: "Specs"
     col_written: "Written"
     col_permissions: "Permissions"
     col_version: "Version"
     col_kind: "Kind"
-    col_hits: "Applied"
     col_attached: "Attached agents"
     col_origin: "Source"
     col_last_active: "Last active"
@@ -2014,7 +1727,6 @@ settings:
     sign_ins: Sign-in history
     agent: My supervisor
     briefing: Voice briefing
-    hearing: "Hearing corrections"
     voice: Audio
     notifications: Notifications
     palette: Rooms
@@ -3015,79 +2727,10 @@ agent_session:
     handoff_failed: "Could not hand the session over."
     reset_failed: "Could not reset the session."
 org_storage:
-  title:
-    storage: Artifact storage
   label:
     tab: Artifact storage
-    place: Storage location
-    follows: "Use parent setting · {place}"
-    optional: Optional
-    unset: None
-    folder_help: "{'{login}'} becomes the user's login and {'{document}'} the document number."
-    place_local: This server
-    place_sharepoint: SharePoint
-    sharepoint_site: Site ID
-    sharepoint_drive: Drive ID
-    sharepoint_folder: Folder
-    sharepoint_account: Token account
-    sharepoint_account_unset: "The document's owner"
   error:
     locked: "An organization above has locked this, so it can't be changed."
-    forbidden: "You don't have permission to set this organization's artifact storage."
-    bad_value: "The storage location setting isn't valid."
-    unavailable: "Can't connect to the artifact service. Try again in a moment."
-    failed: "Couldn't set the artifact storage."
-org_mail:
-  title:
-    edit: Edit server
-  label:
-    none: "No mail servers"
-    address: "Address"
-    account_count: "Accounts"
-    tab: Mail servers
-    incoming: Incoming servers
-    outgoing: Outgoing servers
-    accounts: "{count} accounts"
-    protocol: Protocol
-    protocol_imap: IMAP
-    protocol_pop3: POP3
-    protocol_smtp: SMTP
-    host: Host
-    port: Port
-    security: Security
-    security_tls: TLS
-    security_starttls: STARTTLS
-    security_none: No encryption
-    tls_name: Certificate name
-    auth: Sign-in
-    auth_password: Account sign-in
-    auth_none: No sign-in
-    test_reached: Connected
-    test_unreached: Not connected
-  placeholder:
-    port: "{port} (default)"
-  action:
-    add: Add server
-    edit: Edit
-    test: Test connection
-  status:
-    loading: Loading mail servers…
-  message:
-    auth_sending_only: "Applies to a sending server only."
-    tls_name_used: "Used with encryption."
-    delete_confirm: Delete this server?
-    not_installed: The mail service isn't installed.
-  error:
-    forbidden: "You don't have permission to set this organization's mail servers."
-    locked: "An organization above has locked this, so it can't be changed."
-    in_use: "Accounts are using this server, so it can't be deleted."
-    bad_value: "The server settings aren't valid."
-    not_found: "Can't find the server."
-    unavailable: "Can't connect to the mail service. Try again in a moment."
-    not_ready: "The mail service has no account service set up."
-    read_failed: "Couldn't load the mail servers."
-    test_failed: "Couldn't test the connection."
-    failed: "Couldn't set the mail servers."
 own_roles:
   title:
     add: "Add role"
@@ -3401,6 +3044,7 @@ agents:
     search_depth: Search depth
     vitals: Agent metrics
   error:
+    research_supervisor_read_failed: "Couldn't read the research supervisor."
     output_language_read_failed: "Couldn't load the output language settings."
     peak_days_refused: "Check the days. A list that holds as many automatic rest hours as it may takes no more."
     peak_time_refused: "Check the time."
@@ -3508,6 +3152,7 @@ agents:
     notice_setting_refused: Enter a whole number at or above the minimum.
     workspace_failed: "The workspace could not be saved."
   label:
+    research_supervisor: Research supervisor
     output_message_language: "Text messages"
     output_voice_language: "Voice messages"
     output_briefing_language: "Voice briefings"
@@ -3948,6 +3593,7 @@ agents:
     registry_name: "Lowercase letters, digits, hyphens"
     token_path: Absolute path of the token file
   status:
+    research_supervisor_loading: Loading the research supervisor
     output_language_loading: "Loading the output language settings"
     peak_korean: "Korea time {time}"
     peak_every_except: "All providers but {names}"
@@ -4100,323 +3746,6 @@ live:
     stop_confirm_default: Stop the run?
   status:
     stopping: Stopping
-research:
-  aria:
-    default_preset_named: "Make preset {name} the default"
-    copy_preset_named: "Duplicate preset {name}"
-    branches_of: "{key} branches"
-    category_filter: Category filter
-    delete_source_named: "Delete source #{id}"
-    dismiss_named: "Dismiss {name}"
-    edit_source_named: "Edit source #{id}"
-    follow_up_named: "Request a follow-up on {name}"
-    front_named: "Move {name} to the front"
-    log: Run log
-    minutes_of: "{key} time"
-    open_run_named: "Open the run record for {name}"
-    reask_named: "Request {name} again"
-    repair_named: "Open repair job #{id}"
-    resume_named: "Resume {name}"
-    sections: Research sections
-    state_filter: State filter
-    stop_named: "Stop {name}"
-    edit_topic_named: "Edit topic {name}"
-    delete_topic_named: "Delete topic {name}"
-    edit_preset_named: "Edit preset {name}"
-    delete_preset_named: "Delete preset {name}"
-    export_preset_named: "Export preset {name}"
-    link_handle: "Draw a link from {name}"
-  error:
-    preset_default_failed: "Could not change the default preset."
-    preset_default_held: "The default preset cannot be deleted. Make another preset the default first."
-    ask_conflict: "The same item is already waiting, running or stuck."
-    ask_failed: "Couldn't send the request."
-    ask_refused: "The research unit didn't accept this name or address."
-    dismiss_conflict: "This item can't be dismissed in its current state."
-    supervisor_read_failed: "Couldn't read the research supervisor."
-    dismiss_failed: "Couldn't dismiss it."
-    engines_unread: "Couldn't read search engine status: {reason}"
-    failed: "The research unit couldn't handle the request."
-    follow_conflict: "The same item is already waiting, running or stuck, or the research to follow up has no document yet."
-    follow_missing: The research unit has no such category or research to follow up.
-    follow_refused: "The research unit didn't accept this name, address or research to follow up."
-    forbidden: "You don't have permission to change this in research."
-    front_conflict: "This item can't be moved to the front in its current state."
-    front_failed: "Couldn't move it to the front."
-    no_category: The research unit has no such category.
-    no_item: The research unit has no such item.
-    no_run: The research unit has no such run record.
-    no_source: The research unit has no such source.
-    queue_read_failed: "Couldn't read the queue."
-    reask_conflict: "This item isn't stuck, so it can't be requested again."
-    reask_failed: "Couldn't request it again."
-    refused: "The research unit didn't accept this value."
-    run_read_failed: "Couldn't read the run record."
-    settings_read_failed: "Couldn't read research settings."
-    source_delete_failed: "Couldn't delete the source."
-    source_refused: "The research unit didn't accept this source."
-    source_save_failed: "Couldn't save the source."
-    sources_read_failed: "Couldn't read sources."
-    state_change_failed: "Couldn't change the state."
-    state_read_failed: "Couldn't read research status."
-    unreachable: "The research unit isn't responding."
-    topic_refused: "The research unit didn't accept this topic. The name must start with a lowercase letter and use only lowercase letters, digits and -, up to 32 characters; the instruction can't be empty; a calendar needs an ID; and the preset must still exist."
-    topic_taken: A category with that name already exists.
-    topic_held: "Sources or waiting or running items still use this topic, so it can't be deleted."
-    topic_name: "The name starts with a lowercase letter and uses only lowercase letters, digits and -, up to 32 characters."
-    topic_save_failed: "Couldn't save the topic."
-    topic_delete_failed: "Couldn't delete the topic."
-    preset_refused: "The research unit didn't accept this preset. The name and node keys use only lowercase letters, digits and -; every node needs its Korean and English names and what it holds; and a link joins two different nodes."
-    no_preset: The research unit has no such preset.
-    preset_held: "This is the default preset, or a category still uses it, so it can't be deleted."
-    presets_read_failed: "Couldn't read presets."
-    no_map: This run has no mind map.
-    preset_name: Lower-case letters, digits and - only.
-    preset_taken: That name is taken.
-    node_key: Lower-case letters, digits and - only.
-    node_key_taken: Another node holds this key.
-    preset_save_failed: The preset could not be saved.
-    preset_file_json: "This is not a JSON file."
-    preset_file_format: "This is not a preset file."
-    preset_file_version: "This version of the file is not supported."
-    preset_file_shape: "The file's contents do not match the preset format."
-    preset_import_failed: "Couldn't import the preset."
-    preset_delete_failed: The preset could not be deleted.
-    map_read_failed: The mind map could not be read.
-  message:
-    dismiss_confirm: Dismiss this item from the queue?
-    dismiss_note: "Dismissed items aren't looked for again."
-    every_help: "Leave empty to use the category's interval"
-    gap_help: "Leave empty to use the web tool's value"
-    source_delete_confirm: "Delete source #{id}?"
-    source_delete_note: Items this source found are kept.
-    words_help: Separate with commas
-    topic_delete_confirm: Delete this topic?
-    topic_delete_note: Its receiving room settings go with it. Documents already posted stay.
-    topic_name_help: "Can't be changed after it's created."
-    topic_instruction_help: Describe what to look for and how to organize it.
-    calendar_help: Writes found events that have a date to the calendar.
-    topic_preset_help: "Organizes the research into a mind map of this preset's nodes."
-    preset_delete_confirm: Delete this preset?
-    node_key_help: Lower-case letters, digits and -
-    node_optional_help: Taken only by a research that names it.
-  label:
-    preset_shared: "Shared"
-    preset_default: "Default"
-    address: Address
-    all_categories: All categories
-    all_states: All states
-    asked: Requested
-    because: Why / what you want to know
-    branch_role: Branch role
-    branches: Branches
-    cadence: "Read every {n} min"
-    cap_counts: "Waiting {waiting} · running {running}"
-    category: Category
-    closes: Web tool closes
-    default_road: Default route
-    depth: Depth
-    document: Document
-    engine: Engine
-    engine_gap: Engine gap
-    every: Interval
-    every_category: "Category interval {n} min"
-    every_value: "Every {n} min"
-    exclude_words: Words to exclude
-    failure_count: "{n} failures in a row"
-    failures: Failures
-    filter: Filter
-    filter_exclude: "Exclude {words}"
-    filter_require: "Include {words}"
-    finished: Finished
-    fit: Fits
-    fit_nodes: "Fits · {nodes}"
-    gap_value: "{n}ms"
-    gather: "Gather every {n} min"
-    held: On hold
-    hold_bench: Bench
-    hold_reported: Reported
-    hold_restore: Waiting to restore
-    hold_waiting_card: Waiting for a card
-    hold_since: "Since {time}"
-    host_gap: Host gap
-    item_state_dismissed: Dismissed
-    item_state_finishing: Finishing
-    item_state_fit: Review requested
-    item_state_reported: Reported
-    item_state_running: Running
-    item_state_stuck: Stuck
-    item_state_taken: Handled
-    item_state_waiting: Waiting
-    key: Key
-    kind: Kind
-    kind_arxiv: arXiv
-    kind_github_releases: GitHub releases
-    kind_huggingface_search: Hugging Face search
-    kind_huggingface_trending: Hugging Face trending
-    kind_rss: RSS
-    language_en: English
-    language_ko: Korean
-    last_try: "Last try {time}"
-    last_try_untimed: Last try
-    limit: Per read
-    limit_value: "{n} items"
-    log_kind_answer: Answer
-    log_kind_asked: Request
-    log_kind_branch: Branch
-    log_kind_ended: Ended
-    log_kind_filed: Filed
-    log_kind_round: Round
-    log_kind_seated: Assigned
-    log_kind_told: Notice
-    loop_changed: "Changed {time}"
-    loop_running: Running
-    loop_stopped: All stopped
-    minute_unit: min
-    minutes: Time
-    minutes_value: "{n} min"
-    narration: "Narration {language}"
-    observed: Checked
-    origin_asked: "Request: {because}"
-    origin_follow_up: "Follow-up on “{title}”"
-    origin_follow_up_document: "Follow-up on document #{id}"
-    origin_source: "Source: {source}"
-    origin_source_gone: "Source: no longer exists"
-    outcome: Result
-    outcome_answered: Answered
-    outcome_cut: Cut short
-    outcome_failed: Failed
-    profile_browse: Browse
-    profile_search_basic: Basic search
-    profile_search_exhaustive: Exhaustive search
-    profile_search_thorough: Thorough search
-    query: Question
-    read_at: Last read
-    reason: Reason
-    repair: "Repair #{id}"
-    require_words: Words to include
-    retry_at: "Retry {time}"
-    road: Route
-    run_error: Error
-    run_state_closed: Closed
-    run_state_running: Running
-    run_state_waiting: Waiting
-    search_words: Search terms
-    shape_advisory: Security advisory
-    shape_brief: Briefing
-    shape_investigation: Investigation
-    shape_manual: Manual
-    shape_manual_or_investigation: Manual · investigation
-    source_id: No.
-    source_target: Address · search terms
-    started: Started
-    state: State
-    state_degraded: Degraded
-    state_healthy: Healthy
-    state_running: Running
-    state_stopped: Stopped
-    state_suspended: Suspended
-    strategy: Fetch strategy
-    strategy_browser_first: Browser first
-    strategy_direct_only: Direct only
-    strategy_direct_then_browser: Direct first
-    stuck_count: "Stuck {n}"
-    supervisor: Supervisor
-    suspended_until: Suspended until
-    tab_queue: Queue
-    tab_settings: Settings
-    tab_sources: Sources
-    tries: "{n} tries"
-    unknown_value: "Unknown value {value}"
-    tab_topics: Topics
-    topic: Topic
-    topic_purpose: Purpose
-    topic_instruction: Instruction
-    topic_period: Interval
-    topic_calendar: Calendar
-    topic_running: Running
-    topic_stopped: Stopped
-    topic_counts: "Waiting {waiting} · running {running}"
-    period_unit: Interval unit
-    period_day: Days
-    period_hour: Hours
-    period_minute: Minutes
-    period_every_day: "Every {n} days"
-    period_every_hour: "Every {n} hours"
-    period_every_minute: "Every {n} min"
-    calendar_writes: Write to calendar
-    calendar_realm: Calendar type
-    calendar_mine: My calendar
-    calendar_organization: Organization calendar
-    calendar_id: Calendar ID
-    topic_preset: Preset
-    preset_none: No preset
-    tab_presets: Presets
-    mind_map: Mind map
-    subject: Subject
-    preset_purpose: Purpose
-    preset_nodes: Nodes
-    preset_links: Links
-    preset_file_counts: "Nodes {nodes} · Links {links}"
-    node_key: Key
-    node_ko: Korean name
-    node_en: English name
-    node_holds: What it holds
-    node_optional: Optional node
-    node_incomplete: Incomplete
-    node_missing: Nothing yet
-    link_label: Relation
-  status:
-    no_categories: No categories
-    no_engines: No search engines.
-    no_items: No items
-    no_log: No log
-    no_sources: No sources added
-    queue_end: End of queue
-    queue_loading: Loading the queue
-    queue_more_loading: Loading more of the queue
-    run_loading: Loading the run record
-    settings_loading: Loading research settings
-    sources_loading: Loading sources
-    state_loading: Loading research status
-    supervisor_loading: Loading the research supervisor
-    topics_loading: Loading topics
-    no_topics: No topics added
-    no_presets: No presets
-    presets_loading: Loading presets
-    map_loading: Loading the mind map
-    map_unselected: Press a node or a link to change it here.
-  title:
-    ask: Request an item
-    categories: Categories
-    engines: Search engines
-    fetching: Fetching
-    follow_up: Request a follow-up
-    limits: Limits per key
-    queue: Queue
-    run: Run record
-    source_add: Add source
-    source_edit: "Edit source #{id}"
-    sources: Sources
-    supervisor: Research supervisor
-    topic_add: Add topic
-    topic_edit: "Edit topic {name}"
-    preset_add: Add preset
-    preset_import: "Import preset"
-    preset_edit: "Edit preset {name}"
-  action:
-    preset_make_default: "Make default"
-    preset_copy: "Duplicate"
-    ask: Request
-    dismiss: Dismiss
-    follow_up: Follow up
-    front: Move to front
-    reask: Request again
-    resume: Resume
-    resume_all: Resume all
-    stop: Stop
-    stop_all: Stop all
-    node_add: Add node
 tool:
   label:
     bash: Shell
@@ -5045,29 +4374,20 @@ briefing:
     no_engine: No voice engine is set up for this console.
     not_found: "That voice briefing can't be found."
     one_switch: Only one switch can be changed at a time.
-    play_failed: "Couldn't play the voice briefing."
     settings_read_failed: "Couldn't read voice briefing settings."
     settings_write_failed: "Couldn't change voice briefing settings."
   action:
-    listen: Play
-    mute: Mute on this device
-    open: Go to line
-    pause: Pause
     play_trial: Preview
     reset_position: Reset
-    stop: Stop listening
     stop_trial: Stop
-    unmute: Unmute on this device
   label:
     pixels: px
-    played: "{at} / {length}"
     position_side: Position
     position_top: Height
     side_left: Left
     side_right: Right
     switch_all: All voice briefings
     switch_all_note: "When off, neither summary briefings nor full readings of lines are made."
-    title: Voice briefing
   status:
     settings_loading: Reading voice briefing settings…
 home:
@@ -6164,9 +5484,6 @@ messengers:
     keeping_none: "No messenger keeps a history"
     sign_in_ask: "BMO signs in to this service as you.\nEnter what you sign in with.\nIt is kept in your own secrets alone and never shown again."
     sign_in_kept: "Your sign-in is kept in your secrets.\nEnter only a field you change; the others keep what they hold."
-    discord_ask: "BMO signs in to your own Discord account itself.\nEnter the account's login and password, and with two-factor sign-in on, the login code from your authenticator app as well.\nWhere Discord mails you to confirm a sign-in from a new place, approve it in the mail; BMO signs in again shortly after.\nDiscord's terms forbid automating a user account and can end an account for it, so connecting one is your own decision about your own account.\nWhat you enter is kept in your own secrets alone and never shown again."
-    discord_kept: "Your Discord sign-in is kept in your own secrets.\nEnter only a field you change; the others keep what they hold."
-    discord_needs: "Discord needs no install and no sign-in on that node: it reaches Discord from there with the sign-in you set here."
     keeping_intro: "Choose whether messages of rooms you have not registered are recorded too.\nTurning it off leaves messages already kept as they are."
     keeping_rooms_empty: "No rooms that are not registered."
     registration: "{service} needs an app registration before messages can be read. Create an app at {url} and save the {fields} it gives you in the Secret Vault under Settings."
@@ -6292,25 +5609,6 @@ audio:
     output_unsupported: "This browser can't choose it."
   error:
     microphone: "Couldn't open the microphone."
-hearing:
-  label:
-    heard: "Heard as"
-    meant: "Meant"
-    hits: "Applied {count} times"
-  action:
-    add: "Add correction"
-  status:
-    loading: "Loading the corrections."
-  message:
-    none: "No corrections."
-    delete_confirm: "Delete this correction?"
-    delete_effect: "These words are left as heard from the next transcription on."
-  error:
-    bad_request: "The correction cannot be saved. The two must differ and hold 64 characters or fewer."
-    same: "The two are the same."
-    read_failed: "The corrections could not be read."
-    save_failed: "The correction could not be saved."
-    delete_failed: "The correction could not be deleted."
 service_requests:
   title:
     list: "Service permission requests"

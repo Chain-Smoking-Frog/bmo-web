@@ -36,10 +36,13 @@ export function settingsToolSession(env: NodeJS.ProcessEnv = process.env): ToolS
   return socket === "" || tokenFile === "" ? null : { socket, tokenFile };
 }
 
+/** A tool a call names: by its namespace and name, or by the slot whatever fills it stands for. */
+export type HostedTarget = { namespace: string; name: string } | { slot: string };
+
 /** Calls one hosted tool and answers its result, waiting at most `waitMs` for it; throws where no result comes. */
 export async function callHostedTool(
   session: ToolSession,
-  tool: { namespace: string; name: string },
+  tool: HostedTarget,
   input: Record<string, unknown>,
   waitMs: number
 ): Promise<ToolResult> {
@@ -52,7 +55,7 @@ export async function callHostedTool(
     body: JSON.stringify({ ...tool, input }),
     signal: AbortSignal.timeout(waitMs)
   });
-  const full = `${tool.namespace}/${tool.name}`;
+  const full = "slot" in tool ? tool.slot : `${tool.namespace}/${tool.name}`;
 
   if (!response.ok) throw new HostedToolFailed(`the tool host refused ${full} with ${response.status}`);
 

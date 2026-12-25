@@ -1044,7 +1044,7 @@ export async function readWorkNodes(): Promise<WorkNodeView[]> {
 // calls `jake`.
 function nodeKindWord(kind: string): string {
   if (kind === "ssh") return wording("hardware.label.kind_ssh");
-  if (kind === "jake") return wording("hardware.label.kind_hub");
+  if (kind === "hub") return wording("hardware.label.kind_hub");
 
   return wording("agents.label.unknown_code", { code: kind });
 }

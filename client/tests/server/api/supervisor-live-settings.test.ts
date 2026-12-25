@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 
 import { asked, routeOf, testerAdministers } from "../../support/nitro";
-import { answer, standIn } from "../../support/units";
+import { answer, standIn, standInSlot } from "../../support/units";
 
 import type { SupervisorSettingsView } from "../../../apps/web/shared/axes";
 
@@ -29,7 +29,7 @@ const agency = standIn("AGENCY", (one) => {
 });
 
 // The registration 3 is the one its asker may use.
-const voice = standIn("VOICE", () => answer({ items: [{ id: 3 }], more: false }), { headers: true });
+const voice = standInSlot("receiver/speech", () => answer({ items: [{ id: 3 }], more: false }), { headers: true });
 
 const route = await routeOf<SupervisorSettingsView>(import("../../../apps/web/server/api/supervisors/[name]/settings.patch"));
 

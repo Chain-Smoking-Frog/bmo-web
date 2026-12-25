@@ -7,14 +7,14 @@ import "../../support/render-page";
 
 import type { Component } from "vue";
 import type { MessagePlace } from "../../../apps/web/shared/types";
-import type { TelegramFragment } from "../../../apps/web/app/domain/telegram-fragments";
+import type { MessageFragment } from "../../../apps/web/app/domain/message-fragments";
 
 // A bubble's parts as the server renders them (docs/web.md, the room screen's messages).
 
 globalsRestoredAfter(["computed", "useI18n"]);
 Object.assign(globalThis, { computed, useI18n: () => ({ t: (key: string) => key }) });
 
-const Fragment = ((await import(new URL("../../../apps/web/app/components/TelegramFragment.vue", import.meta.url).pathname)) as { default: Component }).default;
+const Fragment = ((await import(new URL("../../../apps/web/app/components/MessageFragment.vue", import.meta.url).pathname)) as { default: Component }).default;
 
 const PlaceCard = ((await import(new URL("../../../apps/web/app/components/MessagePlace.vue", import.meta.url).pathname)) as { default: Component }).default;
 
@@ -46,7 +46,7 @@ describe("a place's card", () => {
   });
 });
 
-async function drawn(fragment: TelegramFragment): Promise<string> {
+async function drawn(fragment: MessageFragment): Promise<string> {
   return renderToString(createSSRApp({ render: () => h(Fragment, { fragment, chatId: 1, messageId: "1", state: new Set<number>() }) }));
 }
 

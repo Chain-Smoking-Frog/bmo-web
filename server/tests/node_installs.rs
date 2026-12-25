@@ -65,7 +65,7 @@ async fn stood() -> Stood {
   let nodes = Nodes {
     hub: hub.clone(),
     hub_url: "wss://hub.invalid".into(),
-    install_base: "https://install.invalid/jake".into(),
+    install_base: "https://install.invalid/agent".into(),
     agent_key: "agent-key".into(),
     stream_ports: vec![22, 47201],
   };
@@ -158,7 +158,7 @@ async fn an_install_line_carries_its_code_alone_and_its_script_the_accounts_mach
     asked(&stood.app, Method::GET, &format!("/node-install-scripts/{code}/install.sh"), None, None).await;
   assert_eq!(status, StatusCode::OK, "{script}");
   assert!(
-    script.contains("curl -fsSL 'https://install.invalid/jake/install.sh' | bash -s --"),
+    script.contains("curl -fsSL 'https://install.invalid/agent/install.sh' | bash -s --"),
     "{script}"
   );
   assert!(script.contains(&format!("--agent-name '{agent}'")), "{script}");
@@ -425,7 +425,7 @@ async fn the_agent_verb_makes_the_line_under_the_agency_s_key_with_no_token_the_
   let nodes = Nodes {
     hub: stood.hub.clone(),
     hub_url: "wss://hub.invalid".into(),
-    install_base: "https://install.invalid/jake".into(),
+    install_base: "https://install.invalid/agent".into(),
     agent_key: "agent-key".into(),
     stream_ports: vec![],
   };

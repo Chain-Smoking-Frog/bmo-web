@@ -5,7 +5,26 @@
 # is written at run time, or is another unit's to declare, so the list stays whole.
 
 # The account service's callers: each unit calling it under its own key is a member of its door, reads the account
-# model on a call that names no person, and acts for the people it names in Owner-Key.
+# model on a call that names no person, and acts for the people it names in Owner-Key. A service plugged into the
+# platform asks for these in its own declaration, which the three openings below let stand.
+
+[[relation]]
+subject = "service:?"
+relation = "member"
+object = "web/account-service:root"
+why = "a service calls the account service under its own key"
+
+[[relation]]
+subject = "service:?"
+relation = "viewer"
+object = "web/account-model:root"
+why = "a service reads the account model on a call that names no person"
+
+[[relation]]
+subject = "service:?"
+relation = "act_for"
+object = "web/user:*"
+why = "a service acts for the people it names in Owner-Key"
 
 [[relation]]
 subject = "service:agency"
@@ -14,46 +33,16 @@ object = "web/account-service:root"
 why = "agency calls the account service under its own key"
 
 [[relation]]
-subject = "service:approval"
-relation = "member"
-object = "web/account-service:root"
-why = "approval calls the account service under its own key"
-
-[[relation]]
-subject = "service:artifact"
-relation = "member"
-object = "web/account-service:root"
-why = "artifact calls the account service under its own key"
-
-[[relation]]
 subject = "service:brain"
 relation = "member"
 object = "web/account-service:root"
 why = "brain calls the account service under its own key"
 
 [[relation]]
-subject = "service:calendar"
-relation = "member"
-object = "web/account-service:root"
-why = "calendar calls the account service under its own key"
-
-[[relation]]
-subject = "service:discord"
-relation = "member"
-object = "web/account-service:root"
-why = "discord calls the account service under its own key"
-
-[[relation]]
 subject = "service:job"
 relation = "member"
 object = "web/account-service:root"
 why = "job calls the account service under its own key"
-
-[[relation]]
-subject = "service:node"
-relation = "member"
-object = "web/account-service:root"
-why = "node calls the account service under its own key"
 
 [[relation]]
 subject = "service:receiver"
@@ -68,30 +57,6 @@ object = "web/account-service:root"
 why = "web calls the account service under its own key"
 
 [[relation]]
-subject = "service:arbiter"
-relation = "member"
-object = "web/account-service:root"
-why = "arbiter calls the account service under its own key"
-
-[[relation]]
-subject = "service:attendance"
-relation = "member"
-object = "web/account-service:root"
-why = "attendance calls the account service under its own key"
-
-[[relation]]
-subject = "service:cache-siren"
-relation = "member"
-object = "web/account-service:root"
-why = "cache-siren calls the account service under its own key"
-
-[[relation]]
-subject = "service:cache-warmer"
-relation = "member"
-object = "web/account-service:root"
-why = "cache-warmer calls the account service under its own key"
-
-[[relation]]
 subject = "service:gate"
 relation = "member"
 object = "web/account-service:root"
@@ -104,64 +69,10 @@ object = "web/account-service:root"
 why = "pocket calls the account service under its own key"
 
 [[relation]]
-subject = "service:telegram"
-relation = "member"
-object = "web/account-service:root"
-why = "telegram calls the account service under its own key"
-
-[[relation]]
-subject = "service:kakaotalk"
-relation = "member"
-object = "web/account-service:root"
-why = "kakaotalk calls the account service under its own key"
-
-[[relation]]
-subject = "service:ms-teams"
-relation = "member"
-object = "web/account-service:root"
-why = "ms-teams calls the account service under its own key"
-
-[[relation]]
-subject = "service:face"
-relation = "member"
-object = "web/account-service:root"
-why = "face calls the account service under its own key"
-
-[[relation]]
-subject = "service:eye"
-relation = "member"
-object = "web/account-service:root"
-why = "eye calls the account service under its own key"
-
-[[relation]]
-subject = "service:song"
-relation = "member"
-object = "web/account-service:root"
-why = "song calls the account service under its own key"
-
-[[relation]]
-subject = "service:paint"
-relation = "member"
-object = "web/account-service:root"
-why = "paint calls the account service under its own key"
-
-[[relation]]
 subject = "service:agency"
 relation = "viewer"
 object = "web/account-model:root"
 why = "agency reads the account model on a call that names no person"
-
-[[relation]]
-subject = "service:approval"
-relation = "viewer"
-object = "web/account-model:root"
-why = "approval reads the account model on a call that names no person"
-
-[[relation]]
-subject = "service:artifact"
-relation = "viewer"
-object = "web/account-model:root"
-why = "artifact reads the account model on a call that names no person"
 
 [[relation]]
 subject = "service:brain"
@@ -170,28 +81,10 @@ object = "web/account-model:root"
 why = "brain reads the account model on a call that names no person"
 
 [[relation]]
-subject = "service:calendar"
-relation = "viewer"
-object = "web/account-model:root"
-why = "calendar reads the account model on a call that names no person"
-
-[[relation]]
-subject = "service:discord"
-relation = "viewer"
-object = "web/account-model:root"
-why = "discord reads the account model on a call that names no person"
-
-[[relation]]
 subject = "service:job"
 relation = "viewer"
 object = "web/account-model:root"
 why = "job reads the account model on a call that names no person"
-
-[[relation]]
-subject = "service:node"
-relation = "viewer"
-object = "web/account-model:root"
-why = "node reads the account model on a call that names no person"
 
 [[relation]]
 subject = "service:receiver"
@@ -206,12 +99,6 @@ object = "web/account-model:root"
 why = "web reads the account model on a call that names no person"
 
 [[relation]]
-subject = "service:attendance"
-relation = "viewer"
-object = "web/account-model:root"
-why = "attendance reads the account model on a call that names no person"
-
-[[relation]]
 subject = "service:gate"
 relation = "viewer"
 object = "web/account-model:root"
@@ -224,46 +111,16 @@ object = "web/user:*"
 why = "agency acts for the people it names in Owner-Key"
 
 [[relation]]
-subject = "service:approval"
-relation = "act_for"
-object = "web/user:*"
-why = "approval acts for the people it names in Owner-Key"
-
-[[relation]]
-subject = "service:artifact"
-relation = "act_for"
-object = "web/user:*"
-why = "artifact acts for the people it names in Owner-Key"
-
-[[relation]]
 subject = "service:brain"
 relation = "act_for"
 object = "web/user:*"
 why = "brain acts for the people it names in Owner-Key"
 
 [[relation]]
-subject = "service:calendar"
-relation = "act_for"
-object = "web/user:*"
-why = "calendar acts for the people it names in Owner-Key"
-
-[[relation]]
-subject = "service:discord"
-relation = "act_for"
-object = "web/user:*"
-why = "discord acts for the people it names in Owner-Key"
-
-[[relation]]
 subject = "service:job"
 relation = "act_for"
 object = "web/user:*"
 why = "job acts for the people it names in Owner-Key"
-
-[[relation]]
-subject = "service:node"
-relation = "act_for"
-object = "web/user:*"
-why = "node acts for the people it names in Owner-Key"
 
 [[relation]]
 subject = "service:receiver"
@@ -278,17 +135,10 @@ object = "web/user:*"
 why = "web acts for the people it names in Owner-Key"
 
 [[relation]]
-subject = "service:attendance"
-relation = "act_for"
-object = "web/user:*"
-why = "attendance acts for the people it names in Owner-Key"
-
-[[relation]]
 subject = "service:gate"
 relation = "act_for"
 object = "web/user:*"
 why = "gate acts for the people it names in Owner-Key"
-
 
 # The routes that answer a call apart from the door.
 
@@ -370,7 +220,6 @@ relation = "editor"
 object = "web/room-reads:root"
 why = "the receiver writes the read marks of a room"
 
-
 # The console's shell: what it opens with no sign-in, and what every signed-in person opens.
 
 [[relation]]
@@ -409,7 +258,6 @@ relation = "viewer"
 object = "web/bundle:*"
 why = "a unit's bundle module and stylesheet are served to readers not signed in"
 
-
 # The rows of the design, one by one. A line above stands for each that names one; the rest are kept here.
 
 # Rust account service
@@ -424,7 +272,7 @@ why = "a unit's bundle module and stylesheet are served to readers not signed in
 # no relation: the supply hook is the service:agency line on web/supply-hook:root
 # no relation: the deployment-wide reads are the user:* lines on web/platform-agent:root and web/secret-kinds:root, and the account-service member lines for the units that read the chain kinds
 # no relation: the watching routes are the lines on web/watching:root
-# no relation: the install, settle and script routes are the line on web/node-installs:root; the jake hub is no unit of the migrated set and stays on the server's bearer until it is
+# no relation: the install, settle and script routes are the line on web/node-installs:root; the machines' hub is no unit of the migrated set and stays on the server's bearer until it is
 # no relation: the platform's secret space is the secret store's, declared there as (service:<unit>, viewer, secret/space:root)
 
 # Console server utils a-m
@@ -443,10 +291,10 @@ why = "a unit's bundle module and stylesheet are served to readers not signed in
 # no relation: the receiver's room members and openers are the receiver's, receiver/room
 # no relation: a bundle's module and stylesheet to anonymous readers are the public:anyone line on web/bundle:*; a share page is judged by its own link
 # no relation: the job lines read as the deployment's own are the agency's, agency/job
-# no relation: the node list and ownership changes are the node unit's to declare for service:web
+# no relation: the node list and ownership changes are the machines' service's to declare for service:web
 # no relation: the receiver reads with the web token are the receiver's, receiver/...
 # no relation: the talk sends that run on the owner's session are the receiver's, receiver/session
-# no relation: the link preview through the console's tool session is the explorer's, explorer/tool
+# no relation: the link preview through the console's tool session is the filling tool's to declare
 
 # Console server utils n-z
 
@@ -498,7 +346,7 @@ why = "a unit's bundle module and stylesheet are served to readers not signed in
 # no relation: the console's reads of unit streams and manifests are each unit's to declare for service:web
 # no relation: the console's writes to the organisation brain are the brain's to declare
 # no relation: the open health route is the public:anyone line on web/health:root
-# no relation: a share page with no account is judged by the document's share link in the artifact unit
+# no relation: a share page with no account is judged by the document's share link in the unit that keeps it
 # no relation: the GitHub deliveries are the agency's to declare
 # no relation: the desktop pairing calls are the public:anyone line on web/desktop-pairing:*
 # no relation: a node install script by its code is judged by the code, which the server holds
@@ -507,11 +355,11 @@ why = "a unit's bundle module and stylesheet are served to readers not signed in
 # no relation: an invitation's read, accept, proof, approval and share by its token are judged by the invitation's row at run time
 # no relation: the fixed-line render is the account-service member lines, which every calling unit holds
 # no relation: the receiver's read marks are the service:receiver line on web/room-reads:root
-# no relation: the console's tool session for link cards is the explorer's, explorer/tool
+# no relation: the console's tool session for link cards is the filling tool's to declare
 # no relation: the routes open to every signed-in login are admitted by the sealed session, as above
 # no relation: presence to every reader of the company is the receiver's, receiver/presence
 # no relation: the store and catalogue for everyone with a user are the agency's, agency/catalogue
-# no relation: the platform mail servers offered to everyone are the mail unit's, mail/server
+# no relation: the mail servers offered to everyone are the mail service's to declare
 # no relation: a room's membership as the call right is the receiver's, receiver/room
 # no relation: the default sections are written to each account as it is made and once at start, as the rules' own tuples
 # no relation: the platform agent read is the user:* line on web/platform-agent:root
@@ -524,160 +372,3 @@ subject = "service:secret"
 relation = "member"
 object = "web/account-service:root"
 why = "secret calls the account service under its own key"
-
-[[relation]]
-subject = "service:update"
-relation = "member"
-object = "web/account-service:root"
-why = "update calls the account service under its own key"
-
-# --- #4922
-
-[[relation]]
-subject = "service:drive"
-relation = "member"
-object = "web/account-service:root"
-why = "drive calls the account service under its own key"
-
-[[relation]]
-subject = "service:mail"
-relation = "member"
-object = "web/account-service:root"
-why = "mail calls the account service under its own key"
-
-[[relation]]
-subject = "service:mail"
-relation = "viewer"
-object = "web/account-model:root"
-why = "mail reads the account model on a call that names no person"
-
-[[relation]]
-subject = "service:mail"
-relation = "act_for"
-object = "web/user:*"
-why = "mail acts for the people it names in Owner-Key"
-
-[[relation]]
-subject = "service:note"
-relation = "member"
-object = "web/account-service:root"
-why = "note calls the account service under its own key"
-
-[[relation]]
-subject = "service:note"
-relation = "act_for"
-object = "web/user:*"
-why = "note acts for the people it names in Owner-Key"
-
-[[relation]]
-subject = "service:project"
-relation = "member"
-object = "web/account-service:root"
-why = "project calls the account service under its own key"
-
-[[relation]]
-subject = "service:project"
-relation = "viewer"
-object = "web/account-model:root"
-why = "project reads the account model on a call that names no person"
-
-[[relation]]
-subject = "service:project"
-relation = "act_for"
-object = "web/user:*"
-why = "project acts for the people it names in Owner-Key"
-
-[[relation]]
-subject = "service:schedule"
-relation = "member"
-object = "web/account-service:root"
-why = "schedule calls the account service under its own key"
-
-[[relation]]
-subject = "service:schedule"
-relation = "viewer"
-object = "web/account-model:root"
-why = "schedule reads the account model on a call that names no person"
-
-[[relation]]
-subject = "service:schedule"
-relation = "act_for"
-object = "web/user:*"
-why = "schedule acts for the people it names in Owner-Key"
-
-[[relation]]
-subject = "service:research"
-relation = "member"
-object = "web/account-service:root"
-why = "research calls the account service under its own key"
-
-[[relation]]
-subject = "service:review"
-relation = "member"
-object = "web/account-service:root"
-why = "review calls the account service under its own key"
-
-[[relation]]
-subject = "service:work"
-relation = "member"
-object = "web/account-service:root"
-why = "work calls the account service under its own key"
-
-[[relation]]
-subject = "service:work"
-relation = "viewer"
-object = "web/account-model:root"
-why = "work reads the account model on a call that names no person"
-
-[[relation]]
-subject = "service:work"
-relation = "act_for"
-object = "web/user:*"
-why = "work acts for the people it names in Owner-Key"
-
-[[relation]]
-subject = "service:remote"
-relation = "member"
-object = "web/account-service:root"
-why = "remote calls the account service under its own key"
-
-[[relation]]
-subject = "service:theater"
-relation = "member"
-object = "web/account-service:root"
-why = "theater calls the account service under its own key"
-
-[[relation]]
-subject = "service:theater"
-relation = "viewer"
-object = "web/account-model:root"
-why = "theater reads the account model on a call that names no person"
-
-[[relation]]
-subject = "service:voc"
-relation = "member"
-object = "web/account-service:root"
-why = "voc calls the account service under its own key"
-
-[[relation]]
-subject = "service:voc"
-relation = "viewer"
-object = "web/account-model:root"
-why = "voc reads the account model on a call that names no person"
-
-[[relation]]
-subject = "service:voc"
-relation = "act_for"
-object = "web/user:*"
-why = "voc acts for the people it names in Owner-Key"
-
-[[relation]]
-subject = "service:voice"
-relation = "member"
-object = "web/account-service:root"
-why = "voice calls the account service under its own key"
-
-# no relation: drive, research, review and theater name no person to the account service, so none acts for
-#   `web/user:*`.
-# no relation: drive, note, research, review and voice read no user or unit of the account service, so none reads
-#   `web/account-model:root`.

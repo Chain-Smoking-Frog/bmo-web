@@ -2,7 +2,7 @@ import { afterAll, describe, expect, spyOn, test } from "bun:test";
 
 import { standInAccountService } from "../../support/account-service";
 import { globalsRestoredAfter } from "../../support/globals";
-import { answer, standIn } from "../../support/units";
+import { answer, standIn, standInSlot } from "../../support/units";
 
 import { userOf } from "../../../apps/web/server/utils/account-service";
 import { followPersonName, ownTitles, standAccount as standAccountUnder } from "../../../apps/web/server/utils/account-standing";
@@ -37,7 +37,7 @@ let listed13 = false;
 let records: { ownerAccount: string; node: string; coOwned: boolean; own: boolean; default: boolean; setAt: number }[] = [];
 
 // The node service lists each hub machine under a node of the same name; u13 only once the test lists it, u14 never.
-const nodes = standIn("NODE", (call) => {
+const nodes = standInSlot("agency/machines", (call) => {
   if (call.method === "GET" && call.path.startsWith("/nodes")) {
     const items = ["u9", "u11", ...(listed13 ? ["u13"] : [])].map((name) => ({ name, label: name, kind: "hub", agentName: name, state: "connected" }));
 

@@ -17,6 +17,15 @@ export interface DrawnPanel {
 
 export interface ConsolePanelOffer {
   at: (place: string) => ComputedRef<DrawnPanel[]>;
+  // Whether a panel's bundle was asked for and did not load, for a screen that lists a panel before it is drawn.
+  missing: (service: string, name: string) => boolean;
+}
+
+export const NO_PANELS: ConsolePanelOffer = { at: () => computed(() => []), missing: () => false };
+
+/** The panels the reader's screens declare at a place, known before any bundle has loaded. */
+export function declaredPanels(screens: readonly ConsoleScreen[], place: string): (ConsolePanel & { service: string })[] {
+  return screens.flatMap((screen) => (screen.panels ?? []).filter((panel) => panel.place === place));
 }
 
 type BundleLoad = (screen: ConsoleScreen) => Promise<ConsoleBundleModule>;
@@ -30,6 +39,7 @@ export function provideConsolePanels(screens: Readonly<Ref<readonly ConsoleScree
 export function consolePanels(screens: Readonly<Ref<readonly ConsoleScreen[]>>, load: BundleLoad): ConsolePanelOffer {
   const loaded = shallowReactive(new Map<string, Component>());
   const asked = new Set<string>();
+  const failed = shallowReactive(new Set<string>());
 
   async function ask(key: string, screen: ConsoleScreen, panel: ConsolePanel): Promise<void> {
     try {
@@ -39,6 +49,7 @@ export function consolePanels(screens: Readonly<Ref<readonly ConsoleScreen[]>>, 
 
       loaded.set(key, markRaw(component));
     } catch (error) {
+      failed.add(`${panel.service}/${panel.name}`);
       console.error(`console bundles: the panel ${panel.name} of ${screen.name} is left out:`, error);
     }
   }
@@ -58,6 +69,7 @@ export function consolePanels(screens: Readonly<Ref<readonly ConsoleScreen[]>>, 
   }
 
   return {
+    missing: (service, name) => failed.has(`${service}/${name}`),
     at: (place) =>
       computed(() => screens.value.flatMap((screen) => (screen.panels ?? []).filter((panel) => panel.place === place).flatMap((panel) => drawn(screen, panel))))
   };

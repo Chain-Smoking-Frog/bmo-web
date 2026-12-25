@@ -116,7 +116,7 @@ async fn stood() -> Stood {
   let nodes = Nodes {
     hub: hub.clone(),
     hub_url: "wss://hub.invalid".into(),
-    install_base: "https://install.invalid/jake".into(),
+    install_base: "https://install.invalid/agent".into(),
     agent_key: "agent-key".into(),
     stream_ports: vec![22, 47201, 47202],
   };

@@ -27,7 +27,7 @@
           class="size-10 shrink-0"
           :class="media.sticker ? 'object-contain' : 'rounded-sm object-cover'"
         />
-        <TelegramAsset
+        <MessageAsset
           v-else-if="media?.kind === 'sticker'"
           class="size-10 shrink-0 object-contain"
           :attachment="media.attachment"

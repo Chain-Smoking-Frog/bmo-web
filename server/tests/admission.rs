@@ -170,6 +170,58 @@ async fn the_service_writes_its_own_relations_as_a_declaration_does_and_again_ch
 }
 
 #[tokio::test]
+async fn a_service_that_asks_for_the_account_service_is_let_in_for_what_it_asked_alone() {
+  let world = world().await;
+  // A service sends its declaration under the server's token and its own key.
+  let asking = Presented {
+    token: true,
+    caller_key: Some(STRANGER_KEY),
+    ..Presented::default()
+  };
+  let ask = async |lines: &[(&str, &str)]| {
+    let lines: Vec<Value> = lines
+      .iter()
+      .map(|(relation, object)| {
+        json!({ "subject": "service:agent-a", "relation": relation, "object": object, "why": "it calls it" })
+      })
+      .collect();
+    let (status, said) =
+      send(&world.app, Method::PUT, "/relations/designed", &asking, json!({ "relations": lines })).await;
+
+    assert_eq!(status, StatusCode::NO_CONTENT, "{said}");
+  };
+  let door = ("member", "web/account-service:root");
+
+  ask(&[door]).await;
+
+  assert!(holds(&world.app, "service:agent-a", door.0, door.1).await);
+  assert!(!holds(&world.app, "service:agent-a", "viewer", "web/account-model:root").await);
+  assert!(!holds(&world.app, "service:agent-a", "act_for", "web/user:7").await);
+
+  ask(&[door, ("viewer", "web/account-model:root"), ("act_for", "web/user:*")]).await;
+
+  assert!(holds(&world.app, "service:agent-a", "viewer", "web/account-model:root").await);
+  assert!(holds(&world.app, "service:agent-a", "act_for", "web/user:7").await);
+
+  // Under the token and its key it reads its users and a person's posts; its key alone opens no such road.
+  let posts = format!("/users/{}/posts", world.member);
+  let for_member = Presented {
+    person: Some(world.member),
+    ..asking.clone()
+  };
+
+  for (path, caller) in [("/users", &asking), (posts.as_str(), &for_member)] {
+    let (status, said) = send(&world.app, Method::GET, path, caller, Value::Null).await;
+
+    assert_eq!(status, StatusCode::OK, "{path} {said}");
+  }
+
+  let (status, said) = send(&world.app, Method::GET, "/users", &key_alone(STRANGER_KEY), Value::Null).await;
+
+  assert_eq!(status, StatusCode::FORBIDDEN, "{said}");
+}
+
+#[tokio::test]
 async fn the_server_s_token_still_admits_and_a_call_with_neither_token_nor_key_is_refused() {
   let world = world().await;
 
@@ -421,12 +473,11 @@ async fn the_links_standing_before_relations_stood_are_given_theirs_once_at_the_
 }
 
 #[tokio::test]
-async fn the_gate_s_and_the_attendance_s_calls_pass_on_the_declared_lines() {
+async fn the_gate_s_calls_pass_on_the_declared_lines() {
   let world = world().await;
   let folder = world._folder.path();
 
   kept(folder, "gate", "key of the gate");
-  kept(folder, "attendance", "key of the attendance");
 
   let administrator = Presented {
     person: Some(world.boss),
@@ -441,44 +492,44 @@ async fn the_gate_s_and_the_attendance_s_calls_pass_on_the_declared_lines() {
     .as_i64()
     .map_or_else(|| company.as_str().unwrap().to_owned(), |id| id.to_string());
 
-  for key in ["key of the gate", "key of the attendance"] {
-    for person in [None, Some(world.member)] {
-      let caller = Presented {
-        token: true,
-        caller_key: Some(key),
-        person,
-        ..Presented::default()
-      };
-      let (status, said) =
-        send(&world.app, Method::GET, &format!("/units/{company}"), &caller, Value::Null).await;
-      assert_eq!(status, StatusCode::OK, "{key} {person:?} {said}");
-    }
+  let key = "key of the gate";
 
-    let member = Presented {
+  for person in [None, Some(world.member)] {
+    let caller = Presented {
       token: true,
       caller_key: Some(key),
-      person: Some(world.member),
+      person,
       ..Presented::default()
     };
-    let path = format!("/users/{}/posts", world.member);
-    let (status, said) = send(&world.app, Method::GET, &path, &member, Value::Null).await;
-    assert_eq!(status, StatusCode::OK, "{key} {said}");
-
-    // Every company is the administrator's to list, asked in their name as the attendance asks it.
-    let boss = Presented {
-      token: true,
-      caller_key: Some(key),
-      person: Some(world.boss),
-      ..Presented::default()
-    };
-    let (status, said) = send(&world.app, Method::GET, "/units", &boss, Value::Null).await;
-    assert_eq!(status, StatusCode::OK, "{key} {said}");
-
-    // The key alone holds the door, as it will once the token is taken away.
     let (status, said) =
-      send(&world.app, Method::GET, &format!("/units/{company}"), &key_alone(key), Value::Null).await;
-    assert_eq!(status, StatusCode::OK, "{key} {said}");
+      send(&world.app, Method::GET, &format!("/units/{company}"), &caller, Value::Null).await;
+    assert_eq!(status, StatusCode::OK, "{key} {person:?} {said}");
   }
+
+  let member = Presented {
+    token: true,
+    caller_key: Some(key),
+    person: Some(world.member),
+    ..Presented::default()
+  };
+  let path = format!("/users/{}/posts", world.member);
+  let (status, said) = send(&world.app, Method::GET, &path, &member, Value::Null).await;
+  assert_eq!(status, StatusCode::OK, "{key} {said}");
+
+  // Every company is the administrator's to list, asked in their name as a unit asks it.
+  let boss = Presented {
+    token: true,
+    caller_key: Some(key),
+    person: Some(world.boss),
+    ..Presented::default()
+  };
+  let (status, said) = send(&world.app, Method::GET, "/units", &boss, Value::Null).await;
+  assert_eq!(status, StatusCode::OK, "{key} {said}");
+
+  // The key alone holds the door, as it will once the token is taken away.
+  let (status, said) =
+    send(&world.app, Method::GET, &format!("/units/{company}"), &key_alone(key), Value::Null).await;
+  assert_eq!(status, StatusCode::OK, "{key} {said}");
 }
 
 #[tokio::test]
@@ -520,73 +571,4 @@ async fn a_named_person_reads_the_platform_s_default_and_the_secret_kinds_by_the
     let (status, said) = send(&world.app, Method::GET, path, &token(), Value::Null).await;
     assert_eq!(status, StatusCode::OK, "{said}");
   }
-}
-
-#[tokio::test]
-async fn each_unit_s_key_passes_the_door_alone_and_acts_and_reads_as_its_lines_say() {
-  // Each unit, whether it names a person to the account service, and whether it reads its users on its own.
-  const UNITS: [(&str, bool, bool); 20] = [
-    ("telegram", false, false),
-    ("kakaotalk", false, false),
-    ("ms-teams", false, false),
-    ("face", false, false),
-    ("eye", false, false),
-    ("song", false, false),
-    ("paint", false, false),
-    ("secret", false, false),
-    ("update", false, false),
-    ("drive", false, false),
-    ("mail", true, true),
-    ("note", true, false),
-    ("project", true, true),
-    ("schedule", true, true),
-    ("research", false, false),
-    ("review", false, false),
-    ("work", true, true),
-    ("theater", false, true),
-    ("voc", true, true),
-    ("voice", false, false),
-  ];
-
-  let world = world().await;
-  let folder = world._folder.path();
-  let path = format!("/users/{}/posts", world.member);
-  let user = format!("web/user:{}", world.member);
-  let calling = |key: &'static str, person: Option<i32>| Presented {
-    token: true,
-    caller_key: Some(key),
-    person,
-    ..Presented::default()
-  };
-  let answer = |open: bool| if open { StatusCode::OK } else { StatusCode::FORBIDDEN };
-
-  for (unit, acts, reads) in UNITS {
-    let key: &'static str = format!("key of the {unit}").leak();
-    kept(folder, unit, key);
-
-    let asked = json!({
-      "subject": format!("service:{unit}"),
-      "relation": "member",
-      "object": "web/account-service:root",
-    });
-    let (status, said) = send(&world.app, Method::POST, "/relations/check", &key_alone(key), asked).await;
-    assert_eq!(status, StatusCode::OK, "{unit} {said}");
-    assert_eq!(said["allowed"], true, "{unit}");
-    let (status, said) =
-      send(&world.app, Method::GET, &path, &calling(key, Some(world.member)), Value::Null).await;
-    assert_eq!(status, answer(acts), "{unit} {said}");
-    let (status, said) = send(&world.app, Method::GET, "/users", &calling(key, None), Value::Null).await;
-    assert_eq!(status, answer(reads), "{unit} {said}");
-  }
-
-  let key = "key of the remote";
-  kept(folder, "remote", key);
-
-  assert!(holds(&world.app, "service:remote", "member", "web/account-service:root").await);
-  assert!(!holds(&world.app, "service:remote", "act_for", &user).await);
-  let (status, _) =
-    send(&world.app, Method::GET, &path, &calling(key, Some(world.member)), Value::Null).await;
-  assert_eq!(status, StatusCode::FORBIDDEN);
-  let (status, _) = send(&world.app, Method::GET, "/users", &calling(key, None), Value::Null).await;
-  assert_eq!(status, StatusCode::FORBIDDEN);
 }

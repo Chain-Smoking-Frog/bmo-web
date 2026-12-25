@@ -1,6 +1,6 @@
 //! The node install line a supervisor hands its owner (docs/verbs.md, 「The node install line」): one call asks the
 //! account service for a node install in the name of the account the session's record names, and answers the
-//! Linux and Windows lines that install a Jake node attaching as that account's. The lines carry the install's code
+//! Linux and Windows lines that install a node attaching as that account's. The lines carry the install's code
 //! alone, so they may be shown in a room; the machine's credential stays on the server.
 
 use reqwest::Method;
@@ -33,7 +33,7 @@ pub fn said(install: &Value) -> String {
   let line = |key: &str| install["install"][key].as_str().unwrap_or_default().to_owned();
 
   format!(
-    "Install line for a Jake node of this session's owner (machine name {agent}). It works once, for one PC, and \
+    "Install line for a node of this session's owner (machine name {agent}). It works once, for one PC, and \
      stays open for 24 hours. It carries no secret, so it may be shown in the room as it stands. Hand the person \
      both lines as code blocks, in their language, and say which to run where.\n\n\
      Linux or WSL (bash):\n{linux}\n\n\

@@ -2,7 +2,7 @@ import { afterAll, describe, expect, spyOn, test } from "bun:test";
 
 import { standInAccountService } from "../../support/account-service";
 import { globalsRestoredAfter } from "../../support/globals";
-import { answer, standIn } from "../../support/units";
+import { answer, standIn, standInSlot } from "../../support/units";
 
 import { foldNodes } from "../../../apps/web/server/utils/node-folds";
 
@@ -46,7 +46,7 @@ afterAll(() => {
 });
 
 // The node service names each hub agent's machine by a node name of its own.
-standIn("NODE", (call) => {
+standInSlot("agency/machines", (call) => {
   const items = ["agent-a", "agent-b", "agent-c", "agent-d"].map((agent) => ({ name: `node-${agent.slice(-1)}`, label: agent, kind: "hub", agentName: agent, state: "connected" }));
 
   return call.method === "GET" && call.path.startsWith("/nodes") ? answer({ items, more: false }) : answer({ code: "no-route", error: "no route" }, 404);

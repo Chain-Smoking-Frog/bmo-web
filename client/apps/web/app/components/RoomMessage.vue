@@ -261,7 +261,7 @@
                              as a quote with the words put on it (docs/web.md, the room screen's section on quoting
                              passages). -->
                         <template v-if="quoted !== null">
-                          <TelegramText v-if="quoted.words !== ''" :text="quoted.words" :chat-id="props.chatId" :message-id="archivedId" class="mb-2" />
+                          <MessageText v-if="quoted.words !== ''" :text="quoted.words" :chat-id="props.chatId" :message-id="archivedId" class="mb-2" />
                           <RoomQuote
                             v-for="group in readQuotes"
                             :key="group.messageId"
@@ -271,7 +271,7 @@
                             @jump="emit('jump', $event)"
                           />
                         </template>
-                        <TelegramText v-else-if="props.item.shownText" :text="props.item.shownText" :expressions="props.item.expressions" :formats="props.item.formats" :markdown="props.item.look.markdown" :chat-id="props.chatId" :message-id="archivedId" />
+                        <MessageText v-else-if="props.item.shownText" :text="props.item.shownText" :expressions="props.item.expressions" :formats="props.item.formats" :markdown="props.item.look.markdown" :chat-id="props.chatId" :message-id="archivedId" />
 
                         <!-- A deleted message keeps its place as one quiet line (docs/web.md, 「What was done to a message」);
                              one deleted on its messenger still holds its words, its picture or its sticker, which a press
@@ -343,7 +343,7 @@
                         :class="[voiced ? '' : 'basis-full', heard(attachment) && (worded || links.length > 0 || index > 0) ? 'mt-(--chat-media-step)' : '']"
                       >
                         <!-- A sticker whose file is not kept stands as its words. -->
-                        <TelegramAsset v-if="attachment.kind === 'sticker'" :attachment="attachment" :chat-id="props.chatId" :message-id="archivedId" :fallback="$t('room.label.sticker_preview')" />
+                        <MessageAsset v-if="attachment.kind === 'sticker'" :attachment="attachment" :chat-id="props.chatId" :message-id="archivedId" :fallback="$t('room.label.sticker_preview')" />
                         <!-- A sound the browser can play stands as the player, which carries its size and download
                              itself; a video's still stands over the inner room, and its file line here. -->
                         <div v-else-if="heard(attachment)" data-sound class="flex w-80 max-w-full min-w-full items-center gap-2">
@@ -498,6 +498,7 @@ import { previewLinks } from "#shared/links";
 import { secretRequestOfLink } from "#shared/secret-kinds";
 
 import { fileSizeText } from "#shared/file-sizes";
+import { useRoadNames } from "~/domain/attached";
 import { carryFiles, carryReason, undeliveredTitle } from "#shared/not-carried";
 import { keepFitted } from "~/domain/bubble-fit";
 import { chipLook } from "~/domain/chips";
@@ -514,7 +515,7 @@ import { playClock } from "bmo-ui/app/domain/player";
 import { clockUnder, formatStamp } from "bmo-ui/app/domain/time";
 
 import type { ContextMenuItem, DropdownMenuItem } from "@nuxt/ui";
-import type { ExactMessageId, MessageAttachment, Quote, TelegramButton } from "#shared/types";
+import type { ExactMessageId, MessageAttachment, Quote, MessageButton } from "#shared/types";
 import type { FeedItem, RunPlace, SendMark } from "~/domain/room";
 
 interface Props {
@@ -565,7 +566,7 @@ const consoleBases = useConsoleBases();
 const links = computed(() => (props.item.place === undefined ? previewLinks(props.item.text, consoleBases.value) : []));
 // The inline URL buttons Telegram attached under the message's words, each drawn as a link under its content
 // (docs/web.md, the links rule).
-const buttonLinks = computed<TelegramButton[]>(() => props.item.buttons ?? []);
+const buttonLinks = computed<MessageButton[]>(() => props.item.buttons ?? []);
 
 // The requests for a secret the words carry, each pressed in place rather than followed (docs/web.md, the secret
 // store section).
@@ -725,6 +726,7 @@ const letters = computed<string>(() => {
 });
 
 const { t } = useI18n();
+const roadNamed = useRoadNames();
 
 const bubbleClass = computed<string>(() => bubbleLook(props.item.look, props.place));
 
@@ -893,10 +895,10 @@ const failedReason = computed<string>(() => props.item.pending?.reason ?? t("com
 // A message the record holds that a chat service did not take names each such service, and is pressed for why, and
 // for which of its files did not go (docs/web.md, the room screen's section on a message being sent). The files are
 // one line however many a message carried, and that line breaks rather than widening the menu past the screen.
-const undeliveredWord = computed<string>(() => (props.item.undelivered ?? []).map((one) => undeliveredTitle(t, one)).join(", "));
+const undeliveredWord = computed<string>(() => (props.item.undelivered ?? []).map((one) => undeliveredTitle(t, one, roadNamed.value)).join(", "));
 const undeliveredItems = computed<DropdownMenuItem[][]>(() => [
   ...(props.item.undelivered ?? []).map((one): DropdownMenuItem[] => [
-    { type: "label", label: undeliveredTitle(t, one) },
+    { type: "label", label: undeliveredTitle(t, one, roadNamed.value) },
     { type: "label", label: carryReason(t, one), class: "font-normal text-muted whitespace-normal break-words" },
     ...(carryFiles(t, one) === undefined
       ? []

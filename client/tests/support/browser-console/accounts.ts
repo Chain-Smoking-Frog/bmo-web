@@ -99,7 +99,7 @@ export const MEMBERS: readonly { name: string; password: string; sections: reado
     sections: [
       { section: "rooms", read: true, write: true },
       { section: "account", read: true, write: true },
-      { section: "research", read: true, write: false }
+      { section: "documents", read: true, write: false }
     ]
   },
   {
@@ -128,12 +128,12 @@ export const MEMBERS: readonly { name: string; password: string; sections: reado
       { section: "account", read: true, write: true }
     ]
   },
-  // The research screen opened to a member, research the first section they read.
+  // The document viewer opened to a member, documents the first section they read.
   {
-    name: "research-reader",
+    name: "documents-reader",
     password: "fixture-password-2880",
     sections: [
-      { section: "research", read: true, write: false },
+      { section: "documents", read: true, write: false },
       { section: "rooms", read: true, write: false },
       { section: "account", read: true, write: false }
     ]
@@ -143,11 +143,9 @@ export const MEMBERS: readonly { name: string; password: string; sections: reado
     name: "section-reader",
     password: "fixture-password-2881",
     sections: [
-      { section: "siren", read: true, write: false },
       { section: "db", read: true, write: false },
       { section: "documents", read: true, write: false },
       { section: "supervisors", read: true, write: false },
-      { section: "research", read: true, write: false },
       { section: "monitor", read: true, write: false },
       { section: "rooms", read: true, write: false },
       { section: "account", read: true, write: false }

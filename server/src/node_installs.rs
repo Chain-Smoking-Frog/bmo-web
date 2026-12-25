@@ -38,7 +38,7 @@ pub fn routes() -> Router<Service> {
 
 fn hub(service: &Service) -> Result<&Nodes, Refusal> {
   service.nodes.as_deref().ok_or_else(|| {
-    Refusal::new(StatusCode::SERVICE_UNAVAILABLE, "no jake hub is set, so no node can be installed")
+    Refusal::new(StatusCode::SERVICE_UNAVAILABLE, "no hub is set, so no node can be installed")
       .coded("no-hub")
   })
 }

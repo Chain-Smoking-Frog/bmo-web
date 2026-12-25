@@ -25,6 +25,7 @@ const service = { removed: false };
 const accounts = standIn(
   "SCRIPT_WEB_SERVER",
   (one) => {
+    if (one.method === "GET" && one.path === "/attachments") return answer({ attachments: [] });
     if (one.method === "GET" && one.path === `/users/${PERSON}/removal`) {
       if (service.removed) return answer({ code: "not-found", error: "No such user." }, 404);
 

@@ -1,11 +1,11 @@
-import { MONITOR_TABS } from "./hardware";
-import { ORGANIZATION_TABS } from "./organization";
+import { monitorTabs } from "./hardware";
+import { organizationTabs } from "./organization";
 
 import { roomFace } from "./agent-face";
 import { COUNT_BADGE, countText } from "./numbers";
 import { presenceChip, roomPresence, typingPeople } from "./presence";
 import { unreadLabel, unreadShown } from "./room-list";
-import { screenMayRead, sectionsOfPath } from "#shared/sections";
+import { mayRead, screenMayRead, sectionsOfPath } from "#shared/sections";
 import { ORGANIZATION_PATH } from "#shared/paths";
 
 import type { SectionAccessMap } from "#shared/sections";
@@ -67,6 +67,8 @@ export interface Screen {
   // `docs/console-bundles.md`, the sidebar count; docs/web.md, 「Sidebar」). Only a screen a unit brings whose
   // manifest names one carries it.
   counted?: true;
+  // The section a unit's screen states, which a member opens it by (docs/accounts.md, 「Console sections」).
+  grant?: string;
   // The deployment's feature the screen stands by, where a deployment may leave it out (docs/web.md, 「The console's
   // features」).
   feature?: ConsoleFeature;
@@ -104,25 +106,19 @@ export interface ScreenTab {
 // The console's own screens, which stand in this console always. Where each stands in the sidebar is its section and
 // its name (`sidebarOrder`), not its place here.
 export const SCREENS: readonly Screen[] = [
-  // The cache siren: what the agents' requests did to the provider's prompt cache, as the siren on this machine sees
-  // it.
-  { label: "screens.label.siren", to: "/siren", icon: "i-material-symbols-e911-emergency-outline", nested: false, feature: "siren", section: "administration" },
   // The console's own database, read as tables and rows.
   { label: "screens.label.db", to: "/db", icon: "i-material-symbols-database-outline", nested: false, section: "administration" },
   // The documents the agents read and the deployment's operating documents, read as documents.
   { label: "screens.label.documents", to: "/documents", icon: "i-material-symbols-library-books-outline", nested: false, section: "administration" },
   // The job pipelines drawn as node graphs, each edited and saved as a new version.
   { label: "screens.label.pipelines", to: "/pipelines", icon: "i-material-symbols-account-tree-outline", nested: false, administrator: true, section: "administration" },
-  // The research unit watched at work: whether its loop runs, its categories and its queue, each item's run opening
-  // over the list; its settings tab holds what every research run is held to and the research supervisor.
-  { label: "screens.label.research", to: "/research", icon: "i-material-symbols-travel-explore", nested: false, feature: "research", section: "administration" },
   // Every machine's hardware, bmo-node's, and the card master's board of every node's card, a tab each. Each
   // machine's own monitor stands below its address.
-  { label: "screens.label.monitor", to: "/monitor", icon: "i-material-symbols-monitor-heart-outline", nested: true, tabs: MONITOR_TABS, feature: "monitor", section: "administration" },
+  { label: "screens.label.monitor", to: "/monitor", icon: "i-material-symbols-monitor-heart-outline", nested: true, tabs: monitorTabs([]), section: "administration" },
   // The organisation and the people in it, and the platform's own settings at its platform node, a tab to a section.
   // The screen holds every reader's own link of the delegation chain, so its entry stands for every person with a
   // user of the account service.
-  { label: "screens.label.organization", to: ORGANIZATION_PATH, icon: "i-material-symbols-settings", nested: false, tabs: ORGANIZATION_TABS, opensWhereLeft: true, everyone: true, administratorKeeps: true, feature: "organizations", section: "administration" },
+  { label: "screens.label.organization", to: ORGANIZATION_PATH, icon: "i-material-symbols-settings", nested: false, tabs: organizationTabs([]), opensWhereLeft: true, everyone: true, administratorKeeps: true, feature: "organizations", section: "administration" },
   // The marketplace: the plugins the reader's company shares, as the reader may see them: browsed, installed, turned on
   // for a unit and recalled, each with a page below the screen's address.
   { label: "screens.label.catalogue", to: "/marketplace", icon: "i-material-symbols-storefront-outline", nested: true, everyone: true, feature: "organizations", section: "administration" }
@@ -158,10 +154,10 @@ export function featureLeftOut(features: ConsoleFeatures, path: string, administ
 export function memberListsScreen(screen: Screen, access: SectionAccessMap, ready: boolean, user: boolean): boolean {
   if (screen.administrator === true) return false;
   if (screen.everyone === true) return user;
-  if (sectionsOfPath(screen.to).length === 0) return true;
+  if (screen.grant === undefined && sectionsOfPath(screen.to).length === 0) return true;
   if (!ready) return false;
 
-  return screenMayRead(access, screen.to);
+  return screen.grant === undefined ? screenMayRead(access, screen.to) : mayRead(access, screen.grant);
 }
 
 /**
@@ -188,11 +184,21 @@ export function screensWithBundles(brought: readonly ConsoleScreen[], screens: r
     standing.push(broughtScreen(bundle, bundle.sidebarSection));
   }
 
-  return standing;
+  return standing.map((screen) => {
+    const tabs = PANELLED_TABS[screen.to];
+
+    return tabs === undefined ? screen : { ...screen, tabs: tabs(brought) };
+  });
 }
 
+// The screens whose tabs take in the panels the reader's screens bring.
+const PANELLED_TABS: Readonly<Record<string, (brought: readonly ConsoleScreen[]) => readonly ScreenTab[]>> = {
+  "/monitor": monitorTabs,
+  [ORGANIZATION_PATH]: organizationTabs
+};
+
 function broughtScreen(bundle: ConsoleScreen, section: ScreenSection): Screen {
-  return { label: bundle.title, to: bundle.screenPath, icon: bundle.icon, nested: true, brought: true, section, ...(bundle.counted ? { counted: true as const } : {}) };
+  return { label: bundle.title, to: bundle.screenPath, icon: bundle.icon, nested: true, brought: true, section, ...(bundle.counted ? { counted: true as const } : {}), ...(bundle.section === undefined ? {} : { grant: bundle.section }) };
 }
 
 // Names compared as English collation compares them: Latin letters first, a to z with case set aside, then Hangul,

@@ -478,29 +478,23 @@ The contract's text is bmo-app-sdk's `docs/attach.md`; this service keeps what i
 
 ### Console sections
 
-- **A console section is one entry of the console's navigation,** a screen of the sidebar's sections, the
-  rooms and the account beside them, or one part of agent management's screen, whose five tabs are
-  its five parts, or `live`, what runs now, which no one screen holds and every screen that shows a run reads. Each screen is named by the first part of its path; each part of agent management is named
-  by its tab:
+- **A console section is one entry of the console's navigation:** a screen of the console's own, the
+  rooms and the account beside them, one part of agent management's screen, whose five tabs are
+  its five parts, `live`, what runs now, which no one screen holds and every screen that shows a run reads, or the
+  section a plugged service states as it attaches, which opens that service's screen (「What attaches」). Each
+  screen is named by the first part of its path; each part of agent management is named by its tab:
 
   | Section | The screen |
   |---|---|
   | `live` | what runs now, read across the console: the bot's live picture, the queue and its items, the questions and the deployment |
-  | `mail` | bmo-mail's screen |
-  | `siren` | the cache siren |
   | `db` | the console's database |
-  | `files` | bmo-drive's screen |
-  | `artifact` | bmo-artifact's screen |
   | `documents` | the document viewer |
-  | `code` | bmo-review's screen |
   | `supervisors` | agent management's 에이전트 tab, the supervisors and the roles' agents with what each is doing now |
   | `roles` | agent management's roles tab |
   | `repositories` | agent management's repositories tab |
   | `models` | agent management's registered models tab |
   | `model-files` | agent management's model files tab |
-  | `research` | the research screen |
-  | `monitor` | the machines and the card board |
-  | `remote` | bmo-remote's screen |
+  | `monitor` | what runs: the logs and the tabs plugged services lend it |
   | `brain` | the brain's screen |
   | `rooms` | the reader's rooms and their messages |
   | `account` | the reader's own account, its settings and its secrets |
@@ -527,12 +521,14 @@ The contract's text is bmo-app-sdk's `docs/attach.md`; this service keeps what i
   so a person reads their rooms, speaks in them and in their own BMO's private room, and opens a room, with no
   grant asked of anyone; `account` read and
   written, `supply` read and written so every person with an account reaches their own supply settings
-  (「Supply」 below), and the sections of the screens units bring that a member could open — `mail`, `files`, `artifact`,
-  `code`, `remote` and `brain` — read. A screen whose manifest names the administrator alone stays closed to a
+  (「Supply」 below), `brain` read, and the section of each attached service that states `default: read` read. A screen whose manifest names the administrator alone stays closed to a
   member by that manifest, whatever its section says. A user made by the account command or linked to a sender
   is given the defaults, and the users who stood before this surface did are given them once, as the service
   starts against a database where that seeding has not run. A user whose administrator has since taken every
   section away keeps none.
+- **An attached section moves no grant that stands.** The first time a section's id is attached, its
+  `default: read` is written to the accounts that stand only where no grant on that id was ever written, and never
+  again; a section naming an id of the console's own gives nothing. A grant stays as a service is taken away.
 - **A user given the defaults before they held the rooms' write is given it once,** as the service starts
   against a database where that has not run: every user whose rooms read was written as a default, by whichever
   road made the user, and who holds no rooms write. A user an administrator set by hand keeps what was set.
@@ -1421,9 +1417,9 @@ The contract's text is bmo-app-sdk's `docs/attach.md`; this service keeps what i
   nothing replaces it until they choose.
 - **An account read through a node asks that the node holds the service's app.** A chat service that reads an
   account through a node declares its probe, `nodeProbe` (bmo-chat's `docs/contract.md`); setting `node` on it asks
-  the node service to run that probe on the node the account names, as a caller of its runs (`[node_service]`, the
-  node service's `docs/api.md`, 「Runs」). A node whose probe ends 1, saying it does not hold it, is refused 409
-  `not-installed`, naming what to install; and where no node service is named, or it cannot be asked, nothing is
+  the service filling the `agency/machines` slot to run that probe on the node the account names, as a caller of its
+  runs, under this service's own key. A node whose probe ends 1, saying it does not hold it, is refused 409
+  `not-installed`, naming what to install; and where nothing fills the slot, or it cannot be asked, nothing is
   refused for it.
 
 ### Phones
@@ -1967,16 +1963,16 @@ is looked up by its hash, and each turns over by itself as it expires or is used
   through the chain's own routes (「A link's entry」) and readable and settable only down the chain, its login a name
   in that unit's space; a unit that says none follows the platform's.
 - **A send to a person goes on the nearest mail their chain answers:** their unit's own where it holds one, the
-  platform's otherwise. A login named in a value answered at a unit link goes to bmo-mail as its address under
+  platform's otherwise. A login named in a value answered at a unit link goes to the mail service as its address under
   `env/` — `units/<unit>/<name>` — so it is read in that unit's space; the platform link's name goes as it
   stands. The `GET /mail` and `PUT /mail` routes and the administrator's test send are the platform link alone.
 - **No password of the mail server stands here.** The setting names the secret alone, and the send names it to
-  bmo-mail, which reads it off the data root's `env/` as every unit reads a secret by its name; the service never
+  the mail service, which reads it off the data root's `env/` as every unit reads a secret by its name; the service never
   reads its value, and no route answers it.
-- **The service reaches bmo-mail at the address its settings name, `mail.base`, under its key** and, where that
-  is refused, the credential `mail.token` (`docs/boundary.md`, 「Calls the server makes」): bmo-mail's list of its outgoing servers, for the
-  choice, and its system send, one mail a call.
-- **System mail is set up** where bmo-mail is named in the settings, an outgoing server is chosen and a sender's
+- **The service reaches whatever fills the `web/mail` slot,** under its own key and no other credential
+  (`docs/boundary.md`, 「Calls the server makes」): the list of its outgoing servers, for the choice, and its
+  system send, one mail a call. The slot is read as each call is made.
+- **System mail is set up** where the slot is filled, an outgoing server is chosen and a sender's
   address stands. Until then every act that would send mail says plainly that mail is not set up, and the console
   offers what stands in its place: the administrator's one-time link to hand over (「A password set again」).
 - **A mail is written in its reader's language,** the one their account reads the console in, Korean where they

@@ -15,6 +15,9 @@ export interface ConsoleScreen {
   module: string;
   stylesheet: string | null;
   words: ConsoleWords;
+  // The console section the service states for its screen as it attaches, where it states one (docs/accounts.md,
+  // 「Console sections」).
+  section?: string;
   // Whether the bundle's manifest names a sidebar count, which the console reads itself (bmo-ui's
   // `docs/console-bundles.md`, the sidebar count; docs/web.md, 「Sidebar」).
   counted: boolean;

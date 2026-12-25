@@ -4,7 +4,7 @@ import { wording } from "../../../apps/web/shared/wording";
 import { standInAccountService } from "../../support/account-service";
 import { globalsRestoredAfter } from "../../support/globals";
 import { asked, routeOf } from "../../support/nitro";
-import { answer, standIn } from "../../support/units";
+import { answer, standIn, standInSlot } from "../../support/units";
 
 import { nodeRetry } from "../../../apps/web/server/utils/person-node";
 
@@ -56,7 +56,7 @@ afterAll(() => {
 const unlisted = new Set(["desk-b"]);
 const nodeName = (agent: string): string => `node-${agent}`;
 
-standIn("NODE", (call) => {
+standInSlot("agency/machines", (call) => {
   if (call.method === "GET" && call.path.startsWith("/nodes")) {
     const items = [...service.hub].filter((agent) => !unlisted.has(agent)).map((agent) => ({ name: nodeName(agent), label: `Label ${agent}`, kind: "hub", agentName: agent, state: "connected" }));
 

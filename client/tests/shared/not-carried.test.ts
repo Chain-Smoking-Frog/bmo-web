@@ -7,6 +7,8 @@ import type { NotCarried, UnsentFile } from "../../apps/web/shared/types";
 
 // Why a chat service did not take a message or an act on one, in the pack's words (docs/web.md, the room screen's section on
 // a message being sent).
+const names = { kakao: "KakaoTalk", teams: "Microsoft Teams" };
+
 describe("why a chat service did not take it", () => {
   const why = (reason: string, code: string | null = null) => carryReason(wording, { provider: "telegram", reason, code });
 
@@ -18,20 +20,20 @@ describe("why a chat service did not take it", () => {
   });
 
   test("stands under the service's name, or under none where no service carries the room", () => {
-    expect(undeliveredTitle(wording, { provider: "kakao", reason: "refused" })).toBe(wording("room.status.undelivered", { name: wording("room.label.road_kakao") }));
+    expect(undeliveredTitle(wording, { provider: "kakao", reason: "refused" }, names)).toBe(wording("room.status.undelivered", { name: "KakaoTalk" }));
     expect(undeliveredTitle(wording, { provider: "", reason: "no-road" })).toBe(wording("room.status.undelivered_any"));
   });
 
   test("says a send that may have gone as unknown, not as never sent", () => {
     const one: NotCarried = { provider: "teams", reason: "refused", code: "failed", unsure: true };
 
-    expect(undeliveredTitle(wording, one)).toBe(wording("room.status.undelivered_unsure", { name: wording("room.label.road_teams") }));
+    expect(undeliveredTitle(wording, one, names)).toBe(wording("room.status.undelivered_unsure", { name: "Microsoft Teams" }));
   });
 
   test("says a service that took the words and left files out as partly, not as never sent", () => {
     const one: NotCarried = { provider: "teams", reason: "refused", code: "partly" };
 
-    expect(undeliveredTitle(wording, one)).toBe(wording("room.status.undelivered_partly", { name: wording("room.label.road_teams") }));
+    expect(undeliveredTitle(wording, one, names)).toBe(wording("room.status.undelivered_partly", { name: "Microsoft Teams" }));
     expect(carryReason(wording, one)).toBe(wording("room.error.carry_partly"));
   });
 

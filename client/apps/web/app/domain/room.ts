@@ -26,9 +26,9 @@ import type {
   MessageReaction,
   NotCarried,
   Quote,
-  TelegramExpression,
-  TelegramFormat,
-  TelegramWords
+  MessageExpression,
+  MessageFormat,
+  MessageWords
 } from "#shared/types";
 import type { AvatarProps } from "@nuxt/ui";
 import type { ComputedRef, Ref } from "vue";
@@ -498,8 +498,8 @@ function onlyLabel(text: string, media: CarriedMedia): boolean {
 export function withoutMediaMark(
   said: Marked,
   media: CarriedMedia,
-  words: TelegramWords
-): { text: string; expressions: TelegramExpression[]; formats: TelegramFormat[] } {
+  words: MessageWords
+): { text: string; expressions: MessageExpression[]; formats: MessageFormat[] } {
   const { text } = said;
 
   if (

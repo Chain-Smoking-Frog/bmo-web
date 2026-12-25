@@ -46,8 +46,9 @@ export function idsOf(value: unknown, limit: number): number[] {
   return raw.map(Number).filter((id) => Number.isSafeInteger(id) && id > 0).slice(0, limit);
 }
 
-// An item filed under a project's scope is worked in that project's own queue and stands on no list of the board.
-const onBoard = (item: Item): boolean => !item.scope?.startsWith("project:");
+// An item filed under a scope a service names, `<service>:<id>`, is worked in that service's own queue and stands on
+// no list of the board.
+const onBoard = (item: Item): boolean => !/^[a-z][a-z0-9-]*:/.test(item.scope ?? "");
 
 const seconds = (ms: number | null | undefined): number | null => (ms === null || ms === undefined ? null : Math.floor(ms / 1000));
 
