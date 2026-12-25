@@ -57,20 +57,12 @@ export function roomLabel(chatId: number, title: string | null, ownerChatId: num
   return title === null || title.trim() === "" ? String(chatId) : title;
 }
 
-// What the cache siren screen says when the watch itself is not answering. It is its own
-// service, so the console reads without it and says only that it is not there.
-export const SIREN_UNREACHABLE = "siren.error.unreachable";
-
-// How often the cache siren screen asks the watch again. It is a read of a local process, and
-// nothing is held open between the asks.
 // How long an approval remark may be: a remark or a question, not a document. The box holds the owner
 // to it and the route refuses anything past it.
 export const NOTE_LIMIT = 2_000;
 
 // The longest `model` label an item is given from the console: a provider, a slash and a model id.
 export const MODEL_LABEL_LIMIT = 200;
-
-export const SIREN_POLL_MS = 5_000;
 
 // One kind of news the console may ring the owner's own device about. Each kind names for itself
 // the keys of what the account screen calls it and of what its switch's note says, and whether a
@@ -373,13 +365,6 @@ export const AGENT_LOG_OPENING_SIZE = 50;
 // through for that run's own before it answers with what it found and says the rest waits above.
 export const AGENT_LOG_RUN_SCAN = 2_000;
 export const AGENT_LOG_POLL_MS = 2_000;
-
-// The same two for the siren's feed. The watch keeps a ring of the last few hundred requests and
-// hands back the newest of them; asking for more is how a reader reaches further back, so a page
-// here is a bigger ask rather than a cursor. The ceiling is the ring the watch itself keeps —
-// past it there is nothing left to ask for.
-export const SIREN_PAGE_SIZE = 60;
-export const SIREN_MAX = 600;
 
 // What the DB screen holds itself to. One page of a table, the most rows a typed query is
 // allowed to answer with, how much of a long value the list carries, and how much the one-row view

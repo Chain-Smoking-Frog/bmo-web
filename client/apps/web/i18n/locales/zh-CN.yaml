@@ -1179,9 +1179,6 @@ screens:
     room_typing: 正在输入
     room_unread: "{count} 条未读消息"
     screen_unread: "{name} 未读 {count} 条"
-siren:
-  error:
-    unreachable: 缓存警报无响应。
 todo:
   error:
     workspace_at_work: "Job 正在工作，无法清理。"

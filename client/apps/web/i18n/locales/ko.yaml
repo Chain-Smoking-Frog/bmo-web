@@ -1190,10 +1190,6 @@ screens:
     room_unread: "안읽은 메시지 {count}개"
     screen_unread: "{name} 안읽음 {count}건"
 
-siren:
-  error:
-    unreachable: 캐시 사이렌이 응답하지 않습니다.
-
 todo:
   error:
     workspace_at_work: "Job이 작업 중이라 정리할 수 없습니다."

@@ -1179,9 +1179,6 @@ screens:
     room_typing: Typing
     room_unread: "{count} unread messages"
     screen_unread: "{name}: {count} unread"
-siren:
-  error:
-    unreachable: "The cache siren isn't responding."
 todo:
   error:
     workspace_at_work: "A job is at work, so the workspace cannot be cleaned."
