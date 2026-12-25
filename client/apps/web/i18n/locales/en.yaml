@@ -4392,6 +4392,7 @@ briefing:
     switch_all_note: "When off, neither summary briefings nor full readings of lines are made."
   status:
     settings_loading: Reading voice briefing settings…
+    waiting: Waiting its turn to play
 home:
   label:
     bmo_link: Chat agent connection

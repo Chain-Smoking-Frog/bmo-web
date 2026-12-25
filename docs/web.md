@@ -8808,10 +8808,13 @@ their own skills alone; whether they may make one is the delegation chain's `per
   - **들어보기** brings the trial voice — about a minute of the chat agent's voice, shipped with the console as a
     file, so nothing is synthesised at the press — to the same player, where it plays as a briefing does, so how it
     comes out, swells with the voice, is dragged and goes can be watched at any time; the button reads **정지** while
-    it stands and takes it down.
+    it stands or waits and takes it down.
   - The trial is this tab's alone: no other tab hears of it and nothing keeps it. Pressed while a briefing plays,
-    it waits behind it as another briefing would, and the player's press during it leads back to the screen it
-    was tried on, with the settings open at 보이스브리핑.
+    in this tab or another, it waits behind it as another briefing would, **재생 순서 대기 중** beside the button
+    meanwhile. Behind a briefing of its own tab the button takes the trial alone out of those waiting. Behind another
+    tab's voice the trial stands in the player, so the button stops it as any stop of the player does, and what waits
+    behind it in this tab goes too. The player's press during it leads back to the screen it was tried on, with the
+    settings open at 보이스브리핑.
 
 ### System and organisation
 

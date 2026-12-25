@@ -45,12 +45,13 @@
     </SettingsGroup>
 
     <div class="flex flex-wrap items-center justify-end gap-2">
+      <p role="status" class="me-auto text-sm text-muted">{{ trialWaits ? $t("briefing.status.waiting") : "" }}</p>
       <UButton color="neutral" variant="ghost" icon="i-material-symbols-restart-alt" :label="$t('briefing.action.reset_position')" @click="keep(BRIEFING_POSITION_DEFAULT)" />
       <UButton
         color="neutral"
         variant="subtle"
-        :icon="trialStanding ? 'i-material-symbols-stop-rounded' : 'i-material-symbols-play-arrow-rounded'"
-        :label="trialStanding ? $t('briefing.action.stop_trial') : $t('briefing.action.play_trial')"
+        :icon="trialStanding || trialWaits ? 'i-material-symbols-stop-rounded' : 'i-material-symbols-play-arrow-rounded'"
+        :label="trialStanding || trialWaits ? $t('briefing.action.stop_trial') : $t('briefing.action.play_trial')"
         @click="toggleTrial"
       />
     </div>
@@ -59,7 +60,7 @@
 
 <script setup lang="ts">
 import { failureText } from "bmo-ui/app/domain/errors";
-import { BRIEFING_TRIAL_KEY, briefingState, useTrialBriefing } from "~/domain/briefing";
+import { BRIEFING_TRIAL_KEY, briefingQueueState, briefingState, useTrialBriefing, useTrialBriefingDrop } from "~/domain/briefing";
 import { BRIEFING_POSITION_DEFAULT, useBriefingPosition } from "~/domain/briefing-position";
 import { SETTINGS_QUERY } from "~/domain/settings-dialog";
 
@@ -70,6 +71,7 @@ const { t } = useI18n();
 const route = useRoute();
 const router = useRouter();
 const playTrial = useTrialBriefing();
+const dropTrial = useTrialBriefingDrop();
 
 // Where the player first stands, as the player itself keeps it: each change is kept at once and moves it.
 const { position, keep } = useBriefingPosition();
@@ -89,14 +91,23 @@ const top = computed({
 });
 
 // The trial voice through the player: brought to it at a press, where it plays as a briefing does, and taken down by
-// the same button while it stands. The player's title leads back to the screen it was tried on, with this section
-// open.
+// the same button while it stands or waits behind another voice, of this tab or of another. The player's title leads
+// back to the screen it was tried on, with this section open.
 const shown = briefingState();
+const queue = briefingQueueState();
 const trialStanding = computed(() => shown.value?.key === BRIEFING_TRIAL_KEY);
+const trialQueued = computed(() => queue.value.includes(BRIEFING_TRIAL_KEY));
+const trialWaits = computed(() => trialQueued.value || (trialStanding.value && shown.value?.phase === "waiting"));
 
 function toggleTrial(): void {
   if (trialStanding.value) {
     shown.value?.stop();
+
+    return;
+  }
+
+  if (trialQueued.value) {
+    dropTrial();
 
     return;
   }

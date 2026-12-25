@@ -4410,6 +4410,7 @@ briefing:
     switch_all_note: 关闭后，既不生成摘要简报，也不生成整行朗读。
   status:
     settings_loading: 正在读取语音简报设置…
+    waiting: 等待轮到播放
 home:
   label:
     bmo_link: 聊天智能体连接

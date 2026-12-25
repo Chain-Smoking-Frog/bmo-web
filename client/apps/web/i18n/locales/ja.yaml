@@ -4410,6 +4410,7 @@ briefing:
     switch_all_note: オフにすると、要約ブリーフィングも行の全文読み上げも作成しません。
   status:
     settings_loading: ボイスブリーフィングの設定を読み込み中…
+    waiting: 再生の順番待ち
 home:
   label:
     bmo_link: チャットエージェント接続

@@ -4399,6 +4399,7 @@ briefing:
     switch_all_note: 꺼 두면 요약 브리핑도, 줄의 전체 읽기도 만들지 않습니다.
   status:
     settings_loading: 보이스브리핑 설정을 읽는 중…
+    waiting: 재생 순서 대기 중
 home:
   label:
     bmo_link: 채팅 에이전트 연결

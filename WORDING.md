@@ -1007,6 +1007,8 @@
   followed by 이어서 진행합니다. Never 실패 for it, which reads as broken, nor 완료, which it never reached.
 - a thing a unit stopped before it was made, a voice briefing among them → 중지됨; asking for it again → 다시
   요청: 보이스브리핑 중지됨 · 다시 요청 가능. Never 재요청, 멈춤.
+- a voice briefing or the trial voice that plays by itself once another tab's voice, or the one before it, ends → 재생 순서
+  대기 중. Never 차례를 기다리는 중 or a bare 대기 중.
 - leave the queue → 대기열에서 제외. Never 대기열에서 빠지다.
 - why a supervisor's round sent nothing to a room → 사유: `사유: {reason}` on its own line under the line saying it did
   not answer, and 사유를 밝히지 않았습니다 where the round named none. Never 까닭, 이유 없음.
