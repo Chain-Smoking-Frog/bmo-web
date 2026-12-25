@@ -1370,6 +1370,7 @@
 - what a live talk is doing → 듣는 중, 생각하는 중, 말하는 중, and before it hears, 마이크 여는 중; the parts of what a turn took → 침묵, 판단 (of the turn's end), 듣기, 첫 문장, 목소리, 재생, 합계, each with its seconds.
 - a talk's voice still being told apart → 분석 중 (Analysing / 分析中 / 分析中); a sound heard that is no speech → `소리: {name}` (Sound / 音 / 声响), each name a noun for what sounds, without 소리.
 - a short word said while the other speaks, which takes no turn → 맞장구.
+- what makes the sound of an agent's words → 음성 엔진 (voice engine / 音声エンジン / 语音引擎); a registered one is a 목소리 서비스.
 - a registered service that hears or says a live talk → 듣기 서비스, 목소리 서비스 (listening, voice / 聞き取り, 音声 / 听写, 语音).
 - the supply page's section of those services → 듣기·목소리; one with none chosen → 기본값 사용, a chosen one since deleted → 삭제된 등록; trying one before saving → 시험.
 - the live talk's two waits → 말 끝 대기 (end of speech) and 덜 끝난 말 대기 (unfinished speech), in 초.

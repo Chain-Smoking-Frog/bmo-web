@@ -26,7 +26,8 @@ export interface ChipDeps {
   speech: TalkRoad["speech"];
   recordingUrl: (messageId: ExactMessageId, attachmentId: number) => string;
   changed: (current: string | null, state: ChipState | null) => void;
-  failed: () => void;
+  // `reason` is why the voice did not say the line, where it was told.
+  failed: (reason?: string) => void;
 }
 
 export class VoiceChipPlayer {
@@ -73,16 +74,16 @@ export class VoiceChipPlayer {
     const started = (): void => {
       if (!signal.aborted && this.state !== "playing") this.set(row.key, "playing");
     };
-    let failed = false;
+    let failed: { reason?: string } | null = null;
 
     try {
       if (row.voiceNote !== undefined) {
         await device.recording(this.deps.recordingUrl(messageId, row.voiceNote.id), signal, started);
       } else {
-        failed = !(await this.say(messageId, device, signal, started));
+        failed = await this.say(messageId, device, signal, started);
       }
     } catch (error) {
-      failed = true;
+      failed = {};
 
       if (!signal.aborted) console.warn("voice chip:", error);
     }
@@ -91,29 +92,29 @@ export class VoiceChipPlayer {
 
     this.stop();
 
-    if (failed) this.deps.failed();
+    if (failed !== null) this.deps.failed(failed.reason);
   }
 
-  // Whether the line could be said.
-  private async say(messageId: ExactMessageId, device: ChipDevice, signal: AbortSignal, started: () => void): Promise<boolean> {
+  // Null once the line was said, or why it was not.
+  private async say(messageId: ExactMessageId, device: ChipDevice, signal: AbortSignal, started: () => void): Promise<{ reason?: string } | null> {
     const lines = await this.deps.speech(messageId, signal);
 
-    if (lines === null) return false;
+    if (lines === null) return {};
 
     for await (const line of lines) {
-      if (signal.aborted) return true;
+      if (signal.aborted) return null;
 
       if (line.type === "sound") {
         device.player.play(bytesOf(line.data));
         started();
       } else if (line.type === "failed") {
-        return false;
+        return { reason: line.reason };
       }
     }
 
     if (!signal.aborted) await device.player.drained();
 
-    return true;
+    return null;
   }
 }
 
@@ -175,7 +176,7 @@ function chipDevice(): ChipDevice {
 }
 
 // The chip player of one room, stopped as the screen goes.
-export function useVoiceChipPlayer(chatId: number, failed: () => void) {
+export function useVoiceChipPlayer(chatId: number, failed: (reason?: string) => void) {
   const current = ref<string | null>(null);
   const state = ref<ChipState | null>(null);
   const chip = new VoiceChipPlayer({

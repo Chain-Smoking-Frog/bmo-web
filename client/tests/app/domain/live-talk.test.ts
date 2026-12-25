@@ -2,7 +2,7 @@ import { describe, expect, test } from "bun:test";
 
 import { globalsRestoredAfter } from "../../support/globals";
 
-import { lineFollower, LIVE_CLOSING_MS, LIVE_PART_MS, LiveTalk, serviceFailureText } from "../../../apps/web/app/domain/live-talk";
+import { lineFollower, LIVE_CLOSING_MS, LIVE_PART_MS, LiveTalk, serviceFailureText, voiceFailureText } from "../../../apps/web/app/domain/live-talk";
 import { linesOf, microphoneAsked, talkPlayer, talkRoad } from "../../../apps/web/app/domain/live-talk-device";
 
 import type { TalkSocket } from "../../../apps/web/app/domain/live-link";
@@ -88,6 +88,7 @@ async function talk() {
   const captions: Captions[] = [];
   const voices: TalkVoices[] = [];
   const failures: TalkFailure[] = [];
+  const reasons: (string | undefined)[] = [];
   const sockets: Socket[] = [];
   const timers: { ms: number; run: () => void; off: boolean }[] = [];
   const played: string[] = [];
@@ -133,7 +134,10 @@ async function talk() {
     timed: (next) => times.push(next),
     caption: (next) => captions.push(next),
     voiced: (next) => voices.push(next),
-    failed: (what) => failures.push(what)
+    failed: (what, _, reason) => {
+      failures.push(what);
+      reasons.push(reason);
+    }
   });
 
   await one.start();
@@ -157,6 +161,7 @@ async function talk() {
     voices,
     mic: () => mic,
     failures,
+    reasons,
     sockets,
     timers,
     played,
@@ -169,6 +174,7 @@ async function talk() {
       ears.started();
     },
     sounds: () => events!.sounding(),
+    breaks: () => events!.failed(new Error("broke off")),
     ends: () => events!.ended(),
     fire: (ms: number) => timers.filter((timer) => timer.ms === ms && !timer.off).forEach((timer) => (timer.off = true, timer.run())),
     tick: (ms: number) => (clock += ms),
@@ -494,6 +500,57 @@ describe("what the agent speaks", () => {
     t.one.heard([{ messageId: "20", text: "gone", deletedAt: 1 }]);
     expect(t.speaker).toEqual(["stop"]);
     expect(t.played).toEqual(["/sound/1", "/sound/3"]);
+  });
+});
+
+describe("words that were not said aloud", () => {
+  test("are told once with their reason, and a line of that message not heard yet is never played", async () => {
+    const t = await talk();
+
+    t.one.speech("sounding", speech(1, "20"));
+    t.one.speech("sounding", speech(2, "20"));
+    t.one.speech("sounding", speech(3, "21"));
+    t.one.unsaid("20", "speaking-failed");
+
+    expect(t.reasons).toEqual(["speaking-failed"]);
+    expect(t.speaker).toEqual(["stop"]);
+    expect(t.played).toEqual(["/sound/1", "/sound/3"]);
+  });
+
+  test("leave a line already sounding, whose breaking off is not told of again", async () => {
+    const t = await talk();
+
+    t.one.speech("sounding", speech(1, "20"));
+    t.sounds();
+    t.one.unsaid("20", "speech-slow");
+
+    expect([t.one.state, t.speaker]).toEqual(["speaking", []]);
+    t.breaks();
+    expect(t.reasons).toEqual(["speech-slow"]);
+  });
+
+  test("with no message only tell, and a talk that is off says nothing", async () => {
+    const t = await talk();
+
+    t.one.speech("sounding", speech(1, "20"));
+    t.one.unsaid(null, "bad-request");
+    expect([t.reasons, t.speaker]).toEqual([["bad-request"], []]);
+
+    t.one.stop();
+    t.one.unsaid(null, "bad-request");
+    expect(t.reasons).toEqual(["bad-request"]);
+  });
+
+  test("are said by the engine's reason, a chosen service's first, else only as not heard", () => {
+    const said = (key: string): string => key;
+    const of = (reason?: string) => voiceFailureText(said, reason).replace("room.error.", "");
+
+    expect(["bad-request", "unconverted-run", "unknown-emotion"].map(of)).toEqual(Array(3).fill("live_voice.unreadable"));
+    expect(["not-found", "retired-voice"].map(of)).toEqual(Array(2).fill("live_voice.unusable"));
+    expect(of("unreachable")).toBe("live_voice.unreachable");
+    expect(["failed", "speaking-failed", "speech-slow"].map(of)).toEqual(Array(3).fill("live_voice.unmade"));
+    expect(of("service-gone")).toBe("live_service.gone");
+    expect([of("toString"), of(undefined)]).toEqual(["live_voice_failed", "live_voice_failed"]);
   });
 });
 

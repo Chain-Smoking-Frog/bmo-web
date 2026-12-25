@@ -4463,6 +4463,9 @@ Four bounds keep it from growing forever.
 - **`POST /api/rooms/{chatId}/live-speech`** says one message of that agent's in the talk's voice, a sentence a
   request, all under one `passage` of that playback. A sentence with no letter or digit is not asked for, one the
   engine answers 400 is left out, and where nothing sounded the `failed` carries that refusal's code.
+- **A line that was not said aloud is told with its reason** (`voiceFailureText`, `app/domain/live-talk.ts`), by the
+  voice chip from its `failed` line and by a talk that is on from the receiver's `speech-unsaid`, which also lets go
+  of that message's lines not heard yet.
 - **`GET /api/rooms/{chatId}/live-talk`** answers `{on}`: whether the signed-in account holds a talk in the room, on
   any device. A talk counts as held for five seconds after its last socket, while a broken one is opened again.
 - **`POST /api/rooms/{chatId}/live-voice`** takes `{briefingId, phase}` (`playing`, `paused`, `ended`), how a line of

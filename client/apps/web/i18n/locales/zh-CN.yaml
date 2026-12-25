@@ -545,6 +545,11 @@ room:
     live_turn_failed: "无法发送所说内容。"
     live_voice_failed: "无法朗读回答。"
     live_unavailable: "此房间无法进行实时对话。"
+    live_voice:
+      unreadable: "语音引擎无法朗读此回答。"
+      unusable: "无法使用已设置的声音。"
+      unreachable: "无法连接语音引擎。"
+      unmade: "语音引擎未能生成语音。"
     live_service:
       hearing: "听写"
       voice: "语音"

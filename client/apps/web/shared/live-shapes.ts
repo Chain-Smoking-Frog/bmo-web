@@ -208,6 +208,8 @@ export type BotEventType =
   | "room-read"
   // Another device of the signed-in account is sounding a line of its live talk, on the console's own word.
   | "live-voice"
+  // Words of a live talk were not said aloud, as the receiver tells it (its `docs/receiver.md`).
+  | "speech-unsaid"
   // One of the voice engine's briefings was taken in, ended, or named its line (its `docs/boundary-api.md`,
   // 「Events」).
   | "voice-briefing"
@@ -419,6 +421,13 @@ export type BotEvent = BotEventFields & ({
   document?: never;
   review?: never;
 } | {
+  type: "speech-unsaid";
+  // The engine's code, `unreachable` or why the sound was not made; `messageId` is null where no message stands.
+  code: string;
+  todoId?: never;
+  document?: never;
+  review?: never;
+} | {
   type: "agency-run";
   // The agent the run or the session is of, and the run where the event names one; null where it names none.
   agent: string | null;
@@ -427,7 +436,7 @@ export type BotEvent = BotEventFields & ({
   document?: never;
   review?: never;
 } | {
-  type: Exclude<BotEventType, "todo" | "worker-run" | "todo-talk" | "document-talk" | "document-translation" | "code-review-talk" | "code-review" | "agency-run" | "voice-briefing" | "voice-briefings-stopped" | "live-voice">;
+  type: Exclude<BotEventType, "todo" | "worker-run" | "todo-talk" | "document-talk" | "document-translation" | "code-review-talk" | "code-review" | "agency-run" | "voice-briefing" | "voice-briefings-stopped" | "live-voice" | "speech-unsaid">;
   todoId?: never;
   document?: never;
   review?: never;

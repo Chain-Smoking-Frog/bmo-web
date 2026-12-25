@@ -552,6 +552,11 @@ room:
     live_turn_failed: "음성을 전송하지 못했습니다."
     live_voice_failed: "답변을 음성으로 재생하지 못했습니다."
     live_unavailable: "이 방에서는 실시간 대화를 할 수 없습니다."
+    live_voice:
+      unreadable: "음성 엔진이 이 답변을 읽지 못했습니다."
+      unusable: "설정된 목소리를 사용할 수 없습니다."
+      unreachable: "음성 엔진에 연결하지 못했습니다."
+      unmade: "음성 엔진이 음성을 만들지 못했습니다."
     live_service:
       hearing: "듣기"
       voice: "목소리"

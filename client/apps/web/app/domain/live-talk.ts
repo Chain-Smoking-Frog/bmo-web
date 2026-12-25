@@ -45,6 +45,26 @@ export function serviceFailureText(t: Translate, what: TalkFailure, reason: stri
   return t(key, { side: t(what === "voice" ? "room.error.live_service.voice" : "room.error.live_service.hearing") });
 }
 
+// The voice engine's codes for why a line was not said aloud, each with the pack's key saying so.
+const VOICE_REASONS: Readonly<Record<string, string>> = {
+  "bad-request": "room.error.live_voice.unreadable",
+  "unconverted-run": "room.error.live_voice.unreadable",
+  "unknown-emotion": "room.error.live_voice.unreadable",
+  "not-found": "room.error.live_voice.unusable",
+  "retired-voice": "room.error.live_voice.unusable",
+  unreachable: "room.error.live_voice.unreachable",
+  failed: "room.error.live_voice.unmade",
+  "speaking-failed": "room.error.live_voice.unmade",
+  "speech-slow": "room.error.live_voice.unmade"
+};
+
+/** What is said of a line that was not heard: a chosen service's reason, the engine's own, or only that it was not. */
+export function voiceFailureText(t: Translate, reason: string | undefined): string {
+  const key = reason !== undefined && Object.hasOwn(VOICE_REASONS, reason) ? VOICE_REASONS[reason]! : "room.error.live_voice_failed";
+
+  return serviceFailureText(t, "voice", reason) ?? t(key);
+}
+
 /** What tells what is said: the microphone and the voice detector on it. */
 export interface TalkEars {
   // While the agent's sound is heard, what counts as a voice beginning asks for more, so that sound does not cut itself.
@@ -220,6 +240,8 @@ export class LiveTalk {
   private part: ExactMessageId | null = null;
   // The lines taken back or deleted, by their messages.
   private readonly gone = new Set<ExactMessageId>();
+  // The messages whose sound was told as not made, so a line of theirs breaking off is not told of again.
+  private readonly silent = new Set<ExactMessageId>();
   private readonly unreported = new Map<number, Sounding>();
   // What each line told as sounded answered, until the server tells its stages.
   private readonly awaiting = new Map<ExactMessageId, ExactMessageId | null>();
@@ -328,6 +350,7 @@ export class LiveTalk {
     this.named.clear();
     this.part = null;
     this.gone.clear();
+    this.silent.clear();
     this.unreported.clear();
     this.awaiting.clear();
     this.kept = { person: "" };
@@ -351,6 +374,18 @@ export class LiveTalk {
     for (const id of briefingIds) this.told.add(id);
 
     this.discard((line) => !line.sounded && briefingIds.includes(line.id));
+  }
+
+  /** Words of this room's were not said aloud (`speech-unsaid`): a line of that message not heard yet is let go. */
+  unsaid(messageId: ExactMessageId | null, code: string): void {
+    if (this.on === null) return;
+
+    this.deps.failed("voice", code, code);
+
+    if (messageId === null) return;
+
+    this.silent.add(messageId);
+    this.discard((line) => !line.sounded && this.named.get(line.id) === messageId);
   }
 
   /** What the voice engine told of one of this room's briefings. */
@@ -625,7 +660,9 @@ export class LiveTalk {
       },
       ended: done,
       failed: (error) => {
-        if (run === this.run && this.line === line) this.deps.failed("voice", error);
+        const messageId = this.named.get(line.id);
+
+        if (run === this.run && this.line === line && (messageId === undefined || !this.silent.has(messageId))) this.deps.failed("voice", error);
 
         done();
       }

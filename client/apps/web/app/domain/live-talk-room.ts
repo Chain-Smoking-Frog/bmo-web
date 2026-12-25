@@ -5,7 +5,7 @@ import { useBotEvents } from "./events";
 import { speakerChoosable, useAudioChoice } from "./audio-devices";
 import { talkSocket } from "./live-link";
 import { faultOf } from "./live-microphone";
-import { lineFollower, LiveTalk, serviceFailureText } from "./live-talk";
+import { lineFollower, LiveTalk, serviceFailureText, voiceFailureText } from "./live-talk";
 import { openTalkDevice, talkRoad } from "./live-talk-device";
 import { briefingSoundUrl } from "./player";
 import { appUrl } from "./urls";
@@ -37,11 +37,6 @@ export function useLiveTalk(chatId: number, t: Translate, waits: () => TalkWaits
     silent: () => t("room.error.live_mic_silent"),
     failed: () => t("room.error.live_mic_failed")
   };
-  const said: Record<Exclude<TalkFailure, "open" | "mic">, () => string> = {
-    turn: () => t("room.error.live_turn_failed"),
-    voice: () => t("room.error.live_voice_failed")
-  };
-
   const notice = `live-talk:${chatId}`;
   const road = talkRoad(chatId);
   // Follows what another device sounds, while this one's talk stands.
@@ -87,8 +82,9 @@ export function useLiveTalk(chatId: number, t: Translate, waits: () => TalkWaits
       console.warn("live talk:", error, reason ?? "");
 
       if (what === "open" || what === "mic") cannotListen(faultOf(error));
+      else if (what === "voice") island.say({ key: `live-voice:${chatId}`, tone: "error", title: voiceFailureText(t, reason) });
       else {
-        const sentence = serviceFailureText(t, what, reason) ?? (reason === "unavailable" ? t("room.error.live_unavailable") : said[what]());
+        const sentence = serviceFailureText(t, what, reason) ?? t(reason === "unavailable" ? "room.error.live_unavailable" : "room.error.live_turn_failed");
 
         void island.fail(new Error(sentence), sentence);
       }
@@ -147,6 +143,7 @@ export function useLiveTalk(chatId: number, t: Translate, waits: () => TalkWaits
   useBotEvents((event) => {
     if (event.type === "voice-briefing" && event.voice.chatId === chatId) talk.speech(event.phase, event.voice);
     else if (event.type === "voice-briefings-stopped") talk.stopped(event.briefingIds);
+    else if (event.type === "speech-unsaid" && event.chatId === chatId) talk.unsaid(event.messageId, event.code);
     else if (event.type === "live-voice" && event.chatId === chatId && state.value !== "off") follow?.(event.briefingId, event.phase);
   });
 

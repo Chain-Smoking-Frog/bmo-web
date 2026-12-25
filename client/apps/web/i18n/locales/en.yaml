@@ -545,6 +545,11 @@ room:
     live_turn_failed: "Could not send what you said."
     live_voice_failed: "Could not read the answer aloud."
     live_unavailable: "You cannot talk live in this room."
+    live_voice:
+      unreadable: "The voice engine cannot read this answer."
+      unusable: "The voice that is set cannot be used."
+      unreachable: "Could not reach the voice engine."
+      unmade: "The voice engine could not make the sound."
     live_service:
       hearing: "listening"
       voice: "voice"

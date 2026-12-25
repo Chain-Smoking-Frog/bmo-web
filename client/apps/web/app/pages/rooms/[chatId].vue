@@ -517,6 +517,7 @@ import { useSectionAccess, useSectionAccessReady } from "~/domain/section-access
 import { useInitialRead } from "bmo-ui/app/domain/loading";
 import { lineName, soundName, spokenName } from "~/domain/live-stage";
 import { useLiveTalk } from "~/domain/live-talk-room";
+import { voiceFailureText } from "~/domain/live-talk";
 import { useVoiceChipPlayer } from "~/domain/voice-chip-player";
 import { POLL_INTERVAL_MS } from "#shared/config";
 import { controlLine, useControlStatus } from "~/domain/control";
@@ -642,8 +643,8 @@ const { state: liveState, opening: liveOpening, times: liveTimes, captions: live
 watch(roomFeed.messages, liveHeard);
 
 const liveOn = computed<boolean>(() => liveOpening.value || liveState.value !== "off");
-const { current: voiceRow, state: voiceState, toggle: toggleVoice, stop: stopVoice } = useVoiceChipPlayer(chatId, () => {
-  const said = t("room.error.live_voice_failed");
+const { current: voiceRow, state: voiceState, toggle: toggleVoice, stop: stopVoice } = useVoiceChipPlayer(chatId, (reason) => {
+  const said = voiceFailureText(t, reason);
 
   void island.fail(new Error(said), said);
 });

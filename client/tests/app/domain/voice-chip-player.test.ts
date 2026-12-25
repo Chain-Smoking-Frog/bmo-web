@@ -21,9 +21,9 @@ const spoken: LiveTalkLine[] = [
   { type: "ended", answerId: null, handed: false }
 ];
 
-function chip(unsaid: Record<string, null> = {}) {
+function chip(unsaid: Record<string, null> = {}, lines: LiveTalkLine[] = spoken) {
   const log: string[] = [];
-  let failures = 0;
+  const failures: (string | undefined)[] = [];
   let endRecording: (() => void) | null = null;
   let endSaid: (() => void) | null = null;
 
@@ -54,11 +54,11 @@ function chip(unsaid: Record<string, null> = {}) {
       unsaid[id] === null
         ? null
         : (async function* () {
-            yield* spoken;
+            yield* lines;
           })(),
     recordingUrl: (messageId, attachmentId) => `${messageId}/${attachmentId}`,
     changed: () => {},
-    failed: () => failures++
+    failed: (reason) => failures.push(reason)
   });
 
   return { player, log, failures: () => failures, endRecording: () => endRecording!(), endSaid: () => endSaid!() };
@@ -100,7 +100,7 @@ describe("a voice chip's player", () => {
 
     expect(log).toEqual(["open", "recording 1/7", "close"]);
     expect(player.current).toBeNull();
-    expect(failures()).toBe(0);
+    expect(failures()).toEqual([]);
   });
 
   test("lets another line take over", async () => {
@@ -121,6 +121,15 @@ describe("a voice chip's player", () => {
     await settle();
 
     expect(player.current).toBeNull();
-    expect(failures()).toBe(1);
+    expect(failures()).toEqual([undefined]);
+  });
+
+  test("tells why the voice did not say a line", async () => {
+    const { player, failures } = chip({}, [{ type: "failed", code: "voice", handed: false, answerId: null, reason: "retired-voice" }]);
+
+    player.toggle(written("2"));
+    await settle();
+
+    expect(failures()).toEqual(["retired-voice"]);
   });
 });
