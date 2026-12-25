@@ -66,7 +66,7 @@ export type LiveTalkLine =
   | ({ type: "timing" } & LiveTiming)
   // The last line of an answer: `handed` where the supervisor's own answer is still to come.
   | { type: "ended"; answerId: ExactMessageId | null; handed: boolean }
-  // `reason` is the voice engine's code where a chosen speech service did not hear or say it.
+  // `reason` is why it was not heard or said: the voice engine's code, or `unreachable` where no engine answered.
   | { type: "failed"; code: string; handed: boolean; answerId: ExactMessageId | null; reason?: string };
 
 /** What the browser says on a talk's socket beside its sound, one JSON object to a text frame; its sound goes as

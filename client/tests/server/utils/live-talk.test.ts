@@ -27,6 +27,8 @@ const receiver = standIn("RECEIVER", (one) => {
   if (path === `/rooms/${ROOM}/messages/51`) return answer({ id: 51, agentName: "agent-a", files: [], text: "The first one. The second one." });
   if (path === `/rooms/${ROOM}/messages/53`) return answer({ id: 53, agentName: "agent-a", files: [], text: "[voice]", transcript: "The first one." });
   if (path === `/rooms/${ROOM}/messages/52`) return answer({ id: 52, agentName: "agent-b", files: [], text: "The first one." });
+  if (path === `/rooms/${ROOM}/messages/55`) return answer({ id: 55, agentName: "agent-a", files: [], text: "Unread one. Unread two." });
+  if (path === `/rooms/${ROOM}/messages/56`) return answer({ id: 56, agentName: "agent-a", files: [], text: "Unread one. The first one. 🎉" });
   if (path === `/rooms/${ROOM}/messages/54`) return answer({ id: 54, agentName: "agent-a", files: [], fileState: "gathering", text: "[Voice] The first one." });
 
   return answer({ code: "failed", error: "Not served here." }, 500);
@@ -113,7 +115,7 @@ describe("a talk with speech services chosen", () => {
     await chosen({ voice: "", liveVoice: 4 }, async () => {
       const found = await lines((await asked(speechRoute, { ...room, body: { messageId: "51" } })).answer);
 
-      expect(voice.asked[0]!.body).toEqual({ text: "The first one.", service: 4 });
+      expect(voice.asked[0]!.body).toEqual({ text: "The first one.", service: 4, passage: expect.any(String) });
       expect(voice.asked[0]!.headers?.["owner-key"]).toBe(String(OWNER));
       expect(found.at(-1)).toEqual({ type: "ended", answerId: null, handed: false });
     });
@@ -142,6 +144,55 @@ describe("a handed turn's answer said", () => {
     expect(spoken(found)).toEqual(["The first one.", "The second one."]);
     expect(voice.asked.map((one) => one.body?.text)).toEqual(["The first one.", "The second one."]);
     expect(found.at(-1)).toEqual({ type: "ended", answerId: null, handed: false });
+  });
+
+  test("goes out under one passage, and another one when said again", async () => {
+    sounds["The first one."] = [1, 0];
+    sounds["The second one."] = [2, 0];
+    voice.asked.length = 0;
+
+    await lines((await asked(speechRoute, message("51"))).answer);
+    await lines((await asked(speechRoute, message("51"))).answer);
+
+    const [first, second, again, last] = voice.asked.map((one) => one.body?.passage);
+
+    expect(first).toMatch(/^.{1,64}$/);
+    expect(second).toBe(first);
+    expect(again).not.toBe(first);
+    expect(last).toBe(again);
+  });
+
+  test("that the engine cannot read at all fails with its code", async () => {
+    const found = await lines((await asked(speechRoute, message("55"))).answer);
+
+    expect(found).toEqual([{ type: "failed", code: "voice", handed: false, answerId: null, reason: "bad-request" }]);
+  });
+
+  test("goes on past a sentence refused, and never asks for a picture alone", async () => {
+    sounds["The first one."] = [1, 0];
+    voice.asked.length = 0;
+
+    const found = await lines((await asked(speechRoute, message("56"))).answer);
+
+    expect(voice.asked.map((one) => one.body?.text)).toEqual(["Unread one.", "The first one."]);
+    expect(spoken(found)).toEqual(["The first one."]);
+    expect(found.at(-1)).toEqual({ type: "ended", answerId: null, handed: false });
+  });
+
+  test("says why the agent's own voice failed, an engine not reached among the reasons", async () => {
+    const failed = async () => (await lines((await asked(speechRoute, message("51"))).answer)).at(-1);
+    const address = process.env.VOICE_ADDRESS;
+
+    try {
+      unsaid = "retired-voice";
+      expect(await failed()).toMatchObject({ type: "failed", reason: "retired-voice" });
+
+      process.env.VOICE_ADDRESS = "http://127.0.0.1:1";
+      expect(await failed()).toMatchObject({ type: "failed", reason: "unreachable" });
+    } finally {
+      unsaid = null;
+      process.env.VOICE_ADDRESS = address;
+    }
   });
 
   test("that was spoken is said without its mark", async () => {

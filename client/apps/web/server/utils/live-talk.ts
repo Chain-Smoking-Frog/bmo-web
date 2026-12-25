@@ -180,27 +180,36 @@ function speaking({ voice, speech, account }: AnswerVoice, write: (line: LiveTal
   let queue: Promise<void> = Promise.resolve();
   let count = 0;
   let sounded = false;
-  // Why the voice failed, its code where the engine refused a chosen service with one.
+  // Why the voice failed, and why the engine would not read a sentence, each with the engine's code where it gave one.
   let broken: { reason?: string } | null = null;
+  let refused: { reason?: string } | null = null;
+  // The engine reads the sentences sent under one passage on from each other, in the order they arrive.
+  const passage = crypto.randomUUID();
 
   const one = async (index: number, text: string): Promise<void> => {
     const unit = unitAt(SPEECH_SLOT);
 
     if (broken !== null || signal.aborted) return;
-    if (unit === null) throw new Error("no voice engine is named");
+    if (unit === null) throw unreachable("no voice engine is named");
 
     const answer = await roadFetch(`${unit.address}/speech-streams`, {
       method: "POST",
       headers: { ...unitHeaders(unit), ...(speech === null ? {} : { "owner-key": String(account) }), "content-type": "application/json" },
-      body: JSON.stringify({ ...(voice === "" ? {} : { voiceName: voice }), text, ...(speech === null ? {} : { service: speech }) }),
+      body: JSON.stringify({ ...(voice === "" ? {} : { voiceName: voice }), text, passage, ...(speech === null ? {} : { service: speech }) }),
       signal
+    }).catch((error: unknown) => {
+      throw unreachable(`the voice engine was not reached: ${String(error)}`);
     });
 
-    // Words with nothing to say in them, a mark or a picture alone, sound nothing.
-    if (answer.status === 400) return;
+    // A sentence the engine cannot read, a code block alone among them, leaves the rest of the answer to be said.
+    if (answer.status === 400) {
+      refused ??= { reason: await engineCode(answer) };
+
+      return;
+    }
+
     if (!answer.ok || answer.body === null) {
-      const refused = speech === null ? null : ((await answer.json().catch(() => null)) as { code?: unknown } | null);
-      const reason = typeof refused?.code === "string" ? refused.code : undefined;
+      const reason = await engineCode(answer);
 
       throw Object.assign(new Error(`the voice engine answered ${answer.status}${reason === undefined ? "" : ` ${reason}`}`), { reason });
     }
@@ -229,6 +238,9 @@ function speaking({ voice, speech, account }: AnswerVoice, write: (line: LiveTal
 
   return {
     say(text: string): void {
+      // The engine fails on words with no letter or digit, a picture alone.
+      if (!/[\p{L}\p{N}]/u.test(text)) return;
+
       const index = count++;
 
       queue = queue
@@ -241,13 +253,21 @@ function speaking({ voice, speech, account }: AnswerVoice, write: (line: LiveTal
           broken = reason === undefined ? {} : { reason };
         });
     },
-    /** Settles once every sentence has sounded; null, or why the voice failed. */
+    /** Settles once every sentence has sounded; null, or why the voice failed or left the answer silent. */
     async done(): Promise<{ reason?: string } | null> {
       await queue;
 
-      return broken;
+      return broken ?? (sounded ? null : refused);
     }
   };
+}
+
+const unreachable = (message: string): Error => Object.assign(new Error(message), { reason: "unreachable" });
+
+async function engineCode(answer: Response): Promise<string | undefined> {
+  const said = (await answer.json().catch(() => null)) as { code?: unknown } | null;
+
+  return typeof said?.code === "string" ? said.code : undefined;
 }
 
 function speechTiming(said: string | null): unknown {

@@ -4445,7 +4445,7 @@ Four bounds keep it from growing forever.
 - **A supervisor's chosen speech services** hear the talk (`liveHearing`, sent as the hearing stream's `service`) and
   say what the agent speaks in it (`liveVoice`, which the receiver hands the voice engine), each with the reader as
   its owner. With none chosen the voice engine's own hearing and the supervisor's voice do. A `failed` carries
-  `reason` where a chosen service did not hear. A chosen number is saved only where the supervisor's owner may use
+  `reason` where the engine or a chosen service says why. A chosen number is saved only where the supervisor's owner may use
   that registration.
 - **`/api/speech-services`** lists, adds (`POST`), changes (`PATCH /{id}`), deletes (`DELETE /{id}`) and tries
   (`POST /tests`) the voice engine's registrations, and `GET /providers` its forms. `scope=me` is the reader's own;
@@ -4460,7 +4460,9 @@ Four bounds keep it from growing forever.
   written in seconds, an empty one being the agency's default.
 - **`GET /api/rooms/{chatId}/live?since=<ms>&language=<code>`** is the talk's socket (「The live talk's socket」).
   `since` is when the talk was switched on; with no `language` the console's language of the request is heard.
-- **`POST /api/rooms/{chatId}/live-speech`** says one message of that agent's in the talk's voice.
+- **`POST /api/rooms/{chatId}/live-speech`** says one message of that agent's in the talk's voice, a sentence a
+  request, all under one `passage` of that playback. A sentence with no letter or digit is not asked for, one the
+  engine answers 400 is left out, and where nothing sounded the `failed` carries that refusal's code.
 - **`GET /api/rooms/{chatId}/live-talk`** answers `{on}`: whether the signed-in account holds a talk in the room, on
   any device. A talk counts as held for five seconds after its last socket, while a broken one is opened again.
 - **`POST /api/rooms/{chatId}/live-voice`** takes `{briefingId, phase}` (`playing`, `paused`, `ended`), how a line of
